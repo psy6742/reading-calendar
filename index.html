@@ -986,7 +986,7 @@ select.input:focus{background-color:#fff}
           <button class="mini-add ghost" id="btnShelfAdd" type="button">+ 전집/책 등록</button>
         </div>
       </div>
-      <p class="shelf-note">전집이나 자주 읽는 책을 담아 두면, 읽을 때마다 <b>+ 기록하기</b> 한 번으로 바로 남길 수 있어요.</p>
+      <p class="shelf-note">전집이나 자주 읽는 책을 담아 두면, 읽을 때마다 <b>+ 읽었어요</b> 한 번으로 바로 남길 수 있어요.</p>
       <div class="shelf-list" id="shelfList"></div>
     </section>
 
@@ -3086,6 +3086,49 @@ function shelfReadRefresh(){
   if(view.ymode === 'shelf') renderShelf();
   if(seriesViewOpen()) renderSeriesView();
 }
+/* ---------- 책장 원터치 기록 (v2.6.29) ----------
+   추천·잠수네의 [+ 읽었어요]와 같은 규칙으로 바로 담는다. 아이는 지금 보고 있는 아이
+   (없으면 첫 아이), 날짜는 오늘. 책장 항목이 가진 쪽수·표지·지은이·출판사·음원 주소와
+   책장 id(전집 낱권)를 빠짐없이 넘기고, 되돌리기 버튼이 달린 토스트로 한 번에 취소한다. */
+function shelfLogRead(id){
+  const s = db.shelf.find(x => x.id === id);
+  if(!s) return null;
+  const title = String(s.name || '').trim();
+  if(!title) return null;
+  const kids = (view.child !== 'all' && kidById(view.child)) ? [view.child] : (db.children[0] ? [db.children[0].id] : []);
+  if(!kids.length){ toast('아이를 먼저 등록해 주세요'); return null; }
+  const rec = sanitize({
+    id: uid(),
+    date: todayISO,
+    title: title,
+    author: s.author || '',
+    pages: toPages(s.pages),
+    lang: s.lang === 'en' ? 'en' : 'ko',
+    isbn: s.isbn || '',
+    cover: s.cover || shelfCoverFallback(title),
+    coverData: s.coverData || '',
+    publisher: s.publisher || '',
+    audioUrl: s.audioUrl || '',
+    childIds: kids,
+    shelfId: s.id,
+    createdAt: Date.now()
+  });
+  if(!rec){ toast('기록하지 못했어요'); return null; }
+  db.books.push(rec);
+  save();
+  render();
+  if(seriesViewOpen()) renderSeriesView();
+  const md = todayISO.slice(5, 7).replace(/^0/, '') + '월 ' + todayISO.slice(8, 10).replace(/^0/, '') + '일';
+  toast('오늘(' + md + ') 기록에 담았어요', '되돌리기', () => {
+    const i = db.books.findIndex(b => b.id === rec.id);
+    if(i >= 0) db.books.splice(i, 1);
+    save();
+    render();
+    if(seriesViewOpen()) renderSeriesView();
+    toast('되돌렸어요');
+  });
+  return rec;
+}
 function seriesShelfItems(name){
   const k = seriesKeyOf(name);
   if(!k) return [];
@@ -3249,12 +3292,13 @@ function renderShelf(){
     }
     const acts = document.createElement('div');
     acts.className = 'sh-acts';
+    /* v2.6.29: 빠른 기록 시트를 거치지 않고 추천·잠수네처럼 한 번에 오늘 기록으로 담는다 */
     const recBtn = document.createElement('button');
     recBtn.type = 'button';
     recBtn.className = 'sh-rec';
-    recBtn.textContent = '+ 기록하기';
-    recBtn.setAttribute('aria-label', s.name + ' 기록하기');
-    recBtn.onclick = (e) => { e.stopPropagation(); openQuick(s.id); };
+    recBtn.textContent = '+ 읽었어요';
+    recBtn.setAttribute('aria-label', s.name + ' 읽었어요 — 오늘 기록에 담기');
+    recBtn.onclick = (e) => { e.stopPropagation(); shelfLogRead(s.id); };
     /* v2.6.16: 수정 버튼 대신 ‘✓ 읽음’ 토글 — 수정은 카드 본문을 눌러 연다 */
     const rdBtn = document.createElement('button');
     rdBtn.type = 'button';
@@ -3544,12 +3588,13 @@ function seriesViewRow(s, no){
 
   const acts = document.createElement('div');
   acts.className = 'sv-acts';
+  /* v2.6.29: 추천·잠수네 낱권처럼 한 번 눌러 오늘 기록으로 담는다 */
   const rec = document.createElement('button');
   rec.type = 'button';
   rec.className = 'sv-btn rec';
-  rec.textContent = '+ 기록';
-  rec.setAttribute('aria-label', s.name + ' 기록하기');
-  rec.onclick = (e) => { e.stopPropagation(); openQuick(s.id); };
+  rec.textContent = '+ 읽었어요';
+  rec.setAttribute('aria-label', s.name + ' 읽었어요 — 오늘 기록에 담기');
+  rec.onclick = (e) => { e.stopPropagation(); shelfLogRead(s.id); };
   /* v2.6.16: 수정 버튼 자리를 ‘✓ 읽음’ 토글로 바꿨다 */
   const rd = document.createElement('button');
   rd.type = 'button';
@@ -12894,7 +12939,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.6.28',
+  version: '2.6.29',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
