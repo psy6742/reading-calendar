@@ -571,9 +571,6 @@ textarea.input{resize:vertical;min-height:60px}
 .q-info{min-width:0}
 .q-info h3{font-size:16px;font-weight:800;line-height:1.35;letter-spacing:-.3px;word-break:keep-all}
 .q-meta{font-size:12px;font-weight:700;color:#9A958A;margin-top:5px}
-.q-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:-4px}
-.q-chip{font-size:12.5px;font-weight:800;color:#6C7280;background:#fff;border:1.4px solid #E8E3D7;border-radius:999px;padding:7px 13px;line-height:1}
-.q-chip.on{background:#1E293B;border-color:#1E293B;color:#fff}
 
 /* ---------- 연간 통계 ---------- */
 /* 연간 통계 전용 구분 색 (전역 태그 색은 그대로 둔다) */
@@ -1478,19 +1475,9 @@ select.input:focus{background-color:#fff}
 
     <div class="quick-hero" id="quickHero"></div>
 
-    <div class="field row2">
-      <div>
-        <label for="qDate">날짜</label>
-        <input class="input" type="date" id="qDate">
-      </div>
-      <div>
-        <label for="qSub">소제목 / 권수</label>
-        <input class="input" id="qSub" placeholder="예: 12권" maxlength="30" autocomplete="off">
-      </div>
-    </div>
-
     <div class="field">
-      <div class="q-chips" id="qChips"></div>
+      <label for="qDate">날짜</label>
+      <input class="input" type="date" id="qDate">
     </div>
 
     <div class="field" id="qKidField">
@@ -4819,7 +4806,6 @@ $('#seriesList').addEventListener('change', e => {
 /* ---------- 책장에서 빠른 기록 ---------- */
 let quickShelfId = null;
 let quickKids = [];
-const QUICK_SUBS = ['1권', '2권', '3권', '5권', '10권'];
 
 function renderQuickHero(s){
   const box = $('#quickHero');
@@ -4875,26 +4861,6 @@ $('#qKidPick').addEventListener('click', e => {
   }
   renderQuickKidPick();
 });
-function renderQuickChips(){
-  const wrap = $('#qChips');
-  if(!wrap) return;
-  const val = $('#qSub').value.trim();
-  wrap.innerHTML = '';
-  QUICK_SUBS.forEach(v => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'q-chip' + (val === v ? ' on' : '');
-    b.textContent = v;
-    b.setAttribute('aria-pressed', val === v ? 'true' : 'false');
-    b.onclick = () => {
-      $('#qSub').value = ($('#qSub').value.trim() === v) ? '' : v;
-      renderQuickChips();
-    };
-    wrap.appendChild(b);
-  });
-}
-$('#qSub').addEventListener('input', renderQuickChips);
-
 function openQuick(id, dateStr){
   const s = shelfById(id);
   if(!s) return;
@@ -4902,10 +4868,8 @@ function openQuick(id, dateStr){
   const fallbackKid = db.children[0] ? db.children[0].id : '';
   quickKids = (view.child !== 'all' && kidById(view.child)) ? [view.child] : (fallbackKid ? [fallbackKid] : []);
   $('#qDate').value = dateStr || view.sel || todayISO;
-  $('#qSub').value = '';
   renderQuickHero(s);
   renderQuickKidPick();
-  renderQuickChips();
   openSheet('quickSheet');
 }
 
@@ -4918,12 +4882,10 @@ function saveQuick(){
     ? (db.children[0] ? [db.children[0].id] : [])
     : quickKids.slice();
   if(!kids.length){ toast('누가 읽었는지 골라 주세요'); return; }
-  const sub = $('#qSub').value.trim();
-  const title = s.name + (sub ? ' ' + sub : '');
   const rec = sanitize({
     id: uid(),
     date: date,
-    title: title,
+    title: s.name,
     author: s.author || '',
     pages: toPages(s.pages),
     lang: s.lang,
@@ -4946,7 +4908,7 @@ function saveQuick(){
   render();
   closeSheet($('#quickSheet'));
   if(seriesViewOpen()) renderSeriesView();
-  toast('기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (sub ? ' ' + sub : ''), '되돌리기', () => {
+  toast('기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일', '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i < 0) return;
     db.books.splice(i, 1);
@@ -4961,7 +4923,6 @@ $('#btnQuickFull').onclick = () => {
   const s = shelfById(quickShelfId);
   if(!s) return;
   const date = $('#qDate').value || todayISO;
-  const sub = $('#qSub').value.trim();
   const kids = quickKids.slice();
   closeSheet($('#quickSheet'));
   openForm(date);
@@ -4969,7 +4930,7 @@ $('#btnQuickFull').onclick = () => {
   draft.lang = s.lang;
   draft.cover = s.cover || shelfCoverFallback(s.name);
   draft.coverData = s.coverData;
-  $('#fTitle').value = s.name + (sub ? ' ' + sub : '');
+  $('#fTitle').value = s.name;
   /* v2.6.20: 책장 항목의 유튜브 음원 주소도 기록 창으로 가져온다 */
   if($('#fAudioUrl')) $('#fAudioUrl').value = audioOwnUrl(s.name, s.audioUrl) || '';
   syncFormAudio();
@@ -12933,7 +12894,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.6.27',
+  version: '2.6.28',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
