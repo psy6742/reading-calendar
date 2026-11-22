@@ -518,6 +518,34 @@ textarea.input{resize:vertical;min-height:60px}
 .sv-sum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;color:#8E897C;margin:0 0 10px;line-height:1.5}
 .sv-sum b{color:var(--ink)}
 .sv-sum .sep{color:#C6C0B1}
+/* v2.6.30: 전집 공통 정보 일괄 수정 · 낱권 추가 */
+.sv-top{display:flex;gap:7px;margin:0 0 10px}
+.sv-topbtn{flex:1 1 0;min-width:0;padding:10px 6px;border-radius:12px;background:#fff;border:1.4px solid #E3DEF2;color:#4B3F78;font-size:12px;font-weight:800;letter-spacing:-.3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-topbtn.on{background:#4B3F78;border-color:#4B3F78;color:#fff}
+.sv-topbtn:active{opacity:.8}
+.sv-panel{margin:0 0 10px;padding:11px 12px 12px;border-radius:15px;background:#FBFAF6;border:1.4px solid #E7E2D6}
+.sv-panel[hidden]{display:none}
+.sv-panel-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.sv-panel-hd b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.sv-panel-x{border:0;background:transparent;color:#A8A294;font-size:14px;font-weight:800;padding:2px 4px;line-height:1}
+.sv-panel-note{margin:0 0 9px;font-size:11px;font-weight:700;color:#9A958A;line-height:1.5}
+.sv-panel-note b{color:#6C7280;font-weight:800}
+.sv-f{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sv-f > label{flex:0 0 42px;font-size:11.5px;font-weight:800;color:#6C7280;letter-spacing:-.2px}
+.sv-f .input{flex:1;min-width:0;padding:9px 11px;font-size:13.5px;border-radius:11px}
+.sv-f .unit{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#9A958A}
+.sv-panel-acts{display:flex;gap:7px;margin-top:9px}
+.sv-panel-acts .btn{flex:1;padding:11px 8px;font-size:12.5px;border-radius:12px}
+.sv-panel textarea.input{min-height:76px;font-size:13.5px;padding:10px 12px;border-radius:11px;line-height:1.6}
+.sv-lang{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.sv-lang .lang-btn{padding:8px 0;font-size:12px;border-radius:10px}
+.sv-add-count{margin-top:7px;font-size:11px;font-weight:800;color:#8E897C;background:#F2EFE6;border-radius:10px;padding:8px 10px;line-height:1.45}
+.sv-add-count.warn{color:#B4574A;background:#FBF0EE}
+.sv-add-count b{color:var(--ink);font-weight:800}
+@media(max-width:374px){
+  .sv-topbtn{font-size:11px;padding:9px 4px}
+  .sv-f > label{flex:0 0 38px;font-size:11px}
+}
 .sv-tools{display:flex;gap:7px;align-items:stretch;margin-bottom:10px}
 .sv-tools .input{flex:1;min-width:0;padding:10px 12px;font-size:13.5px;border-radius:12px}
 .sv-chip{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#6C7280;background:#F1EEE4;border:1.4px solid transparent;border-radius:12px;padding:0 11px;line-height:1.1}
@@ -1254,6 +1282,52 @@ select.input:focus{background-color:#fff}
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
     <div class="sv-sum" id="svSum"></div>
+    <!-- v2.6.30: 출판사·지은이·쪽수 일괄 적용 / 이 전집에 낱권 더하기 -->
+    <div class="sv-top">
+      <button class="sv-topbtn" id="btnSvBulk" type="button" aria-expanded="false" aria-controls="svBulkPanel">✏️ 일괄 수정</button>
+      <button class="sv-topbtn" id="btnSvAdd" type="button" aria-expanded="false" aria-controls="svAddPanel">＋ 낱권 추가</button>
+    </div>
+    <div class="sv-panel" id="svBulkPanel" hidden>
+      <div class="sv-panel-hd">
+        <b>출판사 · 지은이 · 쪽수 한꺼번에</b>
+        <button class="sv-panel-x" id="btnSvBulkClose" type="button" aria-label="일괄 수정 닫기">✕</button>
+      </div>
+      <p class="sv-panel-note">적어 넣은 칸만 이 전집 낱권 <b id="svBulkN">0</b>권 모두에 바뀌어요. 비워 둔 칸은 그대로 둡니다.</p>
+      <div class="sv-f">
+        <label for="svBulkPublisher">출판사</label>
+        <input class="input" id="svBulkPublisher" maxlength="40" autocomplete="off" placeholder="예: 아람북스">
+      </div>
+      <div class="sv-f">
+        <label for="svBulkAuthor">지은이</label>
+        <input class="input" id="svBulkAuthor" maxlength="40" autocomplete="off" placeholder="예: 김보람">
+      </div>
+      <div class="sv-f">
+        <label for="svBulkPages">쪽수</label>
+        <input class="input" id="svBulkPages" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 40">
+        <span class="unit">쪽</span>
+      </div>
+      <div class="sv-panel-acts">
+        <button class="btn line" id="btnSvBulkClear" type="button">입력 지우기</button>
+        <button class="btn dark" id="btnSvBulkApply" type="button">일괄 적용</button>
+      </div>
+    </div>
+    <div class="sv-panel" id="svAddPanel" hidden>
+      <div class="sv-panel-hd">
+        <b>이 전집에 낱권 더하기</b>
+        <button class="sv-panel-x" id="btnSvAddClose" type="button" aria-label="낱권 추가 닫기">✕</button>
+      </div>
+      <p class="sv-panel-note">한 줄에 한 권씩 적어 주세요. 앞의 번호(<b>1.</b> <b>01)</b>)·기호는 지우고, 제목 뒤 <b>40쪽</b>은 그 책 쪽수로 담아요. 출판사·지은이·쪽수는 전집 공통값을 이어받고, 이미 있는 제목은 건너뜁니다.</p>
+      <div class="sv-lang" id="svAddLang" role="tablist" aria-label="추가하는 낱권 언어">
+        <button class="lang-btn on" data-lang="ko" type="button" role="tab" aria-selected="true">한글</button>
+        <button class="lang-btn" data-lang="en" type="button" role="tab" aria-selected="false">영어</button>
+      </div>
+      <textarea class="input" id="svAddList" rows="3" placeholder="예:&#10;최고의 신 제우스&#10;최고의 여신 헤라 40쪽" autocomplete="off"></textarea>
+      <div class="sv-add-count" id="svAddCount">적으면 담을 권수를 세어 볼게요</div>
+      <div class="sv-panel-acts">
+        <button class="btn line" id="btnSvAddClear" type="button">비우기</button>
+        <button class="btn dark" id="btnSvAddGo" type="button" disabled>0권 담기</button>
+      </div>
+    </div>
     <div class="sv-tools">
       <input class="input" id="svSearch" placeholder="낱권 제목 찾기" autocomplete="off">
       <button class="sv-chip" id="svUnread" type="button">안 읽은 책만</button>
@@ -3433,6 +3507,7 @@ function openSeriesView(name){
   if($('#svSearch')) $('#svSearch').value = '';
   if($('#svUnread')){ $('#svUnread').classList.remove('on'); $('#svUnread').setAttribute('aria-pressed', 'false'); }
   svResetDelete();
+  svResetPanels();
   renderSeriesView();
   openSheet('seriesViewSheet');
   const sh = $('#seriesViewSheet') ? $('#seriesViewSheet .sheet') : null;
@@ -3483,6 +3558,223 @@ function svDeleteSeries(){
   toast('‘' + name + '’ ' + n + '권을 책장에서 지웠어요');
   return true;
 }
+
+/* ---------- 전집 공통 정보 일괄 적용 · 낱권 추가 (v2.6.30) ----------
+   한 전집은 출판사·지은이·쪽수가 거의 같다. 전집 낱권 화면에서 세 칸을 한 번에
+   채우고(비워 둔 칸은 그대로), 나중에 나온 낱권도 같은 전집으로 이어 담는다. */
+let svBulkOpen = false;
+let svAddOpen = false;
+let svAddLang = 'ko';
+
+/* 전집 안에서 하나로 모이는 값(공통값)만 돌려준다. 섞여 있으면 '' */
+function svCommon(items, key){
+  const vals = [];
+  items.forEach(s => {
+    const v = key === 'pages' ? toPages(s.pages) : String(s[key] || '').replace(/\s+/g, ' ').trim();
+    if(!v) return;
+    const t = String(v);
+    if(vals.indexOf(t) < 0) vals.push(t);
+  });
+  return vals.length === 1 ? vals[0] : '';
+}
+function svSeriesLang(items){
+  let ko = 0, en = 0;
+  items.forEach(s => { if(s.lang === 'en') en++; else ko++; });
+  return en > ko ? 'en' : 'ko';
+}
+function svBulkHint(){
+  const items = seriesShelfItems(svSeries);
+  const pb = $('#svBulkPublisher'), au = $('#svBulkAuthor'), pg = $('#svBulkPages');
+  const pub = svCommon(items, 'publisher');
+  const aut = svCommon(items, 'author');
+  const pages = svCommon(items, 'pages');
+  /* 비워 둔 칸은 기존 값을 건드리지 않는다. 공통값은 입력란 힌트로만 보여 준다 */
+  if(pb) pb.placeholder = pub ? '전집 공통 ' + pub : '예: 아람북스';
+  if(au) au.placeholder = aut ? '전집 공통 ' + aut : '예: 김보람';
+  if(pg) pg.placeholder = pages ? '전집 공통 ' + pages + '쪽' : '예: 40';
+  const n = $('#svBulkN');
+  if(n) n.textContent = String(items.length);
+}
+function svBulkClearFields(){
+  ['#svBulkPublisher', '#svBulkAuthor', '#svBulkPages'].forEach(sel => { const el = $(sel); if(el) el.value = ''; });
+}
+function svBulkShow(on){
+  svBulkOpen = (on === undefined ? !svBulkOpen : !!on);
+  if(svBulkOpen){ svAddShow(false); svBulkHint(); }
+  const p = $('#svBulkPanel');
+  if(p) p.hidden = !svBulkOpen;
+  const b = $('#btnSvBulk');
+  if(b){ b.classList.toggle('on', svBulkOpen); b.setAttribute('aria-expanded', svBulkOpen ? 'true' : 'false'); }
+  return svBulkOpen;
+}
+function svBulkApply(){
+  const items = seriesShelfItems(svSeries);
+  if(!items.length){ toast('이 전집 낱권이 없어요'); return 0; }
+  const pub = String(($('#svBulkPublisher') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const aut = String(($('#svBulkAuthor') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const pgRaw = String(($('#svBulkPages') || {}).value || '').trim();
+  let pg = 0;
+  if(pgRaw){
+    pg = toPages(pgRaw) || 0;
+    if(!pg){ toast('쪽수는 숫자로 적어 주세요'); if($('#svBulkPages')) $('#svBulkPages').focus(); return 0; }
+  }
+  /* 세 칸이 모두 비면 아무것도 바꾸지 않는다 (실수로 눌렀을 때 안전) */
+  if(!pub && !aut && !pg){ toast('바꿀 칸을 하나 이상 적어 주세요'); return 0; }
+  const labels = [];
+  if(pub) labels.push('출판사');
+  if(aut) labels.push('지은이');
+  if(pg) labels.push('쪽수');
+  let n = 0;
+  items.forEach(s => {
+    const next = sanitizeShelf(Object.assign({}, s, {
+      publisher: pub || s.publisher,
+      author: aut || s.author,
+      pages: pg || s.pages
+    }));
+    if(!next) return;
+    const i = db.shelf.findIndex(x => x.id === s.id);
+    if(i < 0) return;
+    db.shelf[i] = next;
+    n++;
+  });
+  if(!n){ toast('적용하지 못했어요'); return 0; }
+  save();
+  render();
+  renderSeriesView();
+  svBulkClearFields();
+  svBulkShow(false);
+  toast('낱권 ' + n + '권에 ' + labels.join('·') + '를 적용했어요');
+  return n;
+}
+function svRenderAddLang(){
+  $$('#svAddLang .lang-btn').forEach(b => {
+    const on = b.dataset.lang === svAddLang;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+/* 추가할 낱권은 전집 공통 출판사·지은이·쪽수를 이어받는다 */
+function svAddDefaults(){
+  const items = seriesShelfItems(svSeries);
+  return {
+    publisher: svCommon(items, 'publisher'),
+    author: svCommon(items, 'author'),
+    pages: toPages(svCommon(items, 'pages')) || 0
+  };
+}
+function svAddParse(){
+  const lang = svAddLang === 'en' ? 'en' : 'ko';
+  const def = svAddDefaults();
+  const have = new Set();
+  seriesShelfItems(svSeries).forEach(s => {
+    if((s.lang === 'en' ? 'en' : 'ko') !== lang) return;
+    const k = seriesNorm(s.name);
+    if(k) have.add(k);
+  });
+  const lines = String((($('#svAddList') || {}).value) || '').split(/\r?\n/);
+  const seen = new Set();
+  const fresh = [], dupNames = [];
+  let raw = 0, dupInList = 0;
+  lines.forEach(line => {
+    let s = pasteStripPrefix(line);
+    if(!s) return;
+    const pg = pastePullPages(s);
+    s = pg.text.replace(/\s+/g, ' ').trim();
+    if(!s) return;
+    raw++;
+    const k = seriesNorm(s);
+    if(!k) return;
+    if(seen.has(k)){ dupInList++; return; }
+    seen.add(k);
+    const name = s.slice(0, 60);
+    if(have.has(seriesNorm(name))){ dupNames.push(name); return; }
+    fresh.push({ name: name, pages: pg.pages || def.pages || 0 });
+  });
+  return { fresh: fresh, dupNames: dupNames, dupes: dupNames.length + dupInList, raw: raw, lang: lang, def: def };
+}
+function svAddRefresh(){
+  const box = $('#svAddCount'), btn = $('#btnSvAddGo');
+  const p = svAddParse();
+  const n = p.fresh.length;
+  if(box){
+    if(!p.raw) box.textContent = '적으면 담을 권수를 세어 볼게요';
+    else{
+      let t = '담을 낱권 <b>' + n + '권</b>';
+      if(p.dupes) t += ' · 이미 이 전집에 있는 ' + p.dupes + '권은 건너뜀';
+      box.innerHTML = t;
+    }
+    box.classList.toggle('warn', !!p.raw && !n);
+  }
+  if(btn){ btn.textContent = n + '권 담기'; btn.disabled = n === 0; }
+  return p;
+}
+function svAddShow(on){
+  svAddOpen = (on === undefined ? !svAddOpen : !!on);
+  if(svAddOpen){ svBulkShow(false); }
+  const p = $('#svAddPanel');
+  if(p) p.hidden = !svAddOpen;
+  const b = $('#btnSvAdd');
+  if(b){ b.classList.toggle('on', svAddOpen); b.setAttribute('aria-expanded', svAddOpen ? 'true' : 'false'); }
+  if(svAddOpen) svAddRefresh();
+  return svAddOpen;
+}
+function svAddGo(){
+  const p = svAddRefresh();
+  if(!p.fresh.length){
+    toast(p.dupes ? '이미 이 전집에 있는 제목이에요' : '추가할 낱권 제목을 적어 주세요');
+    return 0;
+  }
+  const def = p.def;
+  const at = Date.now();
+  const added = [];
+  p.fresh.forEach((it, i) => {
+    const s = sanitizeShelf({
+      id: uidS(),
+      name: it.name,
+      lang: p.lang,
+      author: def.author,
+      publisher: def.publisher,
+      pages: it.pages || def.pages || null,
+      series: svSeries,
+      createdAt: at + i
+    });
+    if(!s) return;
+    db.shelf.push(s);
+    added.push(s);
+  });
+  if(!added.length){ toast('담지 못했어요'); return 0; }
+  /* 새 낱권이 목록에 바로 보이게 찾기 칸을 비운다 */
+  svQuery = '';
+  if($('#svSearch')) $('#svSearch').value = '';
+  save();
+  render();
+  renderSeriesView();
+  if($('#svAddList')) $('#svAddList').value = '';
+  svAddRefresh();
+  if(svBulkOpen) svBulkHint();
+  toast('‘' + svSeries + '’에 ' + added.length + '권을 담았어요');
+  return added.length;
+}
+function svResetPanels(){
+  svBulkOpen = false;
+  svAddOpen = false;
+  const bp = $('#svBulkPanel'), ap = $('#svAddPanel');
+  if(bp) bp.hidden = true;
+  if(ap) ap.hidden = true;
+  ['#btnSvBulk', '#btnSvAdd'].forEach(sel => {
+    const b = $(sel);
+    if(!b) return;
+    b.classList.remove('on');
+    b.setAttribute('aria-expanded', 'false');
+  });
+  svBulkClearFields();
+  if($('#svAddList')) $('#svAddList').value = '';
+  svAddLang = svSeriesLang(seriesShelfItems(svSeries));
+  svRenderAddLang();
+  svBulkHint();
+  svAddRefresh();
+}
+/* 시트를 열 때마다 패널을 닫고 새 전집 값으로 힌트를 다시 채운다 */
 
 function renderSeriesView(){
   const items = seriesShelfItems(svSeries);
@@ -4821,6 +5113,23 @@ $('#svUnread').onclick = () => {
   renderSeriesView();
 };
 $('#btnSvClose').onclick = () => { svResetDelete(); closeSheet($('#seriesViewSheet')); };
+/* v2.6.30: 전집 공통 정보 일괄 적용 · 낱권 추가 */
+$('#btnSvBulk').onclick = () => svBulkShow();
+$('#btnSvBulkClose').onclick = () => svBulkShow(false);
+$('#btnSvBulkClear').onclick = () => { svBulkClearFields(); svBulkHint(); };
+$('#btnSvBulkApply').onclick = () => svBulkApply();
+$('#btnSvAdd').onclick = () => svAddShow();
+$('#btnSvAddClose').onclick = () => svAddShow(false);
+$('#btnSvAddClear').onclick = () => { if($('#svAddList')) $('#svAddList').value = ''; svAddRefresh(); };
+$('#btnSvAddGo').onclick = () => svAddGo();
+$('#svAddList').addEventListener('input', svAddRefresh);
+$('#svAddLang').addEventListener('click', e => {
+  const b = e.target.closest('.lang-btn');
+  if(!b) return;
+  svAddLang = b.dataset.lang === 'en' ? 'en' : 'ko';
+  svRenderAddLang();
+  svAddRefresh();
+});
 $('#btnSvDelete').onclick = () => { if(svDelArmed) svDeleteSeries(); else svAskDelete(); };
 $('#btnSvDelCancel').onclick = () => svCancelDelete();
 $('#btnSvDelYes').onclick = () => svDeleteSeries();
@@ -12939,7 +13248,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.6.29',
+  version: '2.6.30',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -13164,6 +13473,44 @@ window.__rc = {
           msg: ($('#svDelMsg') || {}).textContent || '',
           yes: ($('#btnSvDelYes') || {}).textContent || '',
           cancel: ($('#btnSvDelCancel') || {}).textContent || ''
+        })
+      },
+      /* v2.6.30 전집 공통 정보 일괄 적용 확인용 */
+      bulk: {
+        open: () => svBulkShow(true),
+        close: () => svBulkShow(false),
+        fill: o => {
+          const x = o || {};
+          if($('#svBulkPublisher')) $('#svBulkPublisher').value = x.publisher === undefined ? '' : String(x.publisher);
+          if($('#svBulkAuthor')) $('#svBulkAuthor').value = x.author === undefined ? '' : String(x.author);
+          if($('#svBulkPages')) $('#svBulkPages').value = x.pages === undefined ? '' : String(x.pages);
+          if($('#svBulkN')) $('#svBulkN').textContent = String(seriesShelfItems(svSeries).length);
+          return {
+            values: [($('#svBulkPublisher') || {}).value || '', ($('#svBulkAuthor') || {}).value || '', ($('#svBulkPages') || {}).value || '']
+          };
+        },
+        apply: () => svBulkApply(),
+        state: () => ({
+          open: !!svBulkOpen,
+          count: ($('#svBulkN') || {}).textContent || '',
+          values: [($('#svBulkPublisher') || {}).value || '', ($('#svBulkAuthor') || {}).value || '', ($('#svBulkPages') || {}).value || ''],
+          hints: [($('#svBulkPublisher') || {}).placeholder || '', ($('#svBulkAuthor') || {}).placeholder || '', ($('#svBulkPages') || {}).placeholder || '']
+        })
+      },
+      /* v2.6.30 낱권 추가 확인용 */
+      add: {
+        open: () => svAddShow(true),
+        close: () => svAddShow(false),
+        lang: v => { svAddLang = v === 'en' ? 'en' : 'ko'; svRenderAddLang(); svAddRefresh(); return svAddLang; },
+        fill: t => { if($('#svAddList')) $('#svAddList').value = String(t == null ? '' : t); return svAddRefresh(); },
+        parse: () => { const p = svAddParse(); return { fresh: p.fresh, dupes: p.dupes, dupNames: p.dupNames, raw: p.raw, lang: p.lang, def: p.def }; },
+        go: () => svAddGo(),
+        label: () => ({
+          count: ($('#svAddCount') || {}).textContent || '',
+          button: ($('#btnSvAddGo') || {}).textContent || '',
+          disabled: !!($('#btnSvAddGo') && $('#btnSvAddGo').disabled),
+          open: !!svAddOpen,
+          lang: svAddLang
         })
       },
       state: () => ({
