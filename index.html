@@ -642,6 +642,19 @@ textarea.input{resize:vertical;min-height:60px}
 .year-sum{margin-top:0}
 .year-sum .stats{margin:13px 0 0}
 .year-sum .stat b{font-size:15px;letter-spacing:-.4px}
+/* v2.6.31: 좁은 폰(320~390)에서도 '가장 많이 읽은 달·날' 라벨이 두 줄로 접히지 않도록
+   칸 사이·카드 좌우 여백을 조금 줄이고, 라벨은 화면 폭에 맞춰 글씨만 살짝 줄인다(잘라내지 않음) */
+.year-sum .stats{gap:6px}
+.year-sum .stat{min-width:0;padding:11px 6px}
+.year-sum .stat span{display:block;font-size:clamp(9.5px,2.62vw,11px);letter-spacing:-.03em;white-space:nowrap}
+/* v2.6.31: 값이 있는 카드는 눌러서 그 달·그 날로 이동한다 */
+.year-sum .stat.tap{cursor:pointer;transition:transform .12s,background .15s,border-color .15s}
+.year-sum .stat.tap:active{transform:scale(.975);background:#F4F1E8;border-color:#DCD5C6}
+@media(max-width:339px){
+  .year-sum .stats{gap:5px}
+  .year-sum .stat{padding:10px 4px}
+  .year-sum .stat span{font-size:9px;letter-spacing:-.04em}
+}
 .year-sum .empty{margin-top:13px}
 
 /* ---------- 책 추천 (v1.8 · 150권 확충 v1.9) ---------- */
@@ -2759,11 +2772,27 @@ function gotoYear(delta){
   view.year = d.getFullYear();
   render();
 }
-/* 연간 화면에서 월 카드를 누르면 그 달 달력으로 바로 */
-function openMonth(m){
+/* 연간 화면에서 월 카드를 누르면 그 달 달력으로 바로.
+   v2.6.31: dateISO 를 주면 그 날짜를 그대로 선택한 채로 월간 탭을 연다(가장 많이 읽은 날 카드). */
+function openMonth(m, dateISO){
   view.month = Math.max(0, Math.min(11, m));
   view.ymode = 'month';
   const ym = view.year + '-' + pad(view.month + 1);
+  if(dateISO && String(dateISO).slice(0, 7) === ym){
+    view.sel = String(dateISO);
+    render();
+    window.scrollTo(0, 0);
+    /* v2.6.31: 그 날 읽은 책이 바로 보이도록 그 날 카드를 화면 위쪽으로 올린다(다 보이면 그대로) */
+    requestAnimationFrame(() => {
+      const card = $('#dayCard');
+      if(!card) return;
+      const r = card.getBoundingClientRect();
+      if(r.bottom <= window.innerHeight) return;
+      const top = window.scrollY + r.top - Math.round(window.innerHeight * 0.08);
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
+    return;
+  }
   const now = new Date();
   let day = 1;
   if(now.getFullYear() === view.year && now.getMonth() === view.month){
@@ -2910,19 +2939,31 @@ function renderYear(){
     const bd = parseISO(bestD);
     const boxes = document.createElement('div');
     boxes.className = 'stats';
-    const mk = (val, label) => {
-      const d = document.createElement('div');
-      d.className = 'stat';
+    /* v2.6.31: 값이 있는 '가장 많이 읽은 달·날' 카드는 눌러서 그 달·그 날 달력으로 이동한다.
+       누를 곳이 없는 카드(1년 중 읽은 날)와 값이 없는 카드는 그대로 둔다. */
+    const mk = (val, label, onTap, aria) => {
+      const live = typeof onTap === 'function' && val && val !== '-' && val !== '–';
+      const d = document.createElement(live ? 'button' : 'div');
+      if(live) d.type = 'button';
+      d.className = 'stat' + (live ? ' tap' : '');
       const b = document.createElement('b');
       b.textContent = val;
       const s = document.createElement('span');
       s.textContent = label;
+      if(live){
+        d.setAttribute('aria-label', aria || (label + ' ' + val + ' 달력 보기'));
+        d.onclick = onTap;
+      }
       d.appendChild(b); d.appendChild(s);
       return d;
     };
     boxes.appendChild(mk(Object.keys(daySet).length + '일', '1년 중 읽은 날'));
-    boxes.appendChild(mk((bestM + 1) + '월', '가장 많이 읽은 달'));
-    boxes.appendChild(mk((bd.getMonth() + 1) + '월 ' + bd.getDate() + '일', '가장 많이 읽은 날'));
+    boxes.appendChild(mk((bestM + 1) + '월', '가장 많이 읽은 달',
+      () => openMonth(bestM),
+      '가장 많이 읽은 달 ' + (bestM + 1) + '월, ' + (bestM + 1) + '월 달력 열기'));
+    boxes.appendChild(mk((bd.getMonth() + 1) + '월 ' + bd.getDate() + '일', '가장 많이 읽은 날',
+      () => openMonth(bd.getMonth(), bestD),
+      '가장 많이 읽은 날 ' + (bd.getMonth() + 1) + '월 ' + bd.getDate() + '일, 그 날 읽은 책 보기'));
     sum.appendChild(boxes);
   }else if(!yearBooks.length){
     sum.appendChild(yearEmptyBox(
@@ -13248,7 +13289,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.6.30',
+  version: '2.6.31',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
