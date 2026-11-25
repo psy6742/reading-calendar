@@ -267,6 +267,8 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
 }
 .input:focus{outline:none;border-color:var(--ink);background:#fff}
 .input::placeholder{color:#B7B2A5}
+/* v2.7.0 기록 시트의 잠수네 단계 고르기 (appearance:none 때문에 화살표를 따로 그린다) */
+select.input{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238A8577' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;font-weight:800}
 textarea.input{resize:vertical;min-height:60px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 /* ---------- 쪽수 입력 (v2.4) ---------- */
@@ -660,6 +662,75 @@ textarea.input{resize:vertical;min-height:60px}
 }
 .year-sum .empty{margin-top:13px}
 
+/* ---------- 연간 · 영어책분석 (v2.7.0) ----------
+   연간 탭의 언어 필터 네 번째 칸 '영어책분석'을 고르면 월별 막대 대신
+   영어책을 잠수네 단계·AR 구간으로 나눈 표를 보여 준다. */
+#filterSeg.four button{font-size:12.5px;padding:9px 2px;letter-spacing:-.4px}
+.enx-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.enx-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.enx-title h2{font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.enx-sub{margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;flex-wrap:wrap;line-height:1.5}
+.enx-sub b{color:#5B6270;font-weight:800}
+.enx-sub .dot{opacity:.5}
+.enx-segs{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.enx-segs .seg{margin:0}
+.enx-segs .seg button{padding:9px 4px;font-size:12.5px;letter-spacing:-.35px}
+.enx-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.enx-sec-l{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#5F6673;letter-spacing:-.2px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.enx-sec-l i{width:7px;height:7px;border-radius:50%;background:var(--en);flex:0 0 auto}
+.enx-sec-l span{font-weight:700;color:#A8A294;font-size:11.5px;white-space:nowrap}
+.enx .seg.unit{margin:0;flex:0 0 auto}
+.enx .seg.unit button{padding:5px 11px;font-size:11px;letter-spacing:-.2px}
+.enx-tbl{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px}
+.enx-tbl th,.enx-tbl td{padding:0;text-align:center}
+.enx-tbl thead th{font-size:10.5px;font-weight:800;color:#A8A294;padding:0 2px 8px;letter-spacing:-.1px;white-space:nowrap}
+.enx-tbl thead th:first-child{text-align:left;padding-left:2px;color:#8E897C}
+.enx-tbl thead tr th{border-bottom:1.5px solid #E9E4D6}
+.enx-tbl tbody th{text-align:left;font-size:12.5px;font-weight:800;color:#5F6673;padding:5px 2px;letter-spacing:-.2px;white-space:nowrap}
+.enx-tbl tbody th small{font-size:10px;font-weight:700;color:#B0AA9C;margin-left:3px;letter-spacing:0}
+.enx-tbl tbody td{padding:3px 2px;font-size:14.5px;font-weight:800;color:#2C3444;
+  font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.2}
+.enx-tbl tbody tr+tr{border-top:1px solid #F5F1E7}
+.enx-tbl tr.tot{border-top:1.5px solid #E2DCCC!important}
+.enx-tbl tr.tot th{font-size:12.5px;color:#1E293B;padding-top:9px;padding-bottom:2px}
+.enx-tbl tr.tot td{font-size:15.5px;color:#1E293B;padding-top:9px;padding-bottom:2px}
+.enx-num{display:inline-block;min-width:40px;padding:2px 7px;border-radius:8px;line-height:1.25;text-align:center}
+.enx-num.hi{background:#FDE7EC;color:var(--en);box-shadow:inset 0 0 0 1px #FACBD7}
+.enx-num.zero{color:#D5CFC1;font-weight:700}
+.enx-cq{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:40px;height:29px;padding:0 4px;border-radius:8px;vertical-align:middle}
+.enx-cq .qn{display:block;font-size:14px;font-weight:800;letter-spacing:-.5px;color:#2C3444;line-height:1.1}
+.enx-cq .qp{display:block;font-size:9.5px;font-weight:800;color:#A8A294;letter-spacing:-.2px;line-height:1.1;margin-top:2px}
+.enx-cq.hi{background:#FDEDF1;box-shadow:inset 0 0 0 1px #FBD5DF}
+.enx-cq.hi .qn{color:var(--en)}
+.enx-cq.hi .qp{color:#D9738B}
+.enx-cq.zero .qn{color:#D5CFC1}
+.enx-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;
+  font-size:10.5px;font-weight:700;color:#B0AA9C;line-height:1.4}
+.enx-foot .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.enx-foot .lg i{width:10px;height:10px;border-radius:3px;background:#FDE7EC;box-shadow:inset 0 0 0 1px #FACBD7;display:inline-block}
+.enx-foot .hint{text-align:right}
+.enx-stats{display:flex;gap:7px;margin-top:13px}
+.enx-stat{flex:1;min-width:0;background:#FBFAF6;border:1px solid #EEEAE0;border-radius:14px;padding:10px 6px;text-align:center}
+.enx-stat b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.6px;color:#1E293B;line-height:1.2;white-space:nowrap}
+.enx-stat b em{font-style:normal;font-size:10.5px;font-weight:800;color:#A8A294;margin-left:2px;letter-spacing:0}
+.enx-stat span{display:block;font-size:10.5px;font-weight:700;color:#9A958A;margin-top:3px;white-space:nowrap}
+.enx-bars{margin-top:15px;padding-top:13px;border-top:1px solid #F1EDE3}
+.enx-bars .bt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#8E897C}
+.enx-bars .bt em{font-style:normal;font-size:10px;font-weight:700;color:#B0AA9C}
+.enx-brow{display:flex;align-items:center;gap:8px;margin-top:7px}
+.enx-brow .by{width:42px;flex:0 0 auto;font-size:10.5px;font-weight:800;color:#6C7280;letter-spacing:-.2px;white-space:nowrap}
+.enx-brow .bk{flex:1 1 auto;height:9px;border-radius:99px;background:#EFEBE0;overflow:hidden;display:flex}
+.enx-brow .bk i{height:100%;display:block}
+.enx-brow .bv{width:46px;flex:0 0 auto;text-align:right;font-size:10px;font-weight:800;color:#A8A294}
+.enx .empty{margin-top:14px}
+@media(max-width:339px){
+  .enx-sec-l span{display:none}
+  .enx-tbl tbody th{font-size:11.5px}
+  .enx-cq{min-width:34px;padding:0 2px}
+  .enx-num{min-width:34px;padding:2px 4px}
+}
+
 /* ---------- 책 추천 (v1.8 · 150권 확충 v1.9) ---------- */
 .rec-card{margin-top:16px;padding-bottom:16px}
 .rec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -975,6 +1046,8 @@ select.input:focus{background-color:#fff}
       <button data-filter="all" class="on" role="tab" aria-selected="true">전체</button>
       <button data-filter="ko" role="tab" aria-selected="false">한글책</button>
       <button data-filter="en" role="tab" aria-selected="false">영어책</button>
+      <!-- v2.7.0: 연간 탭에서만 보이는 네 번째 칸 '영어책분석' -->
+      <button data-filter="enx" id="filterEnx" class="hidden" role="tab" aria-selected="false">영어책분석</button>
     </div>
   </header>
 
@@ -1010,7 +1083,7 @@ select.input:focus{background-color:#fff}
     </section>
 
     <section class="card year-card hidden" id="yearCard" aria-label="연간 통계">
-      <div class="year-head">
+      <div class="year-head" id="yearHead">
         <div class="year-title">
           <h2 id="yearLabel">–</h2>
           <span class="badge" id="yearBadge">총 0권</span>
@@ -1026,11 +1099,13 @@ select.input:focus{background-color:#fff}
         <button data-unit="pages" role="tab" aria-selected="false">쪽수</button>
       </div>
       <div class="year-grid" id="yearGrid"></div>
-      <div class="year-foot">
+      <div class="year-foot" id="yearFoot">
         <span class="lg"><i class="ko"></i>한글<i class="en"></i>영어</span>
         <span>월을 누르면 그 달 달력으로 이동</span>
       </div>
       <div class="year-sum" id="yearSum"></div>
+      <!-- v2.7.0: 영어책분석 (연간 탭 · 영어책분석을 고르면 이 칸만 보인다) -->
+      <div class="enx hidden" id="enxWrap" aria-label="영어책 분석"></div>
     </section>
 
     <section class="card shelf-card hidden" id="shelfCard" aria-label="내 책장">
@@ -1212,6 +1287,26 @@ select.input:focus{background-color:#fff}
           <button class="btn line sm hidden" id="btnCoverClear" type="button">표지 지우기</button>
         </div>
       </div>
+    </div>
+
+    <!-- v2.7.0: 영어책 잠수네 단계 (영어책일 때만 보인다 · 잠수네 목록에 없는 책도 직접 고를 수 있다) -->
+    <div class="field hidden" id="fJLevelField">
+      <label for="fJLevel">잠수네 단계 <span style="color:#B7B2A5;font-weight:700">(선택)</span></label>
+      <select class="input" id="fJLevel">
+        <option value="">자동 / 미지정</option>
+        <option value="J10">J10</option>
+        <option value="J9">J9</option>
+        <option value="J8">J8</option>
+        <option value="J7">J7</option>
+        <option value="J6">J6</option>
+        <option value="J5">J5</option>
+        <option value="J4">J4</option>
+        <option value="J3">J3</option>
+        <option value="J2">J2</option>
+        <option value="J1">J1</option>
+        <option value="J0">J0</option>
+      </select>
+      <div class="hint" id="fJLevelNote"></div>
     </div>
 
     <!-- v2.6.20: 영어책 유튜브 음원 주소 (영어책일 때만 보인다) -->
@@ -1938,7 +2033,9 @@ const escXML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 
 /* ---------- 상태 ---------- */
 let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], audioMap: {}, settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
-let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' } };
+let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' },
+  /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간 */
+  enxMode: 'year', enxKind: 'jlevel' };
 /* v2.6.14: 추천 화면에서 사용자가 연령 칩을 직접 눌렀는지.
    누르기 전에는 지금 보는 아이의 생년월일 나이에 맞는 칩을 저절로 고른다. */
 let recAgeManual = false;
@@ -2076,6 +2173,8 @@ function sanitize(b){
     note: b.note ? String(b.note).slice(0, 160) : '',
     /* v2.6.20: 이 책만의 유튜브 음원 주소 (없으면 제목으로 찾는다) */
     audioUrl: audioUrlClean(b.audioUrl),
+    /* v2.7.0: 잠수네 영어 단계 (J0~J10 · 모르면 빈 문자열) */
+    jlevel: jlevelNorm(b.jlevel),
     createdAt: Number(b.createdAt) || Date.now()
   };
 }
@@ -2605,6 +2704,11 @@ function render(){
   const fs = $('#filterSeg'), kb = $('#kidBar');
   if(fs) fs.classList.toggle('hidden', isShelf || isWish || isRec || isJam);
   if(kb) kb.classList.toggle('hidden', isShelf || isWish || isRec);
+  /* v2.7.0: '영어책분석'은 연간 탭에서만 보인다. 연간을 벗어나면 전체로 되돌린다. */
+  if(!isYear && view.filter === 'enx') applyFilter('all');
+  const fx = $('#filterEnx');
+  if(fx) fx.classList.toggle('hidden', !isYear);
+  if(fs) fs.classList.toggle('four', isYear);
   applyViewSeg();
   renderKidBar();
   if(isJam){ renderJam(); return; }
@@ -2850,7 +2954,20 @@ function yearEmptyBox(html, pillLabel, pillFn){
   return box;
 }
 
+/* v2.7.0: 연간 카드 안에서 월별 막대 화면과 영어책분석 화면을 서로 바꾼다 */
+function setEnxLayout(on){
+  ['yearHead', 'yearSub', 'yearUnit', 'yearGrid', 'yearFoot', 'yearSum'].forEach(id => {
+    const el = $('#' + id);
+    if(el) el.classList.toggle('hidden', !!on);
+  });
+  const w = $('#enxWrap');
+  if(w) w.classList.toggle('hidden', !on);
+}
+
 function renderYear(){
+  /* v2.7.0: '영어책분석'을 고르면 월별 막대·요약 대신 영어책 단계 분석 카드만 보여 준다 */
+  if(view.filter === 'enx'){ setEnxLayout(true); renderEnx(); return; }
+  setEnxLayout(false);
   const y = view.year;
   $('#yearLabel').textContent = y + '년';
 
@@ -3010,6 +3127,387 @@ function renderYear(){
       () => setFilter('all')
     ));
   }
+}
+
+/* =========================================================
+   연간 · 영어책분석 (v2.7.0)
+   연간 탭의 언어 필터 네 번째 칸 '영어책분석'에서 db.books 의 영어책(lang === 'en')만 모아
+   잠수네 단계(J10~J0 · 미지정)와 AR 구간으로 나누어 연도별·분기별로 센다.
+   단계는 ①기록에 직접 고른 jlevel ②메모에 남은 급수(책벌레 기록)
+   ③잠수네 목록(영어 베스트·외국 고전)의 제목(+지은이) 매칭 순으로 정한다.
+   ========================================================= */
+const ENX_LV = ['J10', 'J9', 'J8', 'J7', 'J6', 'J5', 'J4', 'J3', 'J2', 'J1', 'J0', 'J-'];
+const ENX_AR = [
+  { k: '4.0+',    label: 'AR 4.0+',  color: '#1D4E89' },
+  { k: '3.0~3.9', label: '3.0~3.9',  color: '#2F6FB0' },
+  { k: '2.0~2.9', label: '2.0~2.9',  color: '#4A90CB' },
+  { k: '1.0~1.9', label: '1.0~1.9',  color: '#86B4DC' },
+  { k: '0.1~0.9', label: '0.1~0.9',  color: '#C3D9EC' },
+  { k: 'none',    label: 'AR 없음',  color: '#EFEBE0' }
+];
+function enxArBand(bl){
+  if(bl === null || bl === undefined) return 'none';
+  if(bl >= 4) return '4.0+';
+  if(bl >= 3) return '3.0~3.9';
+  if(bl >= 2) return '2.0~2.9';
+  if(bl >= 1) return '1.0~1.9';
+  return '0.1~0.9';
+}
+/* 잠수네 영어 급수 'J0'~'J10' 정리 — 그 밖의 값은 빈 문자열(모름). 'J-'는 저장하지 않는다 */
+function jlevelNorm(v){
+  const m = /^JK?(\d{1,2})$/.exec(String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, ''));
+  if(!m) return '';
+  const n = Number(m[1]);
+  return (n >= 0 && n <= 10) ? 'J' + n : '';
+}
+/* 메모(note)에 함께 남은 급수 — 책벌레 기록의 '차일드 명작 동화 · J2', '(J3)', 'JK3' 같은 표기 */
+function jamNoteJLevel(note){
+  const s = String(note == null ? '' : note);
+  const re = /(^|[^0-9A-Za-z])JK?\s*-?\s*(\d{1,2})(?![0-9])/g;
+  let m;
+  while((m = re.exec(s)) !== null){
+    const lv = jlevelNorm('J' + m[2]);
+    if(lv) return lv;
+  }
+  return '';
+}
+/* 잠수네 목록에서 제목(+지은이)으로 급수를 찾는 O(1) 색인.
+   낱권까지 5,109권이라 매번 훑을 수 없고, 목록이 새로 들어올 때만 다시 만든다. */
+let jamLvIdx = null, jamLvSrc = null;
+function jamLvIndex(){
+  if(jamLvIdx && jamLvSrc && jamLvSrc[0] === jam.en && jamLvSrc[1] === jam.lists.encl) return jamLvIdx;
+  const byT = new Map(), byTA = new Map();
+  const put = (title, author, lv) => {
+    const L = jlevelNorm(lv);
+    const t = String(title == null ? '' : title);
+    if(!L || !t) return;
+    const n = jamNorm(t);
+    if(!n) return;
+    const a = jamNormAuthor(author);
+    const keys = [n, n.replace(/ /g, '')];
+    for(let i = 0; i < keys.length; i++){
+      const k = keys[i];
+      if(!byT.has(k)) byT.set(k, L);
+      if(a && !byTA.has(k + '|' + a)) byTA.set(k + '|' + a, L);
+    }
+  };
+  /* 영어 베스트 — [분류, 급수, 제목, 지은이, …, 전집 낱권] */
+  if(jam.en && Array.isArray(jam.en.items)){
+    jam.en.items.forEach(it => {
+      put(it[EN_T], it[EN_A], it[EN_L]);
+      const subs = it[EN_S];
+      if(Array.isArray(subs)) subs.forEach(x => put(x && x.title, x && x.author, it[EN_L]));
+    });
+  }
+  /* 외국 고전 — [급수, 제목, 지은이, …, 전집 낱권] */
+  const ec = jam.lists.encl;
+  if(ec && Array.isArray(ec.items)){
+    ec.items.forEach(it => {
+      put(it[L_T], it[L_A], it[L_L]);
+      const subs = it[L_IT];
+      if(Array.isArray(subs)) subs.forEach(x => put(x && x.title, x && x.author, it[L_L]));
+    });
+  }
+  jamLvIdx = { byT: byT, byTA: byTA };
+  jamLvSrc = [jam.en, jam.lists.encl];
+  return jamLvIdx;
+}
+function jamLvLookup(title, author){
+  const t = String(title == null ? '' : title);
+  if(!t) return '';
+  const idx = jamLvIndex();
+  const keys = [];
+  const push = s => {
+    const n = jamNorm(s);
+    if(!n) return;
+    if(keys.indexOf(n) < 0) keys.push(n);
+    const c = n.replace(/ /g, '');
+    if(keys.indexOf(c) < 0) keys.push(c);
+  };
+  push(t);
+  push(jamStripParens(t));
+  const na = jamNoArticle(jamNorm(t));
+  if(na) push(na);
+  const a = jamNormAuthor(author);
+  if(a){
+    for(let i = 0; i < keys.length; i++){
+      const hit = idx.byTA.get(keys[i] + '|' + a);
+      if(hit) return hit;
+    }
+  }
+  for(let i = 0; i < keys.length; i++){
+    const hit = idx.byT.get(keys[i]);
+    if(hit) return hit;
+  }
+  return '';
+}
+/* 영어책 하나의 잠수네 단계 — 직접 고른 값 → 메모의 급수 → 잠수네 목록 순, 없으면 'J-' */
+function resolveBookJLevel(b){
+  if(!b) return 'J-';
+  const own = jlevelNorm(b.jlevel);
+  if(own) return own;
+  const note = jamNoteJLevel(b.note);
+  if(note) return note;
+  const cat = jamLvLookup(b.title, b.author);
+  if(cat) return cat;
+  return 'J-';
+}
+/* 영어책 하나의 AR(BL) — 기록에 적힌 값 → 기기에 저장된 AR 캐시 순, 없으면 null */
+function arBlOf(b){
+  if(!b) return null;
+  const raw = b.ar;
+  if(raw !== null && raw !== undefined && String(raw).trim() !== ''){
+    const v = parseFloat(String(raw).replace(',', '.'));
+    if(isFinite(v)) return v;
+  }
+  const hit = arHas(b.title, b.author);
+  if(hit && hit.bl !== null && hit.bl !== undefined && String(hit.bl).trim() !== ''){
+    const v = parseFloat(String(hit.bl).replace(',', '.'));
+    if(isFinite(v)) return v;
+  }
+  return null;
+}
+
+/* 분석에 넣을 영어책 — 지금 보는 아이 기준 */
+function enxScope(){ return db.books.filter(b => b.lang === 'en' && matchChild(b)); }
+/* 분석 기준 해 — 보는 해에 자료가 있으면 그 해, 없으면 가장 최근 기록 해 */
+function enxPickBase(scope, quarter){
+  const ys = {};
+  scope.forEach(b => { ys[parseISO(b.date).getFullYear()] = 1; });
+  const years = Object.keys(ys).map(Number);
+  const y = view.year;
+  const quarterHit = base => scope.some(b => {
+    const d = parseISO(b.date), m = d.getMonth() + 1, yy = d.getFullYear();
+    return (yy === base && m >= 3) || (yy === base + 1 && m <= 2);
+  });
+  if(quarter){
+    if(quarterHit(y)) return y;
+    if(quarterHit(y - 1)) return y - 1;
+    if(quarterHit(y + 1)) return y + 1;
+  }else if(ys[y] || ys[y - 1] || ys[y - 2]){
+    return y;
+  }
+  return years.length ? Math.max.apply(null, years) : y;
+}
+/* 열 정의 — 연도별 3개년 / 분기별 학년도 4구간(3~5 · 6~8 · 9~11 · 12~2월) */
+function enxCols(base, quarter){
+  if(!quarter){
+    return [base - 2, base - 1, base].map(y => ({ label: String(y), year: y }));
+  }
+  return [
+    { label: '3~5월', year: base },
+    { label: '6~8월', year: base },
+    { label: '9~11월', year: base },
+    { label: '12~2월', year: base }
+  ];
+}
+/* 그 책이 몇 번째 열에 들어가는지 (범위 밖이면 -1) */
+function enxColOf(d, base, quarter){
+  const y = d.getFullYear(), m = d.getMonth() + 1;
+  if(!quarter){
+    const diff = base - y;
+    return (diff >= 0 && diff <= 2) ? (2 - diff) : -1;
+  }
+  if(m >= 3 && m <= 5) return y === base ? 0 : -1;
+  if(m >= 6 && m <= 8) return y === base ? 1 : -1;
+  if(m >= 9 && m <= 11) return y === base ? 2 : -1;
+  if(m === 12) return y === base ? 3 : -1;
+  if(m === 1 || m === 2) return y === base + 1 ? 3 : -1;
+  return -1;
+}
+
+function renderEnx(){
+  const wrap = $('#enxWrap');
+  if(!wrap) return;
+  /* 잠수네 목록을 아직 안 읽었으면 읽어 온다 — 다 읽으면 jamAfterLoad가 다시 그린다 */
+  if(!jam.ready) jamInit();
+  const scope = enxScope();
+  const quarter = view.enxMode === 'quarter';
+  const kind = view.enxKind === 'ar' ? 'ar' : 'jlevel';
+  const byPages = view.yunit === 'pages';
+  const unitTxt = byPages ? '쪽' : '권';
+  const base = enxPickBase(scope, quarter);
+  const cols = enxCols(base, quarter);
+
+  /* 카드 머리 — 기준 해의 권수·쪽수·AR */
+  const inBase = scope.filter(b => parseISO(b.date).getFullYear() === base);
+  const baseN = inBase.length;
+  const baseP = inBase.reduce((n, b) => n + pagesOf(b), 0);
+  const arAll = inBase.map(arBlOf).filter(v => v !== null);
+  const baseAvg = arAll.length ? (arAll.reduce((a, b) => a + b, 0) / arAll.length) : null;
+  const sub = [];
+  if(quarter){
+    sub.push('분기별 4구간');
+    sub.push('<b>' + base + '.3 ~ ' + (base + 1) + '.2</b>');
+    sub.push('12~2월은 다음 해 1~2월 포함');
+  }else{
+    sub.push('영어책 <b>' + fmtNum(baseN) + '권</b>');
+    if(baseP) sub.push('쪽수 <b style="color:#E11D48">' + fmtNum(baseP) + '쪽</b>');
+  }
+  sub.push('평균 AR <b>' + (baseAvg === null ? '–' : baseAvg.toFixed(1)) + '</b>');
+  sub.push('AR 확인 <b>' + arAll.length + '권</b>');
+
+  /* 집계 */
+  const rows = kind === 'ar' ? ENX_AR.map(x => x.k) : ENX_LV;
+  const cells = {};
+  rows.forEach(k => { cells[k] = new Array(cols.length).fill(0); });
+  const colTot = new Array(cols.length).fill(0);
+  const colN = new Array(cols.length).fill(0);
+  const win = [];
+  scope.forEach(b => {
+    const d = parseISO(b.date);
+    const ci = enxColOf(d, base, quarter);
+    if(ci < 0) return;
+    const w = byPages ? pagesOf(b) : 1;
+    const k = kind === 'ar' ? enxArBand(arBlOf(b)) : resolveBookJLevel(b);
+    cells[k][ci] += w;
+    colTot[ci] += w;
+    colN[ci] += 1;
+    if(quarter || ci === cols.length - 1) win.push(b);
+  });
+
+  let html = '';
+  html += '<div class="enx-head">' +
+    '<div class="enx-title"><h2>' + base + '년</h2>' +
+    '<span class="badge">영어 ' + fmtNum(baseN) + '권' + (baseP ? ' · ' + fmtNum(baseP) + '쪽' : '') + '</span></div>' +
+    '<div class="month-nav">' +
+    '<button type="button" data-enx-year="-1" aria-label="이전 해">‹</button>' +
+    '<button type="button" data-enx-year="1" aria-label="다음 해">›</button>' +
+    '</div></div>';
+  html += '<div class="enx-sub">' + sub.join(' <span class="dot">·</span> ') + '</div>';
+
+  /* 전환 버튼 — 연도별/분기별 · 잠수네 단계/AR 구간 */
+  html += '<div class="enx-segs">' +
+    '<div class="seg" role="tablist" aria-label="연도별·분기별">' +
+    '<button type="button" role="tab" data-enx-mode="year" class="' + (quarter ? '' : 'on') + '" aria-selected="' + (quarter ? 'false' : 'true') + '">연도별</button>' +
+    '<button type="button" role="tab" data-enx-mode="quarter" class="' + (quarter ? 'on' : '') + '" aria-selected="' + (quarter ? 'true' : 'false') + '">분기별</button>' +
+    '</div>' +
+    '<div class="seg" role="tablist" aria-label="잠수네 단계·AR 구간">' +
+    '<button type="button" role="tab" data-enx-kind="jlevel" class="' + (kind === 'ar' ? '' : 'on') + '" aria-selected="' + (kind === 'ar' ? 'false' : 'true') + '">잠수네 단계</button>' +
+    '<button type="button" role="tab" data-enx-kind="ar" class="' + (kind === 'ar' ? 'on' : '') + '" aria-selected="' + (kind === 'ar' ? 'true' : 'false') + '">AR 구간</button>' +
+    '</div></div>';
+
+  html += '<div class="enx-sec">' +
+    '<span class="enx-sec-l"><i></i>' +
+    (kind === 'ar' ? '영어책 · AR 구간 <span>어려운 순</span>' : '영어책 · 잠수네 단계 <span>J10 → J0</span>') +
+    '</span>' +
+    '<div class="seg unit" role="tablist" aria-label="권수·쪽수">' +
+    '<button type="button" role="tab" data-enx-unit="count" class="' + (byPages ? '' : 'on') + '" aria-selected="' + (byPages ? 'false' : 'true') + '">권수</button>' +
+    '<button type="button" role="tab" data-enx-unit="pages" class="' + (byPages ? 'on' : '') + '" aria-selected="' + (byPages ? 'true' : 'false') + '">쪽수</button>' +
+    '</div></div>';
+
+  if(!scope.length){
+    html += '<div class="empty"><div class="em">📘</div>' +
+      '<p>영어책 기록이 아직 없어요.</p>' +
+      '<p>책을 기록할 때 구분을 <b>영어책</b>으로 고르면 여기에 단계별로 쌓여요.</p></div>';
+    wrap.innerHTML = html;
+    return;
+  }
+
+  /* 표 — 열마다 가장 큰 칸을 영어책 강조 색 알약으로 */
+  const hiOf = {};
+  cols.forEach((c, ci) => {
+    let best = -1, bestK = '';
+    rows.forEach(k => {
+      if(kind === 'jlevel' && k === 'J-') return;   /* 미지정은 '가장 많이 읽은 단계'로 치지 않는다 */
+      if(kind === 'ar' && k === 'none') return;     /* AR 없음도 마찬가지 */
+      const v = cells[k][ci];
+      if(v > 0 && v > best){ best = v; bestK = k; }
+    });
+    hiOf[ci] = bestK;
+  });
+  const rowLabel = k => {
+    if(kind === 'ar'){
+      const a = ENX_AR.find(x => x.k === k);
+      return a ? a.label : k;
+    }
+    if(k === 'J-') return 'J-<small>미지정</small>';
+    return k;   /* J0 옆에는 아무 글자도 붙이지 않는다 */
+  };
+  const pctOf = (v, ci) => (colTot[ci] > 0 && v > 0) ? Math.round(v / colTot[ci] * 100) + '%' : '';
+  const cell = (v, hi, ci) => {
+    if(quarter){
+      return '<span class="enx-cq' + (hi ? ' hi' : '') + (v ? '' : ' zero') + '">' +
+        '<span class="qn">' + (v ? fmtNum(v) : '–') + '</span>' +
+        (v ? '<span class="qp">' + pctOf(v, ci) + '</span>' : '') + '</span>';
+    }
+    return '<span class="enx-num' + (hi ? ' hi' : '') + (v ? '' : ' zero') + '">' + (v ? fmtNum(v) : '–') + '</span>';
+  };
+
+  const colW = (100 / (cols.length + 1)).toFixed(2);
+  html += '<table class="enx-tbl"><colgroup><col style="width:30%">' +
+    cols.map(() => '<col style="width:' + colW + '%">').join('') + '</colgroup>';
+  html += '<thead><tr><th>' + (kind === 'ar' ? 'AR 구간' : '잠수네 단계') + '</th>' +
+    cols.map(c => '<th>' + c.label + '</th>').join('') + '</tr></thead><tbody>';
+  rows.forEach(k => {
+    html += '<tr><th>' + rowLabel(k) + '</th>' +
+      cols.map((c, ci) => '<td>' + cell(cells[k][ci], hiOf[ci] === k, ci) + '</td>').join('') + '</tr>';
+  });
+  html += '<tr class="tot"><th>총계</th>' +
+    cols.map((c, ci) => '<td>' + cell(colTot[ci], false, ci) + '</td>').join('') + '</tr>';
+  html += '</tbody></table>';
+
+  /* 범례·도움말 */
+  const what = kind === 'ar' ? '구간' : '단계';
+  const legend = quarter ? ('그 분기에 가장 많이 읽은 ' + what) : ('그 해에 가장 많이 읽은 ' + what);
+  const hint = quarter ? ('%는 그 분기 총 ' + unitTxt + ' 대비')
+    : (kind === 'ar' ? 'AR 없음 = 지수 미확인' : ((base - 2) + ' → ' + base + ' 3년 비교'));
+  html += '<div class="enx-foot"><span class="lg"><i></i>' + legend + '</span>' +
+    '<span class="hint">' + hint + '</span></div>';
+
+  /* 요약 칸 */
+  const stats = [];
+  if(kind === 'ar'){
+    const known = win.map(arBlOf).filter(v => v !== null);
+    const avg = known.length ? (known.reduce((a, b) => a + b, 0) / known.length) : null;
+    const over = known.filter(v => v >= 2).length;
+    const rate = win.length ? Math.round(over / win.length * 100) : 0;
+    stats.push({ b: avg === null ? '–' : avg.toFixed(1), em: '', s: '평균 AR 지수' });
+    stats.push({ b: fmtNum(over) + '권', em: win.length ? rate + '%' : '', s: 'AR 2.0 이상' });
+  }else{
+    const lvTot = {};
+    rows.forEach(k => { lvTot[k] = 0; });
+    win.forEach(b => { lvTot[resolveBookJLevel(b)] += 1; });
+    let topK = '', topN = 0;
+    ENX_LV.forEach(k => {
+      if(k === 'J-') return;
+      if(lvTot[k] > topN){ topN = lvTot[k]; topK = k; }
+    });
+    if(quarter){
+      let bestI = 0;
+      for(let i = 1; i < cols.length; i++) if(colTot[i] > colTot[bestI]) bestI = i;
+      const sum = colTot.reduce((a, b) => a + b, 0);
+      stats.push({ b: colTot[bestI] ? cols[bestI].label : '–', em: colTot[bestI] ? fmtNum(colTot[bestI]) + unitTxt : '', s: '가장 많이 읽은 분기' });
+      stats.push({ b: topK || '–', em: topN ? fmtNum(topN) + unitTxt : '',
+        s: topK ? ('최다 ' + what + (sum ? ' · ' + Math.round(topN / sum * 100) + '%' : '')) : '가장 많이 읽은 ' + what });
+    }else{
+      stats.push({ b: topK || '–', em: topN ? fmtNum(topN) + unitTxt : '', s: '가장 많이 읽은 ' + what });
+      const known = win.map(arBlOf).filter(v => v !== null);
+      const over = known.filter(v => v >= 2).length;
+      stats.push({ b: win.length ? Math.round(over / win.length * 100) + '%' : '–', em: '', s: 'AR 2.0 이상 비중' });
+    }
+  }
+  html += '<div class="enx-stats">' + stats.map(x =>
+    '<div class="enx-stat"><b>' + x.b + (x.em ? '<em>' + x.em + '</em>' : '') + '</b><span>' + x.s + '</span></div>').join('') + '</div>';
+
+  /* AR 구간일 때만 — 열마다 구간 분포 막대 */
+  if(kind === 'ar'){
+    html += '<div class="enx-bars">' +
+      '<div class="bt"><span>' + (quarter ? '분기별' : '연도별') + ' 구간 분포</span><em>진한 색일수록 어려운 책</em></div>';
+    cols.forEach((c, ci) => {
+      const tot = colTot[ci];
+      html += '<div class="enx-brow"><span class="by">' + c.label + '</span><span class="bk">';
+      ENX_AR.forEach(a => {
+        const v = cells[a.k][ci];
+        if(!v || !tot) return;
+        html += '<i style="width:' + (v / tot * 100).toFixed(2) + '%;background:' + a.color + '"></i>';
+      });
+      html += '</span><span class="bv">' + (tot ? fmtNum(tot) + unitTxt : '–') + '</span></div>';
+    });
+    html += '</div>';
+  }
+
+  wrap.innerHTML = html;
 }
 
 function renderDay(){
@@ -6917,6 +7415,29 @@ $('#yearUnit').addEventListener('click', e => {
   render();
 });
 
+/* v2.7.0: 영어책분석 카드의 연도 이동·연도별/분기별·잠수네 단계/AR 구간·권수/쪽수 */
+$('#enxWrap').addEventListener('click', e => {
+  const y = e.target.closest('button[data-enx-year]');
+  if(y){ gotoYear(Number(y.dataset.enxYear) || 0); return; }
+  const m = e.target.closest('button[data-enx-mode]');
+  if(m){
+    const next = m.dataset.enxMode === 'quarter' ? 'quarter' : 'year';
+    if(view.enxMode !== next){ view.enxMode = next; render(); }
+    return;
+  }
+  const k = e.target.closest('button[data-enx-kind]');
+  if(k){
+    const next = k.dataset.enxKind === 'ar' ? 'ar' : 'jlevel';
+    if(view.enxKind !== next){ view.enxKind = next; render(); }
+    return;
+  }
+  const u = e.target.closest('button[data-enx-unit]');
+  if(u){
+    const next = u.dataset.enxUnit === 'pages' ? 'pages' : 'count';
+    if(view.yunit !== next){ view.yunit = next; render(); }
+  }
+});
+
 function gotoMonth(delta){
   const d = new Date(view.year, view.month + delta, 1);
   view.year = d.getFullYear();
@@ -6943,8 +7464,34 @@ function setLang(l){
   draft.lang = l;
   $$('#langToggle .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   syncFormAudio();
+  /* v2.7.0: 영어책일 때만 잠수네 단계 칸을 보이고, 그 책의 단계를 저절로 골라 둔다 */
+  const sel = $('#fJLevel');
+  if(sel) sel.dataset.touched = '';
+  syncFormJLevel(true);
 }
-/* v2.6.20: 유튜브 음원 주소 칸은 영어책일 때만 보인다 */
+/* v2.7.0: 영어책 잠수네 단계 칸 — 직접 고른 값(jlevel)이 있으면 그것을,
+   없으면 메모·잠수네 목록에서 찾은 단계를 기본으로 보여 주고 바꿀 수 있게 한다. */
+function syncFormJLevel(reset){
+  const box = $('#fJLevelField');
+  if(!box) return;
+  const en = !!(draft && draft.lang === 'en');
+  box.classList.toggle('hidden', !en);
+  if(!en) return;
+  const sel = $('#fJLevel');
+  if(!sel) return;
+  const own = jlevelNorm(draft.jlevel);
+  const title = String((($('#fTitle') || {}).value) || '').trim() || String(draft.title || '');
+  const author = String((($('#fAuthor') || {}).value) || '').trim() || String(draft.author || '');
+  const auto = own ? '' : (jamNoteJLevel(draft.note) || jamLvLookup(title, author));
+  if(reset || !sel.dataset.touched) sel.value = own || auto || '';
+  const note = $('#fJLevelNote');
+  if(note){
+    if(!jam.ready) jamInit();
+    if(sel.value) note.innerHTML = '이 단계로 저장해요. 다르면 바꿔 주세요.';
+    else if(!jam.ready) note.innerHTML = '잠수네 목록을 불러오는 중이에요. 목록에 없으면 직접 골라 주세요.';
+    else note.innerHTML = '잠수네 목록에서 찾지 못했어요. 단계를 골라 두면 <b>영어책분석</b>에 들어가요.';
+  }
+}
 function syncFormAudio(){
   const f = $('#fAudioField');
   if(f) f.classList.toggle('hidden', !draft || draft.lang !== 'en');
@@ -6952,6 +7499,22 @@ function syncFormAudio(){
 $('#langToggle').addEventListener('click', e => {
   const b = e.target.closest('.lang-btn');
   if(b) setLang(b.dataset.lang);
+});
+$('#fJLevel').addEventListener('change', e => {
+  if(!draft) return;
+  e.target.dataset.touched = '1';
+  draft.jlevel = jlevelNorm(e.target.value);
+  syncFormJLevel(false);
+});
+/* 제목·지은이를 고쳐 넣으면(검색으로 골랐을 때 포함) 잠수네 단계도 따라 고른다 */
+['#fTitle', '#fAuthor'].forEach(sel => {
+  const el = $(sel);
+  if(!el) return;
+  el.addEventListener('input', () => {
+    if(!draft || draft.lang !== 'en') return;
+    const s = $('#fJLevel');
+    if(s && !s.dataset.touched) syncFormJLevel(false);
+  });
 });
 
 function updateCoverPreview(){
@@ -7017,7 +7580,7 @@ function syncShelfSaveToggle(){
 function openForm(dateStr, book){
   if(scanState.running) closeScan();
   draft = book ? Object.assign({}, book) : {
-    id: '', date: dateStr || view.sel, title: '', author: '', lang: '', isbn: '', publisher: '', cover: '', coverData: '', childIds: [], shelfId: ''
+    id: '', date: dateStr || view.sel, title: '', author: '', lang: '', isbn: '', publisher: '', cover: '', coverData: '', childIds: [], shelfId: '', jlevel: ''
   };
   const fallbackKid = db.children[0] ? db.children[0].id : '';
   let pre = book ? (book.childIds || []).slice() : [];
@@ -7035,6 +7598,11 @@ function openForm(dateStr, book){
   /* v2.6.20: 이 책에 넣어 둔 유튜브 음원 주소 (영어책일 때만 칸이 보인다) */
   if($('#fAudioUrl')) $('#fAudioUrl').value = audioOwnUrl(draft.title, draft.audioUrl) || '';
   syncFormAudio();
+  /* v2.7.0: 영어책 잠수네 단계 칸 — 저장된 값이나 목록에서 찾은 값을 기본으로 보여 준다 */
+  draft.jlevel = jlevelNorm(draft.jlevel);
+  const jsel = $('#fJLevel');
+  if(jsel) jsel.dataset.touched = '';
+  syncFormJLevel(true);
   showScanNotice('');
   /* 앞선 검색이 늦게 도착해 새 시트를 덮지 않도록 무효화한다 */
   searchSeq += 1;
@@ -7098,6 +7666,8 @@ $('#btnSave').onclick = () => {
     imp: draft.imp || '',
     /* v2.6.20: 이 기록의 유튜브 음원 주소 */
     audioUrl: audioRaw ? audioUrlClean(audioRaw) : '',
+    /* v2.7.0: 영어책에서 직접 고른 잠수네 단계 (자동/미지정이면 빈 문자열) */
+    jlevel: draft.lang === 'en' ? jlevelNorm(($('#fJLevel') || {}).value) : '',
     createdAt: draft.createdAt || Date.now()
   });
 
@@ -10949,6 +11519,10 @@ function jamAfterLoad(){
   if(view.ymode === 'jam') renderJam();
   /* v2.6.27: 읽음 판정을 미리 조각내어 세어 둔다(첫 탭 전환을 가볍게) */
   jamWarmKick();
+  /* v2.7.0: 목록이 준비되면 영어책분석 표와 기록 시트의 기본 단계를 다시 맞춘다 */
+  if(view.filter === 'enx') render();
+  const jb = $('#fJLevelField');
+  if(jb && !jb.classList.contains('hidden')) syncFormJLevel(false);
 }
 
 /* ---------- 파일 읽기·모양 맞추기 ---------- */
@@ -13407,7 +13981,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.6.33',
+  version: '2.7.0',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -13423,7 +13997,7 @@ window.__rc = {
   kids: () => db.children.map(c => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color,
     birth: c.birth || '', age: kidKoreanAge(c.birth), stage: kidStageFromBirth(c.birth),
     books: kidBookCount(c.id) })),
-  books: () => db.books.map(b => ({ id: b.id, date: b.date, title: b.title, lang: b.lang, pages: toPages(b.pages), childIds: (b.childIds || []).slice() })),
+  books: () => db.books.map(b => ({ id: b.id, date: b.date, title: b.title, lang: b.lang, pages: toPages(b.pages), childIds: (b.childIds || []).slice(), jlevel: b.jlevel || '', note: b.note || '' })),
   setChild: setChild,
   setFilter: setFilter,
   setView: setViewMode,
@@ -13801,6 +14375,78 @@ window.__rc = {
     setUnit: (u) => {
       view.yunit = u === 'pages' ? 'pages' : 'count';
       if(view.ymode === 'year') render();
+    }
+  },
+  /* v2.7.0 영어책분석·잠수네 단계 확인용 */
+  enxApi: {
+    jlevelNorm: jlevelNorm,
+    noteLevel: jamNoteJLevel,
+    catalog: (title, author) => jamLvLookup(title, author),
+    catalogSize: () => { const i = jamLvIndex(); return { t: i.byT.size, ta: i.byTA.size }; },
+    resolve: (id) => { const b = db.books.find(x => x.id === id); return b ? resolveBookJLevel(b) : ''; },
+    arBl: (id) => { const b = db.books.find(x => x.id === id); return b ? arBlOf(b) : null; },
+    setFilter: (f) => { setFilter(f); },
+    state: () => {
+      const w = $('#enxWrap');
+      const tbl = w ? w.querySelector('.enx-tbl') : null;
+      return {
+        on: view.filter === 'enx',
+        mode: view.enxMode, kind: view.enxKind, unit: view.yunit,
+        title: (w && w.querySelector('.enx-title h2')) ? w.querySelector('.enx-title h2').textContent : '',
+        badge: (w && w.querySelector('.badge')) ? w.querySelector('.badge').textContent : '',
+        head: tbl ? $$('thead th', tbl).map(th => th.textContent) : [],
+        rows: tbl ? $$('tbody th', tbl).map(th => th.textContent) : [],
+        cells: tbl ? $$('tbody tr', tbl).map(tr => $$('td', tr).map(td => String(td.innerText || td.textContent).replace(/\s+/g, ' ').trim())) : [],
+        hi: tbl ? $$('tbody tr', tbl).map(tr => $$('td', tr).map(td => !!td.querySelector('.hi'))) : [],
+        empty: !!(w && w.querySelector('.empty')),
+        stats: w ? $$('.enx-stat', w).map(e => e.textContent.replace(/\s+/g, ' ').trim()) : [],
+        bars: w ? $$('.enx-brow', w).map(e => ({
+          y: (e.querySelector('.by') || {}).textContent || '',
+          v: (e.querySelector('.bv') || {}).textContent || '',
+          segs: $$('.bk i', e).length
+        })) : [],
+        filterTabs: $$('#filterSeg button').filter(b => !b.classList.contains('hidden')).map(b => b.textContent),
+        tabShown: $('#filterEnx') ? !$('#filterEnx').classList.contains('hidden') : false,
+        overflow: w ? Math.max(0, w.scrollWidth - w.clientWidth) : 0
+      };
+    },
+    setMode: (m) => { view.enxMode = m === 'quarter' ? 'quarter' : 'year'; render(); },
+    setKind: (k) => { view.enxKind = k === 'ar' ? 'ar' : 'jlevel'; render(); },
+    setUnit: (u) => { view.yunit = u === 'pages' ? 'pages' : 'count'; render(); }
+  },
+  /* v2.7.0 책 기록 시트의 잠수네 단계 칸 확인용 */
+  formApi: {
+    jlevel: () => ({
+      shown: !!($('#fJLevelField') && !$('#fJLevelField').classList.contains('hidden')),
+      value: ($('#fJLevel') || {}).value || '',
+      note: ($('#fJLevelNote') || {}).textContent || '',
+      options: $$('#fJLevel option').map(o => o.value)
+    }),
+    setJLevel: (v) => {
+      const el = $('#fJLevel');
+      if(!el) return '';
+      el.value = String(v == null ? '' : v);
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return el.value;
+    },
+    setLang: (l) => { setLang(l); return draft ? draft.lang : ''; },
+    setTitle: (t, a) => {
+      if($('#fTitle')){
+        $('#fTitle').value = String(t == null ? '' : t);
+        $('#fTitle').dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if(a !== undefined && $('#fAuthor')){
+        $('#fAuthor').value = String(a == null ? '' : a);
+        $('#fAuthor').dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      return true;
+    },
+    save: () => { $('#btnSave').click(); return true; },
+    open: () => !!($('#formSheet') && $('#formSheet').classList.contains('open')),
+    close: () => closeSheet($('#formSheet')),
+    book: (id) => {
+      const b = db.books.find(x => x.id === id);
+      return b ? { id: b.id, title: b.title, jlevel: b.jlevel || '', note: b.note || '', lang: b.lang } : null;
     }
   },
   /* v2.5 잠수네 탭·기기 저장 확인용 */
