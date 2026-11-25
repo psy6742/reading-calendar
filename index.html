@@ -1083,10 +1083,10 @@ select.input:focus{background-color:#fff}
         <button data-wlang="ko" role="tab" aria-selected="false">한글책 <em id="wishCntKo">0</em></button>
         <button data-wlang="en" role="tab" aria-selected="false">영어책 <em id="wishCntEn">0</em></button>
       </div>
-      <!-- v2.6.32: 각 갈래(전체·한글책·영어책) 안에서 상호대차만 / 아닌 것만 모아 본다 -->
+      <!-- v2.6.32: 각 갈래(전체·한글책·영어책) 안에서 상호대차 / 일반으로 모아 본다 (v2.6.33: 칩 문구 '🏫 상호대차만' → '🏫 상호대차') -->
       <div class="seg sub wish-ill" id="wishIllSeg" role="tablist" aria-label="상호대차 모아보기">
         <button data-will="all" class="on" role="tab" aria-selected="true" aria-label="상호대차 구분 없이 전체">전체 <em id="wishIllAll">0</em></button>
-        <button data-will="ill" role="tab" aria-selected="false" aria-label="상호대차인 책만">🏫 상호대차만 <em id="wishIllOnly">0</em></button>
+        <button data-will="ill" role="tab" aria-selected="false" aria-label="상호대차인 책만">🏫 상호대차 <em id="wishIllOnly">0</em></button>
         <button data-will="normal" role="tab" aria-selected="false" aria-label="상호대차가 아닌 책만">일반 <em id="wishIllNone">0</em></button>
       </div>
       <div class="wish-list" id="wishList"></div>
@@ -5797,7 +5797,7 @@ function renderRec(){
 /* ---------- 읽을 목록 화면 (v2.6.2 · 추천에서 분리) ---------- */
 /* v2.6.25: 담아 둔 책을 한글책·영어책으로 나눠 본다 */
 let wishLang = 'all';
-/* v2.6.32: 상호대차만 / 상호대차가 아닌 것만 모아 보기 (갈래와 함께 걸린다) */
+/* v2.6.32: 상호대차인 책만 / 상호대차가 아닌 책만 모아 보기 (갈래와 함께 걸린다) */
 let wishIll = 'all';   /* 'all' | 'ill' | 'normal' */
 function wishIllMatch(w){
   if(wishIll === 'ill') return w.interlibrary === true;
@@ -6625,7 +6625,7 @@ $('#wishLangSeg').addEventListener('click', e => {
   wishLang = (v === 'ko' || v === 'en') ? v : 'all';
   renderWish();
 });
-/* v2.6.32: 갈래 안에서 상호대차만 / 아닌 것만 모아 보기 */
+/* v2.6.32: 갈래 안에서 상호대차인 책만 / 아닌 책만 모아 보기 */
 $('#wishIllSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-will]');
   if(!b) return;
@@ -13407,7 +13407,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.6.32',
+  version: '2.6.33',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
