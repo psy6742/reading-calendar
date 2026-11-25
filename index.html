@@ -669,9 +669,12 @@ textarea.input{resize:vertical;min-height:60px}
 .enx-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .enx-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .enx-title h2{font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
-.enx-sub{margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;flex-wrap:wrap;line-height:1.5}
+.enx-sub{margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;display:flex;flex-wrap:wrap;line-height:1.5}
 .enx-sub b{color:#5B6270;font-weight:800}
-.enx-sub .dot{opacity:.5}
+/* 구분점이 다음 줄 맨 앞에 떨어지지 않게 앞 항목 끝에 붙여 둔다 */
+.enx-sub > span{white-space:nowrap}
+.enx-sub > span + span{margin-left:5px}
+.enx-sub > span:not(:last-child)::after{content:' ·';color:#BDB7A8}
 .enx-segs{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .enx-segs .seg{margin:0}
 .enx-segs .seg button{padding:9px 4px;font-size:12.5px;letter-spacing:-.35px}
@@ -700,7 +703,7 @@ textarea.input{resize:vertical;min-height:60px}
 .enx-cq{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
   min-width:40px;height:29px;padding:0 4px;border-radius:8px;vertical-align:middle}
 .enx-cq .qn{display:block;font-size:14px;font-weight:800;letter-spacing:-.5px;color:#2C3444;line-height:1.1}
-.enx-cq .qp{display:block;font-size:9.5px;font-weight:800;color:#A8A294;letter-spacing:-.2px;line-height:1.1;margin-top:2px}
+.enx-cq .qp{display:block;font-size:9.5px;font-weight:800;color:#A8A294;letter-spacing:-.2px;line-height:1.1;margin-top:2px;white-space:nowrap}
 .enx-cq.hi{background:#FDEDF1;box-shadow:inset 0 0 0 1px #FBD5DF}
 .enx-cq.hi .qn{color:var(--en)}
 .enx-cq.hi .qp{color:#D9738B}
@@ -729,6 +732,10 @@ textarea.input{resize:vertical;min-height:60px}
   .enx-tbl tbody th{font-size:11.5px}
   .enx-cq{min-width:34px;padding:0 2px}
   .enx-num{min-width:34px;padding:2px 4px}
+  .enx-foot{flex-wrap:wrap}
+  .enx-foot .hint{text-align:left}
+  .enx-stat b{font-size:14.5px}
+  .enx-stat span{font-size:9.5px}
 }
 
 /* ---------- 책 추천 (v1.8 · 150권 확충 v1.9) ---------- */
@@ -3332,7 +3339,8 @@ function renderEnx(){
   sub.push('평균 AR <b>' + (baseAvg === null ? '–' : baseAvg.toFixed(1)) + '</b>');
   sub.push('AR 확인 <b>' + arAll.length + '권</b>');
   if(!spanHas && Object.keys(dataYears).length){
-    sub.push('기록이 있는 해 <b>' + Object.keys(dataYears).map(Number).sort((a, b) => a - b).join(' · ') + '</b>');
+    const ys = Object.keys(dataYears).map(Number).sort((a, b) => a - b).slice(-3);
+    sub.push('기록이 있는 해 <b>' + ys.join(' · ') + '</b>');
   }
 
   /* 집계 */
@@ -3362,7 +3370,7 @@ function renderEnx(){
     '<button type="button" data-enx-year="-1" aria-label="이전 해">‹</button>' +
     '<button type="button" data-enx-year="1" aria-label="다음 해">›</button>' +
     '</div></div>';
-  html += '<div class="enx-sub">' + sub.join(' <span class="dot">·</span> ') + '</div>';
+  html += '<div class="enx-sub">' + sub.map(x => '<span>' + x + '</span>').join('') + '</div>';
 
   /* 전환 버튼 — 연도별/분기별 · 잠수네 단계/AR 구간 */
   html += '<div class="enx-segs">' +
