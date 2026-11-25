@@ -684,6 +684,21 @@ textarea.input{resize:vertical;min-height:60px}
 .enx-sec-l span{font-weight:700;color:#A8A294;font-size:11.5px;white-space:nowrap}
 .enx .seg.unit{margin:0;flex:0 0 auto}
 .enx .seg.unit button{padding:5px 11px;font-size:11px;letter-spacing:-.2px}
+/* v2.7.1: 연도별 표 — 학년도 안내 + 왼쪽 라벨 붙박이 + 가로 밀기 */
+.enx-note{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;
+  font-size:10.5px;font-weight:700;color:#B0AA9C;line-height:1.3;letter-spacing:-.1px}
+.enx-note .sy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.enx-note .sw{flex:0 0 auto;white-space:nowrap;color:#A29C8E;transition:opacity .3s}
+.enx-note .sw.off{opacity:0}
+.enx-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-top:3px}
+.enx-scroll::-webkit-scrollbar{display:none}
+.enx-scroll .enx-tbl.yrs th:first-child,
+.enx-scroll .enx-tbl.yrs td:first-child{position:sticky;left:0;background:var(--card);z-index:2}
+.enx-scroll .enx-tbl.yrs thead th:first-child{z-index:3}
+.enx-scroll.canscroll.moved .enx-tbl.yrs th:first-child,
+.enx-scroll.canscroll.moved .enx-tbl.yrs td:first-child{
+  box-shadow:5px 0 7px -6px rgba(30,41,59,.45),inset -1px 0 0 #EFEAD9}
+.enx-tbl.yrs{margin-top:0}
 .enx-tbl{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px}
 .enx-tbl th,.enx-tbl td{padding:0;text-align:center}
 .enx-tbl thead th{font-size:10.5px;font-weight:800;color:#A8A294;padding:0 2px 8px;letter-spacing:-.1px;white-space:nowrap}
@@ -3277,11 +3292,8 @@ function arBlOf(b){
 
 /* 분석에 넣을 영어책 — 지금 보는 아이 기준 */
 function enxScope(){ return db.books.filter(b => b.lang === 'en' && matchChild(b)); }
-/* 열 정의 — 연도별 3개년 / 분기별 학년도 4구간(3~5 · 6~8 · 9~11 · 12~2월) */
-function enxCols(base, quarter){
-  if(!quarter){
-    return [base - 2, base - 1, base].map(y => ({ label: String(y), year: y }));
-  }
+/* 열 정의 — 분기별 학년도 4구간(3~5 · 6~8 · 9~11 · 12~2월) */
+function enxCols(base){
   return [
     { label: '3~5월', year: base },
     { label: '6~8월', year: base },
@@ -3289,11 +3301,39 @@ function enxCols(base, quarter){
     { label: '12~2월', year: base }
   ];
 }
+/* v2.7.1: 학년도 — 3월부터 다음 해 2월까지를 그해 학년도로 센다(2026.3~2027.2 → 2026).
+   분기별 표가 이미 학년도(3~5 · 6~8 · 9~11 · 12~2월)라 두 표의 숫자가 똑같이 맞는다. */
+function enxSchoolYear(d){
+  const y = d.getFullYear(), m = d.getMonth() + 1;
+  return m <= 2 ? y - 1 : y;
+}
+function enxCurSchoolYear(){ return enxSchoolYear(new Date()); }
+/* v2.7.1: 연도별 열 — 기록이 있는 가장 이른 학년도(적어도 지금 학년도-2)부터 지금 학년도까지.
+   지금 학년도가 늘 맨 오른쪽 끝에 서고, 더 지난 학년도는 왼쪽으로 밀어 본다. */
+function enxYears(scoped){
+  const nowSY = enxCurSchoolYear();
+  let end = nowSY, start = nowSY - 2;
+  (scoped || []).forEach(b => {
+    const sy = enxSchoolYear(parseISO(b.date));
+    if(!isFinite(sy)) return;
+    if(sy < start) start = sy;
+    if(sy > end) end = sy;   /* 아직 끝나지 않은 학년도에 미리 적어 둔 기록도 빠뜨리지 않는다 */
+  });
+  if(start > end - 2) start = end - 2;   /* 적어도 3개년은 보이게 */
+  const out = [];
+  for(let y = start; y <= end; y++) out.push(y);
+  return out;
+}
 /* 그 책이 몇 번째 열에 들어가는지 (범위 밖이면 -1) */
-function enxColOf(d, base, quarter){
+function enxColOf(d, base, quarter, cols){
   const y = d.getFullYear(), m = d.getMonth() + 1;
   if(!quarter){
-    const diff = base - y;
+    const sy = enxSchoolYear(d);
+    if(cols && cols.length){
+      for(let i = 0; i < cols.length; i++) if(cols[i].year === sy) return i;
+      return -1;
+    }
+    const diff = base - sy;
     return (diff >= 0 && diff <= 2) ? (2 - diff) : -1;
   }
   if(m >= 3 && m <= 5) return y === base ? 0 : -1;
@@ -3315,14 +3355,22 @@ function renderEnx(){
   const byPages = view.yunit === 'pages';
   const unitTxt = byPages ? '쪽' : '권';
   const base = view.year;
-  const cols = enxCols(base, quarter);
-  /* 이 기간에 영어책이 하나도 없는데 다른 해에 있다면 어느 해에 있는지 알려 준다 */
-  const spanHas = scope.some(b => enxColOf(parseISO(b.date), base, quarter) >= 0);
+  /* v2.7.1: 연도별은 학년도 기준 — 지금 학년도가 맨 오른쪽 열이 된다 */
+  const cols = quarter ? enxCols(base) : enxYears(scope).map(y => ({ label: String(y), year: y }));
+  const baseY = quarter ? base : cols[cols.length - 1].year;
+  /* 이 기간에 영어책이 하나도 없는데 다른 곳에 있다면 어느 학년도에 있는지 알려 준다 */
+  const spanHas = scope.some(b => enxColOf(parseISO(b.date), baseY, quarter, cols) >= 0);
   const dataYears = {};
-  scope.forEach(b => { dataYears[parseISO(b.date).getFullYear()] = 1; });
+  scope.forEach(b => {
+    const d = parseISO(b.date);
+    dataYears[quarter ? d.getFullYear() : enxSchoolYear(d)] = 1;
+  });
 
-  /* 카드 머리 — 기준 해의 권수·쪽수·AR */
-  const inBase = scope.filter(b => parseISO(b.date).getFullYear() === base);
+  /* 카드 머리 — 기준 학년도(분기별은 기준 해)의 권수·쪽수·AR */
+  const inBase = scope.filter(b => {
+    const d = parseISO(b.date);
+    return quarter ? d.getFullYear() === baseY : enxSchoolYear(d) === baseY;
+  });
   const baseN = inBase.length;
   const baseP = inBase.reduce((n, b) => n + pagesOf(b), 0);
   const arAll = inBase.map(arBlOf).filter(v => v !== null);
@@ -3340,7 +3388,7 @@ function renderEnx(){
   sub.push('AR 확인 <b>' + arAll.length + '권</b>');
   if(!spanHas && Object.keys(dataYears).length){
     const ys = Object.keys(dataYears).map(Number).sort((a, b) => a - b).slice(-3);
-    sub.push('기록이 있는 해 <b>' + ys.join(' · ') + '</b>');
+    sub.push((quarter ? '기록이 있는 해 ' : '기록이 있는 학년도 ') + '<b>' + ys.join(' · ') + '</b>');
   }
 
   /* 집계 */
@@ -3352,7 +3400,7 @@ function renderEnx(){
   const win = [];
   scope.forEach(b => {
     const d = parseISO(b.date);
-    const ci = enxColOf(d, base, quarter);
+    const ci = enxColOf(d, baseY, quarter, cols);
     if(ci < 0) return;
     const w = byPages ? pagesOf(b) : 1;
     const k = kind === 'ar' ? enxArBand(arBlOf(b)) : resolveBookJLevel(b);
@@ -3364,12 +3412,12 @@ function renderEnx(){
 
   let html = '';
   html += '<div class="enx-head">' +
-    '<div class="enx-title"><h2>' + base + '년</h2>' +
+    '<div class="enx-title"><h2>' + baseY + (quarter ? '년' : '학년도') + '</h2>' +
     '<span class="badge">영어 ' + fmtNum(baseN) + '권' + (baseP ? ' · ' + fmtNum(baseP) + '쪽' : '') + '</span></div>' +
-    '<div class="month-nav">' +
-    '<button type="button" data-enx-year="-1" aria-label="이전 해">‹</button>' +
-    '<button type="button" data-enx-year="1" aria-label="다음 해">›</button>' +
-    '</div></div>';
+    (quarter ? '<div class="month-nav">' +
+      '<button type="button" data-enx-year="-1" aria-label="이전 해">‹</button>' +
+      '<button type="button" data-enx-year="1" aria-label="다음 해">›</button>' +
+      '</div>' : '') + '</div>';
   html += '<div class="enx-sub">' + sub.map(x => '<span>' + x + '</span>').join('') + '</div>';
 
   /* 전환 버튼 — 연도별/분기별 · 잠수네 단계/AR 구간 */
@@ -3430,9 +3478,29 @@ function renderEnx(){
     return '<span class="enx-num' + (hi ? ' hi' : '') + (v ? '' : ' zero') + '">' + (v ? fmtNum(v) : '–') + '</span>';
   };
 
-  const colW = (100 / (cols.length + 1)).toFixed(2);
-  html += '<table class="enx-tbl"><colgroup><col style="width:30%">' +
-    cols.map(() => '<col style="width:' + colW + '%">').join('') + '</colgroup>';
+  /* v2.7.1: 연도별 표 — 왼쪽 라벨 열은 붙박이로 두고 연도 열만 가로로 민다.
+     한 화면(카드 안쪽 폭)에 라벨 + 3개년이 딱 차도록 열 폭을 잡고,
+     처음 열면 맨 오른쪽(지금 학년도)에서 시작한다. */
+  let labW = 0, colW = 0;
+  if(!quarter){
+    const inner = Math.max(260, Math.round((wrap.clientWidth || 334)));
+    wrap.dataset.enxW = String(Math.round(wrap.clientWidth || 0));
+    labW = Math.min(104, Math.max(96, Math.round(inner * 0.30)));
+    colW = Math.round((inner - labW) / 3 * 100) / 100;
+  }
+  const colPct = (100 / (cols.length + 1)).toFixed(2);
+  html += '<div class="enx-note"><span class="sy">' +
+    (quarter ? '학년도 4구간 · 3월~다음 해 2월' : '학년도 기준 · 3월~다음 해 2월') + '</span>' +
+    (quarter ? '' : '<span class="sw">← 밀면 지난 학년도</span>') + '</div>';
+  html += '<div class="enx-scroll' + (quarter ? '' : (cols.length > 3 ? ' canscroll' : '')) + '">';
+  if(quarter){
+    html += '<table class="enx-tbl"><colgroup><col style="width:30%">' +
+      cols.map(() => '<col style="width:' + colPct + '%">').join('') + '</colgroup>';
+  }else{
+    html += '<table class="enx-tbl yrs" style="width:' + (labW + colW * cols.length).toFixed(2) + 'px">' +
+      '<colgroup><col style="width:' + labW + 'px">' +
+      cols.map(() => '<col style="width:' + colW.toFixed(2) + 'px">').join('') + '</colgroup>';
+  }
   html += '<thead><tr><th>' + (kind === 'ar' ? 'AR 구간' : '잠수네 단계') + '</th>' +
     cols.map(c => '<th>' + c.label + '</th>').join('') + '</tr></thead><tbody>';
   rows.forEach(k => {
@@ -3441,13 +3509,14 @@ function renderEnx(){
   });
   html += '<tr class="tot"><th>총계</th>' +
     cols.map((c, ci) => '<td>' + cell(colTot[ci], false, ci) + '</td>').join('') + '</tr>';
-  html += '</tbody></table>';
+  html += '</tbody></table></div>';
 
   /* 범례·도움말 */
   const what = kind === 'ar' ? '구간' : '단계';
-  const legend = quarter ? ('그 분기에 가장 많이 읽은 ' + what) : ('그 해에 가장 많이 읽은 ' + what);
+  const legend = quarter ? ('그 분기에 가장 많이 읽은 ' + what) : ('그 학년도에 가장 많이 읽은 ' + what);
   const hint = quarter ? ('%는 그 분기 총 ' + unitTxt + ' 대비')
-    : (kind === 'ar' ? 'AR 없음 = 지수 미확인' : ((base - 2) + ' → ' + base + ' 3년 비교'));
+    : (kind === 'ar' ? 'AR 없음 = 지수 미확인'
+      : (cols[0].year + '~' + baseY + '학년도 ' + cols.length + '년 비교'));
   html += '<div class="enx-foot"><span class="lg"><i></i>' + legend + '</span>' +
     '<span class="hint">' + hint + '</span></div>';
 
@@ -3463,7 +3532,8 @@ function renderEnx(){
   }else{
     const lvTot = {};
     rows.forEach(k => { lvTot[k] = 0; });
-    win.forEach(b => { lvTot[resolveBookJLevel(b)] += 1; });
+    /* v2.7.1: 쪽수 모드에서는 단계별 '쪽수 합계'로 최다 단계와 비중을 센다(권수로 세 놓고 쪽을 붙이던 오류 수정) */
+    win.forEach(b => { lvTot[resolveBookJLevel(b)] += (byPages ? pagesOf(b) : 1); });
     let topK = '', topN = 0;
     ENX_LV.forEach(k => {
       if(k === 'J-') return;
@@ -3489,7 +3559,7 @@ function renderEnx(){
   /* AR 구간일 때만 — 열마다 구간 분포 막대 */
   if(kind === 'ar'){
     html += '<div class="enx-bars">' +
-      '<div class="bt"><span>' + (quarter ? '분기별' : '연도별') + ' 구간 분포</span><em>진한 색일수록 어려운 책</em></div>';
+      '<div class="bt"><span>' + (quarter ? '분기별' : '학년도별') + ' 구간 분포</span><em>진한 색일수록 어려운 책</em></div>';
     cols.forEach((c, ci) => {
       const tot = colTot[ci];
       html += '<div class="enx-brow"><span class="by">' + c.label + '</span><span class="bk">';
@@ -3504,6 +3574,35 @@ function renderEnx(){
   }
 
   wrap.innerHTML = html;
+  enxScrollStart(wrap);
+}
+
+/* v2.7.1: 연도별 표를 늘 맨 오른쪽(지금 학년도)에서 열어 준다.
+   폰트·배치가 늦게 잡히는 기기에서도 한 번 더 맞추고,
+   왼쪽으로 밀면 라벨 열에 그림자를 주고 '밀어 보기' 안내는 지운다. */
+function enxScrollStart(wrap){
+  const sc = wrap.querySelector('.enx-scroll');
+  if(!sc) return;
+  const tbl = sc.querySelector('.enx-tbl');
+  const swipe = wrap.querySelector('.enx-note .sw');
+  const toEnd = () => { sc.scrollLeft = Math.max(0, sc.scrollWidth - sc.clientWidth); };
+  if(tbl && tbl.classList.contains('yrs')){
+    const can = sc.scrollWidth > sc.clientWidth + 1;
+    sc.classList.toggle('canscroll', can);
+    sc.classList.remove('moved');
+    toEnd();
+    requestAnimationFrame(() => { toEnd(); requestAnimationFrame(toEnd); });
+    setTimeout(toEnd, 90);
+  }
+  if(sc.__enxWired) return;
+  sc.__enxWired = true;
+  sc.addEventListener('scroll', () => {
+    const left = sc.scrollLeft;
+    sc.classList.toggle('moved', left > 2);
+    /* 처음 오른쪽 끝으로 맞출 때(우리가 옮긴 것)는 안내를 지우지 않고,
+       손으로 왼쪽으로 밀었을 때만 지운다. */
+    if(swipe && left < sc.scrollWidth - sc.clientWidth - 8) swipe.classList.add('off');
+  }, { passive: true });
 }
 
 function renderDay(){
@@ -7432,6 +7531,20 @@ $('#enxWrap').addEventListener('click', e => {
     const next = u.dataset.enxUnit === 'pages' ? 'pages' : 'count';
     if(view.yunit !== next){ view.yunit = next; render(); }
   }
+});
+
+/* v2.7.1: 화면 폭이 바뀌면(가로·세로 돌리기) 연도 열 폭을 다시 잡는다.
+   폭이 그대로면(주소창이 숨는 정도) 다시 그리지 않아 보던 자리를 잃지 않는다. */
+let enxRzT = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(enxRzT);
+  enxRzT = setTimeout(() => {
+    const w = $('#enxWrap');
+    if(!w || view.filter !== 'enx' || view.enxMode === 'quarter') return;
+    const now = Math.round(w.clientWidth || 0);
+    const was = Number(w.dataset.enxW || 0);
+    if(now && Math.abs(now - was) > 2) render();
+  }, 180);
 });
 
 function gotoMonth(delta){
@@ -11650,7 +11763,9 @@ function jamCoerceWorm(json){
         pages: toPages(o.pages),
         publisher: String(o.pub == null ? '' : o.pub).trim(),
         note: [String(o.series || '').trim(), String(o.level || '').trim()].filter(Boolean).join(' · '),
-        imp: 'jamsune_' + lang + '_' + (no || title)
+        imp: 'jamsune_' + lang + '_' + (no || title),
+        /* v2.7.1: 책벌레 고유 번호(no)가 있으면 같은 날 같은 책을 여러 번 읽은 기록도 따로 센다 */
+        hasNo: !!no
       });
     }
   };
@@ -11751,11 +11866,12 @@ function jamWormPreview(rows){
   const keys = new Set(db.books.map(b => jamWormKey(b)));
   let add = 0, dup = 0;
   rows.forEach(r => {
-    const k = jamWormRowKey(r);
-    if(have.has(r.imp) || keys.has(k)){ dup++; return; }
+    /* v2.7.1: 고유 번호(no)가 있는 기록은 imp만 보고 중복을 가린다.
+       그래야 같은 날 같은 책을 두 번·세 번 읽은 재독 기록도 빠지지 않는다. */
+    if(have.has(r.imp) || (!r.hasNo && keys.has(jamWormRowKey(r)))){ dup++; return; }
     add++;
     have.add(r.imp);
-    keys.add(k);
+    if(!r.hasNo) keys.add(jamWormRowKey(r));
   });
   return { add: add, dup: dup };
 }
@@ -11812,8 +11928,8 @@ function jamApplyWorm(rows, kidIds){
   const keys = new Set(db.books.map(keyOf));
   let added = 0, dup = 0;
   rows.forEach(r => {
-    const k = jamWormRowKey(r);
-    if(have.has(r.imp) || keys.has(k)){ dup++; return; }
+    /* v2.7.1: 고유 번호(no)가 있는 기록은 imp로만 중복을 가린다 — 같은 날 재독도 모두 담는다 */
+    if(have.has(r.imp) || (!r.hasNo && keys.has(jamWormRowKey(r)))){ dup++; return; }
     const rec = sanitize({
       id: uid(), date: r.date, title: r.title, author: r.author, lang: r.lang,
       pages: r.pages, cover: '', coverData: '', childIds: kidIds.slice(),
@@ -11822,7 +11938,7 @@ function jamApplyWorm(rows, kidIds){
     if(!rec) return;
     db.books.push(rec);
     have.add(r.imp);
-    keys.add(keyOf(rec));
+    if(!r.hasNo) keys.add(keyOf(rec));
     added++;
   });
   save();
@@ -13977,7 +14093,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.7.0',
+  version: '2.7.1',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -14385,11 +14501,14 @@ window.__rc = {
     state: () => {
       const w = $('#enxWrap');
       const tbl = w ? w.querySelector('.enx-tbl') : null;
+      const sc = w ? w.querySelector('.enx-scroll') : null;
+      const firstTh = tbl ? tbl.querySelector('tbody th') : null;
       return {
         on: view.filter === 'enx',
         mode: view.enxMode, kind: view.enxKind, unit: view.yunit,
         title: (w && w.querySelector('.enx-title h2')) ? w.querySelector('.enx-title h2').textContent : '',
         badge: (w && w.querySelector('.badge')) ? w.querySelector('.badge').textContent : '',
+        note: (w && w.querySelector('.enx-note .sy')) ? w.querySelector('.enx-note .sy').textContent : '',
         head: tbl ? $$('thead th', tbl).map(th => th.textContent) : [],
         rows: tbl ? $$('tbody th', tbl).map(th => th.textContent) : [],
         cells: tbl ? $$('tbody tr', tbl).map(tr => $$('td', tr).map(td => String(td.innerText || td.textContent).replace(/\s+/g, ' ').trim())) : [],
@@ -14403,8 +14522,25 @@ window.__rc = {
         })) : [],
         filterTabs: $$('#filterSeg button').filter(b => !b.classList.contains('hidden')).map(b => b.textContent),
         tabShown: $('#filterEnx') ? !$('#filterEnx').classList.contains('hidden') : false,
-        overflow: w ? Math.max(0, w.scrollWidth - w.clientWidth) : 0
+        overflow: w ? Math.max(0, w.scrollWidth - w.clientWidth) : 0,
+        scroll: sc ? {
+          left: Math.round(sc.scrollLeft * 100) / 100,
+          max: Math.round((sc.scrollWidth - sc.clientWidth) * 100) / 100,
+          client: sc.clientWidth, scrollW: sc.scrollWidth,
+          can: sc.scrollWidth > sc.clientWidth + 1,
+          atRight: sc.scrollWidth - sc.clientWidth - sc.scrollLeft < 2,
+          nav: !!(w && w.querySelector('.month-nav')),
+          sticky: firstTh ? getComputedStyle(firstTh).position : '',
+          labW: firstTh ? Math.round(firstTh.getBoundingClientRect().width * 100) / 100 : 0
+        } : null
       };
+    },
+    years: () => enxYears(enxScope()),
+    scrollTo: (left) => {
+      const sc = $('#enxWrap') ? $('#enxWrap').querySelector('.enx-scroll') : null;
+      if(!sc) return null;
+      sc.scrollLeft = left === 'end' ? sc.scrollWidth - sc.clientWidth : Number(left) || 0;
+      return sc.scrollLeft;
     },
     setMode: (m) => { view.enxMode = m === 'quarter' ? 'quarter' : 'year'; render(); },
     setKind: (k) => { view.enxKind = k === 'ar' ? 'ar' : 'jlevel'; render(); },
