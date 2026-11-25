@@ -3270,25 +3270,6 @@ function arBlOf(b){
 
 /* 분석에 넣을 영어책 — 지금 보는 아이 기준 */
 function enxScope(){ return db.books.filter(b => b.lang === 'en' && matchChild(b)); }
-/* 분석 기준 해 — 보는 해에 자료가 있으면 그 해, 없으면 가장 최근 기록 해 */
-function enxPickBase(scope, quarter){
-  const ys = {};
-  scope.forEach(b => { ys[parseISO(b.date).getFullYear()] = 1; });
-  const years = Object.keys(ys).map(Number);
-  const y = view.year;
-  const quarterHit = base => scope.some(b => {
-    const d = parseISO(b.date), m = d.getMonth() + 1, yy = d.getFullYear();
-    return (yy === base && m >= 3) || (yy === base + 1 && m <= 2);
-  });
-  if(quarter){
-    if(quarterHit(y)) return y;
-    if(quarterHit(y - 1)) return y - 1;
-    if(quarterHit(y + 1)) return y + 1;
-  }else if(ys[y] || ys[y - 1] || ys[y - 2]){
-    return y;
-  }
-  return years.length ? Math.max.apply(null, years) : y;
-}
 /* 열 정의 — 연도별 3개년 / 분기별 학년도 4구간(3~5 · 6~8 · 9~11 · 12~2월) */
 function enxCols(base, quarter){
   if(!quarter){
@@ -3326,8 +3307,12 @@ function renderEnx(){
   const kind = view.enxKind === 'ar' ? 'ar' : 'jlevel';
   const byPages = view.yunit === 'pages';
   const unitTxt = byPages ? '쪽' : '권';
-  const base = enxPickBase(scope, quarter);
+  const base = view.year;
   const cols = enxCols(base, quarter);
+  /* 이 기간에 영어책이 하나도 없는데 다른 해에 있다면 어느 해에 있는지 알려 준다 */
+  const spanHas = scope.some(b => enxColOf(parseISO(b.date), base, quarter) >= 0);
+  const dataYears = {};
+  scope.forEach(b => { dataYears[parseISO(b.date).getFullYear()] = 1; });
 
   /* 카드 머리 — 기준 해의 권수·쪽수·AR */
   const inBase = scope.filter(b => parseISO(b.date).getFullYear() === base);
@@ -3346,6 +3331,9 @@ function renderEnx(){
   }
   sub.push('평균 AR <b>' + (baseAvg === null ? '–' : baseAvg.toFixed(1)) + '</b>');
   sub.push('AR 확인 <b>' + arAll.length + '권</b>');
+  if(!spanHas && Object.keys(dataYears).length){
+    sub.push('기록이 있는 해 <b>' + Object.keys(dataYears).map(Number).sort((a, b) => a - b).join(' · ') + '</b>');
+  }
 
   /* 집계 */
   const rows = kind === 'ar' ? ENX_AR.map(x => x.k) : ENX_LV;
