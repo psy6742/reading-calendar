@@ -321,6 +321,9 @@ textarea.input{resize:vertical;min-height:60px}
 }
 .btn.dark{background:var(--ink);color:#fff}
 .btn.line{background:#fff;border:1.5px solid #E8E3D7}
+/* v2.6.32: 읽을 책 직접 추가 창의 상호대차 토글 */
+.btn.ill-toggle{background:#FBFAF6;border:1.5px dashed #DCD5C4;color:#7B7567;font-weight:800;letter-spacing:-.3px}
+.btn.ill-toggle.on{background:#EFF6E9;border:1.5px solid #C9DCC0;color:#4F6B3B}
 .btn:active{opacity:.85}
 .btn:disabled{opacity:.5}
 .btn.sm{padding:9px 12px;font-size:12.5px;border-radius:12px}
@@ -674,6 +677,20 @@ textarea.input{resize:vertical;min-height:60px}
 .seg.wish-lang button{font-size:12.5px}
 .seg.wish-lang em{font-style:normal;font-size:11px;font-weight:800;color:#A9A395;margin-left:2px}
 .seg.wish-lang button.on em{color:#8A8577}
+/* v2.6.32: 읽을 목록 상호대차 모아보기 칩 */
+.seg.wish-ill{margin-top:7px;background:#F3F0E6}
+.seg.wish-ill button{font-size:11.5px;padding:8px 3px;letter-spacing:-.3px;color:#7B7567;gap:3px}
+.seg.wish-ill button.on{color:var(--ink)}
+.seg.wish-ill em{font-style:normal;font-size:10.5px;font-weight:800;color:#A9A395;margin-left:2px}
+.seg.wish-ill button.on em{color:#8A8577}
+/* v2.6.32: 읽을 목록 카드의 상호대차 배지(누르면 바로 켜고 끔) */
+.rec-meta .ill-pill{
+  font:inherit;font-size:10px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;
+  border:1px dashed #DCD5C4;background:#FBF9F3;color:#9A9384;flex:0 0 auto;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.rec-meta .ill-pill.on{border-style:solid;border-color:#C9DCC0;background:#EFF6E9;color:#4F6B3B}
+.rec-meta .ill-pill:active{transform:translateY(1px)}
 .seg.lang{margin-top:10px}
 .rec-ages{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0;padding:1px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .rec-ages::-webkit-scrollbar{display:none}
@@ -1065,6 +1082,12 @@ select.input:focus{background-color:#fff}
         <button data-wlang="all" class="on" role="tab" aria-selected="true">전체 <em id="wishCntAll">0</em></button>
         <button data-wlang="ko" role="tab" aria-selected="false">한글책 <em id="wishCntKo">0</em></button>
         <button data-wlang="en" role="tab" aria-selected="false">영어책 <em id="wishCntEn">0</em></button>
+      </div>
+      <!-- v2.6.32: 각 갈래(전체·한글책·영어책) 안에서 상호대차만 / 아닌 것만 모아 본다 -->
+      <div class="seg sub wish-ill" id="wishIllSeg" role="tablist" aria-label="상호대차 모아보기">
+        <button data-will="all" class="on" role="tab" aria-selected="true" aria-label="상호대차 구분 없이 전체">전체 <em id="wishIllAll">0</em></button>
+        <button data-will="ill" role="tab" aria-selected="false" aria-label="상호대차인 책만">🏫 상호대차만 <em id="wishIllOnly">0</em></button>
+        <button data-will="normal" role="tab" aria-selected="false" aria-label="상호대차가 아닌 책만">일반 <em id="wishIllNone">0</em></button>
       </div>
       <div class="wish-list" id="wishList"></div>
     </section>
@@ -1657,6 +1680,8 @@ select.input:focus{background-color:#fff}
     </div>
 
     <div class="save-bar">
+      <!-- v2.6.32: 담을 때 바로 상호대차 여부를 켜 둔다 -->
+      <button class="btn ill-toggle" id="waIll" type="button" aria-pressed="false" style="width:100%;padding:12px;border-radius:16px;margin-bottom:8px">🏫 상호대차</button>
       <!-- v2.6.26: 담기 전에 도서관 소장·청구기호를 먼저 본다 -->
       <button class="btn line" id="btnWishLib" type="button" style="width:100%;padding:13px;border-radius:16px;margin-bottom:8px">🏛️ 도서관에서 찾아 보기</button>
       <button class="btn dark" id="btnWishAdd" type="button" style="width:100%;padding:15px;border-radius:16px">읽을 목록에 담기</button>
@@ -5688,6 +5713,8 @@ function sanitizeWish(w){
     age: AGE_LABEL[w.age] ? String(w.age) : '',
     recId: w.recId ? String(w.recId).slice(0, 20) : '',
     reason: String(w.reason || '').trim().slice(0, 160),
+    /* v2.6.32: 상호대차로 빌려 볼 책인지 */
+    interlibrary: w.interlibrary === true,
     createdAt: Number(w.createdAt) || Date.now()
   };
 }
@@ -5726,7 +5753,8 @@ function addToWish(o){
   const w = sanitizeWish({
     id: uidW(), title: o.title, author: o.author, lang: o.lang, isbn: o.isbn,
     cover: o.cover || wishCoverLookup(o.lang, o.title, o.author), age: o.age,
-    recId: o.recId || o.id || '', reason: o.reason, createdAt: Date.now()
+    recId: o.recId || o.id || '', reason: o.reason, interlibrary: o.interlibrary === true,
+    createdAt: Date.now()
   });
   if(!w) return null;
   db.wishlist.push(w);
@@ -5769,22 +5797,42 @@ function renderRec(){
 /* ---------- 읽을 목록 화면 (v2.6.2 · 추천에서 분리) ---------- */
 /* v2.6.25: 담아 둔 책을 한글책·영어책으로 나눠 본다 */
 let wishLang = 'all';
+/* v2.6.32: 상호대차만 / 상호대차가 아닌 것만 모아 보기 (갈래와 함께 걸린다) */
+let wishIll = 'all';   /* 'all' | 'ill' | 'normal' */
+function wishIllMatch(w){
+  if(wishIll === 'ill') return w.interlibrary === true;
+  if(wishIll === 'normal') return w.interlibrary !== true;
+  return true;
+}
+function wishLangMatch(w, lang){
+  return lang === 'ko' || lang === 'en' ? (w.lang === 'en' ? 'en' : 'ko') === lang : true;
+}
 function wishLangItems(){
   const src = Array.isArray(db.wishlist) ? db.wishlist : [];
-  if(wishLang === 'ko' || wishLang === 'en') return src.filter(w => (w.lang === 'en' ? 'en' : 'ko') === wishLang);
-  return src;
+  return src.filter(w => wishIllMatch(w) && wishLangMatch(w, wishLang));
 }
 function renderWish(){
   if(!Array.isArray(db.wishlist)) db.wishlist = [];
   const b = $('#wishBadge');
   if(b) b.textContent = db.wishlist.length + '권';
-  const koN = db.wishlist.filter(w => (w.lang === 'en' ? 'en' : 'ko') === 'ko').length;
   const setN = (id, n) => { const e = $(id); if(e) e.textContent = fmtNum(n); };
-  setN('#wishCntAll', db.wishlist.length);
-  setN('#wishCntKo', koN);
-  setN('#wishCntEn', db.wishlist.length - koN);
+  /* 갈래 탭의 숫자 = 지금 걸린 상호대차 필터 안에서 그 갈래로 보이는 권수 */
+  const inIll = db.wishlist.filter(wishIllMatch);
+  setN('#wishCntAll', inIll.length);
+  setN('#wishCntKo', inIll.filter(w => wishLangMatch(w, 'ko')).length);
+  setN('#wishCntEn', inIll.filter(w => wishLangMatch(w, 'en')).length);
   $$('#wishLangSeg button').forEach(x => {
     const on = x.dataset.wlang === wishLang;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  /* 상호대차 칩의 숫자 = 지금 고른 갈래 안에서 각 필터로 보이는 권수 */
+  const inLang = db.wishlist.filter(w => wishLangMatch(w, wishLang));
+  setN('#wishIllAll', inLang.length);
+  setN('#wishIllOnly', inLang.filter(w => w.interlibrary === true).length);
+  setN('#wishIllNone', inLang.filter(w => w.interlibrary !== true).length);
+  $$('#wishIllSeg button').forEach(x => {
+    const on = x.dataset.will === wishIll;
     x.classList.toggle('on', on);
     x.setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -6251,19 +6299,42 @@ function renderWishList(){
   const jamSet = wishJamTitles();
   const rows = wishLangItems();
   if(!rows.length){
-    /* 갈래를 골라서 비어 있는 경우 — 전체로 돌아가는 길을 알려 준다 */
+    /* 고른 갈래·상호대차 필터로 비어 있는 경우 — 돌아가는 길을 알려 준다 */
+    const langLbl = wishLang === 'en' ? '영어책' : wishLang === 'ko' ? '한글책' : '';
+    let msg = '';
+    if(wishIll === 'ill') msg = '🏫 상호대차로 담아 둔 ' + (langLbl ? langLbl + '이' : '책이') + ' 없어요.';
+    else if(wishIll === 'normal') msg = '🏫 상호대차가 아닌 ' + (langLbl ? langLbl + '이' : '책이') + ' 없어요.';
+    else msg = langLbl + '으로 담아 둔 책이 없어요.';
     const box = document.createElement('div');
     box.className = 'rec-empty';
-    box.innerHTML = '<div class="em">🔖</div><p>' + (wishLang === 'en' ? '영어책' : '한글책') + '으로 담아 둔 책이 없어요.</p>' +
+    box.innerHTML = '<div class="em">🔖</div><p>' + escXML(msg) + '</p>' +
       '<p>다른 갈래를 보거나 <b>전체</b>로 돌아가 보세요.</p>';
     const row = document.createElement('div');
     row.className = 'row';
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pill dark';
-    b.textContent = '전체 보기';
-    b.onclick = () => { wishLang = 'all'; renderWish(); };
-    row.appendChild(b);
+    if(wishIll !== 'all'){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill dark';
+      b.textContent = '상호대차 전체로 보기';
+      b.onclick = () => { wishIll = 'all'; renderWish(); };
+      row.appendChild(b);
+    }
+    if(wishLang !== 'all'){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill dark';
+      b.textContent = '모든 갈래로 보기';
+      b.onclick = () => { wishLang = 'all'; renderWish(); };
+      row.appendChild(b);
+    }
+    if(!row.childNodes.length){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill dark';
+      b.textContent = '전체 보기';
+      b.onclick = () => { wishLang = 'all'; wishIll = 'all'; renderWish(); };
+      row.appendChild(b);
+    }
     box.appendChild(row);
     list.appendChild(box);
     return;
@@ -6307,6 +6378,16 @@ function renderWishList(){
       rdb.textContent = '✓ 읽음';
       meta.appendChild(rdb);
     }
+    /* v2.6.32: 카드에서 바로 상호대차 여부를 보고 켜고 끈다 */
+    const illb = document.createElement('button');
+    illb.type = 'button';
+    illb.className = 'ill-pill' + (w.interlibrary === true ? ' on' : '');
+    illb.dataset.act = 'ill';
+    illb.setAttribute('aria-pressed', w.interlibrary === true ? 'true' : 'false');
+    illb.setAttribute('aria-label', w.title + ' — 상호대차 ' + (w.interlibrary === true ? '해제' : '표시'));
+    illb.title = w.interlibrary === true ? '상호대차로 빌려 볼 책 (누르면 해제)' : '누르면 상호대차로 표시';
+    illb.textContent = '🏫 상호대차';
+    meta.appendChild(illb);
     const nm = document.createElement('div');
     nm.className = 'rec-nm';
     nm.textContent = w.title;
@@ -6501,6 +6582,19 @@ $('#recList').addEventListener('click', e => {
   else if(act === 'lib') openLibrary(r.lang, r.title);
 });
 $('#wishList').addEventListener('click', e => {
+  /* v2.6.32: 카드의 🏫 상호대차 배지를 누르면 바로 켜고 끈다 */
+  const illBtn = e.target.closest('.wish-item .ill-pill[data-act="ill"]');
+  if(illBtn){
+    const wItem = e.target.closest('.wish-item');
+    const wid = wItem ? wItem.dataset.wid : '';
+    const w = db.wishlist.find(x => x.id === wid);
+    if(!w) return;
+    w.interlibrary = w.interlibrary !== true;
+    save();
+    renderWish();
+    toast(w.interlibrary ? '🏫 상호대차로 표시했어요' : '상호대차 표시를 해제했어요');
+    return;
+  }
   /* v2.6.15: 버튼 줄(+ 읽었어요 · 🗑️ 삭제 · 🏛️ 도서관)의 버튼 하나로 처리한다 */
   const btn = e.target.closest('.wish-item .rec-btn');
   if(!btn) return;
@@ -6531,15 +6625,33 @@ $('#wishLangSeg').addEventListener('click', e => {
   wishLang = (v === 'ko' || v === 'en') ? v : 'all';
   renderWish();
 });
+/* v2.6.32: 갈래 안에서 상호대차만 / 아닌 것만 모아 보기 */
+$('#wishIllSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-will]');
+  if(!b) return;
+  const v = b.dataset.will;
+  wishIll = (v === 'ill' || v === 'normal') ? v : 'all';
+  renderWish();
+});
 
 /* 직접 추가 */
 let waLang = 'ko';
+let waIll = false;       /* v2.6.32: 담을 때 상호대차로 표시 */
 let waCover = '';        /* v2.6.8: 검색·바코드로 고른 표지 주소 */
 let waIsbn = '';
 let waBusy = false, waSeq = 0;
 function renderWishAddLang(){
   $$('#waLang .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === waLang));
+  renderWishAddIll();
   syncWaHero();
+}
+/* v2.6.32: 상호대차 토글의 켬·끔 표시 */
+function renderWishAddIll(){
+  const b = $('#waIll');
+  if(!b) return;
+  b.classList.toggle('on', waIll === true);
+  b.setAttribute('aria-pressed', waIll === true ? 'true' : 'false');
+  b.textContent = waIll === true ? '🏫 상호대차 ✓' : '🏫 상호대차';
 }
 /* 고른 책 미리보기(표지·제목·지은이) */
 function renderWaHero(){
@@ -6581,6 +6693,7 @@ function waReset(){
   $('#waHero').innerHTML = '';
   $('#waHero').classList.add('hidden');
   waLang = 'ko';
+  waIll = false;
   waCover = '';
   waIsbn = '';
   waBusy = false;
@@ -6730,6 +6843,11 @@ $('#waSearch').addEventListener('keydown', e => {
   if(e.key === 'Enter'){ e.preventDefault(); doWaSearch(); }
 });
 $('#btnWaScan').onclick = () => { openScan('wish'); };
+/* v2.6.32: 담기 전에 상호대차 여부를 켜 둔다 */
+$('#waIll').onclick = () => {
+  waIll = !waIll;
+  renderWishAddIll();
+};
 $('#waTitle').addEventListener('input', syncWaHero);
 $('#waAuthor').addEventListener('input', syncWaHero);
 $('#btnWishAddNew').onclick = () => {
@@ -6749,12 +6867,12 @@ $('#btnWishAdd').onclick = () => {
   const title = $('#waTitle').value.trim();
   if(!title){ toast('책 제목을 입력해 주세요'); $('#waTitle').focus(); return; }
   const w = addToWish({ title: title, author: $('#waAuthor').value.trim(), lang: waLang,
-    cover: waCover, isbn: waIsbn });
+    cover: waCover, isbn: waIsbn, interlibrary: waIll === true });
   if(!w){ toast('이미 읽을 목록에 있는 책이에요'); return; }
   setViewMode('wish');
   render();
   closeSheet($('#wishAddSheet'));
-  toast('읽을 목록에 담았어요', '되돌리기', () => { removeFromWish(w.id); render(); });
+  toast(w.interlibrary ? '🏫 상호대차로 읽을 목록에 담았어요' : '읽을 목록에 담았어요', '되돌리기', () => { removeFromWish(w.id); render(); });
 };
 
 /* ---------- 이벤트: 필터·월 이동·날짜 ---------- */
@@ -13289,7 +13407,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.6.31',
+  version: '2.6.32',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -13602,8 +13720,26 @@ window.__rc = {
     wishlist: () => db.wishlist.map(w => ({
       id: w.id, title: w.title, author: w.author, lang: w.lang, isbn: w.isbn, age: w.age,
       recId: w.recId, source: w.recId ? 'rec' : 'manual', cover: !!w.cover,
-      coverUrl: w.cover || '', coverData: w.coverData ? 'data' : ''
+      coverUrl: w.cover || '', coverData: w.coverData ? 'data' : '',
+      interlibrary: w.interlibrary === true
     })),
+    /* v2.6.32: 상호대차 표시·모아보기 확인용 */
+    wishIllState: () => ({
+      filter: wishIll, lang: wishLang,
+      counts: { all: $('#wishCntAll') ? $('#wishCntAll').textContent : '',
+        ko: $('#wishCntKo') ? $('#wishCntKo').textContent : '',
+        en: $('#wishCntEn') ? $('#wishCntEn').textContent : '',
+        chipAll: $('#wishIllAll') ? $('#wishIllAll').textContent : '',
+        chipIll: $('#wishIllOnly') ? $('#wishIllOnly').textContent : '',
+        chipNone: $('#wishIllNone') ? $('#wishIllNone').textContent : '' },
+      shown: $$('#wishList .wish-item').length,
+      badges: $$('#wishList .wish-item .ill-pill.on').length,
+      titles: $$('#wishList .wish-item .rec-nm').map(e => e.textContent)
+    }),
+    setWishIll: (v) => { wishIll = (v === 'ill' || v === 'normal') ? v : 'all'; renderWish(); return wishIll; },
+    setWishLang: (v) => { wishLang = (v === 'ko' || v === 'en') ? v : 'all'; renderWish(); return wishLang; },
+    waIllToggle: (on) => { const b = $('#waIll'); if(!b) return null; if((on === true) !== waIll) b.click(); return waIll; },
+    setWishInterlibrary: (id, on) => { const w = db.wishlist.find(x => x.id === id); if(!w) return null; w.interlibrary = !!on; save(); renderWish(); return w.interlibrary; },
     addManual: (title, author, lang) => addToWish({ title: title, author: author || '', lang: lang || 'ko' }),
     /* v2.6.8 읽을 목록 직접 추가 시트의 검색 확인용 */
     waOpen: () => { $('#btnWishAddNew').click(); return true; },
@@ -13611,7 +13747,7 @@ window.__rc = {
       open: !!($('#wishAddSheet') && $('#wishAddSheet').classList.contains('open')),
       title: ($('#waTitle') || {}).value || '',
       author: ($('#waAuthor') || {}).value || '',
-      lang: waLang, cover: waCover, isbn: waIsbn,
+      lang: waLang, cover: waCover, isbn: waIsbn, interlibrary: waIll === true,
       hero: !!($('#waHero') && !$('#waHero').classList.contains('hidden')),
       results: $$('#waResults .res').length,
       heroSrc: (() => { const i = $('#waHero') && $('#waHero').querySelector('img'); return i ? i.getAttribute('src') : ''; })()
