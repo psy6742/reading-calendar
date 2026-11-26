@@ -2067,7 +2067,8 @@ const todayISO = iso(new Date());
 const escXML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* ---------- 상태 ---------- */
-let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], audioMap: {}, settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
+/* v2.7.5: enxBase = 잠수네에서 받은 과거 분기 통계(영어책). 기기 저장소에만 남는다 */
+let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], audioMap: {}, enxBase: {}, settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
 let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' },
   /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간
      v2.7.2: 영어책분석은 '분기별 · 잠수네 단계 · 쪽수'로 열리고, 단위는 연간 막대의 view.yunit와 따로 둔다 */
@@ -2162,6 +2163,8 @@ function load(){
         if(Array.isArray(p.wishlist)) db.wishlist = p.wishlist.map(sanitizeWish).filter(Boolean);
         /* v2.6.20: 영어책 유튜브 음원 주소(제목별) */
         db.audioMap = audioMapClean(p.audioMap);
+        /* v2.7.5: 과거 분기 통계(잠수네) — 없거나 모양이 틀리면 빈 값으로 둔다 */
+        db.enxBase = sanitizeEnxBase(p.enxBase);
         if(Number(p.version) > 1) db.version = Math.max(db.version, 3);
       }
     }
@@ -3369,6 +3372,81 @@ function enxColOf(d, base, quarter, cols){
   return -1;
 }
 
+/* ---------- v2.7.5: 과거 분기 통계(enxBase) ----------
+   잠수네 포트폴리오에서 내려받은 영어책 분기 통계(쪽수·권수)를 이 기기에만 저장해 두고,
+   영어책분석에서 그 분기는 달력 기록 대신 이 값으로 보여 준다. 공개 저장소에는 넣지 않는다.
+   구조: { "2026-0": { pages:{ J4:120, … }, count:{ J4:4, … } }, … }
+   키는 "{학년도}-{분기}" — 0:3~5 · 1:6~8 · 2:9~11 · 3:12~2월 */
+const ENX_BASE_MAX = 1000000;
+const ENX_Q_LABELS = ['3~5월', '6~8월', '9~11월', '12~2월'];
+/* 단계 이름 정리 — 'J4'·'jk3' → J4·J3, '', '-', 'J-', '미지정' → J- */
+function enxBaseLevelKey(k){
+  const s = String(k == null ? '' : k).trim();
+  if(!s || s === '-' || /^j\s*-$/i.test(s) || /미지정/.test(s)) return 'J-';
+  return jlevelNorm(s);
+}
+function enxBaseLevels(src){
+  const out = {};
+  if(!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  Object.keys(src).forEach(raw => {
+    const lv = enxBaseLevelKey(raw);
+    if(!lv) return;
+    const n = Math.round(Number(String(src[raw] == null ? '' : src[raw]).replace(/[,\s]/g, '')));
+    if(!isFinite(n) || n <= 0 || n > ENX_BASE_MAX) return;
+    out[lv] = (out[lv] || 0) + n;
+  });
+  return out;
+}
+/* 저장·불러오기·백업 어느 길로 들어와도 같은 모양으로 맞춘다 */
+function sanitizeEnxBase(raw){
+  const out = {};
+  if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).forEach(key => {
+    const m = /^(\d{4})\s*-\s*([0-3])$/.exec(String(key).trim());
+    if(!m) return;
+    const src = raw[key];
+    if(!src || typeof src !== 'object' || Array.isArray(src)) return;
+    const pages = enxBaseLevels(src.pages);
+    const count = enxBaseLevels(src.count);
+    if(!Object.keys(pages).length && !Object.keys(count).length) return;
+    out[m[1] + '-' + m[2]] = { pages: pages, count: count };
+  });
+  return out;
+}
+function enxBaseCount(){ return Object.keys(db.enxBase || {}).length; }
+function enxBaseText(key){
+  const m = /^(\d{4})-([0-3])$/.exec(String(key));
+  return m ? (m[1] + ' ' + ENX_Q_LABELS[Number(m[2])]) : String(key);
+}
+function enxBaseSummary(max){
+  const keys = Object.keys(db.enxBase || {}).sort();
+  if(!keys.length) return '';
+  const n = max || 3;
+  return keys.slice(0, n).map(enxBaseText).join(' · ') + (keys.length > n ? ' 외 ' + (keys.length - n) : '');
+}
+/* 잠수네 책벌레 파일에 함께 온 과거 분기 통계를 기기에 합쳐 담는다. 담은 분기 수를 돌려준다 */
+function enxBaseMerge(raw){
+  const inc = sanitizeEnxBase(raw);
+  const keys = Object.keys(inc);
+  if(!keys.length) return 0;
+  if(!db.enxBase || typeof db.enxBase !== 'object' || Array.isArray(db.enxBase)) db.enxBase = {};
+  keys.forEach(k => { db.enxBase[k] = inc[k]; });
+  return keys.length;
+}
+function enxBaseClear(){
+  const n = enxBaseCount();
+  db.enxBase = {};
+  return n;
+}
+/* 그 날짜가 학년도 안에서 몇 번째 분기인지 (0:3~5 · 1:6~8 · 2:9~11 · 3:12~2월) */
+function enxQOfDate(d){
+  const m = d.getMonth() + 1;
+  if(m >= 3 && m <= 5) return 0;
+  if(m >= 6 && m <= 8) return 1;
+  if(m >= 9 && m <= 11) return 2;
+  return 3;
+}
+
 function renderEnx(){
   const wrap = $('#enxWrap');
   if(!wrap) return;
@@ -3383,6 +3461,16 @@ function renderEnx(){
   /* v2.7.1: 연도별은 학년도 기준 — 지금 학년도가 맨 오른쪽 열이 된다 */
   const cols = quarter ? enxCols(base) : enxYears(scope).map(y => ({ label: String(y), year: y }));
   const baseY = quarter ? base : cols[cols.length - 1].year;
+  /* v2.7.5: 잠수네에서 받은 과거 분기 통계가 있는 분기는 그 값을 그대로 쓴다(잠수네 단계 모드만).
+     AR 구간은 잠수네 통계에 AR이 없으니 지금처럼 기록으로만 센다. */
+  const useBase = kind === 'jlevel';
+  const baseMap = (useBase && db.enxBase && typeof db.enxBase === 'object' && !Array.isArray(db.enxBase)) ? db.enxBase : {};
+  const colQs = ci => (quarter ? [ci] : [0, 1, 2, 3]);
+  const colBase = cols.map((c, ci) => colQs(ci).map(q => c.year + '-' + q).filter(k => !!baseMap[k]));
+  const baseUsed = {};
+  colBase.forEach(ks => ks.forEach(k => { baseUsed[k] = true; }));
+  const baseQN = Object.keys(baseUsed).length;
+  const anyBase = colBase.some(ks => ks.length > 0);
   /* 이 기간에 영어책이 하나도 없는데 다른 곳에 있다면 어느 학년도에 있는지 알려 준다 */
   const spanHas = scope.some(b => enxColOf(parseISO(b.date), baseY, quarter, cols) >= 0);
   const dataYears = {};
@@ -3396,8 +3484,16 @@ function renderEnx(){
     const d = parseISO(b.date);
     return quarter ? enxColOf(d, baseY, true, cols) >= 0 : enxSchoolYear(d) === baseY;
   });
-  const baseN = inBase.length;
-  const baseP = inBase.reduce((n, b) => n + pagesOf(b), 0);
+  /* v2.7.5: 잠수네 값으로 대신한 분기는 기록에서 빼고 그 값을 더한다 */
+  const inBaseLive = inBase.filter(b => !baseUsed[enxSchoolYear(parseISO(b.date)) + '-' + enxQOfDate(parseISO(b.date))]);
+  let baseN = inBaseLive.length;
+  let baseP = inBaseLive.reduce((n, b) => n + pagesOf(b), 0);
+  [0, 1, 2, 3].forEach(q => {
+    const e = baseMap[baseY + '-' + q];
+    if(!e) return;
+    Object.keys(e.count).forEach(lv => { baseN += e.count[lv]; });
+    Object.keys(e.pages).forEach(lv => { baseP += e.pages[lv]; });
+  });
   const arAll = inBase.map(arBlOf).filter(v => v !== null);
   const baseAvg = arAll.length ? (arAll.reduce((a, b) => a + b, 0) / arAll.length) : null;
   const sub = [];
@@ -3410,6 +3506,8 @@ function renderEnx(){
     if(baseP) sub.push('쪽수 <b style="color:#E11D48">' + fmtNum(baseP) + '쪽</b>');
   }
   sub.push('평균 AR <b>' + (baseAvg === null ? '–' : baseAvg.toFixed(1)) + '</b>');
+  /* v2.7.5: 잠수네 값으로 보여 주는 분기가 있으면 밝혀 둔다 */
+  if(baseQN) sub.push('잠수네 값 <b>' + baseQN + '분기</b>');
   sub.push('AR 확인 <b>' + arAll.length + '권</b>');
   if(!spanHas && Object.keys(dataYears).length){
     const ys = Object.keys(dataYears).map(Number).sort((a, b) => a - b).slice(-3);
@@ -3423,10 +3521,26 @@ function renderEnx(){
   const colTot = new Array(cols.length).fill(0);
   const colN = new Array(cols.length).fill(0);
   const win = [];
+  /* v2.7.5: 대신 쓰는 분기는 잠수네 값을 단계별로 그대로 채운다 */
+  cols.forEach((c, ci) => {
+    colQs(ci).forEach(q => {
+      const e = baseMap[c.year + '-' + q];
+      if(!e) return;
+      const src = byPages ? e.pages : e.count;
+      Object.keys(src).forEach(lv => {
+        const v = src[lv];
+        if(!v || !cells[lv]) return;
+        cells[lv][ci] += v;
+        colTot[ci] += v;
+      });
+      Object.keys(e.count).forEach(lv => { colN[ci] += e.count[lv] || 0; });
+    });
+  });
   scope.forEach(b => {
     const d = parseISO(b.date);
     const ci = enxColOf(d, baseY, quarter, cols);
     if(ci < 0) return;
+    if(baseQN && baseUsed[enxSchoolYear(d) + '-' + enxQOfDate(d)]) return;   /* 잠수네 값으로 대신한 분기 */
     const w = byPages ? pagesOf(b) : 1;
     const k = kind === 'ar' ? enxArBand(arBlOf(b)) : resolveBookJLevel(b);
     cells[k][ci] += w;
@@ -3465,7 +3579,7 @@ function renderEnx(){
     '<button type="button" role="tab" data-enx-unit="pages" class="' + (byPages ? 'on' : '') + '" aria-selected="' + (byPages ? 'true' : 'false') + '">쪽수</button>' +
     '</div></div>';
 
-  if(!scope.length){
+  if(!scope.length && !anyBase){
     html += '<div class="empty"><div class="em">📘</div>' +
       '<p>영어책 기록이 아직 없어요.</p>' +
       '<p>책을 기록할 때 구분을 <b>영어책</b>으로 고르면 여기에 단계별로 쌓여요.</p></div>';
@@ -3557,8 +3671,10 @@ function renderEnx(){
   }else{
     const lvTot = {};
     rows.forEach(k => { lvTot[k] = 0; });
-    /* v2.7.1: 쪽수 모드에서는 단계별 '쪽수 합계'로 최다 단계와 비중을 센다(권수로 세 놓고 쪽을 붙이던 오류 수정) */
-    win.forEach(b => { lvTot[resolveBookJLevel(b)] += (byPages ? pagesOf(b) : 1); });
+    /* v2.7.1: 쪽수 모드에서는 단계별 '쪽수 합계'로 최다 단계와 비중을 센다(권수로 세 놓고 쪽을 붙이던 오류 수정)
+       v2.7.5: 표의 값(cells)에서 세므로 잠수네 값으로 대신한 분기도 함께 들어간다 */
+    (quarter ? cols.map((c, ci) => ci) : [cols.length - 1])
+      .forEach(ci => { rows.forEach(k => { lvTot[k] += cells[k][ci] || 0; }); });
     let topK = '', topN = 0;
     ENX_LV.forEach(k => {
       if(k === 'J-') return;
@@ -10384,6 +10500,8 @@ function exportPayload(){
     wishlist: db.wishlist,
     /* v2.6.20: 영어책 유튜브 음원 주소(제목별)도 함께 백업한다 */
     audioMap: audioMapObj(),
+    /* v2.7.5: 잠수네에서 받은 과거 분기 통계도 함께 백업한다 */
+    enxBase: db.enxBase || {},
     books: db.books
   };
 }
@@ -10496,6 +10614,8 @@ function importJson(text){
     am[k] = inAudio[k];
     audioAdded++;
   });
+  /* v2.7.5: 백업에 담긴 과거 분기 통계도 합쳐 온다(같은 분기는 백업 값으로) */
+  const enxAdded = enxBaseMerge((!Array.isArray(parsed) && parsed) ? parsed.enxBase : null);
   const keyOf = b => b.date + '|' + b.title.trim().toLowerCase() + '|' + b.lang + '|' + (b.childIds || []).slice().sort().join(',');
   const ids = new Set(db.books.map(b => b.id));
   const keys = new Set(db.books.map(keyOf));
@@ -10518,7 +10638,7 @@ function importJson(text){
   const shelfNote = shelfAdded ? ' · 책장 ' + shelfAdded + '종 추가' : '';
   const wishNote = wishAdded ? ' · 읽을 목록 ' + wishAdded + '권 추가' : '';
   const audioNote = audioAdded ? ' · 음원 주소 ' + audioAdded + '개 추가' : '';
-  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + audioNote + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
+  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + audioNote + (enxAdded ? ' · 과거 분기 통계 ' + enxAdded + '개 추가' : '') + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
   closeSheet($('#menuSheet'));
 }
 
@@ -10881,7 +11001,7 @@ const jam = {
   key: { ko: 0, en: 0 }
 };
 let jamMem = {}, jamIdbOff = false, jamDbP = null;
-let jamWormRows = null, jamWormKid = '', jamResetArm = false;
+let jamWormRows = null, jamWormEnx = {}, jamWormKid = '', jamResetArm = false;
 
 /* ---------- 제목 맞추기 ---------- */
 /* v2.6.27: 같은 글자를 되풀이해 다듬지 않는다.
@@ -11898,10 +12018,15 @@ function jamImportList(key, file){
 function jamReadWormFile(file){
   return jamReadFile(file).then(text => {
     const json = jamParse(text);
-    if(!json || (!Array.isArray(json.k) && !Array.isArray(json.e))) throw new Error('shape');
+    /* v2.7.5: 책벌레 파일에는 과거 분기 통계(enxBase)가 함께 담겨 올 수 있다.
+       책이 이미 다 들어 있어 새로 담을 게 없어도 이 값은 따로 저장한다. */
+    const enx = (json && typeof json === 'object' && !Array.isArray(json)) ? sanitizeEnxBase(json.enxBase) : {};
+    const enxN = Object.keys(enx).length;
+    if(!json || (!Array.isArray(json.k) && !Array.isArray(json.e) && !enxN)) throw new Error('shape');
     const rows = jamCoerceWorm(json);
-    if(!rows.length) throw new Error('empty');
+    if(!rows.length && !enxN) throw new Error('empty');
     jamWormRows = rows;
+    jamWormEnx = enx;
     jamOpenWormSheet(rows);
     return rows.length;
   }).catch(e => {
@@ -11939,6 +12064,8 @@ function jamOpenWormSheet(rows){
   const koN = valid.filter(r => r.lang === 'ko').length;
   const enN = valid.filter(r => r.lang === 'en').length;
   const multi = db.children.length > 1;
+  /* v2.7.5: 파일에 함께 온 과거 분기 통계 */
+  const enxN = Object.keys(jamWormEnx || {}).length;
   if(!jamWormKid || !kidById(jamWormKid)){
     jamWormKid = (view.child !== 'all' && kidById(view.child)) ? view.child : (db.children[0] ? db.children[0].id : '');
   }
@@ -11951,6 +12078,7 @@ function jamOpenWormSheet(rows){
       '<div><b>' + fmtNum(pv.add) + '</b><span>새로 추가</span></div>' +
     '</div>' +
     (pv.dup ? '<p class="sheet-note" style="margin:0 0 12px">이미 들어 있는 ' + fmtNum(pv.dup) + '권은 건너뛰어요.</p>' : '') +
+    (enxN ? '<p class="sheet-note" style="margin:0 0 12px">📊 과거 분기 통계 ' + enxN + '개 포함 — ' + escXML(enxBaseSummary(3)) + ' 값으로 영어책분석을 채워요.</p>' : '') +
     (skipped ? '<p class="sheet-note" style="margin:0 0 12px">날짜가 없는 ' + skipped + '권(읽는중·중지)은 넣지 않아요.</p>' : '') +
     (multi
       ? '<div class="field"><label>누구 기록으로 넣을까요?</label><div class="kid-pick" id="jamWormKidPick"></div></div>'
@@ -11959,8 +12087,12 @@ function jamOpenWormSheet(rows){
   if(multi) jamRenderWormKidPick();
   const btn = $('#btnJamWormSave');
   if(btn){
-    btn.textContent = pv.add ? fmtNum(pv.add) + '권 가져오기' : '가져올 기록이 없어요';
-    btn.classList.toggle('hidden', !pv.add);
+    /* v2.7.5: 책이 하나도 안 늘어도 과거 분기 통계가 들어 있으면 담을 수 있게 둔다 */
+    const parts = [];
+    if(pv.add) parts.push(fmtNum(pv.add) + '권');
+    if(enxN) parts.push('과거 분기 ' + enxN + '개');
+    btn.textContent = parts.length ? parts.join(' + ') + ' 가져오기' : '가져올 기록이 없어요';
+    btn.classList.toggle('hidden', !parts.length);
   }
   openSheet('jamWormSheet');
 }
@@ -12006,6 +12138,8 @@ function jamClearAll(){
   const before = db.books.length;
   db.books = db.books.filter(b => !(b.imp && b.imp.indexOf('jamsune_') === 0));
   const removed = before - db.books.length;
+  /* v2.7.5: 잠수네에서 받은 과거 분기 통계도 잠수네 자료라 함께 지운다 */
+  const enxCleared = enxBaseClear();
   jam.ko = null; jam.en = null;
   jam.built.ko = false; jam.built.en = false;
   jam.key.ko = 0; jam.key.en = 0;
@@ -12016,6 +12150,7 @@ function jamClearAll(){
   jam.impOpen = true;
   jamMem = {};
   jamWormRows = null;
+  jamWormEnx = {};
   closeSheet($('#menuSheet'));
   save();
   render();
@@ -12024,7 +12159,7 @@ function jamClearAll(){
   JAM_LISTS.forEach(L => { jam.lists[L.k] = null; jam.lbuilt[L.k] = false; jam.lkey[L.k] = 0; });
   if(view.ymode === 'jam') renderJam();
   jamSyncImp();
-  toast('잠수네 자료를 지웠어요' + (removed ? ' · 가져온 기록 ' + fmtNum(removed) + '권도 함께' : ''));
+  toast('잠수네 자료를 지웠어요' + (removed ? ' · 가져온 기록 ' + fmtNum(removed) + '권도 함께' : '') + (enxCleared ? ' · 과거 분기 통계 ' + enxCleared + '개도 함께' : ''));
   return removed;
 }
 
@@ -14108,15 +14243,24 @@ $('#jamWormBody').addEventListener('click', e => {
   jamRenderWormKidPick();
 });
 $('#btnJamWormSave').onclick = () => {
-  if(!jamWormRows) return;
-  const rows = jamWormRows.filter(r => r.date);
+  const enxN0 = Object.keys(jamWormEnx || {}).length;
+  if(!jamWormRows && !enxN0) return;
+  const rows = (jamWormRows || []).filter(r => r.date);
   const kids = (jamWormKid && kidById(jamWormKid)) ? [jamWormKid] : (db.children[0] ? [db.children[0].id] : []);
-  if(!kids.length){ toast('아이를 먼저 등록해 주세요'); return; }
-  const r = jamApplyWorm(rows, kids);
+  if(!kids.length && !enxN0){ toast('아이를 먼저 등록해 주세요'); return; }
+  /* v2.7.5: 책벌레 파일에 함께 온 과거 분기 통계를 먼저 담는다(책이 0권이어도 남는다) */
+  const enxN = enxBaseMerge(jamWormEnx);
+  const r = kids.length ? jamApplyWorm(rows, kids) : { added: 0, dup: 0 };
+  save();
   jamWormRows = null;
+  jamWormEnx = {};
   closeSheet($('#jamWormSheet'));
   render();
-  toast(fmtNum(r.added) + '권을 달력에 담았어요' + (r.dup ? ' · 이미 있던 ' + fmtNum(r.dup) + '권은 건너뜀' : ''));
+  const bits = [];
+  if(r.added) bits.push(fmtNum(r.added) + '권을 달력에 담았어요');
+  if(r.dup) bits.push('이미 있던 ' + fmtNum(r.dup) + '권은 건너뜀');
+  if(enxN) bits.push('과거 분기 통계 ' + enxN + '개도 담았어요');
+  toast(bits.length ? bits.join(' · ') : '가져올 기록이 없어요');
 };
 
 /* ---------- 시작 ---------- */
@@ -14151,12 +14295,13 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.7.4',
+  version: '2.7.5',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
     shelf: db.shelf.length,
     wishlist: db.wishlist.length,
+    enx: enxBaseCount(),
     view: JSON.parse(JSON.stringify(view)),
     filter: view.filter,
     child: view.child,
@@ -14602,7 +14747,13 @@ window.__rc = {
     },
     setMode: (m) => { view.enxMode = m === 'quarter' ? 'quarter' : 'year'; render(); },
     setKind: (k) => { view.enxKind = k === 'ar' ? 'ar' : 'jlevel'; render(); },
-    setUnit: (u) => { view.enxUnit = u === 'pages' ? 'pages' : 'count'; render(); }
+    setUnit: (u) => { view.enxUnit = u === 'pages' ? 'pages' : 'count'; render(); },
+    /* v2.7.5: 과거 분기 통계(잠수네) 확인·시험용 */
+    base: () => JSON.parse(JSON.stringify(db.enxBase || {})),
+    baseCount: () => enxBaseCount(),
+    baseSummary: () => enxBaseSummary(99),
+    baseMerge: (raw) => { const n = enxBaseMerge(raw); if(n){ save(); render(); } return n; },
+    baseClear: () => { const n = enxBaseClear(); save(); render(); return n; }
   },
   /* v2.7.0 책 기록 시트의 잠수네 단계 칸 확인용 */
   formApi: {
