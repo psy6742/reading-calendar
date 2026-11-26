@@ -3418,8 +3418,9 @@ function enxBaseText(key){
   const m = /^(\d{4})-([0-3])$/.exec(String(key));
   return m ? (m[1] + ' ' + ENX_Q_LABELS[Number(m[2])]) : String(key);
 }
-function enxBaseSummary(max){
-  const keys = Object.keys(db.enxBase || {}).sort();
+function enxBaseSummary(max, map){
+  const src = (map && typeof map === 'object') ? map : (db.enxBase || {});
+  const keys = Object.keys(src).sort();
   if(!keys.length) return '';
   const n = max || 3;
   return keys.slice(0, n).map(enxBaseText).join(' · ') + (keys.length > n ? ' 외 ' + (keys.length - n) : '');
@@ -12078,7 +12079,7 @@ function jamOpenWormSheet(rows){
       '<div><b>' + fmtNum(pv.add) + '</b><span>새로 추가</span></div>' +
     '</div>' +
     (pv.dup ? '<p class="sheet-note" style="margin:0 0 12px">이미 들어 있는 ' + fmtNum(pv.dup) + '권은 건너뛰어요.</p>' : '') +
-    (enxN ? '<p class="sheet-note" style="margin:0 0 12px">📊 과거 분기 통계 ' + enxN + '개 포함 — ' + escXML(enxBaseSummary(3)) + ' 값으로 영어책분석을 채워요.</p>' : '') +
+    (enxN ? '<p class="sheet-note" style="margin:0 0 12px">📊 과거 분기 통계 ' + enxN + '개 포함 — ' + escXML(enxBaseSummary(3, jamWormEnx)) + ' 값으로 영어책분석을 채워요.</p>' : '') +
     (skipped ? '<p class="sheet-note" style="margin:0 0 12px">날짜가 없는 ' + skipped + '권(읽는중·중지)은 넣지 않아요.</p>' : '') +
     (multi
       ? '<div class="field"><label>누구 기록으로 넣을까요?</label><div class="kid-pick" id="jamWormKidPick"></div></div>'
