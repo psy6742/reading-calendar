@@ -741,6 +741,19 @@ textarea.input{resize:vertical;min-height:60px}
 .enx-brow .bk{flex:1 1 auto;height:9px;border-radius:99px;background:#EFEBE0;overflow:hidden;display:flex}
 .enx-brow .bk i{height:100%;display:block}
 .enx-brow .bv{width:46px;flex:0 0 auto;text-align:right;font-size:10px;font-weight:800;color:#A8A294}
+/* v2.7.2: 잠수네 영어책 단계 참조표 — 카드 맨 아래, 4단계 그룹을 2열·은은한 파스텔 카드로 */
+.enx-ref{margin-top:12px;padding-top:11px;border-top:1px solid #F1EDE3}
+.enx-ref-t{font-size:11px;font-weight:800;color:#8E897C;letter-spacing:-.2px}
+.enx-ref-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.enx-ref-c{border-radius:11px;padding:4px 8px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.enx-ref-r{display:flex;align-items:baseline;gap:5px;line-height:1.45;min-width:0}
+.enx-ref-r b{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#3A4150;letter-spacing:-.2px}
+.enx-ref-r span{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:700;color:#7B7567;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.enx-ref-c.g1{background:#FBF4D8}
+.enx-ref-c.g2{background:#FBEAEF}
+.enx-ref-c.g3{background:#EAF1E2}
+.enx-ref-c.g4{background:#E7EFF8}
 .enx .empty{margin-top:14px}
 @media(max-width:339px){
   .enx-sec-l span{display:none}
@@ -2056,8 +2069,9 @@ const escXML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 /* ---------- 상태 ---------- */
 let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], audioMap: {}, settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
 let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' },
-  /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간 */
-  enxMode: 'year', enxKind: 'jlevel' };
+  /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간
+     v2.7.2: 영어책분석은 '분기별 · 잠수네 단계 · 쪽수'로 열리고, 단위는 연간 막대의 view.yunit와 따로 둔다 */
+  enxMode: 'quarter', enxKind: 'jlevel', enxUnit: 'pages' };
 /* v2.6.14: 추천 화면에서 사용자가 연령 칩을 직접 눌렀는지.
    누르기 전에는 지금 보는 아이의 생년월일 나이에 맞는 칩을 저절로 고른다. */
 let recAgeManual = false;
@@ -3363,7 +3377,7 @@ function renderEnx(){
   const scope = enxScope();
   const quarter = view.enxMode === 'quarter';
   const kind = view.enxKind === 'ar' ? 'ar' : 'jlevel';
-  const byPages = view.yunit === 'pages';
+  const byPages = view.enxUnit === 'pages';
   const unitTxt = byPages ? '쪽' : '권';
   const base = view.year;
   /* v2.7.1: 연도별은 학년도 기준 — 지금 학년도가 맨 오른쪽 열이 된다 */
@@ -3377,10 +3391,10 @@ function renderEnx(){
     dataYears[quarter ? d.getFullYear() : enxSchoolYear(d)] = 1;
   });
 
-  /* 카드 머리 — 기준 학년도(분기별은 기준 해)의 권수·쪽수·AR */
+  /* 카드 머리 — 기준 학년도(분기별도 학년도 4구간 전체)의 권수·쪽수·AR */
   const inBase = scope.filter(b => {
     const d = parseISO(b.date);
-    return quarter ? d.getFullYear() === baseY : enxSchoolYear(d) === baseY;
+    return quarter ? enxColOf(d, baseY, true, cols) >= 0 : enxSchoolYear(d) === baseY;
   });
   const baseN = inBase.length;
   const baseP = inBase.reduce((n, b) => n + pagesOf(b), 0);
@@ -3582,6 +3596,23 @@ function renderEnx(){
       html += '</span><span class="bv">' + (tot ? fmtNum(tot) + unitTxt : '–') + '</span></div>';
     });
     html += '</div>';
+  }
+
+  /* v2.7.2: 잠수네 단계 참조표 — 단계 모드일 때 카드 맨 아래에 단계 뜻을 짧게(2열·4그룹) */
+  if(kind === 'jlevel'){
+    const REF = [
+      { g: 1, rows: [['J0', ''], ['J1', 'Preschool']] },
+      { g: 2, rows: [['J2', 'Kindergarten'], ['J3', '미국 초1']] },
+      { g: 3, rows: [['J4', '미국 초2'], ['J5', '미국 초3'], ['J6', '미국 초4']] },
+      { g: 4, rows: [['J7', '미국 초5'], ['J8', '미국 초6'], ['J9', '미국 중1~3'], ['J10', '미국 고1~3']] }
+    ];
+    html += '<div class="enx-ref">' +
+      '<div class="enx-ref-t">잠수네 영어책 단계 참조표</div>' +
+      '<div class="enx-ref-g">' +
+      REF.map(x => '<div class="enx-ref-c g' + x.g + '">' +
+        x.rows.map(r => '<div class="enx-ref-r"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') +
+        '</div>').join('') +
+      '</div></div>';
   }
 
   wrap.innerHTML = html;
@@ -7481,6 +7512,12 @@ $('#btnWishAdd').onclick = () => {
 
 /* ---------- 이벤트: 필터·월 이동·날짜 ---------- */
 function applyFilter(f){
+  /* v2.7.2: 영어책분석에 들어오면 늘 '분기별 · 잠수네 단계 · 쪽수'로 시작한다(연간 막대의 권수/쪽수는 그대로) */
+  if(f === 'enx' && view.filter !== 'enx'){
+    view.enxMode = 'quarter';
+    view.enxKind = 'jlevel';
+    view.enxUnit = 'pages';
+  }
   view.filter = f;
   /* v2.6.7: 달력 날짜 원 색을 필터에 맞춘다(전체=연보라 · 한글=하늘 · 영어=핑크) */
   const mc = $('#monthCard');
@@ -7540,7 +7577,7 @@ $('#enxWrap').addEventListener('click', e => {
   const u = e.target.closest('button[data-enx-unit]');
   if(u){
     const next = u.dataset.enxUnit === 'pages' ? 'pages' : 'count';
-    if(view.yunit !== next){ view.yunit = next; render(); }
+    if(view.enxUnit !== next){ view.enxUnit = next; render(); }
   }
 });
 
@@ -14104,7 +14141,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.7.1',
+  version: '2.7.2',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -14516,7 +14553,7 @@ window.__rc = {
       const firstTh = tbl ? tbl.querySelector('tbody th') : null;
       return {
         on: view.filter === 'enx',
-        mode: view.enxMode, kind: view.enxKind, unit: view.yunit,
+        mode: view.enxMode, kind: view.enxKind, unit: view.enxUnit,
         title: (w && w.querySelector('.enx-title h2')) ? w.querySelector('.enx-title h2').textContent : '',
         badge: (w && w.querySelector('.badge')) ? w.querySelector('.badge').textContent : '',
         note: (w && w.querySelector('.enx-note .sy')) ? w.querySelector('.enx-note .sy').textContent : '',
@@ -14555,7 +14592,7 @@ window.__rc = {
     },
     setMode: (m) => { view.enxMode = m === 'quarter' ? 'quarter' : 'year'; render(); },
     setKind: (k) => { view.enxKind = k === 'ar' ? 'ar' : 'jlevel'; render(); },
-    setUnit: (u) => { view.yunit = u === 'pages' ? 'pages' : 'count'; render(); }
+    setUnit: (u) => { view.enxUnit = u === 'pages' ? 'pages' : 'count'; render(); }
   },
   /* v2.7.0 책 기록 시트의 잠수네 단계 칸 확인용 */
   formApi: {
