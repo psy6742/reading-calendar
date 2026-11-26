@@ -3598,13 +3598,13 @@ function renderEnx(){
     html += '</div>';
   }
 
-  /* v2.7.2: 잠수네 단계 참조표 — 단계 모드일 때 카드 맨 아래에 단계 뜻을 짧게(2열·4그룹) */
+  /* v2.7.3: 잠수네 단계 참조표 — J0~J2 · J3~J5 · J6~J8 · J9~J10 네 덩어리로 묶고 J0에 '글자 없음' */
   if(kind === 'jlevel'){
     const REF = [
-      { g: 1, rows: [['J0', ''], ['J1', 'Preschool']] },
-      { g: 2, rows: [['J2', 'Kindergarten'], ['J3', '미국 초1']] },
-      { g: 3, rows: [['J4', '미국 초2'], ['J5', '미국 초3'], ['J6', '미국 초4']] },
-      { g: 4, rows: [['J7', '미국 초5'], ['J8', '미국 초6'], ['J9', '미국 중1~3'], ['J10', '미국 고1~3']] }
+      { g: 1, rows: [['J0', '글자 없음'], ['J1', 'Preschool'], ['J2', 'Kindergarten']] },
+      { g: 2, rows: [['J3', '미국 초1'], ['J4', '미국 초2'], ['J5', '미국 초3']] },
+      { g: 3, rows: [['J6', '미국 초4'], ['J7', '미국 초5'], ['J8', '미국 초6']] },
+      { g: 4, rows: [['J9', '미국 중1~3'], ['J10', '미국 고1~3']] }
     ];
     html += '<div class="enx-ref">' +
       '<div class="enx-ref-t">잠수네 영어책 단계 참조표</div>' +
@@ -14141,7 +14141,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.7.2',
+  version: '2.7.3',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
