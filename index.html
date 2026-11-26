@@ -357,6 +357,9 @@ textarea.input{resize:vertical;min-height:60px}
 .res-online{display:flex;flex-direction:column;gap:8px}
 .res .rbadge.srcs{background:#F1EFEA;color:#7C7566}
 .res .rbadge.srcs.kakao{background:#FDEBD3;color:#8A5A12}
+/* v2.7.9: 검색 결과 줄의 잠수네 단계·AR 배지 */
+.res .rbadge.jl{background:#EDE8FA;color:#4B3F6E}
+.res .rbadge.ar{background:#E7F0F8;color:#1F4E79}
 .key-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .key-state{font-size:11px;font-weight:700;color:#9A958A}
 .key-state.ok{color:var(--ko)}
@@ -855,6 +858,9 @@ textarea.input{resize:vertical;min-height:60px}
   color:#1F4E79;background:#E7F0F8;border:1px solid #C9DDEE;border-radius:999px;padding:1px 7px;white-space:nowrap;
   text-decoration:none;letter-spacing:-.2px}
 .ar-rd:active{background:#D9E8F4}
+/* v2.7.9: 잠수네 단계(J0~J10 · JK1~JK10) — AR(파랑)과 구분되는 연보라 알약 */
+.jl-rd{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;line-height:1.25;
+  color:#4B3F6E;background:var(--lav);border-radius:999px;padding:1px 7px;white-space:nowrap;letter-spacing:-.2px}
 /* 읽은 책 찾기 안의 AR */
 .ar-slot{display:inline-flex;align-items:center}
 /* v2.6.7: 기록한 영어책 — 달력 날짜 카드·내 책장에도 AR 지수 */
@@ -3296,6 +3302,94 @@ function jamLvLookup(title, author){
     if(hit) return hit;
   }
   return '';
+}
+/* v2.7.9: 한글 잠수네 단계(JK1~JK10) 색인 — 한글 위클리 플랜·한글 베스트·우리 고전.
+   영어(jamLvLookup)와 같은 O(1) 조회로 읽을 목록·검색 결과 카드에 단계 배지를 붙인다.
+   목록은 기기에만 있고, 새로 불러올 때만 색인을 다시 만든다. */
+let jamKoLvIdx = null, jamKoLvSrc = null;
+function jkLevelNorm(v){
+  const m = /^JK?(\d{1,2})$/.exec(String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, ''));
+  if(!m) return '';
+  const n = Number(m[1]);
+  return (n >= 1 && n <= 10) ? 'JK' + n : '';
+}
+function jamKoLvIndex(){
+  const lists = jam.lists || {};
+  if(jamKoLvIdx && jamKoLvSrc && jamKoLvSrc[0] === jam.ko && jamKoLvSrc[1] === lists.kobest && jamKoLvSrc[2] === lists.kocl) return jamKoLvIdx;
+  const byT = new Map(), byTA = new Map();
+  const put = (title, author, lv) => {
+    const L = jkLevelNorm(lv);
+    const t = String(title == null ? '' : title);
+    if(!L || !t) return;
+    const n = jamNorm(t);
+    if(!n) return;
+    const a = jamNormAuthor(author);
+    const keys = [n, n.replace(/ /g, '')];
+    for(let i = 0; i < keys.length; i++){
+      const k = keys[i];
+      if(!byT.has(k)) byT.set(k, L);
+      if(a && !byTA.has(k + '|' + a)) byTA.set(k + '|' + a, L);
+    }
+  };
+  /* 한글 위클리 플랜 — [단계, 기간, 달, 주, 급수, 분류, 제목, 지은이, …, 낱권] */
+  const scanKo = cat => {
+    if(!cat || !Array.isArray(cat.items)) return;
+    cat.items.forEach(it => {
+      put(it[KO_T], it[KO_A], it[KO_L]);
+      const subs = jamSubItems('ko', it);
+      if(subs) subs.forEach(x => put(x && x.title, x && x.author, it[KO_L]));
+    });
+  };
+  /* 한글 베스트·우리 고전 — [급수, 제목, 지은이, 출판사, 원제, …, 낱권] */
+  const scanList = cat => {
+    if(!cat || !Array.isArray(cat.items)) return;
+    cat.items.forEach(it => {
+      put(it[L_T], it[L_A], it[L_L]);
+      const subs = jamSubItems('kobest', it);
+      if(subs) subs.forEach(x => put(x && x.title, x && x.author, it[L_L]));
+    });
+  };
+  scanKo(jam.ko);
+  scanList(lists.kobest);
+  scanList(lists.kocl);
+  jamKoLvIdx = { byT: byT, byTA: byTA };
+  jamKoLvSrc = [jam.ko, lists.kobest, lists.kocl];
+  return jamKoLvIdx;
+}
+function jamKoLvLookup(title, author){
+  const t = String(title == null ? '' : title);
+  if(!t) return '';
+  const idx = jamKoLvIndex();
+  const keys = [];
+  const push = s => {
+    const n = jamNorm(s);
+    if(!n) return;
+    if(keys.indexOf(n) < 0) keys.push(n);
+    const c = n.replace(/ /g, '');
+    if(keys.indexOf(c) < 0) keys.push(c);
+  };
+  push(t);
+  push(jamStripParens(t));
+  const na = jamNoArticle(jamNorm(t));
+  if(na) push(na);
+  const a = jamNormAuthor(author);
+  if(a){
+    for(let i = 0; i < keys.length; i++){
+      const hit = idx.byTA.get(keys[i] + '|' + a);
+      if(hit) return hit;
+    }
+  }
+  for(let i = 0; i < keys.length; i++){
+    const hit = idx.byT.get(keys[i]);
+    if(hit) return hit;
+  }
+  return '';
+}
+/* v2.7.9: 언어에 맞는 잠수네 단계 — 영어 J0~J10, 한글 JK1~JK10 (모르면 빈 문자열) */
+function jamLevelForBook(lang, title, author){
+  const t = String(title == null ? '' : title);
+  if(!t) return '';
+  return lang === 'en' ? jamLvLookup(t, author) : jamKoLvLookup(t, author);
 }
 /* 영어책 하나의 잠수네 단계 — 직접 고른 값 → 메모의 급수 → 잠수네 목록 순, 없으면 'J-' */
 function resolveBookJLevel(b){
@@ -6415,6 +6509,18 @@ function recsFor(age, filter){
 
 /* ---------- 읽을 목록 데이터 ---------- */
 function uidW(){ return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+/* v2.7.9: 읽을 목록 항목의 잠수네 단계·AR 다듬기 (영어 J0~J10 · 한글 JK1~JK10 · AR은 0보다 크고 20 미만) */
+function wishLvClean(v, lang){ return lang === 'en' ? jlevelNorm(v) : jkLevelNorm(v); }
+function wishArClean(v){
+  const n = parseFloat(String(v == null ? '' : v).replace(',', '.'));
+  return (isFinite(n) && n > 0 && n < 20) ? String(n) : '';
+}
+function wishArFromCache(title, author){
+  try{
+    const hit = arHas(title, author);
+    return (hit && hit.bl !== null && hit.bl !== undefined && String(hit.bl).trim() !== '') ? String(hit.bl) : '';
+  }catch(e){ return ''; }
+}
 function sanitizeWish(w){
   if(!w || typeof w !== 'object') return null;
   const title = String(w.title || '').trim().slice(0, 80);
@@ -6431,6 +6537,9 @@ function sanitizeWish(w){
     reason: String(w.reason || '').trim().slice(0, 160),
     /* v2.6.32: 상호대차로 빌려 볼 책인지 */
     interlibrary: w.interlibrary === true,
+    /* v2.7.9: 담을 때 알아 둔 잠수네 단계(J0~J10 · JK1~JK10)와 영어책 AR(BL) */
+    jlevel: wishLvClean(w.jlevel, w.lang === 'en' ? 'en' : 'ko'),
+    ar: wishArClean(w.ar),
     createdAt: Number(w.createdAt) || Date.now()
   };
 }
@@ -6466,10 +6575,14 @@ function wishCoverSync(w){
 function addToWish(o){
   if(!Array.isArray(db.wishlist)) db.wishlist = [];
   if(wishFind(o)) return null;
+  const lang0 = o.lang === 'en' ? 'en' : 'ko';
   const w = sanitizeWish({
     id: uidW(), title: o.title, author: o.author, lang: o.lang, isbn: o.isbn,
     cover: o.cover || wishCoverLookup(o.lang, o.title, o.author), age: o.age,
     recId: o.recId || o.id || '', reason: o.reason, interlibrary: o.interlibrary === true,
+    /* v2.7.9: 담는 순간 알아낸 단계·AR을 함께 남긴다 — 없으면 기기 잠수네 목록·AR 캐시에서 한 번 찾는다 */
+    jlevel: wishLvClean(o.jlevel, lang0) || jamLevelForBook(lang0, o.title, o.author),
+    ar: wishArClean(o.ar) || (lang0 === 'en' ? wishArFromCache(o.title, o.author) : ''),
     createdAt: Date.now()
   });
   if(!w) return null;
@@ -7082,6 +7195,15 @@ function renderWishList(){
       ag.textContent = ageLabel(w.age);
       meta.appendChild(ag);
     }
+    /* v2.7.9: 잠수네 단계 — 담을 때 알아 둔 값, 없으면 기기 잠수네 목록에서 바로 찾는다 */
+    const wLv = String(w.jlevel || jamLevelForBook(w.lang === 'en' ? 'en' : 'ko', w.title, w.author) || '');
+    if(wLv){
+      const jlb = document.createElement('span');
+      jlb.className = 'jl-rd';
+      jlb.textContent = wLv;
+      jlb.title = '잠수네 ' + (w.lang === 'en' ? '영어' : '한글') + ' 단계';
+      meta.appendChild(jlb);
+    }
     const arSlot = document.createElement('span');
     arSlot.className = 'ar-slot';
     arSlot.setAttribute('data-ar-slot', '');
@@ -7140,6 +7262,8 @@ function renderWishList(){
     body.appendChild(meta); body.appendChild(nm); body.appendChild(au); body.appendChild(src); body.appendChild(acts);
     item.appendChild(body);
     if(w.lang === 'en') arWatchCard(item, w.title, w.author);
+    /* v2.7.9: AR 캐시가 비어 있어도 담을 때 알아 둔 지수는 바로 보여 준다 */
+    if(w.lang === 'en' && w.ar && !item.querySelector('.ar-rd')) arPaint(item, { bl: String(w.ar), url: '' });
     /* 표지가 여전히 비어 있으면 카드가 보일 때 제목·지은이로 찾아 채운다 */
     if(!w.cover) wishCoverWatch(item, w);
     frag.appendChild(item);
@@ -7167,6 +7291,32 @@ function renderWishHero(){
     (wishDraft.author ? ' · ' + wishDraft.author : '') +
     (wishDraft.age ? ' · ' + ageLabel(wishDraft.age) : '');
   info.appendChild(h); info.appendChild(mt);
+  /* v2.7.9: 기록으로 넘어온 잠수네 단계·AR을 함께 보여 준다 */
+  const wLv = wishLvClean(wishDraft.jlevel, wishDraft.lang === 'en' ? 'en' : 'ko');
+  const wAr = wishDraft.lang === 'en' ? wishArClean(wishDraft.ar) : '';
+  if(wLv || wAr){
+    const tags = document.createElement('div');
+    tags.className = 'rec-meta';
+    tags.style.marginTop = '6px';
+    if(wLv){
+      const b = document.createElement('span');
+      b.className = 'jl-rd';
+      b.textContent = wLv;
+      b.title = '잠수네 ' + (wishDraft.lang === 'en' ? '영어' : '한글') + ' 단계';
+      tags.appendChild(b);
+    }
+    if(wAr){
+      const a = document.createElement('a');
+      a.className = 'ar-rd';
+      a.href = 'https://www.arbookfind.com/default.aspx?q=' + encodeURIComponent(wishDraft.title || '');
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.title = 'arbookfind.com에서 보기';
+      a.textContent = 'AR ' + wAr;
+      tags.appendChild(a);
+    }
+    info.appendChild(tags);
+  }
   box.appendChild(info);
 }
 
@@ -7207,15 +7357,21 @@ $('#wKidPick').addEventListener('click', e => {
 
 function openBookRecord(src){
   const hit = src.wishId ? db.wishlist.find(x => x.id === src.wishId) : wishFind(src);
+  const lang0 = (src.lang === 'en' || (hit && hit.lang === 'en')) ? 'en' : 'ko';
+  const title0 = String(src.title || (hit && hit.title) || '');
+  const author0 = String(src.author || (hit && hit.author) || '');
   wishDraft = {
-    title: String(src.title || (hit && hit.title) || ''),
-    author: String(src.author || (hit && hit.author) || ''),
-    lang: (src.lang === 'en' || (hit && hit.lang === 'en')) ? 'en' : 'ko',
+    title: title0,
+    author: author0,
+    lang: lang0,
     isbn: String(src.isbn || (hit && hit.isbn) || ''),
     cover: String(src.cover || (hit && hit.cover) || ''),
     age: String(src.age || (hit && hit.age) || ''),
     recId: String(src.recId || (hit && hit.recId) || ''),
-    wishId: hit ? hit.id : ''
+    wishId: hit ? hit.id : '',
+    /* v2.7.9: 읽을 목록에서 기록으로 넘어갈 때 잠수네 단계·AR도 함께 넘긴다 */
+    jlevel: String(src.jlevel || (hit && hit.jlevel) || jamLevelForBook(lang0, title0, author0) || ''),
+    ar: lang0 === 'en' ? wishArClean(src.ar || (hit && hit.ar) || wishArFromCache(title0, author0)) : ''
   };
   if(!wishDraft.title) return;
   const fallbackKid = db.children[0] ? db.children[0].id : '';
@@ -7247,6 +7403,8 @@ function saveBookRecord(){
     coverData: '',
     childIds: kids,
     shelfId: '',
+    /* v2.7.9: 읽을 목록 카드에서 넘어온 잠수네 단계를 기록에도 남긴다(영어책 단계 칸) */
+    jlevel: wishDraft.lang === 'en' ? wishDraft.jlevel : '',
     createdAt: Date.now()
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
@@ -7355,7 +7513,109 @@ let waLang = 'ko';
 let waIll = false;       /* v2.6.32: 담을 때 상호대차로 표시 */
 let waCover = '';        /* v2.6.8: 검색·바코드로 고른 표지 주소 */
 let waIsbn = '';
+/* v2.7.9: 고른 책의 잠수네 단계·AR(BL)과, 그 값을 알아낸 제목·지은이의 열쇠 */
+let waJlevel = '';
+let waAr = '';
+let waPickKey = '';
 let waBusy = false, waSeq = 0;
+/* v2.7.9: 검색 결과 한 줄에 잠수네 단계·AR 배지를 붙인다 */
+function resBadgeCls(cls, text, label){
+  const b = document.createElement('span');
+  b.className = 'rbadge ' + cls;
+  b.textContent = text;
+  if(label) b.title = label;
+  return b;
+}
+function waArBadgeInto(row, title, author){
+  if(!row || !title) return;
+  const paint = v => {
+    if(!v || v.bl === null || v.bl === undefined || String(v.bl).trim() === '') return false;
+    if(row.querySelector('.rbadge.ar')) return true;
+    row.appendChild(resBadgeCls('ar', 'AR ' + String(v.bl), 'AR 지수 · arbookfind.com'));
+    return true;
+  };
+  if(paint(arHas(title, author))) return;   /* 기기에 받아 둔 지수는 바로 */
+  if(!arEnabled()) return;
+  arLookup(title, author).then(v => {
+    if(!v || v.fail) return;
+    if(!row.isConnected) return;   /* 그새 검색 결과를 지웠으면 그리지 않는다 */
+    paint(v);
+  }).catch(() => {});
+}
+function waDecorateRow(row, r, levelHint){
+  if(!row) return row;
+  const lang = (r && r.lang === 'en') ? 'en' : 'ko';
+  const lv = levelHint || jamLevelForBook(lang, r && r.title, r && r.author);
+  if(lv) row.appendChild(resBadgeCls('jl', lv, '잠수네 ' + (lang === 'en' ? '영어' : '한글') + ' 단계'));
+  if(lang === 'en' && r && r.title) waArBadgeInto(row, r.title, r.author);
+  return row;
+}
+/* 검색 결과 한 줄 — 배지를 붙이고 누르면 시트에 채운다 */
+function waResultRow(r){
+  const row = waDecorateRow(makeResRow(r), r);
+  row.onclick = () => waPick(r);
+  return row;
+}
+/* 고른 책의 단계·AR 알아 두기 — 영어책 AR은 중계가 있으면 뒤에서 받아 채운다 */
+function waKeyOf(lang, title, author){
+  return (lang === 'en' ? 'en' : 'ko') + '|' + jamNorm(String(title || '')) + '|' + jamNormAuthor(String(author || ''));
+}
+function waSetBadges(lang, title, author, levelHint){
+  const t = String(title == null ? '' : title);
+  const a = String(author == null ? '' : author);
+  waJlevel = wishLvClean(levelHint, lang) || jamLevelForBook(lang, t, a);
+  waAr = lang === 'en' ? wishArFromCache(t, a) : '';
+  waPickKey = waKeyOf(lang, t, a);
+  if(lang === 'en' && !waAr && arEnabled() && t){
+    arLookup(t, a).then(v => {
+      if(!v || v.fail || v.bl === null || v.bl === undefined) return;
+      if(waPickKey !== waKeyOf('en', $('#waTitle').value.trim(), $('#waAuthor').value.trim())) return;
+      waAr = String(v.bl);
+      paintWaBadges();
+    }).catch(() => {});
+  }
+}
+/* 지금 적힌 제목·지은이의 단계 — 고른 책 그대로면 알아 둔 값을 쓴다 */
+function waLiveLevel(){
+  const title = $('#waTitle').value.trim(), author = $('#waAuthor').value.trim();
+  if(waPickKey === waKeyOf(waLang, title, author)) return waJlevel;
+  return jamLevelForBook(waLang, title, author);
+}
+function waLiveAr(){
+  const title = $('#waTitle').value.trim(), author = $('#waAuthor').value.trim();
+  if(waPickKey === waKeyOf(waLang, title, author)) return waAr;
+  return waLang === 'en' ? wishArFromCache(title, author) : '';
+}
+function paintWaBadges(){
+  const box = $('#waHero');
+  if(!box || box.classList.contains('hidden')) return;
+  const meta = box.querySelector('.wa-meta');
+  if(!meta) return;
+  meta.innerHTML = '';
+  const tg = document.createElement('span');
+  tg.className = 'tg ' + (waLang === 'en' ? 'en' : 'ko');
+  tg.textContent = waLang === 'en' ? '영어' : '한글';
+  meta.appendChild(tg);
+  const lv = waLiveLevel();
+  if(lv){
+    const b = document.createElement('span');
+    b.className = 'jl-rd';
+    b.textContent = lv;
+    b.title = '잠수네 ' + (waLang === 'en' ? '영어' : '한글') + ' 단계';
+    meta.appendChild(b);
+  }
+  const ar = waLang === 'en' ? waLiveAr() : '';
+  if(ar){
+    const a = document.createElement('a');
+    a.className = 'ar-rd';
+    a.href = 'https://www.arbookfind.com/default.aspx?q=' + encodeURIComponent($('#waTitle').value.trim());
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = 'arbookfind.com에서 보기';
+    a.textContent = 'AR ' + ar;
+    meta.appendChild(a);
+  }
+}
 function renderWishAddLang(){
   $$('#waLang .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === waLang));
   renderWishAddIll();
@@ -7387,8 +7647,12 @@ function renderWaHero(){
   const au = document.createElement('div');
   au.className = 'rec-auth wa-au';
   au.textContent = author || (waLang === 'en' ? '영어책' : '한글책');
-  body.appendChild(nm); body.appendChild(au);
+  /* v2.7.9: 구분 · 잠수네 단계 · AR 배지 줄 */
+  const meta = document.createElement('div');
+  meta.className = 'rec-meta wa-meta';
+  body.appendChild(nm); body.appendChild(au); body.appendChild(meta);
   box.appendChild(body);
+  paintWaBadges();
 }
 function syncWaHero(){
   const box = $('#waHero');
@@ -7397,6 +7661,7 @@ function syncWaHero(){
   const title = $('#waTitle').value.trim(), author = $('#waAuthor').value.trim();
   if(nm) nm.textContent = title || '표지를 골랐어요';
   if(au) au.textContent = author || (waLang === 'en' ? '영어책' : '한글책');
+  paintWaBadges();   /* v2.7.9: 제목을 고치면 그 제목으로 단계를 다시 찾는다 */
 }
 function waReset(){
   $('#waTitle').value = '';
@@ -7412,6 +7677,9 @@ function waReset(){
   waIll = false;
   waCover = '';
   waIsbn = '';
+  waJlevel = '';
+  waAr = '';
+  waPickKey = '';
   waBusy = false;
   renderWishAddLang();
 }
@@ -7423,6 +7691,8 @@ function waPick(r){
   if(r.lang === 'en' || r.lang === 'ko') waLang = r.lang;
   waCover = r.cover ? String(r.cover) : '';
   waIsbn = cleanIsbn(r.isbn || '');
+  /* v2.7.9: 고른 책의 잠수네 단계·AR을 미리보기에 함께 보여 준다 */
+  waSetBadges(r.lang === 'en' ? 'en' : 'ko', r.title, r.author, r.jlevel);
   renderWishAddLang();
   renderWaHero();
   const box = $('#waResults');
@@ -7483,15 +7753,16 @@ async function doWaSearch(){
   const nLocal = asIsbn ? 0 : localCount(local);
   if(nLocal){
     addResGroup(box, '내 책장 · 지난 기록');
-    local.shelf.forEach(r => { const row = makeResRow(r); row.onclick = () => waPick(r); box.appendChild(row); });
-    local.past.forEach(r => { const row = makeResRow(r); row.onclick = () => waPick(r); box.appendChild(row); });
+    local.shelf.forEach(r => box.appendChild(waResultRow(r)));
+    local.past.forEach(r => box.appendChild(waResultRow(r)));
   }
-  /* v2.6.26: 잠수네 시리즈의 낱권도 바로 담을 수 있게 */
-  renderJamVolResults(box, q, v => waPick({ title: v.title, author: v.author, lang: v.lang, cover: '', isbn: '' }));
+  /* v2.6.26: 잠수네 시리즈의 낱권도 바로 담을 수 있게 (v2.7.9: 단계·AR 배지도 함께) */
+  renderJamVolResults(box, q, v => waPick({ title: v.title, author: v.author, lang: v.lang, cover: '', isbn: '', jlevel: v.level }), 6,
+    (row, v) => waDecorateRow(row, { lang: v.lang, title: v.title, author: v.author }, v.level));
   const online = list.slice(0, 8);
   if(online.length){
     addResGroup(box, asIsbn ? 'ISBN 검색 결과' : '온라인 검색 결과');
-    online.forEach(r => { const row = makeResRow(r); row.onclick = () => waPick(r); box.appendChild(row); });
+    online.forEach(r => box.appendChild(waResultRow(r)));
   }
   if(!nLocal && !online.length){
     addResNote(box, asIsbn ? 'ISBN으로 찾지 못했어요. 제목을 직접 적어 주세요.'
@@ -7583,7 +7854,8 @@ $('#btnWishAdd').onclick = () => {
   const title = $('#waTitle').value.trim();
   if(!title){ toast('책 제목을 입력해 주세요'); $('#waTitle').focus(); return; }
   const w = addToWish({ title: title, author: $('#waAuthor').value.trim(), lang: waLang,
-    cover: waCover, isbn: waIsbn, interlibrary: waIll === true });
+    cover: waCover, isbn: waIsbn, interlibrary: waIll === true,
+    jlevel: waLiveLevel(), ar: waLiveAr() });
   if(!w){ toast('이미 읽을 목록에 있는 책이에요'); return; }
   setViewMode('wish');
   render();
@@ -8587,7 +8859,7 @@ function renderLocalResults(box, local){
 }
 /* v2.6.26: 검색 결과에 잠수네 시리즈의 낱권을 더한다.
    어느 시리즈에 속했는지·읽었는지를 함께 보여 주고, 누르면 onPick에 낱권 정보를 넘긴다. */
-function renderJamVolResults(box, q, onPick, cap){
+function renderJamVolResults(box, q, onPick, cap, decor){
   if(!box || !q) return 0;
   const vols = jamVolSearch(q, cap || 6);
   if(!vols.length) return 0;
@@ -8600,6 +8872,8 @@ function renderJamVolResults(box, q, onPick, cap){
     badge.className = 'rbadge' + (v.read ? ' pages' : '');
     badge.textContent = v.read ? '✓ 읽음' : '안 읽음';
     row.appendChild(badge);
+    /* v2.7.9: 읽을 목록에서 찾을 때는 잠수네 단계·AR 배지를 더 붙인다 */
+    if(typeof decor === 'function') decor(row, v);
     row.onclick = () => onPick(v);
     box.appendChild(row);
   });
@@ -11377,6 +11651,8 @@ function jamVolSearch(q, limit){
         out.push({
           kind: kind, lang: lang, series: series,
           title: t, author: String(x.author || ''), publisher: String(x.publisher || ''),
+          /* v2.7.9: 그 전집의 잠수네 단계도 함께 넘겨 담을 때 배지로 보여 준다 */
+          level: String(it[jamLIdx(kind)] || ''),
           read: jamSubIsRead(x), volHit: hitT
         });
       });
@@ -14264,7 +14540,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.7.8',
+  version: '2.7.9',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -14579,7 +14855,8 @@ window.__rc = {
       id: w.id, title: w.title, author: w.author, lang: w.lang, isbn: w.isbn, age: w.age,
       recId: w.recId, source: w.recId ? 'rec' : 'manual', cover: !!w.cover,
       coverUrl: w.cover || '', coverData: w.coverData ? 'data' : '',
-      interlibrary: w.interlibrary === true
+      interlibrary: w.interlibrary === true,
+      /* v2.7.9 */ jlevel: w.jlevel || '', ar: w.ar || ''
     })),
     /* v2.6.32: 상호대차 표시·모아보기 확인용 */
     wishIllState: () => ({
@@ -14608,8 +14885,27 @@ window.__rc = {
       lang: waLang, cover: waCover, isbn: waIsbn, interlibrary: waIll === true,
       hero: !!($('#waHero') && !$('#waHero').classList.contains('hidden')),
       results: $$('#waResults .res').length,
-      heroSrc: (() => { const i = $('#waHero') && $('#waHero').querySelector('img'); return i ? i.getAttribute('src') : ''; })()
+      heroSrc: (() => { const i = $('#waHero') && $('#waHero').querySelector('img'); return i ? i.getAttribute('src') : ''; })(),
+      /* v2.7.9: 고른 책의 잠수네 단계·AR과 미리보기 배지 */
+      jlevel: waJlevel, ar: waAr,
+      heroBadges: $('#waHero') ? $$('#waHero .jl-rd, #waHero .ar-rd').map(e => e.textContent) : []
     }),
+    /* v2.7.9: 읽을 목록 검색 결과·카드의 잠수네 단계·AR 배지 확인용 */
+    waBadges: () => ({
+      results: $$('#waResults .res').map(r => ({
+        title: (r.querySelector('.rt b') || {}).textContent || '',
+        jl: (r.querySelector('.rbadge.jl') || {}).textContent || '',
+        ar: (r.querySelector('.rbadge.ar') || {}).textContent || '',
+        lang: (r.querySelector('.rbadge.en, .rbadge.ko') || {}).textContent || ''
+      })),
+      hero: $('#waHero') ? $$('#waHero .jl-rd, #waHero .ar-rd').map(e => e.textContent) : []
+    }),
+    wishBadges: () => $$('#wishList .wish-item').map(item => ({
+      title: (item.querySelector('.rec-nm') || {}).textContent || '',
+      jl: (item.querySelector('.jl-rd') || {}).textContent || '',
+      ar: (item.querySelector('.ar-rd') || {}).textContent || ''
+    })),
+    heroBadges: () => $('#wishHero') ? $$('#wishHero .jl-rd, #wishHero .ar-rd').map(e => e.textContent) : [],
     waSearch: (q) => { $('#waSearch').value = String(q || ''); return doWaSearch(); },
     waPickIndex: (i) => { const rows = $$('#waResults .res'); const r = rows[i || 0]; if(r) r.click(); return !!r; },
     waScan: (isbn) => onWishScanIsbn(isbn),
@@ -14666,6 +14962,8 @@ window.__rc = {
     jlevelNorm: jlevelNorm,
     noteLevel: jamNoteJLevel,
     catalog: (title, author) => jamLvLookup(title, author),
+    catalogKo: (title, author) => jamKoLvLookup(title, author),
+    lvFor: (lang, title, author) => jamLevelForBook(lang, title, author),
     catalogSize: () => { const i = jamLvIndex(); return { t: i.byT.size, ta: i.byTA.size }; },
     resolve: (id) => { const b = db.books.find(x => x.id === id); return b ? resolveBookJLevel(b) : ''; },
     arBl: (id) => { const b = db.books.find(x => x.id === id); return b ? arBlOf(b) : null; },
