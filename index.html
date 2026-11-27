@@ -973,6 +973,10 @@ textarea.input{resize:vertical;min-height:60px}
 .sh-ar{display:inline-flex;flex:0 0 auto}
 .book-ar:empty,.sh-ar:empty{display:none}
 .book .ar-rd{font-size:9.5px;padding:1px 6px}
+/* v2.8.2: 월간 날짜 카드의 메타 줄 — 언어·잠수네 단계·AR 배지를 한 줄에 두고, 좁으면 다음 줄로 접는다 */
+.book-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;margin-top:5px;align-self:stretch;min-width:0}
+.book-meta .tag{margin-top:0}
+.book-meta .jl-rd{font-size:9.5px;padding:1px 6px}
 .detail-meta .tags .ar-rd{font-size:11px;padding:2px 8px}
 /* v2.6.22: 상세 창의 🔊 음원은 옆의 작은 배지와 똑같은 크기·모양으로 앉힌다 */
 .detail-meta .tags .aud-btn{font-size:11px;font-weight:700;line-height:inherit;letter-spacing:-.2px;
@@ -3573,6 +3577,19 @@ function resolveBookJLevel(b){
   if(cat) return cat;
   return 'J-';
 }
+/* v2.8.2: 책 하나에 붙일 잠수네 단계 배지 글자 — 영어 J0~J10, 한글 JK1~JK10, 모르면 ''
+   영어: 직접 고른 값 → 메모의 급수 → 잠수네 목록 (미정 'J-'는 배지 없음)
+   한글: 직접 기록한 값 → 잠수네 한글 목록 */
+function bookJLevelBadge(b){
+  if(!b) return '';
+  if(b.lang === 'en'){
+    const lv = resolveBookJLevel(b);
+    return (lv && lv !== 'J-') ? lv : '';
+  }
+  const own = jkLevelNorm(b.jlevel);
+  if(own) return own;
+  return jamKoLvLookup(b.title, b.author) || '';
+}
 /* 영어책 하나의 AR(BL) — 기록에 적힌 값 → 기기에 저장된 AR 캐시 순, 없으면 null */
 function arBlOf(b){
   if(!b) return null;
@@ -4054,13 +4071,26 @@ function renderDay(){
       tag.className = 'tag ' + b.lang;
       tag.textContent = b.lang === 'ko' ? '한글' : '영어';
 
-      btn.appendChild(cov); btn.appendChild(t); btn.appendChild(tag);
+      btn.appendChild(cov); btn.appendChild(t);
+      /* v2.8.2: 언어·잠수네 단계·AR 배지를 한 메타 줄에 나란히 (자리가 모자라면 다음 줄로 접힌다) */
+      const meta = document.createElement('div');
+      meta.className = 'book-meta';
+      meta.appendChild(tag);
+      const jl = bookJLevelBadge(b);
+      if(jl){
+        const jlb = document.createElement('span');
+        jlb.className = 'jl-rd';
+        jlb.textContent = jl;
+        jlb.title = '잠수네 ' + (b.lang === 'en' ? '영어' : '한글') + ' 단계';
+        meta.appendChild(jlb);
+      }
+      btn.appendChild(meta);
       /* v2.6.7: 기록한 영어책은 카드 아래에 AR 지수를 붙인다(캐시가 있으면 바로, 없으면 화면에 들어올 때 조회) */
       if(b.lang === 'en'){
         const arSlot = document.createElement('span');
-        arSlot.className = 'ar-slot book-ar';
+        arSlot.className = 'ar-slot';
         arSlot.setAttribute('data-ar-slot', '1');
-        btn.appendChild(arSlot);
+        meta.appendChild(arSlot);
         arWatchCard(btn, b.title, b.author);
       }
 
@@ -15239,7 +15269,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.1',
+  version: '2.8.2',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
