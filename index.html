@@ -825,6 +825,10 @@ textarea.input{resize:vertical;min-height:60px}
 .seg.wish-tabs > button{flex:0 0 auto;padding:9px 10px;font-size:12.5px;letter-spacing:-.2px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .seg.wish-tabs > button.wish-tab-new{color:#8A8577;font-weight:800;border:1.2px dashed #D8D2C2;background:transparent;box-shadow:none;border-radius:999px;padding:8px 11px}
 .seg.wish-tabs > button.wish-tab-new:active{background:#F1EEE4}
+/* v2.8.0: 탭 줄이 옆으로 더 있을 때 양 끝을 부드럽게 」여 준다 */
+.seg.wish-tabs.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+.seg.wish-tabs.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px);mask-image:linear-gradient(90deg,transparent,#000 18px)}
+.seg.wish-tabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
 .wish-fold-bar{display:flex;align-items:center;gap:6px;margin:8px 2px 0;padding:7px 9px;border-radius:12px;background:#FBFAF6;border:1px solid #EEEAE0}
 .wish-fold-bar-name{font-size:12px;font-weight:800;color:#4A5160;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wish-fold-bar-n{font-size:11px;font-weight:800;color:#A9A395;flex:0 0 auto;margin-right:auto}
@@ -6923,7 +6927,15 @@ function renderWish(){
   });
   renderWishFoldBar(inTab);
   renderWishList();
-  requestAnimationFrame(wishTabScrollIntoView);
+  requestAnimationFrame(() => { wishTabScrollIntoView(); wishTabsFade(); });
+}
+/* v2.8.0: 탭 줄이 옆으로 더 있을 때 양 끝에 부드러운 빗금(스크롤 표시) */
+function wishTabsFade(){
+  const seg = $('#wishLangSeg');
+  if(!seg) return;
+  const max = seg.scrollWidth - seg.clientWidth;
+  seg.classList.toggle('fade-l', seg.scrollLeft > 2);
+  seg.classList.toggle('fade-r', max > 2 && seg.scrollLeft < max - 2);
 }
 /* v2.8.0: 탭 줄이 옆으로 밀린 상태에서도 지금 탭이 다 보이게 */
 function wishTabScrollIntoView(){
@@ -8084,6 +8096,7 @@ function wishPickConfirm(){
   if(cb) cb(w);
 }
 $('#wishPickIll').onclick = () => { if(!wpickState) return; wpickState.ill = !wpickState.ill; renderWishPick(); };
+$('#wishLangSeg').addEventListener('scroll', wishTabsFade, { passive: true });
 $('#wishPickGo').onclick = wishPickConfirm;
 /* 기존 v2.6.32: 갈래 안에서 상호대차인 책만 / 아닌 책만 모아 보기 */
 
