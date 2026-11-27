@@ -819,6 +819,84 @@ textarea.input{resize:vertical;min-height:60px}
 .seg.wish-ill button.on{color:var(--ink)}
 .seg.wish-ill em{font-style:normal;font-size:10.5px;font-weight:800;color:#A9A395;margin-left:2px}
 .seg.wish-ill button.on em{color:#8A8577}
+/* v2.8.0: 읽을 목록 사용자 폴더 — 탭 줄은 옆으로 밀어 보고(줄바꿈 없음), 폴더 이름·삭제는 탭 아래 작은 줄에서 */
+.seg.wish-tabs{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.seg.wish-tabs::-webkit-scrollbar{display:none}
+.seg.wish-tabs > button{flex:0 0 auto;padding:9px 10px;font-size:12.5px;letter-spacing:-.2px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.seg.wish-tabs > button.wish-tab-new{color:#8A8577;font-weight:800;border:1.2px dashed #D8D2C2;background:transparent;box-shadow:none;border-radius:999px;padding:8px 11px}
+.seg.wish-tabs > button.wish-tab-new:active{background:#F1EEE4}
+.wish-fold-bar{display:flex;align-items:center;gap:6px;margin:8px 2px 0;padding:7px 9px;border-radius:12px;background:#FBFAF6;border:1px solid #EEEAE0}
+.wish-fold-bar-name{font-size:12px;font-weight:800;color:#4A5160;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wish-fold-bar-n{font-size:11px;font-weight:800;color:#A9A395;flex:0 0 auto;margin-right:auto}
+.wish-fold-act{flex:0 0 auto;font-size:11px;font-weight:800;color:#7B7567;background:#fff;border:1.2px solid #E8E3D7;border-radius:9px;padding:5px 7px;white-space:nowrap}
+.wish-fold-act.del{color:#B4574A;border-color:#F0DCD7;background:#FDF6F4}
+.wish-fold-act.del.on{background:#FBEAE7;border-color:#E7C9C1;color:#B4574A}
+.wish-fold-act:active{transform:translateY(1px)}
+/* v2.8.0: 카드의 폴더 배지 — 누르면 바로 폴더를 옮긴다 */
+.wish-fold-row{display:flex;margin-top:6px}
+.wish-fold-chip{
+  font:inherit;font-size:10.5px;font-weight:800;line-height:1;letter-spacing:-.2px;max-width:100%;
+  padding:5px 8px;border-radius:999px;background:#fff;border:1.2px dashed #E2DED2;color:#8A8577;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+}
+.wish-fold-chip.on{border-style:solid;border-color:#DDD6C4;background:#FBF7EA;color:#6A6455}
+.wish-fold-chip:active{transform:translateY(1px)}
+/* v2.8.0: 담기 시트·옮기기 시트의 폴더 고르기 */
+.wa-folders{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:1px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wa-folders::-webkit-scrollbar{display:none}
+.wa-fchip{
+  flex:0 0 auto;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:800;letter-spacing:-.2px;
+  background:#fff;border:1.4px solid #E8E3D7;color:#6C7280;white-space:nowrap;max-width:190px;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.wa-fchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.wa-fchip.new{border-style:dashed;color:#8A8577;background:#FCFBF7}
+.wish-move-list{display:flex;flex-direction:column;gap:7px}
+.wish-move-opt{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:12px 13px;border-radius:14px;
+  background:#FBFAF6;border:1.4px solid #EEEAE0;font-size:13.5px;font-weight:800;color:#4A5160;
+}
+.wish-move-opt b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wish-move-opt small{font-size:11px;font-weight:800;color:#A9A395;margin-left:auto;flex:0 0 auto}
+.wish-move-opt.on{border-color:#C9DCC0;background:#EFF6E9;color:#3F5530}
+.wish-move-opt.new{border-style:dashed;color:#8A8577;background:#FCFBF7}
+.wish-move-opt:active{transform:translateY(1px)}
+/* v2.8.0: 추천·잠수네·벼룩에서 ♡ 읽을 목록을 누르면 뜨는 '담을 폴더 고르기' 팝업 */
+.wpick-book{display:flex;gap:10px;align-items:center;padding:10px 11px;border-radius:14px;background:#FBFAF6;border:1px solid #EEEAE0}
+.wpick-cov{width:40px;flex:0 0 auto;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--lav-soft);box-shadow:0 2px 6px rgba(30,41,59,.12)}
+.wpick-cov img{width:100%;height:100%;object-fit:cover}
+.wpick-cov .ph{width:100%;height:100%;display:grid;place-items:center;font-size:15px;color:#B9B4D2}
+.wpick-body{min-width:0;flex:1}
+.wpick-nm{font-size:14px;font-weight:800;line-height:1.35;color:#2C3444;letter-spacing:-.2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.wpick-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;min-width:0}
+.wpick-meta .tg{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;flex:0 0 auto}
+.wpick-meta .tg.ko{background:var(--ko-bg);color:var(--ko)}
+.wpick-meta .tg.en{background:var(--en-bg);color:var(--en)}
+.wpick-meta .who{font-size:11px;font-weight:700;color:#9A958A;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpick-q{display:flex;align-items:baseline;gap:6px;margin:14px 2px 8px;font-size:13.5px;font-weight:800;color:#3C4352;letter-spacing:-.2px}
+.wpick-q em{font-style:normal;font-size:11px;font-weight:700;color:#A8A294}
+.wpick-list{display:flex;flex-direction:column;gap:7px}
+.wpick-opt{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:13px;border-radius:15px;background:#FBFAF6;border:1.5px solid #EEEAE0;font-size:14px;font-weight:800;color:#3C4352;letter-spacing:-.2px}
+.wpick-opt .ic{flex:0 0 auto;font-size:15px;line-height:1}
+.wpick-opt b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpick-opt small{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;color:#A9A395}
+.wpick-opt.on{background:#EFF6E9;border-color:#BED4B2;color:#3B5330}
+.wpick-opt.on small{color:#5E7B49}
+.wpick-opt:active{transform:translateY(1px)}
+.wpick-ill{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:10px;padding:11px 13px;border-radius:15px;background:#FBFAF6;border:1.5px dashed #DCD5C4}
+.wpick-ill.on{background:#EFF6E9;border-style:solid;border-color:#C9DCC0}
+.wpick-ill .txt{min-width:0;flex:1}
+.wpick-ill b{display:block;font-size:12.5px;font-weight:800;color:#4A5160;letter-spacing:-.2px}
+.wpick-ill.on b{color:#3F5530}
+.wpick-ill small{display:block;margin-top:2px;font-size:10.5px;font-weight:700;color:#A8A294}
+.wpick-ill.on small{color:#6B8552}
+.wpick-sw{flex:0 0 auto;width:42px;height:25px;border-radius:99px;background:#E4E0D4;position:relative;transition:background .16s}
+.wpick-sw::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(30,41,59,.2);transition:transform .16s}
+.wpick-ill.on .wpick-sw{background:#8FB176}
+.wpick-ill.on .wpick-sw::after{transform:translateX(17px)}
+.wpick-go{margin-top:13px;letter-spacing:-.3px;width:100%;padding:15px;border-radius:16px}
+.save-bar .save-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.save-bar .save-row2 .btn{font-size:13px;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center}
 /* v2.6.32: 읽을 목록 카드의 상호대차 배지(누르면 바로 켜고 끔) */
 .rec-meta .ill-pill{
   font:inherit;font-size:10px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;
@@ -1221,10 +1299,19 @@ select.input:focus{background-color:#fff}
         <p>담아 둔 책은 <b>읽었어요</b> 한 번으로 달력에 기록돼요.</p>
         <button class="wish-add" id="btnWishAddNew" type="button">+ 직접 추가</button>
       </div>
-      <div class="seg sub wish-lang" id="wishLangSeg" role="tablist" aria-label="읽을 목록 보기">
+      <!-- v2.8.0: 전체 | 한글책 | 영어책 | 사용자 폴더… | ＋ 폴더 (옆으로 밀어 보기) -->
+      <div class="seg sub wish-lang wish-tabs" id="wishLangSeg" role="tablist" aria-label="읽을 목록 보기">
         <button data-wlang="all" class="on" role="tab" aria-selected="true">전체 <em id="wishCntAll">0</em></button>
         <button data-wlang="ko" role="tab" aria-selected="false">한글책 <em id="wishCntKo">0</em></button>
         <button data-wlang="en" role="tab" aria-selected="false">영어책 <em id="wishCntEn">0</em></button>
+        <button class="wish-tab-new" id="btnWishFolderAdd" type="button" aria-label="새 폴더 만들기" title="새 폴더 만들기">＋ 폴더</button>
+      </div>
+      <!-- v2.8.0: 지금 보고 있는 사용자 폴더 — 이름 수정·삭제 -->
+      <div class="wish-fold-bar hidden" id="wishFoldBar">
+        <span class="wish-fold-bar-name" id="wishFoldBarName">📁 폴더</span>
+        <span class="wish-fold-bar-n" id="wishFoldBarN">0권</span>
+        <button class="wish-fold-act" id="wishFoldRename" type="button">✏️ 이름 수정</button>
+        <button class="wish-fold-act del" id="wishFoldDel" type="button">🗑️ 폴더 삭제</button>
       </div>
       <!-- v2.6.32: 각 갈래(전체·한글책·영어책) 안에서 상호대차 / 일반으로 모아 본다 -->
       <div class="seg sub wish-ill" id="wishIllSeg" role="tablist" aria-label="상호대차 모아보기">
@@ -1797,7 +1884,7 @@ select.input:focus{background-color:#fff}
       <h2 id="wishAddTitle">읽을 책 직접 추가</h2>
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
-    <p class="sheet-note" style="margin:0 0 12px">읽고 싶은 책을 적어 두면, 나중에 누르기만 해서 바로 읽은 날을 남길 수 있어요.</p>
+    <!-- v2.8.0: 폴더 줄이 들어간 만큼 위 설명 줄은 덜고, 담기 직전 결정만 남긴다 -->
 
     <div class="field">
       <label for="waSearch">제목·지은이·ISBN으로 찾기 (선택)</label>
@@ -1806,7 +1893,6 @@ select.input:focus{background-color:#fff}
         <button class="btn dark" id="btnWaSearch" type="button">검색</button>
         <button class="btn scan" id="btnWaScan" type="button" aria-label="책 뒤 바코드를 카메라로 찍어 찾기">📷 바코드</button>
       </div>
-      <div class="hint">찾아서 고르면 제목·지은이·구분·표지가 한 번에 채워져요.</div>
       <div class="scan-note hidden" id="waScanNotice"></div>
       <div class="results hidden" id="waResults"></div>
     </div>
@@ -1831,12 +1917,78 @@ select.input:focus{background-color:#fff}
       </div>
     </div>
 
+    <!-- v2.8.0: 담을 때 사용자 폴더를 고른다 (폴더가 1개 이상일 때만 보임) -->
+    <div class="field hidden" id="waFolderField">
+      <label>폴더 (선택)</label>
+      <div class="wa-folders" id="waFolders"></div>
+      <div class="hint">폴더에 담은 책은 <b>전체</b> 탭과 그 폴더에서 보여요.</div>
+    </div>
+
     <div class="save-bar">
-      <!-- v2.6.32: 담을 때 바로 상호대차 여부를 켜 둔다 -->
-      <button class="btn ill-toggle" id="waIll" type="button" aria-pressed="false" style="width:100%;padding:12px;border-radius:16px;margin-bottom:8px">🏫 상호대차</button>
-      <!-- v2.6.26: 담기 전에 도서관 소장·청구기호를 먼저 본다 -->
-      <button class="btn line" id="btnWishLib" type="button" style="width:100%;padding:13px;border-radius:16px;margin-bottom:8px">🏛️ 도서관에서 찾아 보기</button>
-      <button class="btn dark" id="btnWishAdd" type="button" style="width:100%;padding:15px;border-radius:16px">읽을 목록에 담기</button>
+      <!-- v2.8.0: 폴더 줄이 들어간 만큼 상호대차·도서관 버튼을 한 줄로 나란히 -->
+      <div class="save-row2">
+        <!-- v2.6.32: 담을 때 바로 상호대차 여부를 켜 둔다 -->
+        <button class="btn ill-toggle" id="waIll" type="button" aria-pressed="false" style="width:100%;padding:12px;border-radius:16px">🏫 상호대차</button>
+        <!-- v2.6.26: 담기 전에 도서관 소장·청구기호를 먼저 본다 -->
+        <button class="btn line" id="btnWishLib" type="button" style="width:100%;padding:12px;border-radius:16px;font-size:13px">🏛️ 도서관에서 찾기</button>
+      </div>
+      <button class="btn dark" id="btnWishAdd" type="button" style="width:100%;padding:15px;border-radius:16px;margin-top:8px">읽을 목록에 담기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 읽을 목록: 책 폴더 옮기기 v2.8.0 ===== -->
+<div class="sheet-wrap" id="wishMoveSheet" role="dialog" aria-modal="true" aria-labelledby="wishMoveTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="wishMoveTitle">📁 폴더로 옮기기</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-note" id="wishMoveBook" style="font-weight:800;color:#2C3444"></p>
+    <div class="wish-move-list" id="wishMoveList"></div>
+  </div>
+</div>
+
+<!-- ===== v2.8.0: 추천·잠수네 ♡ 읽을 목록 → 담을 폴더 고르기 ===== -->
+<div class="sheet-wrap" id="wishPickSheet" role="dialog" aria-modal="true" aria-labelledby="wishPickTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="wishPickTitle">읽을 목록에 담기</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="wpick-book" id="wishPickBook"></div>
+    <div class="wpick-q"><span id="wishPickQ">어느 폴더에 담을까요?</span></div>
+    <div class="wpick-list" id="wishPickList"></div>
+    <button class="wpick-ill" id="wishPickIll" type="button" aria-pressed="false">
+      <span class="txt"><b>🏫 상호대차로 빌려 볼 책</b><small>도서관에서 받을 책이면 켜 두세요</small></span>
+      <span class="wpick-sw" aria-hidden="true"></span>
+    </button>
+    <button class="btn dark wpick-go" id="wishPickGo" type="button">이 폴더에 담기</button>
+  </div>
+</div>
+
+<!-- ===== 읽을 목록: 폴더 이름 (새 폴더·이름 수정) v2.8.0
+     ※ 옮기기·담기 시트 위에 열려야 해서 두 시트보다 뒤(위)에 둔다 ===== -->
+<div class="sheet-wrap" id="wishFolderSheet" role="dialog" aria-modal="true" aria-labelledby="wishFolderTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="wishFolderTitle">새 폴더</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-note" id="wishFolderNote">읽을 목록에서 책을 모아 볼 폴더예요.</p>
+    <div class="field">
+      <label for="wfName">폴더 이름</label>
+      <input class="input" id="wfName" placeholder="예: 겨울 방학에 읽을 책" maxlength="16" autocomplete="off">
+      <div class="hint">이름은 16자까지 · 같은 이름의 폴더는 만들 수 없어요.</div>
+    </div>
+    <div class="save-bar">
+      <button class="btn dark" id="wfSave" type="button" style="width:100%;padding:15px;border-radius:16px">폴더 만들기</button>
     </div>
   </div>
 </div>
@@ -2090,7 +2242,7 @@ const escXML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 
 /* ---------- 상태 ---------- */
 /* v2.7.5: enxBase = 잠수네에서 받은 과거 분기 통계(영어책). 기기 저장소에만 남는다 */
-let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], audioMap: {}, enxBase: {}, settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
+let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], wishFolders: [], audioMap: {}, enxBase: {}, settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
 let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' },
   /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간
      v2.7.2: 영어책분석은 '분기별 · 잠수네 단계 · 쪽수'로 열리고, 단위는 연간 막대의 view.yunit와 따로 둔다 */
@@ -2185,6 +2337,9 @@ function load(){
         if(Array.isArray(p.children)) db.children = p.children.map(sanitizeChild).filter(Boolean);
         if(Array.isArray(p.shelf)) db.shelf = p.shelf.map(sanitizeShelf).filter(Boolean);
         if(Array.isArray(p.wishlist)) db.wishlist = p.wishlist.map(sanitizeWish).filter(Boolean);
+        /* v2.8.0: 읽을 목록 사용자 폴더 — 구버전 저장분엔 없으므로 빈 배열로 둔다 */
+        db.wishFolders = Array.isArray(p.wishFolders) ? p.wishFolders.map(sanitizeWishFolder).filter(Boolean) : [];
+        wishFolderPrune();
         /* v2.6.20: 영어책 유튜브 음원 주소(제목별) */
         db.audioMap = audioMapClean(p.audioMap);
         /* v2.7.5: 과거 분기 통계(잠수네) — 없거나 모양이 틀리면 빈 값으로 둔다 */
@@ -6555,6 +6710,8 @@ function sanitizeWish(w){
     /* v2.7.9: 담을 때 알아 둔 잠수네 단계(J0~J10 · JK1~JK10)와 영어책 AR(BL) */
     jlevel: wishLvClean(w.jlevel, w.lang === 'en' ? 'en' : 'ko'),
     ar: wishArClean(w.ar),
+    /* v2.8.0: 담긴 사용자 폴더 id ('' = 기본) — 폴더가 없으면 load 직후 정리한다 */
+    folderId: String(w.folderId || '').slice(0, 24),
     createdAt: Number(w.createdAt) || Date.now()
   };
 }
@@ -6598,6 +6755,8 @@ function addToWish(o){
     /* v2.7.9: 담는 순간 알아낸 단계·AR을 함께 남긴다 — 없으면 기기 잠수네 목록·AR 캐시에서 한 번 찾는다 */
     jlevel: wishLvClean(o.jlevel, lang0) || jamLevelForBook(lang0, o.title, o.author),
     ar: wishArClean(o.ar) || (lang0 === 'en' ? wishArFromCache(o.title, o.author) : ''),
+    /* v2.8.0: 사용자 폴더에 담기 (없는 폴더면 기본) */
+    folderId: (o.folderId && wishFolderById(o.folderId)) ? o.folderId : '',
     createdAt: Date.now()
   });
   if(!w) return null;
@@ -6622,6 +6781,8 @@ function toggleWish(o){
       save(); renderRec();
     });
   }else{
+    /* v2.8.0: 사용자 폴더가 있으면 담을 폴더를 먼저 고른다 */
+    if(wishPickOpen(o, () => { renderRec(); })) return;
     const w = addToWish(o);
     if(!w) return;
     renderRec();
@@ -6641,22 +6802,101 @@ function renderRec(){
 /* ---------- 읽을 목록 화면 (v2.6.2 · 추천에서 분리) ---------- */
 /* v2.6.25: 담아 둔 책을 한글책·영어책으로 나눠 본다 */
 let wishLang = 'all';
+/* v2.8.0: 사용자 폴더 — 지금 보고 있는 폴더 id ('' = 전체· 한글· 영어 탭) */
+let wishFolder = '';
 /* v2.6.32: 상호대차인 책만 / 상호대차가 아닌 책만 모아 보기 (갈래와 함께 걸린다) */
 let wishIll = 'all';   /* 'all' | 'ill' | 'normal' */
+/* ---------- 읽을 목록 사용자 폴더 데이터 (v2.8.0) ---------- */
+function uidF(){ return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function sanitizeWishFolder(f){
+  if(!f || typeof f !== 'object') return null;
+  const name = String(f.name || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+  if(!name) return null;
+  return { id: f.id ? String(f.id).slice(0, 24) : uidF(), name: name, createdAt: Number(f.createdAt) || Date.now() };
+}
+function wishFoldersInit(){ if(!Array.isArray(db.wishFolders)) db.wishFolders = []; }
+function wishFolderById(id){ return (db.wishFolders || []).find(f => f.id === id) || null; }
+function wishFolderName(id){ const f = wishFolderById(id); return f ? f.name : ''; }
+/* 폴더 이름은 앞뒤 공백을 지우고 사이 공백은 한 칸으로 — 같은 이름(대소문자 무시)은 쓸 수 없다 */
+function wishFolderSameName(name, exceptId){
+  const k = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return (db.wishFolders || []).some(f => f.id !== exceptId && f.name.trim().toLowerCase().replace(/\s+/g, ' ') === k);
+}
+/* 폴더가 없어졌는데 책이 그 폴더를 가리키면 기본으로 돌린다(책은 절대 지우지 않는다) */
+function wishFolderPrune(){
+  wishFoldersInit();
+  const ids = new Set(db.wishFolders.map(f => f.id));
+  (db.wishlist || []).forEach(w => { if(w.folderId && !ids.has(w.folderId)) w.folderId = ''; });
+  if(wishFolder && !ids.has(wishFolder)) wishFolder = '';
+}
+function wishFolderCreate(name){
+  wishFoldersInit();
+  const nm = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+  if(!nm) return { ok: false, reason: 'blank' };
+  if(wishFolderSameName(nm, '')) return { ok: false, reason: 'dup' };
+  const f = { id: uidF(), name: nm, createdAt: Date.now() };
+  db.wishFolders.push(f);
+  save();
+  return { ok: true, folder: { id: f.id, name: f.name } };
+}
+function wishFolderRename(id, name){
+  const f = wishFolderById(id);
+  if(!f) return { ok: false, reason: 'missing' };
+  const nm = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+  if(!nm) return { ok: false, reason: 'blank' };
+  if(wishFolderSameName(nm, id)) return { ok: false, reason: 'dup' };
+  f.name = nm;
+  save();
+  return { ok: true, folder: { id: f.id, name: f.name } };
+}
+function wishFolderDelete(id){
+  wishFoldersInit();
+  const i = db.wishFolders.findIndex(f => f.id === id);
+  if(i < 0) return { ok: false, reason: 'missing' };
+  const f = db.wishFolders.splice(i, 1)[0];
+  const wids = [];
+  db.wishlist.forEach(w => { if(w.folderId === id){ w.folderId = ''; wids.push(w.id); } });
+  if(wishFolder === id) wishFolder = '';
+  save();
+  renderWish();
+  return { ok: true, name: f.name, kept: wids.length, folder: f, wids: wids };
+}
+function wishMoveTo(wid, folderId){
+  const w = db.wishlist.find(x => x.id === wid);
+  if(!w) return null;
+  w.folderId = folderId && wishFolderById(folderId) ? folderId : '';
+  save();
+  renderWish();
+  return w.folderId;
+}
+function wishFolderMatch(w){
+  return wishFolder ? w.folderId === wishFolder : true;
+}
 function wishIllMatch(w){
   if(wishIll === 'ill') return w.interlibrary === true;
   if(wishIll === 'normal') return w.interlibrary !== true;
   return true;
 }
+/* v2.8.0: 한글책·영어책 탭에서는 사용자 폴더에 담은 책을 빼고 본다.
+   폴더에 담은 책은 ‘전체’ 탭과 그 폴더 탭에서만 보인다. */
 function wishLangMatch(w, lang){
-  return lang === 'ko' || lang === 'en' ? (w.lang === 'en' ? 'en' : 'ko') === lang : true;
+  const lg = (lang === 'ko' || lang === 'en') ? lang : 'all';
+  if(lg === 'all') return true;
+  if(w.folderId) return false;
+  return (w.lang === 'en' ? 'en' : 'ko') === lg;
+}
+/* 지금 탭에 걸린 책 (상호대차 필터 전) */
+function wishScopeItems(){
+  const src = Array.isArray(db.wishlist) ? db.wishlist : [];
+  return src.filter(w => wishFolder ? wishFolderMatch(w) : wishLangMatch(w, wishLang));
 }
 function wishLangItems(){
-  const src = Array.isArray(db.wishlist) ? db.wishlist : [];
-  return src.filter(w => wishIllMatch(w) && wishLangMatch(w, wishLang));
+  return wishScopeItems().filter(wishIllMatch);
 }
 function renderWish(){
   if(!Array.isArray(db.wishlist)) db.wishlist = [];
+  wishFoldersInit();
+  if(wishFolder && !wishFolderById(wishFolder)) wishFolder = '';
   const b = $('#wishBadge');
   if(b) b.textContent = db.wishlist.length + '권';
   const setN = (id, n) => { const e = $(id); if(e) e.textContent = fmtNum(n); };
@@ -6665,22 +6905,70 @@ function renderWish(){
   setN('#wishCntAll', inIll.length);
   setN('#wishCntKo', inIll.filter(w => wishLangMatch(w, 'ko')).length);
   setN('#wishCntEn', inIll.filter(w => wishLangMatch(w, 'en')).length);
-  $$('#wishLangSeg button').forEach(x => {
-    const on = x.dataset.wlang === wishLang;
+  renderWishFolderTabs(inIll);
+  $$('#wishLangSeg button[data-wlang]').forEach(x => {
+    const on = !wishFolder && x.dataset.wlang === wishLang;
     x.classList.toggle('on', on);
     x.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  /* 상호대차 칩의 숫자 = 지금 고른 갈래 안에서 각 필터로 보이는 권수 */
-  const inLang = db.wishlist.filter(w => wishLangMatch(w, wishLang));
-  setN('#wishIllAll', inLang.length);
-  setN('#wishIllOnly', inLang.filter(w => w.interlibrary === true).length);
-  setN('#wishIllNone', inLang.filter(w => w.interlibrary !== true).length);
+  /* 상호대차 칩의 숫자 = 지금 고른 갈래(폴더) 안에서 각 필터로 보이는 권수 */
+  const inTab = wishScopeItems();
+  setN('#wishIllAll', inTab.length);
+  setN('#wishIllOnly', inTab.filter(w => w.interlibrary === true).length);
+  setN('#wishIllNone', inTab.filter(w => w.interlibrary !== true).length);
   $$('#wishIllSeg button').forEach(x => {
     const on = x.dataset.will === wishIll;
     x.classList.toggle('on', on);
     x.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  renderWishFoldBar(inTab);
   renderWishList();
+  requestAnimationFrame(wishTabScrollIntoView);
+}
+/* v2.8.0: 탭 줄이 옆으로 밀린 상태에서도 지금 탭이 다 보이게 */
+function wishTabScrollIntoView(){
+  const seg = $('#wishLangSeg');
+  if(!seg) return;
+  const on = seg.querySelector('button.on');
+  if(!on) return;
+  const a = seg.getBoundingClientRect(), b = on.getBoundingClientRect();
+  if(b.left < a.left + 2) seg.scrollLeft -= (a.left + 2 - b.left);
+  else if(b.right > a.right - 2) seg.scrollLeft += (b.right - (a.right - 2));
+}
+/* v2.8.0: 영어책 탭 오른쪽에 사용자 폴더 탭을 순서대로, 맨 끝에 ＋ 폴더 */
+function renderWishFolderTabs(inIll){
+  const seg = $('#wishLangSeg'), addBtn = $('#btnWishFolderAdd');
+  if(!seg || !addBtn) return;
+  $$('#wishLangSeg button[data-wfolder]').forEach(x => x.remove());
+  db.wishFolders.forEach(f => {
+    const n = (inIll || db.wishlist).filter(w => w.folderId === f.id).length;
+    const on = wishFolder === f.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.wfolder = f.id;
+    btn.className = on ? 'on' : '';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.title = '📁 ' + f.name;
+    btn.textContent = '📁 ' + f.name + ' ';
+    const em = document.createElement('em');
+    em.textContent = fmtNum(n);
+    btn.appendChild(em);
+    seg.insertBefore(btn, addBtn);
+  });
+}
+/* v2.8.0: 폴더 탭을 보고 있을 때만 — 이름 수정·삭제 줄 */
+function renderWishFoldBar(inTab){
+  const bar = $('#wishFoldBar');
+  if(!bar) return;
+  const f = wishFolderById(wishFolder);
+  bar.classList.toggle('hidden', !f);
+  if(!f){ wishFoldDelArmed = false; paintWishFoldDel(); return; }
+  const nm = $('#wishFoldBarName'), n = $('#wishFoldBarN');
+  if(nm) nm.textContent = '📁 ' + f.name;
+  if(n) n.textContent = fmtNum((inTab || []).length) + '권';
+  wishFoldDelArmed = false;
+  paintWishFoldDel();
 }
 
 /* ---------- 읽은 책 찾기 (v2.6.2) ---------- */
@@ -7143,16 +7431,25 @@ function renderWishList(){
   const jamSet = wishJamTitles();
   const rows = wishLangItems();
   if(!rows.length){
-    /* 고른 갈래·상호대차 필터로 비어 있는 경우 — 돌아가는 길을 알려 준다 */
+    /* 고른 갈래(폴더)·상호대차 필터로 비어 있는 경우 — 돌아가는 길을 알려 준다 */
+    const curF = wishFolderById(wishFolder);
     const langLbl = wishLang === 'en' ? '영어책' : wishLang === 'ko' ? '한글책' : '';
     let msg = '';
-    if(wishIll === 'ill') msg = '🏫 상호대차로 담아 둔 ' + (langLbl ? langLbl + '이' : '책이') + ' 없어요.';
+    if(curF){
+      const fl = '📁 ' + curF.name + ' 폴더';
+      if(wishIll === 'ill') msg = fl + '에 🏫 상호대차로 담아 둔 책이 없어요.';
+      else if(wishIll === 'normal') msg = fl + '에 🏫 상호대차가 아닌 책이 없어요.';
+      else msg = fl + '에 아직 책이 없어요.';
+    }
+    else if(wishIll === 'ill') msg = '🏫 상호대차로 담아 둔 ' + (langLbl ? langLbl + '이' : '책이') + ' 없어요.';
     else if(wishIll === 'normal') msg = '🏫 상호대차가 아닌 ' + (langLbl ? langLbl + '이' : '책이') + ' 없어요.';
     else msg = langLbl + '으로 담아 둔 책이 없어요.';
     const box = document.createElement('div');
     box.className = 'rec-empty';
-    box.innerHTML = '<div class="em">🔖</div><p>' + escXML(msg) + '</p>' +
-      '<p>다른 갈래를 보거나 <b>전체</b>로 돌아가 보세요.</p>';
+    const esc = escXML(msg);
+    box.innerHTML = '<div class="em">🔖</div><p>' + esc + '</p>' +
+      (curF ? '<p>책 카드의 <b>📁 기본</b> 배지를 누르면 이 폴더로 옮길 수 있어요.</p>'
+            : '<p>다른 갈래를 보거나 <b>전체</b>로 돌아가 보세요.</p>');
     const row = document.createElement('div');
     row.className = 'row';
     if(wishIll !== 'all'){
@@ -7161,6 +7458,14 @@ function renderWishList(){
       b.className = 'pill dark';
       b.textContent = '상호대차 전체로 보기';
       b.onclick = () => { wishIll = 'all'; renderWish(); };
+      row.appendChild(b);
+    }
+    if(curF){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill dark';
+      b.textContent = '전체 탭으로 보기';
+      b.onclick = () => { wishFolder = ''; wishLang = 'all'; wishIll = 'all'; renderWish(); };
       row.appendChild(b);
     }
     if(wishLang !== 'all'){
@@ -7251,6 +7556,22 @@ function renderWishList(){
     src.className = 'wish-src';
     src.textContent = wishSrcLabel(w, jamSet);
 
+    /* v2.8.0: 어느 폴더에 담겼는지 — 누르면 바로 폴더를 옮기는 시트를 연다 */
+    let foldRow = null;
+    if(db.wishFolders.length){
+      const fname = wishFolderName(w.folderId);
+      foldRow = document.createElement('div');
+      foldRow.className = 'wish-fold-row';
+      const fchip = document.createElement('button');
+      fchip.type = 'button';
+      fchip.className = 'wish-fold-chip' + (fname ? ' on' : '');
+      fchip.dataset.act = 'move';
+      fchip.textContent = '📁 ' + (fname || '기본');
+      fchip.title = fname ? ('📁 ' + fname + ' — 누르면 폴더를 옮겨요') : '누르면 폴더로 옮겨요';
+      fchip.setAttribute('aria-label', w.title + ' — 폴더 옮기기 (지금 ' + (fname || '기본') + ')');
+      foldRow.appendChild(fchip);
+    }
+
     /* 추천·잠수네와 같은 3단 버튼 줄 (+ 읽었어요 | 🗑️ 삭제 | 🏛️ 도서관) */
     const acts = document.createElement('div');
     acts.className = 'card-acts';
@@ -7274,7 +7595,9 @@ function renderWishList(){
     lgb.textContent = '🏛️ 도서관';
     acts.appendChild(done); acts.appendChild(del); acts.appendChild(lgb);
 
-    body.appendChild(meta); body.appendChild(nm); body.appendChild(au); body.appendChild(src); body.appendChild(acts);
+    body.appendChild(meta); body.appendChild(nm); body.appendChild(au); body.appendChild(src);
+    if(foldRow) body.appendChild(foldRow);
+    body.appendChild(acts);
     item.appendChild(body);
     if(w.lang === 'en') arWatchCard(item, w.title, w.author);
     /* v2.7.9: AR 캐시가 비어 있어도 담을 때 알아 둔 지수는 바로 보여 준다 */
@@ -7471,6 +7794,13 @@ $('#recList').addEventListener('click', e => {
   else if(act === 'lib') openLibrary(r.lang, r.title);
 });
 $('#wishList').addEventListener('click', e => {
+  /* v2.8.0: 카드의 📁 폴더 배지를 누르면 바로 폴더를 옮긴다 */
+  const fBtn = e.target.closest('.wish-item .wish-fold-chip');
+  if(fBtn){
+    const fItem = e.target.closest('.wish-item');
+    if(fItem) openWishMove(fItem.dataset.wid);
+    return;
+  }
   /* v2.6.32: 카드의 🏫 상호대차 배지를 누르면 바로 켜고 끈다 */
   const illBtn = e.target.closest('.wish-item .ill-pill[data-act="ill"]');
   if(illBtn){
@@ -7506,12 +7836,20 @@ $('#wishList').addEventListener('click', e => {
   }
 });
 $('#btnWishSave').onclick = saveBookRecord;
-/* v2.6.25: 읽을 목록 전체·한글책·영어책 갈래 */
+/* v2.6.25: 읽을 목록 전체·한글책·영어책 갈래 / v2.8.0: 사용자 폴더 탭 */
 $('#wishLangSeg').addEventListener('click', e => {
+  const fb = e.target.closest('button[data-wfolder]');
+  if(fb){
+    wishFolder = fb.dataset.wfolder || '';
+    wishLang = 'all';          /* 폴더 탭에서는 언어 갈래를 걷는다 (전체·그 폴더에서 본다) */
+    renderWish();
+    return;
+  }
   const b = e.target.closest('button[data-wlang]');
   if(!b) return;
   const v = b.dataset.wlang;
   wishLang = (v === 'ko' || v === 'en') ? v : 'all';
+  wishFolder = '';
   renderWish();
 });
 /* v2.6.32: 갈래 안에서 상호대차인 책만 / 아닌 책만 모아 보기 */
@@ -7523,9 +7861,236 @@ $('#wishIllSeg').addEventListener('click', e => {
   renderWish();
 });
 
+/* ---------- 읽을 목록: 사용자 폴더 만들기·이름 수정·삭제·옮기기 (v2.8.0) ---------- */
+let wfEdit = '';         /* 고치는 중인 폴더 id ('' = 새 폴더) */
+let wfFrom = 'tab';      /* 'tab' = 탭 줄 · 'move' = 옮기기 시트 · 'wa' = 담기 시트 */
+let wfPendingWid = '';   /* 새 폴더를 만들면 바로 담을 책 id */
+let wishMoveWid = '';    /* 옮기기 시트로 열린 책 id */
+let wishFoldDelArmed = false;
+let wishFoldDelTimer = 0;
+function paintWishFoldDel(){
+  const d = $('#wishFoldDel');
+  if(!d) return;
+  d.classList.toggle('on', wishFoldDelArmed === true);
+  d.textContent = wishFoldDelArmed ? '정말 삭제할까요?' : '🗑️ 폴더 삭제';
+  d.setAttribute('aria-label', wishFoldDelArmed ? '한 번 더 누르면 폴더를 지웁니다' : '이 폴더 지우기');
+}
+function openWishFolderSheet(editId, from){
+  wfEdit = editId || '';
+  wfFrom = from || 'tab';
+  wishFoldersInit();
+  const f = wishFolderById(wfEdit);
+  const t = $('#wishFolderTitle'), note = $('#wishFolderNote'), sv = $('#wfSave'), inp = $('#wfName');
+  if(t) t.textContent = f ? '폴더 이름 수정' : '새 폴더';
+  if(note) note.textContent = f ? '폴더 이름을 바꿔도 안에 든 책은 그대로예요.'
+    : '읽을 목록에서 책을 모아 볼 폴더예요. 만든 뒤 책 카드의 📁 버튼으로 담으면 돼요.';
+  if(sv) sv.textContent = f ? '이름 바꾸기' : '폴더 만들기';
+  if(inp) inp.value = f ? f.name : '';
+  openSheet('wishFolderSheet');
+  focusSheetInput('wfName');
+}
+function saveWishFolder(){
+  const inp = $('#wfName');
+  const nm = String(inp ? inp.value : '').trim();
+  if(!nm){ toast('폴더 이름을 적어 주세요'); if(inp) inp.focus(); return; }
+  const editing = !!wfEdit;
+  const r = editing ? wishFolderRename(wfEdit, nm) : wishFolderCreate(nm);
+  if(!r.ok){
+    toast(r.reason === 'dup' ? '같은 이름의 폴더가 이미 있어요' : '폴더 이름을 다시 적어 주세요');
+    if(inp) inp.focus();
+    return;
+  }
+  const f = r.folder, from = wfFrom, pend = wfPendingWid;
+  wfEdit = ''; wfFrom = 'tab'; wfPendingWid = '';
+  closeSheet($('#wishFolderSheet'));
+  if(editing){
+    renderWishAddFolders();
+    renderWish();
+    toast('📁 폴더 이름을 ‘' + f.name + '’(으)로 바꿨어요');
+    return;
+  }
+  if(from === 'wa'){
+    waFolder = f.id;
+    renderWishAddFolders();
+    toast('📁 ' + f.name + ' 폴더를 만들었어요');
+    return;
+  }
+  if(from === 'move'){
+    if(pend) wishMoveTo(pend, f.id);
+    const mv = $('#wishMoveSheet');
+    if(mv && mv.classList.contains('open')) closeSheet(mv);
+    toast('📁 ' + f.name + ' 폴더를 만들고 책을 담았어요');
+    return;
+  }
+  wishFolder = f.id;
+  wishLang = 'all';
+  renderWish();
+  toast('📁 ' + f.name + ' 폴더를 만들었어요 · 책 카드의 📁 버튼으로 담아 보세요');
+}
+/* 지금 보고 있는 폴더 이름 고치기 · 지우기 */
+function openWishFolderRename(){
+  if(!wishFolder) return;
+  openWishFolderSheet(wishFolder, 'tab');
+}
+function confirmWishFolderDelete(){
+  if(!wishFolder) return;
+  if(!wishFoldDelArmed){
+    wishFoldDelArmed = true;
+    paintWishFoldDel();
+    clearTimeout(wishFoldDelTimer);
+    wishFoldDelTimer = setTimeout(() => { wishFoldDelArmed = false; paintWishFoldDel(); }, 4000);
+    return;
+  }
+  clearTimeout(wishFoldDelTimer);
+  wishFoldDelArmed = false;
+  const delId = wishFolder;
+  const r = wishFolderDelete(delId);
+  if(!r || !r.ok) return;
+  toast('📁 ' + r.name + ' 폴더를 지웠어요' + (r.kept ? ' · 책 ' + r.kept + '권은 기본에 그대로 있어요' : ''), '되돌리기', () => {
+    if(!db.wishFolders.some(f => f.id === r.folder.id)) db.wishFolders.push(r.folder);
+    db.wishlist.forEach(w => { if(r.wids.indexOf(w.id) >= 0) w.folderId = r.folder.id; });
+    wishFolder = r.folder.id;
+    save(); renderWish();
+  });
+}
+/* 책을 어느 폴더로 옮길지 — 기본(한글책/영어책) · 만든 폴더 · ＋ 새 폴더 */
+function openWishMove(wid){
+  const w = db.wishlist.find(x => x.id === wid);
+  if(!w) return;
+  wishMoveWid = wid;
+  renderWishMove();
+  openSheet('wishMoveSheet');
+}
+function renderWishMove(){
+  const list = $('#wishMoveList'), book = $('#wishMoveBook');
+  if(!list) return;
+  wishFoldersInit();
+  const w = db.wishlist.find(x => x.id === wishMoveWid);
+  if(!w){ list.innerHTML = ''; return; }
+  if(book) book.textContent = w.title + (w.author ? ' · ' + w.author : '');
+  const cur = w.folderId || '';
+  list.innerHTML = '';
+  const mkOpt = (id, label, extra, on) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'wish-move-opt' + (on ? ' on' : '');
+    b.dataset.wmove = id;
+    b.innerHTML = '';
+    const t = document.createElement('b');
+    t.textContent = label;
+    b.appendChild(t);
+    const s = document.createElement('small');
+    s.textContent = on ? '✓ 지금' : extra;
+    b.appendChild(s);
+    b.onclick = () => {
+      const to = wishMoveTo(w.id, id);
+      const mv = $('#wishMoveSheet');
+      if(mv) closeSheet(mv);
+      toast(to ? '📁 ' + wishFolderName(to) + ' 폴더로 옮겼어요' : '📁 기본으로 옮겼어요');
+    };
+    list.appendChild(b);
+  };
+  const baseLbl = w.lang === 'en' ? '📁 기본 (영어책)' : '📁 기본 (한글책)';
+  mkOpt('', baseLbl, fmtNum(db.wishlist.filter(x => x.folderId === '' && (x.lang === 'en' ? 'en' : 'ko') === (w.lang === 'en' ? 'en' : 'ko')).length) + '권', cur === '');
+  db.wishFolders.forEach(f => {
+    mkOpt(f.id, '📁 ' + f.name, fmtNum(db.wishlist.filter(x => x.folderId === f.id).length) + '권', cur === f.id);
+  });
+  const nb = document.createElement('button');
+  nb.type = 'button';
+  nb.className = 'wish-move-opt new';
+  nb.textContent = '＋ 새 폴더 만들어 담기';
+  nb.onclick = () => { wfPendingWid = w.id; openWishFolderSheet('', 'move'); };
+  list.appendChild(nb);
+}
+$('#btnWishFolderAdd').onclick = () => openWishFolderSheet('', 'tab');
+$('#wishFoldRename').onclick = openWishFolderRename;
+$('#wishFoldDel').onclick = confirmWishFolderDelete;
+$('#wfSave').onclick = saveWishFolder;
+$('#wfName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); saveWishFolder(); } });
+
+/* v2.8.0: 추천·잠수네·벼룩의 ♡ 읽을 목록을 누르면 담을 폴더를 고르는 팝업.
+   사용자 폴더가 하나도 없으면 이 팝업 없이 지금처럼 바로 담는다. */
+let wpickState = null;   /* { o, folderId, ill, onDone } */
+function wishPickOpen(o, onDone){
+  if(!o || !String(o.title || '').trim()) return false;
+  wishFoldersInit();
+  if(!db.wishFolders.length) return false;   /* 폴더가 없으면 바로 담기 */
+  if(wishFind(o)){ toast('이미 읽을 목록에 있는 책이에요'); if(onDone) onDone(null); return true; }
+  wpickState = { o: o, folderId: '', ill: false, onDone: onDone || null };
+  renderWishPick();
+  openSheet('wishPickSheet');
+  return true;
+}
+function renderWishPick(){
+  const st = wpickState;
+  if(!st) return;
+  const o = st.o;
+  const lang = o.lang === 'en' ? 'en' : 'ko';
+  const book = $('#wishPickBook');
+  if(book){
+    book.innerHTML = '';
+    book.appendChild(buildRecCover({ title: o.title, cover: o.cover || wishCoverLookup(lang, o.title, o.author) }, 'wpick-cov'));
+    const body = document.createElement('div'); body.className = 'wpick-body';
+    const nm = document.createElement('div'); nm.className = 'wpick-nm'; nm.textContent = o.title;
+    const meta = document.createElement('div'); meta.className = 'wpick-meta';
+    const tg = document.createElement('span'); tg.className = 'tg ' + lang; tg.textContent = lang === 'en' ? '영어책' : '한글책';
+    meta.appendChild(tg);
+    if(o.author){ const who = document.createElement('span'); who.className = 'who'; who.textContent = o.author; meta.appendChild(who); }
+    body.appendChild(nm); body.appendChild(meta); book.appendChild(body);
+  }
+  const list = $('#wishPickList');
+  if(list){
+    list.innerHTML = '';
+    const mk = (id, label, n, on) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wpick-opt' + (on ? ' on' : '');
+      b.dataset.wpick = id;
+      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = id ? '📁' : '📚';
+      const t = document.createElement('b'); t.textContent = label;
+      const s = document.createElement('small'); s.textContent = on ? '✓ 선택' : fmtNum(n) + '권';
+      b.appendChild(ic); b.appendChild(t); b.appendChild(s);
+      b.onclick = () => { st.folderId = id; renderWishPick(); };
+      list.appendChild(b);
+    };
+    mk('', lang === 'en' ? '기본 (영어책)' : '기본 (한글책)',
+      db.wishlist.filter(x => !x.folderId && (x.lang === 'en' ? 'en' : 'ko') === lang).length, st.folderId === '');
+    db.wishFolders.forEach(f => mk(f.id, f.name, db.wishlist.filter(x => x.folderId === f.id).length, st.folderId === f.id));
+  }
+  const ill = $('#wishPickIll');
+  if(ill){ ill.classList.toggle('on', st.ill); ill.setAttribute('aria-pressed', st.ill ? 'true' : 'false'); }
+  const go = $('#wishPickGo');
+  if(go){
+    const fname = st.folderId ? wishFolderName(st.folderId) : '';
+    go.textContent = (fname ? '📁 ' + fname + '에 담기' : (lang === 'en' ? '📚 기본 (영어책)에 담기' : '📚 기본 (한글책)에 담기'));
+  }
+}
+function wishPickConfirm(){
+  const st = wpickState;
+  if(!st) return;
+  const o = st.o;
+  const w = addToWish({ title: o.title, author: o.author, lang: o.lang, cover: o.cover, isbn: o.isbn,
+    recId: o.recId || o.id || '', age: o.age, reason: o.reason, jlevel: o.jlevel, ar: o.ar,
+    interlibrary: st.ill === true, folderId: st.folderId });
+  const sheet = $('#wishPickSheet');
+  if(sheet) closeSheet(sheet);
+  const cb = st.onDone;
+  wpickState = null;
+  if(!w){ toast('이미 읽을 목록에 있는 책이에요'); if(cb) cb(null); return; }
+  const fname = wishFolderName(w.folderId);
+  toast(fname ? '📁 ' + fname + ' 폴더에 담았어요'
+    : (w.interlibrary ? '🏫 상호대차로 읽을 목록에 담았어요' : '읽을 목록에 담았어요'),
+    '되돌리기', () => { removeFromWish(w.id); if(cb) cb(null); });
+  if(cb) cb(w);
+}
+$('#wishPickIll').onclick = () => { if(!wpickState) return; wpickState.ill = !wpickState.ill; renderWishPick(); };
+$('#wishPickGo').onclick = wishPickConfirm;
+/* 기존 v2.6.32: 갈래 안에서 상호대차인 책만 / 아닌 책만 모아 보기 */
+
 /* 직접 추가 */
 let waLang = 'ko';
 let waIll = false;       /* v2.6.32: 담을 때 상호대차로 표시 */
+let waFolder = '';       /* v2.8.0: 담을 사용자 폴더 id ('' = 기본) */
 let waCover = '';        /* v2.6.8: 검색·바코드로 고른 표지 주소 */
 let waIsbn = '';
 /* v2.7.9: 고른 책의 잠수네 단계·AR(BL)과, 그 값을 알아낸 제목·지은이의 열쇠 */
@@ -7634,7 +8199,32 @@ function paintWaBadges(){
 function renderWishAddLang(){
   $$('#waLang .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === waLang));
   renderWishAddIll();
+  renderWishAddFolders();
   syncWaHero();
+}
+/* v2.8.0: 담을 때 사용자 폴더를 고르는 칩 (폴더가 1개 이상일 때만 보인다) */
+function renderWishAddFolders(){
+  const box = $('#waFolders'), field = $('#waFolderField');
+  if(!box || !field) return;
+  wishFoldersInit();
+  const has = db.wishFolders.length > 0;
+  field.classList.toggle('hidden', !has);
+  box.innerHTML = '';
+  if(!has){ waFolder = ''; return; }
+  if(waFolder && !wishFolderById(waFolder)) waFolder = '';
+  const mk = (id, label, cls) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'wa-fchip' + (cls ? ' ' + cls : '');
+    if(!cls) b.classList.toggle('on', (id || '') === (waFolder || ''));
+    b.textContent = label;
+    b.dataset.wfold = id || '';
+    b.onclick = () => { waFolder = id || ''; renderWishAddFolders(); };
+    box.appendChild(b);
+  };
+  mk('', '기본 (한글/영어)', '');
+  db.wishFolders.forEach(f => mk(f.id, '📁 ' + f.name, ''));
+  /* v2.8.0: 새 폴더는 읽을 목록 탭의 ＋ 폴더에서 만든다(칩 줄이 넘치지 않게) */
 }
 /* v2.6.32: 상호대차 토글의 켬·끔 표시 */
 function renderWishAddIll(){
@@ -7690,6 +8280,7 @@ function waReset(){
   $('#waHero').classList.add('hidden');
   waLang = 'ko';
   waIll = false;
+  waFolder = '';
   waCover = '';
   waIsbn = '';
   waJlevel = '';
@@ -7854,6 +8445,8 @@ $('#waTitle').addEventListener('input', syncWaHero);
 $('#waAuthor').addEventListener('input', syncWaHero);
 $('#btnWishAddNew').onclick = () => {
   waReset();
+  /* v2.8.0: 사용자 폴더 탭에서 열었으면 그 폴더가 골라진 채로 연다 */
+  if(wishFolder && wishFolderById(wishFolder)){ waFolder = wishFolder; renderWishAddFolders(); }
   openSheet('wishAddSheet');
   /* v2.6.26: 열리면 바로 ‘제목·지은이·ISBN으로 찾기’ 칸에 커서가 가 있다 */
   focusSheetInput('waSearch');
@@ -7870,12 +8463,15 @@ $('#btnWishAdd').onclick = () => {
   if(!title){ toast('책 제목을 입력해 주세요'); $('#waTitle').focus(); return; }
   const w = addToWish({ title: title, author: $('#waAuthor').value.trim(), lang: waLang,
     cover: waCover, isbn: waIsbn, interlibrary: waIll === true,
+    /* v2.8.0: 고른 사용자 폴더에 함께 담는다 */
+    folderId: waFolder,
     jlevel: waLiveLevel(), ar: waLiveAr() });
   if(!w){ toast('이미 읽을 목록에 있는 책이에요'); return; }
   setViewMode('wish');
   render();
   closeSheet($('#wishAddSheet'));
-  toast(w.interlibrary ? '🏫 상호대차로 읽을 목록에 담았어요' : '읽을 목록에 담았어요', '되돌리기', () => { removeFromWish(w.id); render(); });
+  const fname = wishFolderName(w.folderId);
+  toast((fname ? '📁 ' + fname + ' 폴더에 담았어요' : (w.interlibrary ? '🏫 상호대차로 읽을 목록에 담았어요' : '읽을 목록에 담았어요')), '되돌리기', () => { removeFromWish(w.id); render(); });
 };
 
 /* ---------- 이벤트: 필터·월 이동·날짜 ---------- */
@@ -10802,6 +11398,8 @@ function exportPayload(){
     children: db.children,
     shelf: db.shelf,
     wishlist: db.wishlist,
+    /* v2.8.0: 읽을 목록 사용자 폴더도 함께 백업한다 */
+    wishFolders: db.wishFolders || [],
     /* v2.6.20: 영어책 유튜브 음원 주소(제목별)도 함께 백업한다 */
     audioMap: audioMapObj(),
     /* v2.7.5: 잠수네에서 받은 과거 분기 통계도 함께 백업한다 */
@@ -10897,14 +11495,38 @@ function importJson(text){
   }
   // 읽을 목록 합치기 — v1.8 이전 백업에는 없는 항목이라 있을 때만
   const inWish = (!Array.isArray(parsed) && parsed && Array.isArray(parsed.wishlist)) ? parsed.wishlist : [];
+  /* v2.8.0: 백업의 읽을 목록 폴더를 먼저 받아 두고, 책의 folderId를 이 기기의 폴더 id로 맞춘다 */
+  const inFolders = (!Array.isArray(parsed) && parsed && Array.isArray(parsed.wishFolders)) ? parsed.wishFolders : [];
+  wishFoldersInit();
+  const folderMap = {};
+  let folderAdded = 0;
+  inFolders.forEach(raw => {
+    const f = sanitizeWishFolder(raw);
+    if(!f) return;
+    let hitFolder = db.wishFolders.find(x => x.id === f.id) ||
+      db.wishFolders.find(x => x.name.trim().toLowerCase().replace(/\s+/g, ' ') === f.name.trim().toLowerCase().replace(/\s+/g, ' '));
+    if(!hitFolder){
+      hitFolder = { id: f.id, name: f.name, createdAt: f.createdAt };
+      db.wishFolders.push(hitFolder);
+      folderAdded++;
+    }
+    if(raw && raw.id) folderMap[String(raw.id)] = hitFolder.id;
+    folderMap[f.id] = hitFolder.id;
+  });
   let wishAdded = 0;
   if(inWish.length){
     if(!Array.isArray(db.wishlist)) db.wishlist = [];
     inWish.forEach(raw => {
       const w = sanitizeWish(raw);
       if(!w) return;
+      /* 백업의 폴더 id → 이 기기의 폴더 id (없는 폴더를 가리키면 기본) */
+      w.folderId = w.folderId ? (folderMap[w.folderId] || (wishFolderById(w.folderId) ? w.folderId : '')) : '';
       const hit = db.wishlist.find(x => x.id === w.id || (x.title.trim().toLowerCase() === w.title.trim().toLowerCase() && x.lang === w.lang));
-      if(hit) return;
+      if(hit){
+        /* v2.8.0: 이미 있는 책이라도 이 기기에서 폴더가 비어 있으면 백업의 폴더를 살린다 */
+        if(!hit.folderId && w.folderId) hit.folderId = w.folderId;
+        return;
+      }
       db.wishlist.push(w);
       wishAdded++;
     });
@@ -10942,7 +11564,7 @@ function importJson(text){
   const shelfNote = shelfAdded ? ' · 책장 ' + shelfAdded + '종 추가' : '';
   const wishNote = wishAdded ? ' · 읽을 목록 ' + wishAdded + '권 추가' : '';
   const audioNote = audioAdded ? ' · 음원 주소 ' + audioAdded + '개 추가' : '';
-  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + audioNote + (enxAdded ? ' · 과거 분기 통계 ' + enxAdded + '개 추가' : '') + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
+  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + (folderAdded ? ' · 폴더 ' + folderAdded + '개 추가' : '') + audioNote + (enxAdded ? ' · 과거 분기 통계 ' + enxAdded + '개 추가' : '') + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
   closeSheet($('#menuSheet'));
 }
 
@@ -13771,6 +14393,7 @@ function jamListToggleWish(k, it, el){
       jamListSetWishDom(el, true);
     });
   }else{
+    if(wishPickOpen(o, w => { if(w) jamListSetWishDom(el, true); })) return;
     const w = addToWish(o);
     if(!w) return;
     jamListSetWishDom(el, true);
@@ -13899,6 +14522,7 @@ function jamToggleWish(kind, it, el){
       jamSetWishDom(el, true);
     });
   }else{
+    if(wishPickOpen(o, w => { if(w) jamSetWishDom(el, true); })) return;
     const w = addToWish(o);
     if(!w) return;
     jamSetWishDom(el, true);
@@ -14237,6 +14861,7 @@ function jamSeriesWish(x, btn){
       setDom(true);
     });
   }else{
+    if(wishPickOpen(o, w => { if(w) setDom(true); })) return;
     const w = addToWish(o);
     if(!w) return;
     setDom(true);
@@ -14601,7 +15226,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.7.13',
+  version: '2.8.0',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -14917,7 +15542,8 @@ window.__rc = {
       recId: w.recId, source: w.recId ? 'rec' : 'manual', cover: !!w.cover,
       coverUrl: w.cover || '', coverData: w.coverData ? 'data' : '',
       interlibrary: w.interlibrary === true,
-      /* v2.7.9 */ jlevel: w.jlevel || '', ar: w.ar || ''
+      /* v2.7.9 */ jlevel: w.jlevel || '', ar: w.ar || '',
+      /* v2.8.0 */ folderId: w.folderId || ''
     })),
     /* v2.6.32: 상호대차 표시·모아보기 확인용 */
     wishIllState: () => ({
@@ -14933,7 +15559,36 @@ window.__rc = {
       titles: $$('#wishList .wish-item .rec-nm').map(e => e.textContent)
     }),
     setWishIll: (v) => { wishIll = (v === 'ill' || v === 'normal') ? v : 'all'; renderWish(); return wishIll; },
-    setWishLang: (v) => { wishLang = (v === 'ko' || v === 'en') ? v : 'all'; renderWish(); return wishLang; },
+    setWishLang: (v) => { wishLang = (v === 'ko' || v === 'en') ? v : 'all'; wishFolder = ''; renderWish(); return wishLang; },
+    /* v2.8.0: 읽을 목록 사용자 폴더 확인·시험용 */
+    folders: () => db.wishFolders.map(f => ({ id: f.id, name: f.name, count: db.wishlist.filter(w => w.folderId === f.id).length })),
+    addFolder: (name) => wishFolderCreate(name),
+    renameFolder: (id, name) => wishFolderRename(id, name),
+    deleteFolder: (id) => { const r = wishFolderDelete(id); return { ok: r.ok, name: r.name || '', kept: r.kept || 0 }; },
+    setFolder: (id) => { wishFolder = (id && wishFolderById(id)) ? id : ''; if(wishFolder) wishLang = 'all'; renderWish(); return wishFolder; },
+    moveWish: (wid, fid) => wishMoveTo(wid, fid),
+    folderOf: (wid) => { const w = db.wishlist.find(x => x.id === wid); return w ? (w.folderId || '') : null; },
+    wishFolderState: () => ({
+      folder: wishFolder, lang: wishLang,
+      tabs: $$('#wishLangSeg button[data-wfolder]').map(b => ({ id: b.dataset.wfolder, label: b.textContent.trim(), on: b.classList.contains('on') })),
+      langOn: $$('#wishLangSeg button[data-wlang].on').map(b => b.dataset.wlang),
+      bar: { open: !!($('#wishFoldBar') && !$('#wishFoldBar').classList.contains('hidden')),
+        name: ($('#wishFoldBarName') || {}).textContent || '',
+        n: ($('#wishFoldBarN') || {}).textContent || '',
+        del: ($('#wishFoldDel') || {}).textContent || '' },
+      moveOpen: !!($('#wishMoveSheet') && $('#wishMoveSheet').classList.contains('open')),
+      moveOpts: $$('#wishMoveList .wish-move-opt').map(b => ({ label: (b.querySelector('b') || {}).textContent || '', on: b.classList.contains('on'), id: b.dataset.wmove === undefined ? 'new' : b.dataset.wmove })),
+      chips: $$('#wishList .wish-fold-chip').map(b => b.textContent),
+      titles: $$('#wishList .wish-item .rec-nm').map(e => e.textContent),
+      counts: { all: ($('#wishCntAll') || {}).textContent || '', ko: ($('#wishCntKo') || {}).textContent || '', en: ($('#wishCntEn') || {}).textContent || '',
+        illAll: ($('#wishIllAll') || {}).textContent || '', illOnly: ($('#wishIllOnly') || {}).textContent || '', illNone: ($('#wishIllNone') || {}).textContent || '' }
+    }),
+    waFolders: () => ({ visible: !!($('#waFolderField') && !$('#waFolderField').classList.contains('hidden')),
+      chosen: waFolder,
+      chips: $$('#waFolders .wa-fchip').map(b => ({ t: b.textContent, on: b.classList.contains('on') })) }),
+    setWaFolder: (id) => { waFolder = (id && wishFolderById(id)) ? id : ''; renderWishAddFolders(); return waFolder; },
+    clickWishFolderTab: (id) => { const b = $('#wishLangSeg button[data-wfolder="' + id + '"]'); if(!b) return false; b.click(); return true; },
+    clickWishMove: (wid) => { const item = $('.wish-item[data-wid="' + wid + '"]'); const chip = item ? item.querySelector('.wish-fold-chip') : null; if(!chip) return false; chip.click(); return true; },
     waIllToggle: (on) => { const b = $('#waIll'); if(!b) return null; if((on === true) !== waIll) b.click(); return waIll; },
     setWishInterlibrary: (id, on) => { const w = db.wishlist.find(x => x.id === id); if(!w) return null; w.interlibrary = !!on; save(); renderWish(); return w.interlibrary; },
     addManual: (title, author, lang) => addToWish({ title: title, author: author || '', lang: lang || 'ko' }),
@@ -15528,6 +16183,19 @@ window.__rc = {
     paused: () => scanState.paused
   }
 };
+/* v2.8.0: 읽을 목록 사용자 폴더 확인·시험용 훅을 최상위에도 둔다 */
+window.__rc.wishFolders = () => db.wishFolders.map(f => ({ id: f.id, name: f.name, count: db.wishlist.filter(w => w.folderId === f.id).length }));
+window.__rc.addWishFolder = (name) => wishFolderCreate(name);
+window.__rc.renameWishFolder = (id, name) => wishFolderRename(id, name);
+window.__rc.deleteWishFolder = (id) => { const r = wishFolderDelete(id); return { ok: r.ok, name: r.name || '', kept: r.kept || 0 }; };
+window.__rc.setWishFolder = (id) => { wishFolder = (id && wishFolderById(id)) ? id : ''; if(wishFolder) wishLang = 'all'; renderWish(); return wishFolder; };
+window.__rc.moveWish = (wid, fid) => wishMoveTo(wid, fid);
+window.__rc.wishFolderState = () => window.__rc.recApi.wishFolderState();
+window.__rc.waFolders = () => window.__rc.recApi.waFolders();
+window.__rc.setWishLang = (v) => window.__rc.recApi.setWishLang(v);
+window.__rc.setWishIll = (v) => window.__rc.recApi.setWishIll(v);
+window.__rc.wishlistApi = window.__rc.recApi;
+window.__rc.folderOf = (wid) => window.__rc.recApi.folderOf(wid);
 function addKidDirect(name, emoji, color, birth){
   const c = sanitizeChild({ id: uidC(), name: name, emoji: emoji || '🧒', color: color || KID_COLORS[0],
     birth: birth || '', createdAt: Date.now() });
