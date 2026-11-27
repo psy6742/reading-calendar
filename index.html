@@ -337,6 +337,25 @@ textarea.input{resize:vertical;min-height:60px}
   padding:12px 8px;font-weight:800;font-size:14px;color:#7C8291;
 }
 .lang-btn.on{border-color:var(--ink);background:var(--ink);color:#fff}
+/* v2.7.13 시안: 잠수네 단계 — 셀렉트 대신 눌러서 고르는 칩 (영어책일 때 표지·구분 바로 아래에 펼쳐진다) */
+.field > label .opt{color:#B7B2A5;font-weight:700;letter-spacing:0}
+.jl-wrap{animation:jlIn .18s ease}
+@keyframes jlIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.jl-note{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;font-weight:700;line-height:1.5;
+  border-radius:12px;padding:9px 11px;margin-bottom:9px;word-break:keep-all}
+.jl-note .jl-ic{flex:0 0 auto;font-size:11px;font-weight:800;width:16px;height:16px;border-radius:50%;
+  display:grid;place-items:center;margin-top:1px;background:rgba(255,255,255,.8)}
+.jl-note.auto{background:var(--lav-soft);border:1px solid #DED7F1;color:#4B3F6E}
+.jl-note.manual{background:#FFF6E7;border:1px solid #F0DDBD;color:#8A5A12}
+.jl-note.picked{background:#EFF4EC;border:1px solid #D7E4CE;color:#4F6B3B}
+.jl-note.wait{background:#F6F4EE;border:1px solid #E8E3D7;color:#8E897C}
+.jl-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.jl-chip{height:42px;border-radius:12px;border:1.5px solid #E8E3D7;background:#FBFAF6;color:#7C8291;
+  font-size:13px;font-weight:800;letter-spacing:-.2px;display:grid;place-items:center;padding:0}
+.jl-chip.on{border-color:#6B5CA5;background:#6B5CA5;color:#fff;box-shadow:0 3px 9px rgba(107,92,165,.28)}
+.jl-chip.none{border-style:dashed;border-color:#DCD5C4;color:#A8A294;font-size:12px}
+.jl-chip.none.on{border-style:solid;border-color:#CFC9B8;background:#F1EFEA;color:#6C7280;box-shadow:none}
+.jl-chip:active{transform:translateY(1px)}
 
 .results{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:290px;overflow-y:auto;border-radius:14px}
 .res{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:#FBFAF6;border:1px solid #EEEAE0;text-align:left;width:100%}
@@ -1275,18 +1294,10 @@ select.input:focus{background-color:#fff}
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
 
-    <div class="field row2">
-      <div>
-        <label for="fDate">날짜</label>
-        <input class="input" type="date" id="fDate">
-      </div>
-      <div>
-        <label>구분 <span style="color:#C98B77">*</span></label>
-        <div class="lang-toggle" id="langToggle">
-          <button class="lang-btn" data-lang="ko" type="button">한글책</button>
-          <button class="lang-btn" data-lang="en" type="button">영어책</button>
-        </div>
-      </div>
+    <!-- v2.7.13 시안: 상단은 날짜만 — 구분은 표지 아래로 옮겼다 -->
+    <div class="field">
+      <label for="fDate">날짜</label>
+      <input class="input" type="date" id="fDate">
     </div>
 
     <div class="field hidden" id="kidField">
@@ -1338,24 +1349,21 @@ select.input:focus{background-color:#fff}
       </div>
     </div>
 
-    <!-- v2.7.0: 영어책 잠수네 단계 (영어책일 때만 보인다 · 잠수네 목록에 없는 책도 직접 고를 수 있다) -->
+    <!-- v2.7.13 시안: 구분을 표지 바로 아래로 옮긴다 (상단은 날짜만) -->
+    <div class="field">
+      <label>구분 <span style="color:#C98B77">*</span></label>
+      <div class="lang-toggle" id="langToggle">
+        <button class="lang-btn" data-lang="ko" type="button">한글책</button>
+        <button class="lang-btn" data-lang="en" type="button">영어책</button>
+      </div>
+    </div>
+
+    <!-- v2.7.13 시안: 영어책 잠수네 단계 — 구분에서 영어책을 누르면 바로 아래에 펼쳐지고,
+         목록에서 찾은 단계는 골라진 채로, 없는 책은 J0~J10을 직접 눌러 고른다 -->
     <div class="field hidden" id="fJLevelField">
-      <label for="fJLevel">잠수네 단계 <span style="color:#B7B2A5;font-weight:700">(선택)</span></label>
-      <select class="input" id="fJLevel">
-        <option value="">자동 / 미지정</option>
-        <option value="J10">J10</option>
-        <option value="J9">J9</option>
-        <option value="J8">J8</option>
-        <option value="J7">J7</option>
-        <option value="J6">J6</option>
-        <option value="J5">J5</option>
-        <option value="J4">J4</option>
-        <option value="J3">J3</option>
-        <option value="J2">J2</option>
-        <option value="J1">J1</option>
-        <option value="J0">J0</option>
-      </select>
-      <div class="hint" id="fJLevelNote"></div>
+      <label>잠수네 단계 <span class="opt">(선택)</span></label>
+      <div class="jl-note wait" id="fJLevelNote"></div>
+      <div class="jl-chips" id="fJLevelChips" role="group" aria-label="잠수네 단계 고르기"></div>
     </div>
 
     <!-- v2.6.20: 영어책 유튜브 음원 주소 (영어책일 때만 보인다) -->
@@ -7985,33 +7993,70 @@ function setLang(l){
   draft.lang = l;
   $$('#langToggle .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   syncFormAudio();
-  /* v2.7.0: 영어책일 때만 잠수네 단계 칸을 보이고, 그 책의 단계를 저절로 골라 둔다 */
-  const sel = $('#fJLevel');
-  if(sel) sel.dataset.touched = '';
+  /* v2.7.13 시안: 영어책일 때만 잠수네 단계 칸을 펼치고, 그 책의 단계를 저절로 골라 둔다 */
+  jlTouched = false;
   syncFormJLevel(true);
 }
-/* v2.7.0: 영어책 잠수네 단계 칸 — 직접 고른 값(jlevel)이 있으면 그것을,
-   없으면 메모·잠수네 목록에서 찾은 단계를 기본으로 보여 주고 바꿀 수 있게 한다. */
+/* v2.7.13 시안: 잠수네 단계 — 셀렉트 대신 J0~J10·미정 칩.
+   저장된 값이 있으면 그것을, 없으면 메모·잠수네 목록에서 찾은 단계를 골라 두고 바꿀 수 있게 한다. */
+const JL_CHIPS = ['J0','J1','J2','J3','J4','J5','J6','J7','J8','J9','J10'];
+let jlAuto = '';        /* 목록에서 저절로 찾은 단계 */
+let jlTouched = false;  /* 사용자가 칩을 직접 눌렀는지 */
+function jlChipValue(){
+  if(!draft) return '';
+  const own = jlevelNorm(draft.jlevel);
+  if(own) return own;
+  return jlTouched ? '' : jlAuto;   /* 아직 손대지 않았으면 찾은 단계가 골라진 것으로 보인다 */
+}
+function jlChipsPaint(val, noneOn){
+  const box = $('#fJLevelChips');
+  if(!box) return;
+  box.innerHTML = JL_CHIPS.map(lv =>
+    '<button type="button" class="jl-chip' + (lv === val ? ' on' : '') + '" data-lv="' + lv +
+    '" aria-pressed="' + (lv === val ? 'true' : 'false') + '">' + lv + '</button>'
+  ).join('') + '<button type="button" class="jl-chip none' + (noneOn ? ' on' : '') +
+    '" data-lv="" aria-pressed="' + (noneOn ? 'true' : 'false') + '">미정</button>';
+}
 function syncFormJLevel(reset){
   const box = $('#fJLevelField');
   if(!box) return;
   const en = !!(draft && draft.lang === 'en');
+  const wasHidden = box.classList.contains('hidden');
   box.classList.toggle('hidden', !en);
-  if(!en) return;
-  const sel = $('#fJLevel');
-  if(!sel) return;
-  const own = jlevelNorm(draft.jlevel);
+  if(!en){ jlAuto = ''; return; }
+  /* 칸이 새로 펼쳐질 때만 살짝 올라오는 움직임 */
+  if(wasHidden){ box.classList.remove('jl-wrap'); void box.offsetWidth; box.classList.add('jl-wrap'); }
+  if(reset) jlTouched = false;
   const title = String((($('#fTitle') || {}).value) || '').trim() || String(draft.title || '');
   const author = String((($('#fAuthor') || {}).value) || '').trim() || String(draft.author || '');
-  const auto = own ? '' : (jamNoteJLevel(draft.note) || jamLvLookup(title, author));
-  if(reset || !sel.dataset.touched) sel.value = own || auto || '';
+  const own = jlevelNorm(draft.jlevel);
+  jlAuto = own ? '' : (jamNoteJLevel(draft.note) || jamLvLookup(title, author));
+  const val = jlChipValue();
+  /* 미정은 '직접 미정을 골랐거나, 자동으로 찾은 단계가 있을 때'만 채워 보인다.
+     목록에 없는 책을 처음 열었을 때는 아무것도 골라지지 않은 빈 상태로 둔다 */
+  jlChipsPaint(val, (jlTouched || !!jlAuto || !!own) && !val);
   const note = $('#fJLevelNote');
-  if(note){
-    if(!jam.ready) jamInit();
-    if(sel.value) note.innerHTML = '이 단계로 저장해요. 다르면 바꿔 주세요.';
-    else if(!jam.ready) note.innerHTML = '잠수네 목록을 불러오는 중이에요. 목록에 없으면 직접 골라 주세요.';
-    else note.innerHTML = '잠수네 목록에서 찾지 못했어요. 단계를 골라 두면 <b>영어책분석</b>에 들어가요.';
+  if(!note) return;
+  if(!jam.ready) jamInit();
+  const ic = t => '<span class="jl-ic">' + t + '</span>';
+  let cls = 'wait', txt = '';
+  if(!jam.ready && !jlAuto && !own){
+    txt = ic('…') + '<span>잠수네 목록을 불러오는 중이에요 · 목록에 없으면 직접 골라 주세요</span>';
+  }else if(jlTouched && !val){
+    cls = 'manual'; txt = ic('✎') + '<span>단계를 비워 둘게요 · 알게 되면 위에서 눌러 주세요</span>';
+  }else if(jlTouched && val){
+    cls = 'picked'; txt = ic('✓') + '<span>' + val + '로 저장할게요 · 다시 누르면 비워져요</span>';
+  }else if(own){
+    cls = 'picked'; txt = ic('✓') + '<span>저장된 단계예요 · 바꿀 수도 있어요</span>';
+  }else if(jlAuto){
+    cls = 'auto'; txt = ic('✓') + '<span>잠수네 목록에서 자동으로 찾았어요 · 바꿀 수도 있어요</span>';
+  }else if(!String(title).trim()){
+    txt = ic('…') + '<span>책 제목을 넣으면 잠수네 목록에서 단계를 찾아볼게요</span>';
+  }else{
+    cls = 'manual'; txt = ic('!') + '<span>잠수네 목록에 없는 책이에요 — 단계를 직접 골라 주세요</span>';
   }
+  note.className = 'jl-note ' + cls;
+  note.innerHTML = txt;
 }
 function syncFormAudio(){
   const f = $('#fAudioField');
@@ -8021,10 +8066,15 @@ $('#langToggle').addEventListener('click', e => {
   const b = e.target.closest('.lang-btn');
   if(b) setLang(b.dataset.lang);
 });
-$('#fJLevel').addEventListener('change', e => {
-  if(!draft) return;
-  e.target.dataset.touched = '1';
-  draft.jlevel = jlevelNorm(e.target.value);
+$('#fJLevelChips').addEventListener('click', e => {
+  const b = e.target.closest('.jl-chip');
+  if(!b || !draft) return;
+  const v = String(b.dataset.lv || '');
+  const cur = jlChipValue();
+  const wasOwn = !!jlevelNorm(draft.jlevel);
+  jlTouched = true;
+  /* 이미 내가 고른 칩을 다시 누르면 비운다(자동으로 찾은 칩은 한 번 눌러 확정) */
+  draft.jlevel = (wasOwn && v === cur) ? '' : v;
   syncFormJLevel(false);
 });
 /* 제목·지은이를 고쳐 넣으면(검색으로 골랐을 때 포함) 잠수네 단계도 따라 고른다 */
@@ -8033,8 +8083,7 @@ $('#fJLevel').addEventListener('change', e => {
   if(!el) return;
   el.addEventListener('input', () => {
     if(!draft || draft.lang !== 'en') return;
-    const s = $('#fJLevel');
-    if(s && !s.dataset.touched) syncFormJLevel(false);
+    if(!jlTouched) syncFormJLevel(false);
   });
 });
 
@@ -8121,8 +8170,7 @@ function openForm(dateStr, book){
   syncFormAudio();
   /* v2.7.0: 영어책 잠수네 단계 칸 — 저장된 값이나 목록에서 찾은 값을 기본으로 보여 준다 */
   draft.jlevel = jlevelNorm(draft.jlevel);
-  const jsel = $('#fJLevel');
-  if(jsel) jsel.dataset.touched = '';
+  jlTouched = false; jlAuto = '';
   syncFormJLevel(true);
   showScanNotice('');
   /* 앞선 검색이 늦게 도착해 새 시트를 덮지 않도록 무효화한다 */
@@ -8150,7 +8198,13 @@ $('#btnSave').onclick = () => {
   const title = $('#fTitle').value.trim();
   const date = $('#fDate').value || view.sel;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('날짜를 확인해 주세요'); return; }
-  if(!draft.lang){ toast('한글책 / 영어책을 선택해 주세요'); return; }
+  if(!draft.lang){
+    toast('한글책 / 영어책을 선택해 주세요');
+    /* v2.7.13 시안: 구분이 시트 아래쪽으로 내려가 저장할 때 칸이 화면 밖일 수 있어 그 자리로 데려간다 */
+    const lt = $('#langToggle');
+    if(lt) lt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
   if(!title){ toast('책 제목을 입력해 주세요'); $('#fTitle').focus(); return; }
   const kids = db.children.length < 2
     ? (db.children[0] ? [db.children[0].id] : [])
@@ -8188,7 +8242,7 @@ $('#btnSave').onclick = () => {
     /* v2.6.20: 이 기록의 유튜브 음원 주소 */
     audioUrl: audioRaw ? audioUrlClean(audioRaw) : '',
     /* v2.7.0: 영어책에서 직접 고른 잠수네 단계 (자동/미지정이면 빈 문자열) */
-    jlevel: draft.lang === 'en' ? jlevelNorm(($('#fJLevel') || {}).value) : '',
+    jlevel: draft.lang === 'en' ? jlChipValue() : '',
     createdAt: draft.createdAt || Date.now()
   });
 
@@ -14547,7 +14601,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.7.12',
+  version: '2.7.13',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -15042,16 +15096,17 @@ window.__rc = {
   formApi: {
     jlevel: () => ({
       shown: !!($('#fJLevelField') && !$('#fJLevelField').classList.contains('hidden')),
-      value: ($('#fJLevel') || {}).value || '',
+      value: jlChipValue(),
       note: ($('#fJLevelNote') || {}).textContent || '',
-      options: $$('#fJLevel option').map(o => o.value)
+      chips: $$('#fJLevelChips .jl-chip').map(b => b.dataset.lv || ''),
+      on: $$('#fJLevelChips .jl-chip.on').map(b => b.dataset.lv || '')
     }),
     setJLevel: (v) => {
-      const el = $('#fJLevel');
-      if(!el) return '';
-      el.value = String(v == null ? '' : v);
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-      return el.value;
+      if(!draft) return '';
+      jlTouched = true;
+      draft.jlevel = jlevelNorm(v);
+      syncFormJLevel(false);
+      return jlChipValue();
     },
     setLang: (l) => { setLang(l); return draft ? draft.lang : ''; },
     setTitle: (t, a) => {
