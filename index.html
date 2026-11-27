@@ -1312,7 +1312,7 @@ select.input:focus{background-color:#fff}
       </div>
       <!-- v2.8.0: 지금 보고 있는 사용자 폴더 — 이름 수정·삭제 -->
       <div class="wish-fold-bar hidden" id="wishFoldBar">
-        <span class="wish-fold-bar-name" id="wishFoldBarName">📁 폴더</span>
+        <span class="wish-fold-bar-name" id="wishFoldBarName">폴더</span>
         <span class="wish-fold-bar-n" id="wishFoldBarN">0권</span>
         <button class="wish-fold-act" id="wishFoldRename" type="button">✏️ 이름 수정</button>
         <button class="wish-fold-act del" id="wishFoldDel" type="button">🗑️ 폴더 삭제</button>
@@ -1947,7 +1947,7 @@ select.input:focus{background-color:#fff}
   <div class="sheet">
     <div class="grab"></div>
     <div class="sheet-head">
-      <h2 id="wishMoveTitle">📁 폴더로 옮기기</h2>
+      <h2 id="wishMoveTitle">폴더로 옮기기</h2>
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
     <p class="sheet-note" id="wishMoveBook" style="margin:0 0 12px;font-weight:800;color:#2C3444"></p>
@@ -6961,8 +6961,8 @@ function renderWishFolderTabs(inIll){
     btn.className = on ? 'on' : '';
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
-    btn.title = '📁 ' + f.name;
-    btn.textContent = '📁 ' + f.name + ' ';
+    btn.title = f.name;
+    btn.textContent = f.name + ' ';
     const em = document.createElement('em');
     em.textContent = fmtNum(n);
     btn.appendChild(em);
@@ -6977,7 +6977,7 @@ function renderWishFoldBar(inTab){
   bar.classList.toggle('hidden', !f);
   if(!f){ wishFoldDelArmed = false; paintWishFoldDel(); return; }
   const nm = $('#wishFoldBarName'), n = $('#wishFoldBarN');
-  if(nm) nm.textContent = '📁 ' + f.name;
+  if(nm) nm.textContent = f.name;
   if(n) n.textContent = fmtNum((inTab || []).length) + '권';
   wishFoldDelArmed = false;
   paintWishFoldDel();
@@ -7448,7 +7448,7 @@ function renderWishList(){
     const langLbl = wishLang === 'en' ? '영어책' : wishLang === 'ko' ? '한글책' : '';
     let msg = '';
     if(curF){
-      const fl = '📁 ' + curF.name + ' 폴더';
+      const fl = curF.name + ' 폴더';
       if(wishIll === 'ill') msg = fl + '에 🏫 상호대차로 담아 둔 책이 없어요.';
       else if(wishIll === 'normal') msg = fl + '에 🏫 상호대차가 아닌 책이 없어요.';
       else msg = fl + '에 아직 책이 없어요.';
@@ -7460,7 +7460,7 @@ function renderWishList(){
     box.className = 'rec-empty';
     const esc = escXML(msg);
     box.innerHTML = '<div class="em">🔖</div><p>' + esc + '</p>' +
-      (curF ? '<p>책 카드의 <b>📁 기본</b> 배지를 누르면 이 폴더로 옮길 수 있어요.</p>'
+      (curF ? '<p>책 카드의 <b>기본</b> 배지를 누르면 이 폴더로 옮길 수 있어요.</p>'
             : '<p>다른 갈래를 보거나 <b>전체</b>로 돌아가 보세요.</p>');
     const row = document.createElement('div');
     row.className = 'row';
@@ -7578,8 +7578,8 @@ function renderWishList(){
       fchip.type = 'button';
       fchip.className = 'wish-fold-chip' + (fname ? ' on' : '');
       fchip.dataset.act = 'move';
-      fchip.textContent = '📁 ' + (fname || '기본');
-      fchip.title = fname ? ('📁 ' + fname + ' — 누르면 폴더를 옮겨요') : '누르면 폴더로 옮겨요';
+      fchip.textContent = (fname || '기본');
+      fchip.title = fname ? (fname + ' — 누르면 폴더를 옮겨요') : '누르면 폴더로 옮겨요';
       fchip.setAttribute('aria-label', w.title + ' — 폴더 옮기기 (지금 ' + (fname || '기본') + ')');
       foldRow.appendChild(fchip);
     }
@@ -7806,7 +7806,7 @@ $('#recList').addEventListener('click', e => {
   else if(act === 'lib') openLibrary(r.lang, r.title);
 });
 $('#wishList').addEventListener('click', e => {
-  /* v2.8.0: 카드의 📁 폴더 배지를 누르면 바로 폴더를 옮긴다 */
+  /* v2.8.0: 카드의 폴더 배지를 누르면 바로 폴더를 옮긴다 (v2.8.1: 배지 이모지 뗌) */
   const fBtn = e.target.closest('.wish-item .wish-fold-chip');
   if(fBtn){
     const fItem = e.target.closest('.wish-item');
@@ -7895,7 +7895,7 @@ function openWishFolderSheet(editId, from){
   const t = $('#wishFolderTitle'), note = $('#wishFolderNote'), sv = $('#wfSave'), inp = $('#wfName');
   if(t) t.textContent = f ? '폴더 이름 수정' : '새 폴더';
   if(note) note.textContent = f ? '폴더 이름을 바꿔도 안에 든 책은 그대로예요.'
-    : '읽을 목록에서 책을 모아 볼 폴더예요. 만든 뒤 책 카드의 📁 버튼으로 담으면 돼요.';
+    : '읽을 목록에서 책을 모아 볼 폴더예요. 만든 뒤 책 카드의 폴더 배지로 담으면 돼요.';
   if(sv) sv.textContent = f ? '이름 바꾸기' : '폴더 만들기';
   if(inp) inp.value = f ? f.name : '';
   openSheet('wishFolderSheet');
@@ -7918,26 +7918,26 @@ function saveWishFolder(){
   if(editing){
     renderWishAddFolders();
     renderWish();
-    toast('📁 폴더 이름을 ‘' + f.name + '’(으)로 바꿨어요');
+    toast('폴더 이름을 ‘' + f.name + '’(으)로 바꿨어요');
     return;
   }
   if(from === 'wa'){
     waFolder = f.id;
     renderWishAddFolders();
-    toast('📁 ' + f.name + ' 폴더를 만들었어요');
+    toast(f.name + ' 폴더를 만들었어요');
     return;
   }
   if(from === 'move'){
     if(pend) wishMoveTo(pend, f.id);
     const mv = $('#wishMoveSheet');
     if(mv && mv.classList.contains('open')) closeSheet(mv);
-    toast('📁 ' + f.name + ' 폴더를 만들고 책을 담았어요');
+    toast(f.name + ' 폴더를 만들고 책을 담았어요');
     return;
   }
   wishFolder = f.id;
   wishLang = 'all';
   renderWish();
-  toast('📁 ' + f.name + ' 폴더를 만들었어요 · 책 카드의 📁 버튼으로 담아 보세요');
+  toast(f.name + ' 폴더를 만들었어요 · 책 카드의 폴더 배지로 담아 보세요');
 }
 /* 지금 보고 있는 폴더 이름 고치기 · 지우기 */
 function openWishFolderRename(){
@@ -7958,7 +7958,7 @@ function confirmWishFolderDelete(){
   const delId = wishFolder;
   const r = wishFolderDelete(delId);
   if(!r || !r.ok) return;
-  toast('📁 ' + r.name + ' 폴더를 지웠어요' + (r.kept ? ' · 책 ' + r.kept + '권은 기본에 그대로 있어요' : ''), '되돌리기', () => {
+  toast(r.name + ' 폴더를 지웠어요' + (r.kept ? ' · 책 ' + r.kept + '권은 기본에 그대로 있어요' : ''), '되돌리기', () => {
     if(!db.wishFolders.some(f => f.id === r.folder.id)) db.wishFolders.push(r.folder);
     db.wishlist.forEach(w => { if(r.wids.indexOf(w.id) >= 0) w.folderId = r.folder.id; });
     wishFolder = r.folder.id;
@@ -7998,14 +7998,14 @@ function renderWishMove(){
       const to = wishMoveTo(w.id, id);
       const mv = $('#wishMoveSheet');
       if(mv) closeSheet(mv);
-      toast(to ? '📁 ' + wishFolderName(to) + ' 폴더로 옮겼어요' : '📁 기본으로 옮겼어요');
+      toast(to ? wishFolderName(to) + ' 폴더로 옮겼어요' : '기본으로 옮겼어요');
     };
     list.appendChild(b);
   };
-  const baseLbl = w.lang === 'en' ? '📁 기본 (영어책)' : '📁 기본 (한글책)';
+  const baseLbl = w.lang === 'en' ? '기본 (영어책)' : '기본 (한글책)';
   mkOpt('', baseLbl, fmtNum(db.wishlist.filter(x => x.folderId === '' && (x.lang === 'en' ? 'en' : 'ko') === (w.lang === 'en' ? 'en' : 'ko')).length) + '권', cur === '');
   db.wishFolders.forEach(f => {
-    mkOpt(f.id, '📁 ' + f.name, fmtNum(db.wishlist.filter(x => x.folderId === f.id).length) + '권', cur === f.id);
+    mkOpt(f.id, f.name, fmtNum(db.wishlist.filter(x => x.folderId === f.id).length) + '권', cur === f.id);
   });
   const nb = document.createElement('button');
   nb.type = 'button';
@@ -8058,7 +8058,7 @@ function renderWishPick(){
       b.type = 'button';
       b.className = 'wpick-opt' + (on ? ' on' : '');
       b.dataset.wpick = id;
-      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = id ? '📁' : '📚';
+      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = '📚';
       const t = document.createElement('b'); t.textContent = label;
       const s = document.createElement('small'); s.textContent = on ? '✓ 선택' : fmtNum(n) + '권';
       b.appendChild(ic); b.appendChild(t); b.appendChild(s);
@@ -8074,7 +8074,7 @@ function renderWishPick(){
   const go = $('#wishPickGo');
   if(go){
     const fname = st.folderId ? wishFolderName(st.folderId) : '';
-    go.textContent = (fname ? '📁 ' + fname + '에 담기' : (lang === 'en' ? '📚 기본 (영어책)에 담기' : '📚 기본 (한글책)에 담기'));
+    go.textContent = (fname ? fname + '에 담기' : (lang === 'en' ? '📚 기본 (영어책)에 담기' : '📚 기본 (한글책)에 담기'));
   }
 }
 function wishPickConfirm(){
@@ -8090,7 +8090,7 @@ function wishPickConfirm(){
   wpickState = null;
   if(!w){ toast('이미 읽을 목록에 있는 책이에요'); if(cb) cb(null); return; }
   const fname = wishFolderName(w.folderId);
-  toast(fname ? '📁 ' + fname + ' 폴더에 담았어요'
+  toast(fname ? fname + ' 폴더에 담았어요'
     : (w.interlibrary ? '🏫 상호대차로 읽을 목록에 담았어요' : '읽을 목록에 담았어요'),
     '되돌리기', () => { removeFromWish(w.id); if(cb) cb(null); });
   if(cb) cb(w);
@@ -8236,7 +8236,7 @@ function renderWishAddFolders(){
     box.appendChild(b);
   };
   mk('', '기본 (한글/영어)', '');
-  db.wishFolders.forEach(f => mk(f.id, '📁 ' + f.name, ''));
+  db.wishFolders.forEach(f => mk(f.id, f.name, ''));
   /* v2.8.0: 새 폴더는 읽을 목록 탭의 ＋ 폴더에서 만든다(칩 줄이 넘치지 않게) */
 }
 /* v2.6.32: 상호대차 토글의 켬·끔 표시 */
@@ -8484,7 +8484,7 @@ $('#btnWishAdd').onclick = () => {
   render();
   closeSheet($('#wishAddSheet'));
   const fname = wishFolderName(w.folderId);
-  toast((fname ? '📁 ' + fname + ' 폴더에 담았어요' : (w.interlibrary ? '🏫 상호대차로 읽을 목록에 담았어요' : '읽을 목록에 담았어요')), '되돌리기', () => { removeFromWish(w.id); render(); });
+  toast((fname ? fname + ' 폴더에 담았어요' : (w.interlibrary ? '🏫 상호대차로 읽을 목록에 담았어요' : '읽을 목록에 담았어요')), '되돌리기', () => { removeFromWish(w.id); render(); });
 };
 
 /* ---------- 이벤트: 필터·월 이동·날짜 ---------- */
@@ -15239,7 +15239,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.0',
+  version: '2.8.1',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
