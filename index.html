@@ -617,6 +617,10 @@ textarea.input{resize:vertical;min-height:60px}
 .toggle-row{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:13px;font-weight:700;color:#5B6270;background:#FBFAF6;border:1px solid #EEEAE0;border-radius:14px;padding:11px 13px}
 .toggle-row input{width:19px;height:19px;accent-color:#1E293B;flex:0 0 auto;margin:0}
 .toggle-row span{flex:1;min-width:0;line-height:1.4}
+/* v2.8.5: 책벌레 기록 바꾸기 — 되돌릴 수 없는 선택이라 체크하면 붉은 톤으로 바뀐다 */
+.toggle-row.worm-rep{margin:0 0 12px}
+.toggle-row.worm-rep:has(input:checked){background:#FFF4F2;border-color:#F2CFC7;color:#A8503F}
+.toggle-row.worm-rep b{color:#B4553F;font-weight:800}
 
 /* 빠른 기록 시트 */
 .quick-hero{display:flex;gap:13px;align-items:center;padding:2px 0 16px}
@@ -12175,6 +12179,8 @@ const jam = {
 };
 let jamMem = {}, jamIdbOff = false, jamDbP = null;
 let jamWormRows = null, jamWormEnx = {}, jamWormKid = '', jamResetArm = false;
+/* v2.8.5: 책벌레 가져오기 시트의 '기존 기록을 지우고 바꾸기' 체크 상태(파일을 고를 때마다 꺼진다) */
+let jamWormRep = false;
 
 /* ---------- 제목 맞추기 ---------- */
 /* v2.6.27: 같은 글자를 되풀이해 다듬지 않는다.
@@ -13211,10 +13217,17 @@ function jamWormKey(b){
 function jamWormRowKey(r){
   return r.date + '|' + jamNorm(r.title) + '|' + jamNorm(r.author) + '|' + r.lang;
 }
-function jamWormPreview(rows){
+function jamWormPreview(rows, ignoreWorm){
   const have = new Set();
-  db.books.forEach(b => { if(b.imp) have.add(b.imp); });
-  const keys = new Set(db.books.map(b => jamWormKey(b)));
+  const keys = new Set();
+  /* v2.8.5: '기존 책벌레 기록을 지우고 바꾸기'를 체크했으면 잠수네에서 받은 책은
+     이미 없는 것으로 보고 센다(전부 새로 담기므로 미리보기도 그렇게 보여 준다). */
+  const keep = b => !(ignoreWorm && b.imp && String(b.imp).indexOf('jamsune_') === 0);
+  db.books.forEach(b => {
+    if(!keep(b)) return;
+    if(b.imp) have.add(b.imp);
+    keys.add(jamWormKey(b));
+  });
   let add = 0, dup = 0;
   rows.forEach(r => {
     /* v2.7.1: 고유 번호(no)가 있는 기록은 imp만 보고 중복을 가린다.
@@ -13227,10 +13240,25 @@ function jamWormPreview(rows){
   });
   return { add: add, dup: dup };
 }
+/* v2.8.5: 이 기기에 들어 있는 잠수네 책벌레 기록 권수 — 잠수네 데이터 초기화와 같은 기준 */
+function jamWormOwnedCount(){
+  return db.books.reduce((n, b) => n + ((b.imp && String(b.imp).indexOf('jamsune_') === 0) ? 1 : 0), 0);
+}
+let jamWormSheetRows = null;
 function jamOpenWormSheet(rows){
+  jamWormSheetRows = rows || [];
+  jamWormRep = false;
+  jamRenderWormSheet();
+  openSheet('jamWormSheet');
+}
+function jamRenderWormSheet(){
+  const rows = jamWormSheetRows || [];
   const valid = rows.filter(r => r.date);
   const skipped = rows.length - valid.length;
-  const pv = jamWormPreview(valid);
+  const wormN = jamWormOwnedCount();
+  if(!wormN) jamWormRep = false;
+  const rep = jamWormRep && wormN > 0;
+  const pv = jamWormPreview(valid, rep);
   const koN = valid.filter(r => r.lang === 'ko').length;
   const enN = valid.filter(r => r.lang === 'en').length;
   const multi = db.children.length > 1;
@@ -13248,8 +13276,15 @@ function jamOpenWormSheet(rows){
       '<div><b>' + fmtNum(pv.add) + '</b><span>새로 추가</span></div>' +
     '</div>' +
     (pv.dup ? '<p class="sheet-note" style="margin:0 0 12px">이미 들어 있는 ' + fmtNum(pv.dup) + '권은 건너뛰어요.</p>' : '') +
+    (rep && wormN ? '<p class="sheet-note" style="margin:0 0 12px">기존 책벌레 기록 <b>' + fmtNum(wormN) + '권</b>을 지우고 이 파일의 기록으로 바꿔요. 직접 입력한 책과 잠수네 목록은 그대로 남아요.</p>' : '') +
     (enxN ? '<p class="sheet-note" style="margin:0 0 12px">📊 과거 분기 통계 ' + enxN + '개 포함 — ' + escXML(enxBaseSummary(3, jamWormEnx)) + ' 값으로 영어책분석을 채워요.</p>' : '') +
     (skipped ? '<p class="sheet-note" style="margin:0 0 12px">날짜가 없는 ' + skipped + '권(읽는중·중지)은 넣지 않아요.</p>' : '') +
+    (wormN
+      ? '<label class="toggle-row worm-rep" for="jamWormReplace"><input type="checkbox" id="jamWormReplace"' + (rep ? ' checked' : '') + '><span>기존 책벌레 기록 <b>' + fmtNum(wormN) + '권</b>을 지우고 이 파일로 바꾸기</span></label>' +
+        (rep
+          ? '<p class="sheet-note" style="margin:0 0 12px">바꾸기는 되돌릴 수 없어요. 필요하면 먼저 ⋮ → 백업 및 설정에서 JSON으로 내보내 두세요.</p>'
+          : '<p class="sheet-note" style="margin:0 0 12px">체크하지 않으면 기존 기록은 그대로 두고 새 기록만 더해요. 같은 책이 두 번 보일 수 있어요.</p>')
+      : '') +
     (multi
       ? '<div class="field"><label>누구 기록으로 넣을까요?</label><div class="kid-pick" id="jamWormKidPick"></div></div>'
       : '<p class="sheet-note" style="margin:0 0 12px">‘' + escXML(db.children[0] ? db.children[0].name : '우리 아이') + '’ 기록으로 달력에 남아요.</p>') +
@@ -13261,10 +13296,16 @@ function jamOpenWormSheet(rows){
     const parts = [];
     if(pv.add) parts.push(fmtNum(pv.add) + '권');
     if(enxN) parts.push('과거 분기 ' + enxN + '개');
-    btn.textContent = parts.length ? parts.join(' + ') + ' 가져오기' : '가져올 기록이 없어요';
-    btn.classList.toggle('hidden', !parts.length);
+    if(rep){
+      /* v2.8.5: 바꾸기는 지울 권수보다 들어올 권수를 보여 준다 */
+      btn.textContent = pv.add ? fmtNum(pv.add) + '권으로 바꾸기'
+        : (wormN ? fmtNum(wormN) + '권 지우기' : (enxN ? '과거 분기 ' + enxN + '개 담기' : '가져올 기록이 없어요'));
+      btn.classList.toggle('hidden', !(pv.add || enxN || wormN));
+    }else{
+      btn.textContent = parts.length ? parts.join(' + ') + ' 가져오기' : '가져올 기록이 없어요';
+      btn.classList.toggle('hidden', !parts.length);
+    }
   }
-  openSheet('jamWormSheet');
 }
 function jamRenderWormKidPick(){
   const box = $('#jamWormKidPick');
@@ -15453,6 +15494,13 @@ $('#jamWormBody').addEventListener('click', e => {
   jamWormKid = b.dataset.kid;
   jamRenderWormKidPick();
 });
+/* v2.8.5: '기존 책벌레 기록을 지우고 바꾸기' — 체크 상태가 바뀌면 미리보기 숫자를 다시 센다 */
+$('#jamWormBody').addEventListener('change', e => {
+  const c = e.target;
+  if(!c || c.id !== 'jamWormReplace') return;
+  jamWormRep = !!c.checked;
+  jamRenderWormSheet();
+});
 $('#btnJamWormSave').onclick = () => {
   const enxN0 = Object.keys(jamWormEnx || {}).length;
   if(!jamWormRows && !enxN0) return;
@@ -15461,6 +15509,15 @@ $('#btnJamWormSave').onclick = () => {
   if(!kids.length && !enxN0){ toast('아이를 먼저 등록해 주세요'); return; }
   /* v2.7.5: 책벌레 파일에 함께 온 과거 분기 통계를 먼저 담는다(책이 0권이어도 남는다) */
   const enxN = enxBaseMerge(jamWormEnx);
+  /* v2.8.5: 바꾸기를 골랐으면 잠수네에서 받은 책벌레 기록만 걷어낸다.
+     직접 입력한 책(imp 없음)·잠수네 위클리/베스트/고전 목록·필터는 건드리지 않는다. */
+  let replaced = 0;
+  if(jamWormRep){
+    const before = db.books.length;
+    db.books = db.books.filter(b => !(b.imp && String(b.imp).indexOf('jamsune_') === 0));
+    replaced = before - db.books.length;
+  }
+  jamWormRep = false;
   const r = kids.length ? jamApplyWorm(rows, kids) : { added: 0, dup: 0, cleaned: 0 };
   save();
   jamWormRows = null;
@@ -15468,6 +15525,7 @@ $('#btnJamWormSave').onclick = () => {
   closeSheet($('#jamWormSheet'));
   render();
   const bits = [];
+  if(replaced) bits.push('기존 책벌레 ' + fmtNum(replaced) + '권 지움');
   if(r.cleaned) bits.push('중복 기록 ' + fmtNum(r.cleaned) + '권 정리');
   if(r.added) bits.push(fmtNum(r.added) + '권을 달력에 담았어요');
   if(r.dup) bits.push('이미 있던 ' + fmtNum(r.dup) + '권은 건너뜀');
@@ -15512,7 +15570,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.4',
+  version: '2.8.5',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -16157,6 +16215,16 @@ window.__rc = {
     seriesWish: (t, a) => { jamSeriesWish({ title: String(t || ''), author: String(a || '') }, null); return true; },
     importCatalog: (kind, file) => jamImportCatalog(kind, file),
     openWorm: (file) => jamReadWormFile(file),
+    /* v2.8.5: 바꾸기 체크 상태·기기에 있는 책벌레 기록 권수 확인용 */
+    wormOwned: () => jamWormOwnedCount(),
+    wormReplace: (on) => {
+      const c = $('#jamWormReplace');
+      if(!c) return null;
+      c.checked = !!on;
+      jamWormRep = !!on;
+      jamRenderWormSheet();
+      return jamWormRep;
+    },
     saveWorm: () => { const el = $('#btnJamWormSave'); if(el) el.click(); },
     pickFile: (kind) => jamPickFile(kind),
     clear: () => jamClearAll(),
