@@ -12894,26 +12894,21 @@ function jamCoerceWorm(json){
       const title = String(o.title == null ? '' : o.title).trim();
       if(!title) continue;
       const no = String(o.no == null ? '' : o.no).trim();
-      /* v2.7.4: 책벌레 JSON의 읽은 횟수(count, 예: '2', '3')만큼 기록을 펼친다 */
-      const cnt = Math.max(1, Math.min(50, parseInt(o.count, 10) || 1));
-      for(let c = 1; c <= cnt; c++){
-        rows.push({
-          lang: lang,
-          title: title,
-          author: String(o.author == null ? '' : o.author).trim(),
-          date: jamDateOf(o.date),
-          pages: toPages(o.pages),
-          publisher: String(o.pub == null ? '' : o.pub).trim(),
-          note: [String(o.series || '').trim(), String(o.level || '').trim()].filter(Boolean).join(' · '),
-          /* v2.7.1: 책벌레 고유 번호(no)가 있으면 같은 날 같은 책을 여러 번 읽은 기록도 따로 센다
-             v2.7.4: 1회차는 기존 imp 그대로라 이미 가져온 기록과 정확히 겹쳐 중복 추가되지 않고,
-                     2회차부터 '#2', '#3'을 붙여 재독이 권수·쪽수로 더해진다 */
-          imp: 'jamsune_' + lang + '_' + (no || title) + (c >= 2 ? '#' + c : ''),
-          hasNo: !!no,
-          /* v2.7.4: 같은 파일 안의 몇 회차인지 — 번호(no)가 없는 책도 2회차부터는 날짜·제목 중복 검사를 건너뛴다 */
-          rep: c
-        });
-      }
+      /* v2.8.3: 책벌레의 count는 그날 읽은 횟수가 아니라 예전 날짜까지 합친 누적 총 독서 횟수이고
+         date는 가장 최근에 읽은 날짜다. v2.7.4~v2.8.2는 count만큼 펼쳐 예전에 읽은 횟수까지
+         최근 날짜로 몰아 넣었으므로, 1행 = 가장 최근 날짜 1권만 담는 v2.7.4 이전 방식으로 되돌린다. */
+      rows.push({
+        lang: lang,
+        title: title,
+        author: String(o.author == null ? '' : o.author).trim(),
+        date: jamDateOf(o.date),
+        pages: toPages(o.pages),
+        publisher: String(o.pub == null ? '' : o.pub).trim(),
+        note: [String(o.series || '').trim(), String(o.level || '').trim()].filter(Boolean).join(' · '),
+        /* v2.7.1: 책벌레 고유 번호(no)가 있으면 imp로만 중복을 가린다 — 같은 날 같은 책을 두 번 읽은 재독 기록도 빠지지 않게 */
+        imp: 'jamsune_' + lang + '_' + (no || title),
+        hasNo: !!no
+      });
     }
   };
   take(json.k, 'ko');
@@ -13020,11 +13015,11 @@ function jamWormPreview(rows){
   rows.forEach(r => {
     /* v2.7.1: 고유 번호(no)가 있는 기록은 imp만 보고 중복을 가린다.
        그래야 같은 날 같은 책을 두 번·세 번 읽은 재독 기록도 빠지지 않는다.
-       v2.7.4: 번호가 없는 책도 읽은 횟수만큼 펼친 2회차(rep>=2)는 날짜·제목 중복 검사를 건너뛴다. */
-    if(have.has(r.imp) || (!r.hasNo && (r.rep || 1) === 1 && keys.has(jamWormRowKey(r)))){ dup++; return; }
+       v2.8.3: count는 누적 횟수라 펼치지 않으므로 모든 행이 1회차다(rep 없음). */
+    if(have.has(r.imp) || (!r.hasNo && keys.has(jamWormRowKey(r)))){ dup++; return; }
     add++;
     have.add(r.imp);
-    if(!r.hasNo && (r.rep || 1) === 1) keys.add(jamWormRowKey(r));
+    if(!r.hasNo) keys.add(jamWormRowKey(r));
   });
   return { add: add, dup: dup };
 }
@@ -13081,7 +13076,45 @@ function jamRenderWormKidPick(){
     box.appendChild(b);
   });
 }
+/* v2.8.3: v2.7.4~v2.8.2 책벌레 가져오기가 누적 count만큼 펼쳐 넣은 복제본(imp 끝 '#2'·'#3'…)을 걷어낸다.
+   imp가 'jamsune_ko_…'·'jamsune_en_…'이면서 끝이 '#2' 이상인 기록만 대상이라,
+   직접 입력한 책(imp 없음)과 1회차 원본(접미사 없음)은 건드리지 않는다.
+   같은 imp의 1회차 원본이 이미 있으면 복제본을 지우고, 원본까지 지워진 묶음은 가장 낮은 회차 하나만 원본으로 되돌린다. */
+const WORM_DUP_IMP = /^(jamsune_(?:ko|en)_)(.+)#(\d+)$/;
+function wormDupCleanup(){
+  const seen = new Set();
+  db.books.forEach(b => { if(typeof b.imp === 'string' && b.imp) seen.add(b.imp); });
+  const dropIds = new Set();
+  let promoted = 0;           /* 1회차 원본으로 되돌린 기록 수 */
+  const orphan = new Map();   /* 1회차 원본이 사라진 묶음: base → [{b, n}] */
+  db.books.forEach(b => {
+    if(typeof b.imp !== 'string' || !b.imp) return;
+    const m = WORM_DUP_IMP.exec(b.imp);
+    if(!m) return;
+    const n = parseInt(m[3], 10);
+    if(!(n >= 2)) return;
+    const base = m[1] + m[2];
+    if(seen.has(base)){ dropIds.add(b.id); return; }
+    const g = orphan.get(base) || [];
+    g.push({ b: b, n: n });
+    orphan.set(base, g);
+  });
+  orphan.forEach((g, base) => {
+    g.sort((x, y) => x.n - y.n);
+    /* 가장 낮은 회차는 독서 기록 자체를 살려 1회차 원본으로 되돌리고, 나머지는 복제본이라 지운다 */
+    if(g[0].b.imp !== base){ g[0].b.imp = base; promoted++; }
+    for(let i = 1; i < g.length; i++) dropIds.add(g[i].b.id);
+  });
+  if(!dropIds.size && !promoted) return 0;
+  const before = db.books.length;
+  db.books = db.books.filter(b => !dropIds.has(b.id));
+  const n = before - db.books.length;
+  save();
+  return n;
+}
 function jamApplyWorm(rows, kidIds){
+  /* v2.8.3: 책벌레를 담을 때도 예전에 잘못 펼쳐진 복제본을 먼저 정리한다 */
+  const cleaned = wormDupCleanup();
   const have = new Set();
   db.books.forEach(b => { if(b.imp) have.add(b.imp); });
   const keyOf = b => jamWormKey(b);
@@ -13089,8 +13122,8 @@ function jamApplyWorm(rows, kidIds){
   let added = 0, dup = 0;
   rows.forEach(r => {
     /* v2.7.1: 고유 번호(no)가 있는 기록은 imp로만 중복을 가린다 — 같은 날 재독도 모두 담는다
-       v2.7.4: 번호가 없는 책의 2회차 이상(rep>=2)도 날짜·제목 중복 검사를 건너뛴다 */
-    if(have.has(r.imp) || (!r.hasNo && (r.rep || 1) === 1 && keys.has(jamWormRowKey(r)))){ dup++; return; }
+       v2.8.3: count는 누적 횟수라 펼치지 않는다 */
+    if(have.has(r.imp) || (!r.hasNo && keys.has(jamWormRowKey(r)))){ dup++; return; }
     const rec = sanitize({
       id: uid(), date: r.date, title: r.title, author: r.author, lang: r.lang,
       pages: r.pages, cover: '', coverData: '', childIds: kidIds.slice(),
@@ -13103,7 +13136,7 @@ function jamApplyWorm(rows, kidIds){
     added++;
   });
   save();
-  return { added: added, dup: dup };
+  return { added: added, dup: dup, cleaned: cleaned };
 }
 function jamClearAll(){
   const before = db.books.length;
@@ -15224,13 +15257,14 @@ $('#btnJamWormSave').onclick = () => {
   if(!kids.length && !enxN0){ toast('아이를 먼저 등록해 주세요'); return; }
   /* v2.7.5: 책벌레 파일에 함께 온 과거 분기 통계를 먼저 담는다(책이 0권이어도 남는다) */
   const enxN = enxBaseMerge(jamWormEnx);
-  const r = kids.length ? jamApplyWorm(rows, kids) : { added: 0, dup: 0 };
+  const r = kids.length ? jamApplyWorm(rows, kids) : { added: 0, dup: 0, cleaned: 0 };
   save();
   jamWormRows = null;
   jamWormEnx = {};
   closeSheet($('#jamWormSheet'));
   render();
   const bits = [];
+  if(r.cleaned) bits.push('중복 기록 ' + fmtNum(r.cleaned) + '권 정리');
   if(r.added) bits.push(fmtNum(r.added) + '권을 달력에 담았어요');
   if(r.dup) bits.push('이미 있던 ' + fmtNum(r.dup) + '권은 건너뜀');
   if(enxN) bits.push('과거 분기 통계 ' + enxN + '개도 담았어요');
@@ -15245,6 +15279,8 @@ try{ localStorage.removeItem('readingCalendar.ar.v1'); localStorage.removeItem('
 load();
 const migrated = ensureChildren();
 if(migrated) save();
+/* v2.8.3: v2.7.4~v2.8.2 책벌레 가져오기가 누적 횟수만큼 펼쳐 넣은 복제본(#2·#3…)을 앱을 열 때 한 번 걷어낸다 */
+const wormCleaned = wormDupCleanup();
 if(view.sel === todayISO){
   const now = new Date();
   view.year = now.getFullYear();
@@ -15254,6 +15290,9 @@ applyFilter(view.filter);
 render();
 if(migrated){
   setTimeout(() => toast('예전 기록 ' + migrated + '권을 ‘' + db.children[0].name + '’ 기록으로 옮겼어요'), 700);
+}
+if(wormCleaned){
+  setTimeout(() => toast('책벌레 누적 횟수로 중복 들어간 기록 ' + fmtNum(wormCleaned) + '권을 정리했어요'), migrated ? 3400 : 700);
 }
 
 (function checkStorage(){
@@ -15269,7 +15308,7 @@ if(migrated){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.2',
+  version: '2.8.3',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
