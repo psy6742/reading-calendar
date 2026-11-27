@@ -977,6 +977,63 @@ textarea.input{resize:vertical;min-height:60px}
 .book-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;margin-top:5px;align-self:stretch;min-width:0}
 .book-meta .tag{margin-top:0}
 .book-meta .jl-rd{font-size:9.5px;padding:1px 6px}
+
+/* ── v2.8.4: 같은 날 같은 책 묶음 표시 ───────────────── */
+/* 표지를 겹쳐 쌓은 느낌 — 같은 책을 여러 번 읽은 카드 */
+.book > .cov-stack{width:100%}
+.cov-stack{position:relative}
+.cov-stack > .cov{width:100%;position:relative;z-index:2}
+.cov-stack.rep::before,.cov-stack.rep::after{
+  content:"";position:absolute;left:0;top:0;width:100%;height:100%;
+  border-radius:10px;background:#FFFCF6;border:1px solid #E4DDCA;
+  box-shadow:0 1px 3px rgba(30,41,59,.07);
+}
+.cov-stack.rep::before{transform:translate(3px,3px);z-index:1}
+.cov-stack.rep::after{transform:translate(6px,6px);z-index:0}
+/* 횟수 알약 — 기존 파스텔 톤에 맞춘 따뜻한 살구빛, 글자는 'N회' */
+.rep-rd{
+  flex:0 0 auto;display:inline-flex;align-items:center;
+  font-size:9.5px;font-weight:900;line-height:1.25;letter-spacing:-.2px;
+  color:#9C4F12;background:#FFE9D2;border:1px solid #F5CCA4;
+  border-radius:999px;padding:1px 5px;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(156,79,18,.10);
+}
+/* ── 재독 시트: 표지 오른쪽 정보 칸, 배지 바로 아래 컴팩트 스테퍼 ── */
+.rep-head{margin-bottom:16px}
+.rep-head .detail-cover{width:88px;border-radius:11px}
+.rep-head .detail-meta{flex:1;min-width:0}
+.rep-head .detail-meta h3{font-size:16.5px;line-height:1.32}
+.rep-head .detail-meta .author{font-size:12.5px;margin-top:5px}
+.rep-head .detail-meta .tags{margin-top:9px;gap:5px}
+/* 배지 줄 바로 아래 빈 공간을 쓰는 횟수 조절 — 알약은 정보 칸 폭 그대로(100%) */
+.rep-inline{
+  display:flex;width:100%;box-sizing:border-box;
+  align-items:center;justify-content:space-between;gap:7px;
+  margin-top:11px;padding:4px 4px 4px 10px;
+  background:#FFF4E7;border:1px solid #F3D3B2;border-radius:999px;
+}
+.rep-inline-lb{flex:0 0 auto;font-size:11.5px;font-weight:800;line-height:1;color:#9A6A38;letter-spacing:-.3px;white-space:nowrap}
+.rep-istep{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.istp{
+  width:28px;height:28px;flex:0 0 auto;
+  border:1px solid #EFD3B6;border-radius:50%;background:#fff;color:#B4621E;
+  line-height:0;display:grid;place-items:center;padding:0;
+  box-shadow:0 1px 2px rgba(156,79,18,.10);
+  transition:transform .08s,background .08s;
+}
+/* 화살표는 글자(▼/▲) 대신 CSS 삼각형 — 두 버튼 모양·크기가 똑같아진다 */
+.istp::before{
+  content:"";display:block;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5.5px solid currentColor;
+}
+.istp[data-step="1"]::before{border-top:0;border-bottom:5.5px solid currentColor}
+.istp:active{transform:translateY(1px);background:#FFEEDC}
+.istp:disabled{opacity:.3;background:#FBF4EA;box-shadow:none}
+.rep-num{display:flex;align-items:baseline;justify-content:center;gap:1px;min-width:30px;color:#8A4A0F;font-weight:900;letter-spacing:-.5px;animation:repPop .18s ease-out}
+.rep-num b{font-size:16px;line-height:1}
+.rep-num span{font-size:10.5px;letter-spacing:-.3px;color:#A2713F}
+@keyframes repPop{from{transform:scale(.9);opacity:.45}to{transform:scale(1);opacity:1}}
 .detail-meta .tags .ar-rd{font-size:11px;padding:2px 8px}
 /* v2.6.22: 상세 창의 🔊 음원은 옆의 작은 배지와 똑같은 크기·모양으로 앉힌다 */
 .detail-meta .tags .aud-btn{font-size:11px;font-weight:700;line-height:inherit;letter-spacing:-.2px;
@@ -1998,6 +2055,19 @@ select.input:focus{background-color:#fff}
     <div class="save-bar">
       <button class="btn dark" id="wfSave" type="button" style="width:100%;padding:15px;border-radius:16px">폴더 만들기</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== 같은 날 재독 묶음 시트 (v2.8.4) ===== -->
+<div class="sheet-wrap" id="repeatSheet" role="dialog" aria-modal="true" aria-labelledby="repeatTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet rep-sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="repeatTitle">같은 날 읽은 책</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div id="repeatBody"></div>
   </div>
 </div>
 
@@ -4042,12 +4112,24 @@ function renderDay(){
 
   if(shown.length){
     const frag = document.createDocumentFragment();
+    /* v2.8.4: 같은 날 같은 책(title+lang+author)은 카드 1장으로 묶는다.
+       날짜 요약·달력 권수는 묶기 전 실제 읽은 횟수(shown.length) 그대로다. */
+    const groups = [];
+    const gmap = new Map();
     shown.forEach(b => {
+      const k = b.title + '\u0001' + b.lang + '\u0001' + (b.author || '');
+      let g = gmap.get(k);
+      if(!g){ g = { book: b, items: [] }; gmap.set(k, g); groups.push(g); }
+      g.items.push(b);
+    });
+    groups.forEach(g => {
+      const b = g.book, n = g.items.length;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'book';
       btn.dataset.id = b.id;
-      btn.setAttribute('aria-label', b.title + ' 상세 보기');
+      btn.dataset.ids = g.items.map(x => x.id).join(',');
+      btn.setAttribute('aria-label', b.title + (n > 1 ? ' · 같은 날 ' + n + '번 읽음' : '') + ' 상세 보기');
 
       const cov = document.createElement('div');
       cov.className = 'cov';
@@ -4071,11 +4153,23 @@ function renderDay(){
       tag.className = 'tag ' + b.lang;
       tag.textContent = b.lang === 'ko' ? '한글' : '영어';
 
-      btn.appendChild(cov); btn.appendChild(t);
+      /* v2.8.4: 여러 번 읽은 카드는 표지를 겹쳐 쌓은 느낌으로 */
+      const stack = document.createElement('div');
+      stack.className = 'cov-stack' + (n > 1 ? ' rep' : '');
+      stack.appendChild(cov);
+      btn.appendChild(stack); btn.appendChild(t);
       /* v2.8.2: 언어·잠수네 단계·AR 배지를 한 메타 줄에 나란히 (자리가 모자라면 다음 줄로 접힌다) */
       const meta = document.createElement('div');
       meta.className = 'book-meta';
       meta.appendChild(tag);
+      /* v2.8.4: 같은 날 몇 번 읽었는지 — 2회 · 3회 알약 */
+      if(n > 1){
+        const rp = document.createElement('span');
+        rp.className = 'rep-rd';
+        rp.textContent = n + '회';
+        rp.title = '같은 날 ' + n + '번 읽었어요';
+        meta.appendChild(rp);
+      }
       const jl = bookJLevelBadge(b);
       if(jl){
         const jlb = document.createElement('span');
@@ -4098,7 +4192,10 @@ function renderDay(){
       if(view.child === 'all' && db.children.length > 1){
         const box = document.createElement('div');
         box.className = 'cbadges';
-        (b.childIds || []).forEach(id => {
+        /* v2.8.4: 묶인 카드는 그날 기록의 아이를 모두 모아 보여 준다 */
+        const kidIds = [];
+        g.items.forEach(x => (x.childIds || []).forEach(k => { if(kidIds.indexOf(k) < 0) kidIds.push(k); }));
+        kidIds.forEach(id => {
           const c = kidById(id);
           if(!c) return;
           const s = document.createElement('span');
@@ -11034,9 +11131,116 @@ function deleteBook(id){
   });
 }
 
+/* ===== v2.8.4: 같은 날 여러 번 읽은 책 시트 =====
+   묶인 카드를 누르면 '같은 날 읽은 횟수'가 나오고, ▼ · ▲ 로 1회씩 줄이고 늘린다(최소 1회).
+   숫자를 바꾸면 실제 기록이 하나 늘거나 줄어서 카드 배지·날짜 권수·달력 권수가 바로 따라온다. */
+let repeatIds = [];
+let repDelArm = false;
+function repeatItems(){
+  return repeatIds.map(id => db.books.find(x => x.id === id)).filter(Boolean)
+    .sort((a, b) => a.createdAt - b.createdAt);
+}
+function openRepeat(ids){
+  repeatIds = ids.slice();
+  renderRepeatSheet();
+  openSheet('repeatSheet');
+}
+function repSetCount(n){
+  const items = repeatItems();
+  const cur = items.length;
+  if(!cur || n === cur) return;
+  if(n > cur){
+    /* 한 번 더 읽기 — 마지막 기록을 같은 날짜로 하나 복사한다
+       (imp 는 비워 잠수네 가져오기의 중복 판정과 섞이지 않게 하고,
+        표지 URL 이 있으면 base64 표지는 복사하지 않는다 — 화면은 그대로, 저장만 가볍게) */
+    const base = items[cur - 1];
+    const copy = sanitize(Object.assign({}, base, {
+      id: uid(), createdAt: Date.now(), imp: '',
+      coverData: base.cover ? '' : base.coverData
+    }));
+    db.books.push(copy);
+    repeatIds.push(copy.id);
+  }else{
+    /* 줄이기 — 최근 회차부터 지운다(1회 밑으로는 내려가지 않는다) */
+    const drop = items.slice(Math.max(1, n)).map(x => x.id);
+    db.books = db.books.filter(x => drop.indexOf(x.id) < 0);
+    repeatIds = repeatIds.filter(x => drop.indexOf(x) < 0);
+  }
+  save(); render(); renderRepeatSheet();
+}
+function renderRepeatSheet(){
+  const items = repeatItems();
+  const el = document.getElementById('repeatSheet');
+  if(!items.length){ closeSheet(el); return; }
+  const b = items[0], n = items.length, d = parseISO(b.date);
+  const dayTxt = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  document.getElementById('repeatTitle').textContent =
+    (b.date === todayISO ? '오늘' : dayTxt) + ' 읽은 책';
+
+  const chips = [];
+  chips.push('<span class="chip">' + (b.lang === 'ko' ? '한글책' : '영어책') + '</span>');
+  const jl = bookJLevelBadge(b);
+  if(jl) chips.push('<span class="jl-rd">' + jl + '</span>');
+  if(b.lang === 'en') chips.push('<span class="ar-slot" data-ar-slot="1"></span>');
+
+  const src = coverSrcOf(b);
+  const body = document.getElementById('repeatBody');
+  repDelArm = false;
+  body.innerHTML =
+    '<div class="detail-head rep-head">' +
+      '<div class="detail-cover">' + (src ? '<img src="' + escXML(src) + '" alt="">' : '<div class="ph">📕</div>') + '</div>' +
+      '<div class="detail-meta"><h3>' + escXML(b.title) + '</h3>' +
+        '<div class="author">' + escXML(b.author || '지은이 정보 없음') + '</div>' +
+        '<div class="tags">' + chips.join('') + '</div>' +
+        '<div class="rep-inline">' +
+          '<span class="rep-inline-lb">읽은 횟수</span>' +
+          '<div class="rep-istep">' +
+            '<button type="button" class="istp" data-step="-1" aria-label="한 번 줄이기"' + (n <= 1 ? ' disabled' : '') + '></button>' +
+            '<div class="rep-num"><b>' + n + '</b><span>회</span></div>' +
+            '<button type="button" class="istp" data-step="1" aria-label="한 번 늘리기"></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="detail-actions">' +
+      '<button type="button" class="btn" data-edit="1">수정</button>' +
+      '<button type="button" class="btn danger" data-rmall="1">삭제</button>' +
+    '</div>';
+
+  const tagBox = body.querySelector('.tags');
+  if(tagBox && b.lang === 'en') arWatchCard(tagBox, b.title, b.author);
+
+  body.onclick = e => {
+    const st = e.target.closest('[data-step]');
+    if(st){ repSetCount(n + Number(st.dataset.step)); return; }
+    if(e.target.closest('[data-edit]')){
+      closeSheet(el);
+      openForm(b.date, b);
+      return;
+    }
+    const rm = e.target.closest('[data-rmall]');
+    if(rm){
+      if(!repDelArm){
+        repDelArm = true;
+        rm.textContent = '정말 삭제할까요?';
+        setTimeout(() => { if(repDelArm && rm.isConnected){ repDelArm = false; rm.textContent = '삭제'; } }, 3500);
+        return;
+      }
+      const cnt = repeatIds.length;
+      db.books = db.books.filter(x => repeatIds.indexOf(x.id) < 0);
+      save(); render();
+      closeSheet(el);
+      toast(cnt + '건 지웠어요');
+    }
+  };
+}
+
 $('#dayBooks').addEventListener('click', e => {
   const b = e.target.closest('.book');
-  if(b) openDetail(b.dataset.id);
+  if(!b) return;
+  const ids = String(b.dataset.ids || '').split(',').filter(Boolean);
+  if(ids.length > 1) openRepeat(ids);
+  else openDetail(b.dataset.id);
 });
 
 /* ---------- 아이 관리 시트 ---------- */
@@ -15308,7 +15512,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.3',
+  version: '2.8.4',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
