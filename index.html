@@ -402,6 +402,36 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .wish-memo.empty .wm-tx{color:#A8A294}
 .wish-memo:active{background:#FFF4E2}
 .wish-memo.empty:active{background:#F6F4EE}
+
+/* ══ v2.8.9: 읽을 목록 카드의 ↕ 순서 이동 — 카드 오른쪽 위 ═════════
+   배지 줄과 한 줄에 나란히 서서 배지가 오른쪽으로 넘치지 않게 하고,
+   두 단추는 같은 크기(28×26)의 둥근 사각형에 CSS 삼각형만 올린다. */
+.wish-top{display:flex;align-items:flex-start;gap:7px;margin-top:5px}
+.wish-top .rec-meta{flex:1 1 auto;min-width:0;margin-top:0}
+.wish-move{flex:0 0 auto;display:flex;gap:4px;margin-top:-3px}
+.wish-move button{
+  width:28px;height:26px;padding:0;flex:0 0 auto;
+  display:grid;place-items:center;line-height:0;
+  border:1.4px solid #E4DFD2;border-radius:9px;background:#F7F5EE;color:#6C7280;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .1s,transform .08s;
+}
+.wish-move button::before{
+  content:"";display:block;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-bottom:5.5px solid currentColor;
+}
+.wish-move button[data-move="down"]::before{
+  border-bottom:0;border-top:5.5px solid currentColor;
+}
+.wish-move button:active{background:#EFEAF7;transform:translateY(1px)}
+.wish-move button:disabled{opacity:.3;background:#FBFAF6;border-color:#EFEBE0;color:#9A958A;transform:none}
+/* 옮긴 카드를 잠깐 표시 — 어디로 갔는지 눈으로 따라가기 쉽게 */
+.wish-item.moved{animation:wishMoved .8s ease-out}
+@keyframes wishMoved{
+  0%{box-shadow:0 0 0 2px #CDBFE8}
+  100%{box-shadow:0 0 0 2px rgba(205,191,232,0)}
+}
 /* 메모 시트의 책 이름 줄 */
 .wm-book{margin:0 0 12px;font-size:13px;font-weight:800;line-height:1.45;color:#2C3444;
   letter-spacing:-.2px;word-break:keep-all}
@@ -7699,6 +7729,50 @@ function wishMemoRow(w){
   b.appendChild(ic); b.appendChild(tx);
   return b;
 }
+/* v2.8.9: 읽을 목록 카드 오른쪽 위의 ↕ 순서 이동 단추 — 지금 보이는 목록의 첫 책은 ▲, 마지막 책은 ▼가 잠긴다 */
+function wishMoveBtns(w, idx, total){
+  const box = document.createElement('div');
+  box.className = 'wish-move';
+  [['up', '위로 옮기기', idx <= 0], ['down', '아래로 옮기기', idx >= total - 1]].forEach(([dir, lbl, off]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.move = dir;
+    b.setAttribute('aria-label', w.title + ' — ' + lbl);
+    b.title = lbl;
+    b.disabled = off === true;
+    if(b.disabled) b.setAttribute('aria-disabled', 'true');
+    box.appendChild(b);
+  });
+  return box;
+}
+/* v2.8.9: 지금 보고 있는 탭·필터에서 바로 위/아래 책과 db.wishlist 상의 자리를 맞바꾼다.
+   필터 밖으로 숨은 책은 제자리에 그대로 두고, 두 책의 자리만 바꾸므로 보이는 순서만 달라진다. */
+function wishMoveOrder(wid, dir){
+  const rows = wishLangItems();
+  const i = rows.findIndex(w => w.id === wid);
+  if(i < 0) return false;
+  const j = i + (dir < 0 ? -1 : 1);
+  if(j < 0 || j >= rows.length) return false;
+  const a = rows[i], b = rows[j];
+  const ia = db.wishlist.indexOf(a), ib = db.wishlist.indexOf(b);
+  if(ia < 0 || ib < 0) return false;
+  db.wishlist[ia] = b;
+  db.wishlist[ib] = a;
+  save();
+  renderWish();
+  /* 옮겨 간 카드가 화면 밖이면 가운데로 데려오고, 잠깐 테두리로 표시한다 */
+  requestAnimationFrame(() => {
+    const el = document.querySelector('#wishList .wish-item[data-wid="' + wid + '"]');
+    if(!el) return;
+    el.classList.add('moved');
+    const r = el.getBoundingClientRect();
+    if(r.top < 74 || r.bottom > window.innerHeight - 16){
+      try{ el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){ el.scrollIntoView(); }
+    }
+    setTimeout(() => el.classList.remove('moved'), 900);
+  });
+  return true;
+}
 /* 카드가 화면에 들어올 때만 표지를 묻고(IntersectionObserver), 받은 주소는 그 책(w.cover)에도 남긴다 */
 function wishCoverWatch(item, w){
   if(!item || !w) return;
@@ -7795,7 +7869,7 @@ function renderWishList(){
   }
   /* v2.6.24: 담을 때 표지를 놓쳤어도 캐시에 주소가 있으면 그릴 때 바로 채운다 */
   let covDirty = false;
-  rows.forEach(w => {
+  rows.forEach((w, wIdx) => {
     /* v2.6.15: 읽을 목록 카드도 추천·잠수네 카드와 같은 모양으로 그린다
        표지 · [한글/영어][연령][AR][✓ 읽음] · 제목 · 지은이 · 담은 곳 · 3단 버튼 */
     if(!w.cover && wishCoverSync(w)) covDirty = true;
@@ -7810,6 +7884,9 @@ function renderWishList(){
     /* 배지 줄 — AR 지수는 arWatchCard가 [data-ar-slot] 자리에 넣는다 */
     const meta = document.createElement('div');
     meta.className = 'rec-meta';
+    /* v2.8.9: 배지 줄 오른쪽에 ↕ 순서 이동 단추를 나란히 — 제목·배지와 겹치지 않게 한 줄 안에서 나눠 쓴다 */
+    const topRow = document.createElement('div');
+    topRow.className = 'wish-top';
     const tg = document.createElement('span');
     tg.className = 'tg ' + w.lang;
     tg.textContent = w.lang === 'ko' ? '한글' : '영어';
@@ -7900,7 +7977,8 @@ function renderWishList(){
     lgb.textContent = '🏛️ 도서관';
     acts.appendChild(done); acts.appendChild(del); acts.appendChild(lgb);
 
-    body.appendChild(meta); body.appendChild(nm); body.appendChild(au); body.appendChild(src);
+    topRow.appendChild(meta); topRow.appendChild(wishMoveBtns(w, wIdx, rows.length));
+    body.appendChild(topRow); body.appendChild(nm); body.appendChild(au); body.appendChild(src);
     /* v2.8.8: 메모 줄 — 읽은 책의 📝 메모와 같은 자리·같은 색 */
     body.appendChild(wishMemoRow(w));
     if(foldRow) body.appendChild(foldRow);
@@ -8140,6 +8218,14 @@ $('#recList').addEventListener('click', e => {
   else if(act === 'lib') openLibrary(r.lang, r.title);
 });
 $('#wishList').addEventListener('click', e => {
+  /* v2.8.9: 카드 오른쪽 위 ▲▼ — 지금 보고 있는 목록 안에서 바로 위·아래 책과 자리를 바꾼다 */
+  const mv = e.target.closest('.wish-item .wish-move button');
+  if(mv){
+    if(mv.disabled) return;
+    const mItem = e.target.closest('.wish-item');
+    if(mItem) wishMoveOrder(mItem.dataset.wid, mv.dataset.move === 'up' ? -1 : 1);
+    return;
+  }
   /* v2.8.0: 카드의 폴더 배지를 누르면 바로 폴더를 옮긴다 (v2.8.1: 배지 이모지 뗌) */
   const fBtn = e.target.closest('.wish-item .wish-fold-chip');
   if(fBtn){
@@ -15859,7 +15945,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.8',
+  version: '2.8.9',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -16226,6 +16312,17 @@ window.__rc = {
     waIllToggle: (on) => { const b = $('#waIll'); if(!b) return null; if((on === true) !== waIll) b.click(); return waIll; },
     setWishInterlibrary: (id, on) => { const w = db.wishlist.find(x => x.id === id); if(!w) return null; w.interlibrary = !!on; save(); renderWish(); return w.interlibrary; },
     addManual: (title, author, lang) => addToWish({ title: title, author: author || '', lang: lang || 'ko' }),
+    /* v2.8.9: 읽을 목록 순서 이동 확인·시험용 */
+    wishOrder: () => ({
+      items: $$('#wishList .wish-item').map(it => {
+        const up = it.querySelector('.wish-move button[data-move="up"]');
+        const dn = it.querySelector('.wish-move button[data-move="down"]');
+        return { id: it.dataset.wid, title: (it.querySelector('.rec-nm') || {}).textContent || '',
+          up: !!(up && !up.disabled), down: !!(dn && !dn.disabled) };
+      }),
+      db: db.wishlist.map(w => w.id)
+    }),
+    moveWishOrder: (wid, dir) => wishMoveOrder(wid, dir < 0 ? -1 : 1),
     /* v2.8.8: 읽을 목록 메모 확인·시험용 */
     memoOf: (id) => { const w = db.wishlist.find(x => x.id === id); return w ? memoOf(w) : null; },
     setMemo: (id, text) => { const w = db.wishlist.find(x => x.id === id); if(!w) return null; w.memo = memoClean(text); save(); renderWish(); return w.memo; },
