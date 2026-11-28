@@ -432,6 +432,89 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
   0%{box-shadow:0 0 0 2px #CDBFE8}
   100%{box-shadow:0 0 0 2px rgba(205,191,232,0)}
 }
+
+/* ══ v2.8.10: 읽을 목록 카드 — 콤팩트 리스트형 (시안 B2 그대로) ═════════
+   [표지 38×54 | 본문 | ▲▼ 기둥] 3칸 그리드. 카드 높이 108px 안팎이라
+   390×844 한 화면에 4장이 통째로 보인다(이전 257px · 1장).
+   카드 안의 노드·data-act·aria·이벤트 위임은 그대로라 기능은 하나도 줄지 않았다. */
+#wishList.wish-list{gap:6px;margin-top:8px}
+#wishList .wish-item{
+  display:grid;grid-template-columns:38px minmax(0,1fr) 22px;column-gap:8px;row-gap:0;
+  align-items:start;padding:6px 8px 6px 7px;border-radius:11px;
+}
+#wishList .wish-item>.rec-cov{
+  grid-column:1;grid-row:1;width:38px;height:54px;aspect-ratio:auto;border-radius:7px;
+  box-shadow:0 1px 4px rgba(30,41,59,.12);
+}
+#wishList .wish-item>.rec-cov .ph{font-size:14px}
+#wishList .wish-item>.rec-cov .book-memo{width:13px;height:13px;font-size:7.5px;right:2px;bottom:2px}
+#wishList .wish-item>.rec-body{grid-column:2;grid-row:1;padding:0;min-width:0;display:flex;flex-direction:column;gap:1px}
+#wishList .wish-item>.wish-move{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:2px;margin:0}
+#wishList .wish-move button{width:22px;height:18px;border-radius:5px;border-width:1.3px;color:#5B6270}
+#wishList .wish-move button::before{border-left-width:3.6px;border-right-width:3.6px;border-bottom-width:4.6px}
+#wishList .wish-move button[data-move="down"]::before{border-top-width:4.6px;border-bottom:0}
+/* 배지 — 작게 한 줄, 넘치면 옆으로 밀어 본다(스크롤바 없음 · 오른쪽 흐림 표시) */
+#wishList .rec-meta{gap:3px;margin:1px 0 0;align-items:center;min-width:0;flex-wrap:nowrap;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#wishList .rec-meta::-webkit-scrollbar{display:none}
+#wishList .rec-meta.cw-fade{
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+#wishList .rec-meta .tg,
+#wishList .rec-meta .age{font-size:8.7px;line-height:1.3;padding:1px 4.5px;border-radius:4px}
+#wishList .rec-meta .jl-rd,
+#wishList .rec-meta .ar-rd{font-size:8.7px;line-height:1.3;padding:1px 5px}
+#wishList .rec-meta .ill-pill{font-size:8.7px;line-height:1.3;padding:1.5px 5px}
+#wishList .rec-meta .aud-btn{font-size:8.7px;line-height:1.3;padding:1px 5px;gap:2px}
+#wishList .rec-meta .rec-rd{font-size:8.7px;line-height:1.3;padding:1px 5px}
+/* 빈 AR 자리는 폭을 차지하지 않게 */
+#wishList .rec-meta .ar-slot:empty{display:none}
+/* 제목 1줄 · 지은이+출처 1줄 */
+#wishList .rec-nm{display:block;font-size:12.5px;line-height:1.25;margin-top:1px;letter-spacing:-.3px;color:#2C3444;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wishList .wish-sub{display:flex;align-items:center;gap:4px;min-width:0}
+#wishList .wish-sub .rec-auth{flex:0 1 auto;min-width:0;margin:0;font-size:9.5px;line-height:1.3;font-weight:700;
+  color:#9A958A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wishList .wish-sub .wish-src{flex:1 1 auto;min-width:0;margin:0;font-size:9px;line-height:1.3;color:#B6B0A2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wishList .wish-sub .wish-sep{flex:0 0 auto;font-size:9px;line-height:1;color:#C6C0B2}
+/* 메모 — 있을 때만 한 줄(넘치면 말줄임). 누르면 메모 시트 */
+#wishList .wish-memo-line{display:flex;align-items:center;min-width:0;margin-top:1px}
+#wishList .wish-memo-line .wish-memo{margin:0;flex:1 1 auto;min-width:0;width:auto;padding:0;
+  background:none;border:0;border-radius:0;display:block;text-align:left}
+#wishList .wish-memo-line .wish-memo .wm-ic{display:none}
+#wishList .wish-memo-line .wish-memo .wm-tx{display:block;font-size:9.5px;line-height:1.3;font-weight:700;color:#9A6A38;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;-webkit-line-clamp:unset}
+/* ── 액션 한 줄: 📝 메모 · 폴더명 · 🏛️ 도서관 · 🗑️ 삭제 ───────────────
+   도서관 대출용 목록이라 '+ 읽었어요'는 두지 않는다. 뺀 만큼 네 단추를
+   32px 높이로 키우고 글자를 넣어 무엇을 누르는지 한눈에 보이게 했다. */
+#wishList .card-acts{display:flex;align-items:center;gap:5px;margin-top:5px;min-width:0}
+#wishList .card-acts>button{
+  flex:1 1 auto;width:auto;align-self:center;vertical-align:middle;
+  height:32px;margin:0;padding:0 4px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  font-size:11px;font-weight:800;line-height:1;letter-spacing:-.35px;
+  border-radius:9px;border:1.4px solid #E4DFD2;background:#fff;color:#5F6673;
+  white-space:nowrap;overflow:hidden;text-overflow:clip;
+}
+/* 메모·도서관·삭제는 글자가 잘리지 않게 내용 폭을 지키고, 폴더 단추만 남는 폭을 먹는다 */
+#wishList .card-acts>button[data-act="memo"],
+#wishList .card-acts>button.rec-btn.lib,
+#wishList .card-acts>button.rec-btn.del{min-width:max-content}
+#wishList .card-acts>button.wish-fold-chip{min-width:0}
+#wishList .card-acts>button .cw-bi{flex:0 0 auto;font-size:11px;font-weight:400;line-height:1}
+#wishList .card-acts>button .cw-bl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 단추별 색은 원래 쓰던 색 그대로 — 메모 호박 · 폴더 크림 · 도서관 베이지 · 삭제 붉은색 */
+#wishList .card-acts>button[data-act="memo"]{background:#FFF9EE;border-color:#F2E0C0;color:#9A6A38}
+#wishList .card-acts>button.wish-fold-chip{background:#FBF7EA;border-color:#DDD6C4;color:#6A6455}
+#wishList .card-acts>button.rec-btn.lib{background:#F4F1E8;border-color:#E4DFD2;color:#4B5262}
+#wishList .card-acts>button.rec-btn.del{background:#FBEAE7;border-color:#F3D9D3;color:#B4574A}
+/* 아주 좁은 화면(≤374px): 네 단추가 한 줄에 그대로 들어가게 글자·간격만 한 단계 줄인다 */
+@media (max-width:374px){
+  #wishList .card-acts{gap:4px}
+  #wishList .card-acts>button{height:30px;font-size:10px;padding:0 3px;letter-spacing:-.45px;border-radius:8px}
+  #wishList .card-acts>button .cw-bi{font-size:10px}
+}
 /* 메모 시트의 책 이름 줄 */
 .wm-book{margin:0 0 12px;font-size:13px;font-weight:800;line-height:1.45;color:#2C3444;
   letter-spacing:-.2px;word-break:keep-all}
@@ -7729,6 +7812,40 @@ function wishMemoRow(w){
   b.appendChild(ic); b.appendChild(tx);
   return b;
 }
+/* v2.8.10: 액션 단추의 아이콘과 글자를 나눠 담는다 — 아이콘·글자 높이가 달라도 세로 중심선이 흔들리지 않게 */
+function wishActLabel(btn, ic, tx){
+  btn.textContent = '';
+  if(ic){
+    const i = document.createElement('span');
+    i.className = 'cw-bi';
+    i.textContent = ic;
+    i.setAttribute('aria-hidden', 'true');
+    btn.appendChild(i);
+  }
+  const t = document.createElement('span');
+  t.className = 'cw-bl';
+  t.textContent = tx;
+  btn.appendChild(t);
+  return btn;
+}
+/* v2.8.10: 배지가 카드 폭을 넘으면 오른쪽을 흐리게 — 옆으로 밀어 볼 수 있다는 표시 */
+function wishBadgeFade(item){
+  if(!item || !item.querySelector) return;
+  const meta = item.querySelector('.rec-meta');
+  if(!meta) return;
+  requestAnimationFrame(() => {
+    try{
+      const over = meta.scrollWidth > meta.clientWidth + 1;
+      meta.classList.toggle('cw-fade', over);
+      if(over) meta.setAttribute('title', '배지를 옆으로 밀어 볼 수 있어요');
+      else meta.removeAttribute('title');
+    }catch(e){}
+  });
+}
+/* 폰을 돌리거나 창 폭이 바뀌면 흐림 표시를 다시 잰다 */
+window.addEventListener('resize', () => {
+  try{ $$('#wishList .wish-item').forEach(wishBadgeFade); }catch(e){}
+});
 /* v2.8.9: 읽을 목록 카드 오른쪽 위의 ↕ 순서 이동 단추 — 지금 보이는 목록의 첫 책은 ▲, 마지막 책은 ▼가 잠긴다 */
 function wishMoveBtns(w, idx, total){
   const box = document.createElement('div');
@@ -7884,9 +8001,6 @@ function renderWishList(){
     /* 배지 줄 — AR 지수는 arWatchCard가 [data-ar-slot] 자리에 넣는다 */
     const meta = document.createElement('div');
     meta.className = 'rec-meta';
-    /* v2.8.9: 배지 줄 오른쪽에 ↕ 순서 이동 단추를 나란히 — 제목·배지와 겹치지 않게 한 줄 안에서 나눠 쓴다 */
-    const topRow = document.createElement('div');
-    topRow.className = 'wish-top';
     const tg = document.createElement('span');
     tg.className = 'tg ' + w.lang;
     tg.textContent = w.lang === 'ko' ? '한글' : '영어';
@@ -7937,58 +8051,72 @@ function renderWishList(){
     const src = document.createElement('div');
     src.className = 'wish-src';
     src.textContent = wishSrcLabel(w, jamSet);
+    /* v2.8.10: 지은이와 출처를 한 줄로 — 카드 높이를 줄이는 만큼 정보는 그대로 둔다 */
+    const sub = document.createElement('div');
+    sub.className = 'wish-sub';
+    const sep = document.createElement('span');
+    sep.className = 'wish-sep';
+    sep.textContent = '·';
+    sep.setAttribute('aria-hidden', 'true');
+    sub.appendChild(au); sub.appendChild(sep); sub.appendChild(src);
 
-    /* v2.8.0: 어느 폴더에 담겼는지 — 누르면 바로 폴더를 옮기는 시트를 연다 */
-    let foldRow = null;
-    if(db.wishFolders.length){
-      const fname = wishFolderName(w.folderId);
-      foldRow = document.createElement('div');
-      foldRow.className = 'wish-fold-row';
-      const fchip = document.createElement('button');
-      fchip.type = 'button';
-      fchip.className = 'wish-fold-chip' + (fname ? ' on' : '');
-      fchip.dataset.act = 'move';
-      fchip.textContent = (fname || '기본');
-      fchip.title = fname ? (fname + ' — 누르면 폴더를 옮겨요') : '누르면 폴더로 옮겨요';
-      fchip.setAttribute('aria-label', w.title + ' — 폴더 옮기기 (지금 ' + (fname || '기본') + ')');
-      foldRow.appendChild(fchip);
-    }
+    /* v2.8.0: 어느 폴더에 담겼는지 — 누르면 바로 폴더를 옮기는 시트를 연다
+       v2.8.10: 폴더 단추는 액션 줄의 두 번째 단추로 옮겼다(폴더가 없어도 '기본'으로 늘 있다) */
+    const fname = wishFolderName(w.folderId);
+    const fchip = document.createElement('button');
+    fchip.type = 'button';
+    fchip.className = 'wish-fold-chip' + (fname ? ' on' : '');
+    fchip.dataset.act = 'move';
+    fchip.title = fname ? (fname + ' — 누르면 폴더를 옮겨요') : '누르면 폴더로 옮겨요';
+    fchip.setAttribute('aria-label', w.title + ' — 폴더 옮기기 (지금 ' + (fname || '기본') + ')');
+    wishActLabel(fchip, '', (fname || '기본'));
 
-    /* 추천·잠수네와 같은 3단 버튼 줄 (+ 읽었어요 | 🗑️ 삭제 | 🏛️ 도서관) */
+    /* v2.8.10: 액션 한 줄 — 📝 메모 · 폴더명 · 🏛️ 도서관 · 🗑️ 삭제
+       '+ 읽었어요'는 뺐다(도서관 대출용 목록이라 대출한 뒤 목록에서 지우는 용도).
+       그래서 읽을 목록 카드에서는 바로 읽음 기록 시트를 열지 않는다 — 읽음 기록은
+       추천·잠수네 카드의 '+ 읽었어요'로 하고, 그 기록에 메모가 그대로 이어진다. */
     const acts = document.createElement('div');
     acts.className = 'card-acts';
-    const done = document.createElement('button');
-    done.type = 'button';
-    done.className = 'rec-btn rd';
-    done.dataset.act = 'read';
-    done.textContent = '+ 읽었어요';
+    const memoBtn = document.createElement('button');
+    memoBtn.type = 'button';
+    memoBtn.className = 'wish-memo';
+    memoBtn.dataset.act = 'memo';
+    memoBtn.title = '메모 보기·고치기';
+    memoBtn.setAttribute('aria-label', w.title + ' — 메모 보기·고치기');
+    wishActLabel(memoBtn, '📝', '메모');
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'rec-btn del';
     del.dataset.act = 'del';
     del.setAttribute('aria-label', w.title + ' — 읽을 목록에서 지우기');
-    del.textContent = '🗑️ 삭제';
+    wishActLabel(del, '🗑️', '삭제');
     const lgb = document.createElement('button');
     lgb.type = 'button';
     lgb.className = 'rec-btn lib';
     lgb.dataset.act = 'lib';
     lgb.title = libName(w.lang) + '에서 찾기';
     lgb.setAttribute('aria-label', w.title + ' — ' + libName(w.lang) + '에서 청구기호 찾기');
-    lgb.textContent = '🏛️ 도서관';
-    acts.appendChild(done); acts.appendChild(del); acts.appendChild(lgb);
+    wishActLabel(lgb, '🏛️', '도서관');
+    acts.appendChild(memoBtn); acts.appendChild(fchip); acts.appendChild(lgb); acts.appendChild(del);
 
-    topRow.appendChild(meta); topRow.appendChild(wishMoveBtns(w, wIdx, rows.length));
-    body.appendChild(topRow); body.appendChild(nm); body.appendChild(au); body.appendChild(src);
-    /* v2.8.8: 메모 줄 — 읽은 책의 📝 메모와 같은 자리·같은 색 */
-    body.appendChild(wishMemoRow(w));
-    if(foldRow) body.appendChild(foldRow);
+    body.appendChild(meta); body.appendChild(nm); body.appendChild(sub);
+    /* v2.8.8: 메모 줄 — 읽은 책의 📝 메모와 같은 색, 메모가 있는 책만 한 줄 */
+    if(memoOf(w).trim()){
+      const mline = document.createElement('div');
+      mline.className = 'wish-memo-line';
+      mline.appendChild(wishMemoRow(w));
+      body.appendChild(mline);
+    }
     body.appendChild(acts);
     item.appendChild(body);
+    /* v2.8.9: ↕ 순서 이동 — 카드 오른쪽 세로 기둥으로 */
+    item.appendChild(wishMoveBtns(w, wIdx, rows.length));
     if(w.lang === 'en') arWatchCard(item, w.title, w.author);
     /* v2.7.9: AR 캐시가 비어 있어도 담을 때 알아 둔 지수는 바로 보여 준다 */
     if(w.lang === 'en' && w.ar && !item.querySelector('.ar-rd')) arPaint(item, { bl: String(w.ar), url: '' });
     /* 표지가 여전히 비어 있으면 카드가 보일 때 제목·지은이로 찾아 채운다 */
     if(!w.cover) wishCoverWatch(item, w);
+    wishBadgeFade(item);
     frag.appendChild(item);
   });
   list.appendChild(frag);
@@ -13251,6 +13379,9 @@ function arPaint(el, v){
     box.appendChild(a);
     const holder = box.closest('.find-ar');
     if(holder) holder.classList.remove('hidden');
+    /* v2.8.10: AR 배지가 늦게 붙어 배지 줄이 길어졌으면 읽을 목록 카드의 흐림 표시를 다시 잰다 */
+    const wishIt = el.closest('#wishList .wish-item');
+    if(wishIt) wishBadgeFade(wishIt);
   }
   if(v.cover){
     const img = el.querySelector('.rec-cov img');
@@ -15945,7 +16076,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.9',
+  version: '2.8.10',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
