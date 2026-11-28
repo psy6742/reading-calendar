@@ -6464,8 +6464,8 @@ $('#btnQuickFull').onclick = () => {
   $('#fTitle').value = s.name;
   /* v2.6.20: 책장 항목의 유튜브 음원 주소도 기록 창으로 가져온다 */
   if($('#fAudioUrl')) $('#fAudioUrl').value = audioOwnUrl(s.name, s.audioUrl) || '';
-  syncFormAudio();
-  $$('#langToggle .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === s.lang));
+  /* v2.8.7: 책장에서 영어책을 가져오면 잠수네 단계 칸도 함께 펼친다 */
+  syncLangUI();
   draftKids = kids.filter(id => kidById(id));
   if(draftKids.length) renderKidPick();
   updateCoverPreview();
@@ -8724,20 +8724,34 @@ $('#calGrid').addEventListener('click', e => {
 });
 
 /* ---------- 책 입력 시트 ---------- */
+/* v2.8.7: 구분 버튼·음원 칸·잠수네 단계 칸을 한 번에 맞춘다.
+   검색 결과·바코드(ISBN)·내 책장·지난 기록·빠른 기록처럼 제목·구분이 저절로 채워지는 모든 길이
+   이 함수를 거치게 해서, 영어책이면 잠수네 단계 칸이 저절로 펼쳐지고 단계까지 함께 골라진다. */
+function syncLangUI(){
+  if(!draft) return;
+  $$('#langToggle .lang-btn').forEach(b => b.classList.toggle('on', !!draft.lang && b.dataset.lang === draft.lang));
+  syncFormAudio();
+  syncFormJLevel(true);
+}
 function setLang(l){
   if(!draft) return;
   draft.lang = l;
-  $$('#langToggle .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
-  syncFormAudio();
   /* v2.7.13 시안: 영어책일 때만 잠수네 단계 칸을 펼치고, 그 책의 단계를 저절로 골라 둔다 */
   jlTouched = false;
-  syncFormJLevel(true);
+  syncLangUI();
 }
 /* v2.7.13 시안: 잠수네 단계 — 셀렉트 대신 J0~J10·미정 칩.
    저장된 값이 있으면 그것을, 없으면 메모·잠수네 목록에서 찾은 단계를 골라 두고 바꿀 수 있게 한다. */
 const JL_CHIPS = ['J0','J1','J2','J3','J4','J5','J6','J7','J8','J9','J10'];
 let jlAuto = '';        /* 목록에서 저절로 찾은 단계 */
 let jlTouched = false;  /* 사용자가 칩을 직접 눌렀는지 */
+/* v2.8.7: 검색 결과·잠수네 낱권이 단계를 함께 알려 준 경우 — 그 제목일 때만 쓴다 */
+let jlPick = null;      /* { t: 정리한 제목, lv: 단계 } */
+function jlPickSet(title, lv){
+  const L = jlevelNorm(lv);
+  jlPick = L ? { t: jamNorm(title), lv: L } : null;
+  return L;
+}
 function jlChipValue(){
   if(!draft) return '';
   const own = jlevelNorm(draft.jlevel);
@@ -8766,7 +8780,8 @@ function syncFormJLevel(reset){
   const title = String((($('#fTitle') || {}).value) || '').trim() || String(draft.title || '');
   const author = String((($('#fAuthor') || {}).value) || '').trim() || String(draft.author || '');
   const own = jlevelNorm(draft.jlevel);
-  jlAuto = own ? '' : (jamNoteJLevel(draft.note) || jamLvLookup(title, author));
+  const pickLv = (jlPick && jlPick.t === jamNorm(title)) ? jlPick.lv : '';
+  jlAuto = own ? '' : (pickLv || jamNoteJLevel(draft.note) || jamLvLookup(title, author));
   const val = jlChipValue();
   /* 미정은 '직접 미정을 골랐거나, 자동으로 찾은 단계가 있을 때'만 채워 보인다.
      목록에 없는 책을 처음 열었을 때는 아무것도 골라지지 않은 빈 상태로 둔다 */
@@ -8903,11 +8918,11 @@ function openForm(dateStr, book){
   draft.publisher = draft.publisher || '';
   /* v2.6.20: 이 책에 넣어 둔 유튜브 음원 주소 (영어책일 때만 칸이 보인다) */
   if($('#fAudioUrl')) $('#fAudioUrl').value = audioOwnUrl(draft.title, draft.audioUrl) || '';
-  syncFormAudio();
-  /* v2.7.0: 영어책 잠수네 단계 칸 — 저장된 값이나 목록에서 찾은 값을 기본으로 보여 준다 */
+  /* v2.7.0: 영어책 잠수네 단계 칸 — 저장된 값이나 목록에서 찾은 값을 기본으로 보여 준다
+     v2.8.7: 구분 버튼·음원·잠수네 단계 칸을 한 번에 맞춘다(수정·기존 기록 열기 포함) */
   draft.jlevel = jlevelNorm(draft.jlevel);
-  jlTouched = false; jlAuto = '';
-  syncFormJLevel(true);
+  jlTouched = false; jlAuto = ''; jlPick = null;
+  syncLangUI();
   showScanNotice('');
   /* 앞선 검색이 늦게 도착해 새 시트를 덮지 않도록 무효화한다 */
   searchSeq += 1;
@@ -8918,7 +8933,6 @@ function openForm(dateStr, book){
   $('#fSearch').value = '';
   $('#searchResults').innerHTML = '';
   $('#searchResults').classList.add('hidden');
-  $$('#langToggle .lang-btn').forEach(b => b.classList.toggle('on', !!draft.lang && b.dataset.lang === draft.lang));
   renderKidPick();
   syncShelfSaveToggle();
   updateCoverPreview();
@@ -9594,6 +9608,8 @@ function applyLocalResult(r){
   draft.isbn = '';
   draft.publisher = '';
   let pg = null;
+  /* v2.8.7: 지난 기록의 영어책은 그 기록에 적힌 잠수네 단계도 함께 가져온다 */
+  let lv = '';
   if(r.kind === 'shelf'){
     const s = shelfById(r.id);
     if(s){
@@ -9611,13 +9627,17 @@ function applyLocalResult(r){
       draft.coverData = b.coverData || '';
       draft.isbn = b.isbn || '';
       pg = toPages(b.pages);
+      lv = jlevelNorm(b.jlevel);
     }
   }
+  draft.jlevel = lv;
+  jlPick = null;
   $('#fPages').value = pg ? String(pg) : '';
   draft.pages = pg || null;
   setPagesNote('');
   if(!pg && draft.isbn) autoPagesForDraft();
-  $$('#langToggle .lang-btn').forEach(x => x.classList.toggle('on', !!draft.lang && x.dataset.lang === draft.lang));
+  /* v2.8.7: 내 책장·지난 기록에서 고른 영어책도 잠수네 단계 칸이 저절로 펼쳐진다 */
+  syncLangUI();
   updateCoverPreview();
   syncShelfSaveToggle();
   $('#searchResults').innerHTML = '';
@@ -9728,7 +9748,7 @@ function liveLocalSearch(q){
   box.classList.remove('hidden');
   renderLocalResults(box, local);
   renderJamVolResults(box, q, v => {
-    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null }, '');
+    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null, jlevel: v.level }, '');
     box.classList.add('hidden');
   }, 4);
   addResNote(box, '검색을 누르면 온라인 서점에서도 찾아요.');
@@ -9756,7 +9776,7 @@ async function doSearch(){
   renderLocalResults(box, local);
   /* v2.6.26: 잠수네 시리즈의 낱권도 바로 보여 준다 — 누르면 그 낱권으로 기록을 채운다 */
   renderJamVolResults(box, q, v => {
-    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null }, '');
+    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null, jlevel: v.level }, '');
     box.classList.add('hidden');
   });
   const onlineWrap = document.createElement('div');
@@ -9871,7 +9891,12 @@ async function doSearch(){
       $('#fAuthor').value = r.author || '';
       draft.isbn = r.isbn || '';
       if(r.cover){ draft.cover = r.cover; draft.coverData = ''; }
-      if(r.lang) setLang(r.lang);
+      /* v2.8.7: 서점이 언어를 안 알려 줘도 제목·ISBN으로 영어책/한글책을 가려 구분을 고르고,
+         결과에 잠수네 단계가 실려 오면 그 값을 우선 고른다 */
+      draft.jlevel = '';
+      jlPickSet(r.title, r.jlevel || r.level);
+      const lg = r.lang || isbnLangOf(r, r.isbn);
+      if(lg) setLang(lg);
       const pg = toPages(r.pages);
       $('#fPages').value = pg ? String(pg) : '';
       draft.pages = pg || null;
@@ -10190,6 +10215,9 @@ function fillFormFromBook(r, isbn){
   draft.pages = pg || null;
   setPagesNote('');
   if(!pg) autoPagesForDraft();
+  /* v2.8.7: 잠수네 낱권처럼 결과에 단계가 실려 오면 그것을 그대로 고른다 */
+  draft.jlevel = '';
+  jlPickSet(r.title, r.jlevel || r.level);
   const lang = isbnLangOf(r, isbn);
   if(lang) setLang(lang);
   updateCoverPreview();
@@ -15512,7 +15540,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.6',
+  version: '2.8.7',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
