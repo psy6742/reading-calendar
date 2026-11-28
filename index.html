@@ -339,6 +339,74 @@ textarea.input{resize:vertical;min-height:60px}
 .lang-btn.on{border-color:var(--ink);background:var(--ink);color:#fff}
 /* v2.7.13 시안: 잠수네 단계 — 셀렉트 대신 눌러서 고르는 칩 (영어책일 때 표지·구분 바로 아래에 펼쳐진다) */
 .field > label .opt{color:#B7B2A5;font-weight:700;letter-spacing:0}
+/* ══ v2.8.8: 책 메모 ══════════════════════════════════════════════
+   기존 책벌레 note(가져온 기록)와 섞이지 않도록 새 필드 memo 를 따로 둔다.
+   읽은 책(기록·상세·날짜 카드)과 읽을 목록(카드·담기 시트·기록으로 넘기기)이 같은 색·모양을 쓴다. */
+
+/* 1) 기록 시트의 메모 칸 — 다른 칸과 달리 따뜻한 종이색 */
+.memo-field > label{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.memo-field > label .opt{margin-left:2px}
+.memo-wrap{position:relative}
+textarea.memo-ta{
+  min-height:78px;padding:11px 13px;font-size:14px;line-height:1.62;letter-spacing:-.2px;
+  border-color:#EFE3CE;background:#FFFCF5;border-radius:14px;resize:none;
+}
+textarea.memo-ta:focus{border-color:#E0C293;background:#FFFDF8;box-shadow:0 0 0 3px rgba(224,194,147,.16)}
+textarea.memo-ta::placeholder{color:#BCAE96;font-weight:600}
+.memo-cnt{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#C3B79F;letter-spacing:0}
+
+/* 2) 상세 시트의 메모 상자 */
+.memo-box{margin:0 0 14px;padding:12px 13px 13px;border-radius:15px;
+  background:#FFF9EE;border:1px solid #F2E0C0;box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+.memo-box .mb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.memo-box .mb-label{font-size:12px;font-weight:800;color:#9A6A38;letter-spacing:-.2px}
+.memo-box .mb-body{font-size:13.5px;font-weight:600;line-height:1.68;color:#4C443A;
+  letter-spacing:-.2px;word-break:keep-all;white-space:pre-wrap}
+.memo-box .mb-edit{border:1px solid #EBD9BC;background:#fff;color:#A2652A;
+  font-size:11.5px;font-weight:800;line-height:1;border-radius:999px;padding:6px 12px;letter-spacing:-.2px}
+.memo-box .mb-edit:active{background:#FFF4E2}
+.memo-box.empty{background:#FBFAF5;border:1.5px dashed #E4DBC7;padding:0}
+.memo-box .mb-add{display:flex;align-items:center;gap:7px;width:100%;padding:11px 13px;
+  background:transparent;border:0;text-align:left;font-size:12.5px;font-weight:800;color:#9A958A;letter-spacing:-.2px}
+.memo-box .mb-add em{font-style:normal;font-size:13px;opacity:.85}
+/* 메모 바로 고치기 */
+.memo-box.editing{background:#FFFBF3;border-color:#E8D2AC;padding:11px 12px 12px}
+textarea.mb-ta{width:100%;min-height:74px;padding:10px 12px;font-size:13.5px;line-height:1.62;resize:none;
+  border-color:#EFE3CE;background:#fff;border-radius:12px;letter-spacing:-.2px}
+textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,.16)}
+.mb-acts{display:flex;justify-content:flex-end;gap:6px;margin-top:9px}
+.mb-acts .btn{padding:8px 15px;font-size:12.5px;border-radius:11px}
+
+/* 책벌레에서 가져온 기록 — 회색 상자로 따로 */
+.worm-box{margin:0 0 14px;padding:9px 12px 10px;border-radius:12px;background:#F6F4EE;border:1px solid #ECE7DA}
+.worm-box .wb-label{font-size:10.5px;font-weight:800;color:#A8A294;letter-spacing:-.1px;margin-bottom:3px}
+.worm-box .wb-body{font-size:11.5px;font-weight:700;color:#8E897C;line-height:1.55;word-break:keep-all}
+
+/* 3) 날짜 카드의 작은 메모 표시 — 표지 오른쪽 아래, 제목·배지 줄은 건드리지 않는다 */
+.book-memo{position:absolute;right:4px;bottom:4px;z-index:3;
+  display:grid;place-items:center;width:16px;height:16px;border-radius:999px;
+  background:rgba(255,252,245,.95);border:1px solid rgba(232,212,180,.95);
+  font-size:9.5px;line-height:1;box-shadow:0 1px 3px rgba(30,41,59,.18)}
+/* 읽을 목록 카드의 작은 표지(54px)에는 조금 작게 */
+.rec-cov .book-memo{right:3px;bottom:3px;width:14px;height:14px;font-size:8px}
+.wish-item .rec-cov .book-memo{z-index:4}
+
+/* 4) 읽을 목록 카드의 메모 줄 — 누르면 메모 시트가 열린다 */
+.wish-memo{display:flex;align-items:flex-start;gap:5px;width:100%;margin-top:7px;padding:7px 9px;
+  border-radius:10px;background:#FFF9EE;border:1px solid #F2E0C0;text-align:left;font-family:inherit}
+.wish-memo .wm-ic{flex:0 0 auto;font-size:10.5px;line-height:1.55}
+.wish-memo .wm-tx{flex:1;min-width:0;font-size:11px;font-weight:700;line-height:1.5;color:#6B5A42;
+  letter-spacing:-.2px;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wish-memo.empty{background:#FBFAF6;border:1px dashed #E4DBC7}
+.wish-memo.empty .wm-tx{color:#A8A294}
+.wish-memo:active{background:#FFF4E2}
+.wish-memo.empty:active{background:#F6F4EE}
+/* 메모 시트의 책 이름 줄 */
+.wm-book{margin:0 0 12px;font-size:13px;font-weight:800;line-height:1.45;color:#2C3444;
+  letter-spacing:-.2px;word-break:keep-all}
+/* 읽을 목록 담기 시트는 한 화면에 가깝게 — 메모 칸을 두 줄로 */
+#waMemoField textarea.memo-ta{min-height:62px}
 .jl-wrap{animation:jlIn .18s ease}
 @keyframes jlIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .jl-note{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;font-weight:700;line-height:1.5;
@@ -1525,6 +1593,16 @@ select.input:focus{background-color:#fff}
       <div class="hint">책을 읽어 주는 유튜브 영상 주소를 넣어 두면 <b>🔊 음원</b>이 그 영상으로 열려요. 비워 두면 제목으로 ‘read aloud’를 찾아 줘요.</div>
     </div>
 
+    <!-- v2.8.8: 책 메모 (선택) — 잠수네 단계·음원 아래, 책장 저장 토글 위 -->
+    <div class="field memo-field" id="memoField">
+      <label for="fMemo"><span>메모 <span class="opt">(선택)</span></span><span class="memo-cnt" id="fMemoCnt">0/300</span></label>
+      <div class="memo-wrap">
+        <textarea class="input memo-ta" id="fMemo" rows="3" maxlength="300" autocomplete="off"
+          placeholder="아이 반응이나 기억하고 싶은 내용을 적어 두세요"></textarea>
+      </div>
+      <div class="hint">책벌레에서 가져온 기록과는 따로 저장돼요.</div>
+    </div>
+
     <label class="toggle-row" id="saveToShelfRow" for="chkSaveShelf">
       <input type="checkbox" id="chkSaveShelf">
       <span>이 책을 내 책장에도 저장</span>
@@ -1929,6 +2007,16 @@ select.input:focus{background-color:#fff}
       <div class="kid-pick" id="wKidPick"></div>
     </div>
 
+    <!-- v2.8.8: 읽을 목록에 적어 둔 메모가 그대로 채워져 온다 -->
+    <div class="field memo-field" id="wMemoField">
+      <label for="wMemo"><span>메모 <span class="opt">(선택)</span></span><span class="memo-cnt" id="wMemoCnt">0/300</span></label>
+      <div class="memo-wrap">
+        <textarea class="input memo-ta" id="wMemo" rows="3" maxlength="300" autocomplete="off"
+          placeholder="아이 반응이나 기억하고 싶은 내용을 적어 두세요"></textarea>
+      </div>
+      <div class="hint" id="wMemoHint">이 기록에만 남는 메모예요.</div>
+    </div>
+
     <label class="wish-toggle" id="wRemoveRow" for="wRemove">
       <input type="checkbox" id="wRemove" checked>
       <span>기록하면 읽을 목록에서 빼기</span>
@@ -1989,6 +2077,15 @@ select.input:focus{background-color:#fff}
       <div class="hint">폴더에 담은 책은 <b>전체</b> 탭과 그 폴더에서 보여요.</div>
     </div>
 
+    <!-- v2.8.8: 읽을 목록에도 책 메모를 적어 둔다 (읽은 것으로 기록할 때 그대로 이어진다) -->
+    <div class="field memo-field" id="waMemoField">
+      <label for="waMemo"><span>메모 <span class="opt">(선택)</span></span><span class="memo-cnt" id="waMemoCnt">0/300</span></label>
+      <div class="memo-wrap">
+        <textarea class="input memo-ta" id="waMemo" rows="2" maxlength="300" autocomplete="off"
+          placeholder="왜 읽고 싶은지 적어 두면 + 읽었어요 할 때 그대로 넘어가요"></textarea>
+      </div>
+    </div>
+
     <div class="save-bar">
       <!-- v2.8.0: 폴더 줄이 들어간 만큼 상호대차·도서관 버튼을 한 줄로 나란히 -->
       <div class="save-row2">
@@ -1998,6 +2095,30 @@ select.input:focus{background-color:#fff}
         <button class="btn line" id="btnWishLib" type="button" style="width:100%;padding:12px;border-radius:16px;font-size:13px">🏛️ 도서관에서 찾기</button>
       </div>
       <button class="btn dark" id="btnWishAdd" type="button" style="width:100%;padding:15px;border-radius:16px;margin-top:8px">읽을 목록에 담기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== v2.8.8: 읽을 목록 책 메모 ===== -->
+<div class="sheet-wrap" id="wishMemoSheet" role="dialog" aria-modal="true" aria-labelledby="wishMemoTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="wishMemoTitle">📝 메모</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="wm-book" id="wishMemoBook"></p>
+    <div class="field memo-field" id="wmField">
+      <label for="wmMemo"><span>메모 <span class="opt">(선택)</span></span><span class="memo-cnt" id="wmMemoCnt">0/300</span></label>
+      <div class="memo-wrap">
+        <textarea class="input memo-ta" id="wmMemo" rows="4" maxlength="300" autocomplete="off"
+          placeholder="아이 반응이나 읽고 싶은 이유를 적어 두세요"></textarea>
+      </div>
+      <div class="hint">비워 두고 저장하면 메모가 지워져요.</div>
+    </div>
+    <div class="save-bar">
+      <button class="btn dark" id="btnWishMemoSave" type="button" style="width:100%;padding:15px;border-radius:16px">저장하기</button>
     </div>
   </div>
 </div>
@@ -2467,6 +2588,8 @@ function sanitize(b){
     imp: b.imp ? String(b.imp).slice(0, 80) : '',
     publisher: b.publisher ? String(b.publisher).slice(0, 60) : '',
     note: b.note ? String(b.note).slice(0, 160) : '',
+    /* v2.8.8: 내가 쓴 메모 — 책벌레에서 가져온 note 와 따로 보관한다 (최대 300자) */
+    memo: memoClean(b.memo),
     /* v2.6.20: 이 책만의 유튜브 음원 주소 (없으면 제목으로 찾는다) */
     audioUrl: audioUrlClean(b.audioUrl),
     /* v2.7.0: 잠수네 영어 단계 (J0~J10 · 모르면 빈 문자열) */
@@ -4143,6 +4266,17 @@ function renderDay(){
         cov.appendChild(img);
       }else{
         cov.innerHTML = '<div class="ph">📕</div>';
+      }
+
+      /* v2.8.8: 메모가 있는 책은 표지 오른쪽 아래에 작은 📝 — 제목·배지 줄은 그대로 둔다
+         (v2.8.4: 같은 날 여러 번 읽어 묶인 카드는 그중 하나라도 메모가 있으면 붙인다) */
+      if(g.items.some(x => memoOf(x).trim())){
+        const mb = document.createElement('span');
+        mb.className = 'book-memo';
+        mb.textContent = '📝';
+        mb.title = '메모 있음';
+        mb.setAttribute('aria-hidden', 'true');
+        cov.appendChild(mb);
       }
 
       const t = document.createElement('div');
@@ -6836,6 +6970,8 @@ function sanitizeWish(w){
     age: AGE_LABEL[w.age] ? String(w.age) : '',
     recId: w.recId ? String(w.recId).slice(0, 20) : '',
     reason: String(w.reason || '').trim().slice(0, 160),
+    /* v2.8.8: 읽을 목록에도 같은 책 메모 (최대 300자, 읽은 책 기록으로 그대로 넘어간다) */
+    memo: memoClean(w.memo),
     /* v2.6.32: 상호대차로 빌려 볼 책인지 */
     interlibrary: w.interlibrary === true,
     /* v2.7.9: 담을 때 알아 둔 잠수네 단계(J0~J10 · JK1~JK10)와 영어책 AR(BL) */
@@ -6888,6 +7024,8 @@ function addToWish(o){
     ar: wishArClean(o.ar) || (lang0 === 'en' ? wishArFromCache(o.title, o.author) : ''),
     /* v2.8.0: 사용자 폴더에 담기 (없는 폴더면 기본) */
     folderId: (o.folderId && wishFolderById(o.folderId)) ? o.folderId : '',
+    /* v2.8.8: 담을 때 적어 둔 메모 */
+    memo: memoClean(o.memo),
     createdAt: Date.now()
   });
   if(!w) return null;
@@ -7512,7 +7650,7 @@ function wishSrcLabel(w, jamSet){   /* v2.6.15 */
 /* v2.6.24: 표지가 아직 없는 읽을 목록 카드도 추천·잠수네 카드와 같은 미니 표지 위에 앉힌다.
    이렇게 img가 있어야 표지 찾기가 같은 방식(jamCovApply)으로 진짜 표지로 바꿔 끼울 수 있다. */
 function wishCoverBox(w){
-  let cov, img;
+  let cov, img, out;
   if(w && w.cover){
     cov = buildRecCover(w);
     img = cov.querySelector('img');
@@ -7522,16 +7660,44 @@ function wishCoverBox(w){
       w.cover = '';
       save();
     });
-    return cov;
+    out = cov;
+  }else{
+    cov = document.createElement('div');
+    cov.className = 'rec-cov';
+    img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = recFallback({ title: jamBase(String((w && w.title) || '')) });
+    cov.appendChild(img);
+    out = cov;
   }
-  cov = document.createElement('div');
-  cov.className = 'rec-cov';
-  img = document.createElement('img');
-  img.alt = '';
-  img.loading = 'lazy';
-  img.src = recFallback({ title: jamBase(String((w && w.title) || '')) });
-  cov.appendChild(img);
-  return cov;
+  /* v2.8.8: 메모가 있는 책은 표지 오른쪽 아래에 작은 📝 — 날짜 카드와 같은 표시 */
+  if(memoOf(w).trim()){
+    const mb = document.createElement('span');
+    mb.className = 'book-memo';
+    mb.textContent = '📝';
+    mb.title = '메모 있음';
+    mb.setAttribute('aria-hidden', 'true');
+    out.appendChild(mb);
+  }
+  return out;
+}
+/* v2.8.8: 읽을 목록 카드의 메모 줄 — 메모가 있으면 두 줄까지 보여 주고, 누르면 메모 시트가 열린다 */
+function wishMemoRow(w){
+  const text = memoOf(w).replace(/\s+$/, '');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'wish-memo' + (text ? '' : ' empty');
+  b.dataset.act = 'memo';
+  b.setAttribute('aria-label', w.title + (text ? ' — 메모 보기·고치기' : ' — 메모 남기기'));
+  const ic = document.createElement('span');
+  ic.className = 'wm-ic';
+  ic.textContent = '📝';
+  const tx = document.createElement('span');
+  tx.className = 'wm-tx';
+  tx.textContent = text || '메모 남기기';
+  b.appendChild(ic); b.appendChild(tx);
+  return b;
 }
 /* 카드가 화면에 들어올 때만 표지를 묻고(IntersectionObserver), 받은 주소는 그 책(w.cover)에도 남긴다 */
 function wishCoverWatch(item, w){
@@ -7735,6 +7901,8 @@ function renderWishList(){
     acts.appendChild(done); acts.appendChild(del); acts.appendChild(lgb);
 
     body.appendChild(meta); body.appendChild(nm); body.appendChild(au); body.appendChild(src);
+    /* v2.8.8: 메모 줄 — 읽은 책의 📝 메모와 같은 자리·같은 색 */
+    body.appendChild(wishMemoRow(w));
     if(foldRow) body.appendChild(foldRow);
     body.appendChild(acts);
     item.appendChild(body);
@@ -7848,7 +8016,9 @@ function openBookRecord(src){
     wishId: hit ? hit.id : '',
     /* v2.7.9: 읽을 목록에서 기록으로 넘어갈 때 잠수네 단계·AR도 함께 넘긴다 */
     jlevel: String(src.jlevel || (hit && hit.jlevel) || jamLevelForBook(lang0, title0, author0) || ''),
-    ar: lang0 === 'en' ? wishArClean(src.ar || (hit && hit.ar) || wishArFromCache(title0, author0)) : ''
+    ar: lang0 === 'en' ? wishArClean(src.ar || (hit && hit.ar) || wishArFromCache(title0, author0)) : '',
+    /* v2.8.8: 읽을 목록에 적어 둔 메모도 그대로 넘긴다 */
+    memo: memoOf(hit || src)
   };
   if(!wishDraft.title) return;
   const fallbackKid = db.children[0] ? db.children[0].id : '';
@@ -7856,6 +8026,10 @@ function openBookRecord(src){
   $('#wDate').value = /^\d{4}-\d{2}-\d{2}$/.test(view.sel) ? view.sel : todayISO;
   $('#wRemoveRow').classList.toggle('hidden', !wishDraft.wishId);
   $('#wRemove').checked = true;
+  /* v2.8.8: 읽을 목록에 적어 둔 메모를 기록 칸에 그대로 채운다 */
+  memoFill('wMemo', wishDraft.memo);
+  const mHint = $('#wMemoHint');
+  if(mHint) mHint.textContent = wishDraft.memo ? '읽을 목록에 적어 둔 메모가 그대로 왔어요. 고쳐도 돼요.' : '이 기록에만 남는 메모예요.';
   renderWishHero();
   renderWishKidPick();
   openSheet('wishSheet');
@@ -7882,12 +8056,19 @@ function saveBookRecord(){
     shelfId: '',
     /* v2.7.9: 읽을 목록 카드에서 넘어온 잠수네 단계를 기록에도 남긴다(영어책 단계 칸) */
     jlevel: wishDraft.lang === 'en' ? wishDraft.jlevel : '',
+    /* v2.8.8: 읽을 목록에서 넘어온 메모(고쳤으면 고친 대로)를 기록에 남긴다 */
+    memo: memoClean(($('#wMemo') || {}).value),
     createdAt: Date.now()
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
   let removed = null;
   if(wishDraft.wishId && $('#wRemove').checked) removed = removeFromWish(wishDraft.wishId);
+  /* v2.8.8: 읽을 목록에 그대로 남는 책이면 여기서 고친 메모를 목록에도 맞춰 둔다 */
+  else if(wishDraft.wishId){
+    const ww = db.wishlist.find(x => x.id === wishDraft.wishId);
+    if(ww && ww.memo !== rec.memo) ww.memo = rec.memo;
+  }
   save();
   view.sel = date;
   const d = parseISO(date);
@@ -7908,6 +8089,32 @@ function saveBookRecord(){
   });
   if(stay){ /* 기록 후에도 추천/읽을 목록 탭에 머문다 */ }
 }
+
+/* ---------- v2.8.8: 읽을 목록 책 메모 시트 ---------- */
+let wishMemoId = '';
+function openWishMemo(wid){
+  const w = db.wishlist.find(x => x.id === wid);
+  if(!w) return;
+  wishMemoId = wid;
+  $('#wishMemoBook').textContent = w.title + (w.author ? ' · ' + w.author : '');
+  memoFill('wmMemo', memoOf(w));
+  openSheet('wishMemoSheet');
+  setTimeout(() => {
+    const ta = $('#wmMemo');
+    if(!ta) return;
+    ta.focus();
+    try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){}
+  }, 260);
+}
+$('#btnWishMemoSave').onclick = () => {
+  const w = db.wishlist.find(x => x.id === wishMemoId);
+  if(!w) return;
+  w.memo = memoClean(($('#wmMemo') || {}).value);
+  save();
+  renderWish();
+  closeSheet($('#wishMemoSheet'));
+  toast(w.memo ? '메모를 저장했어요' : '메모를 지웠어요');
+};
 
 /* ---------- 추천 탭 이벤트 ---------- */
 $('#ageChips').addEventListener('click', e => {
@@ -7938,6 +8145,13 @@ $('#wishList').addEventListener('click', e => {
   if(fBtn){
     const fItem = e.target.closest('.wish-item');
     if(fItem) openWishMove(fItem.dataset.wid);
+    return;
+  }
+  /* v2.8.8: 카드의 메모 줄을 누르면 메모 시트가 열린다 */
+  const memoBtn = e.target.closest('.wish-item .wish-memo');
+  if(memoBtn){
+    const mItem = e.target.closest('.wish-item');
+    if(mItem) openWishMemo(mItem.dataset.wid);
     return;
   }
   /* v2.6.32: 카드의 🏫 상호대차 배지를 누르면 바로 켜고 끈다 */
@@ -8427,6 +8641,7 @@ function waReset(){
   waAr = '';
   waPickKey = '';
   waBusy = false;
+  memoFill('waMemo', '');
   renderWishAddLang();
 }
 /* 검색 결과에서 고른 책을 시트에 채운다 */
@@ -8603,6 +8818,8 @@ $('#btnWishAdd').onclick = () => {
   if(!title){ toast('책 제목을 입력해 주세요'); $('#waTitle').focus(); return; }
   const w = addToWish({ title: title, author: $('#waAuthor').value.trim(), lang: waLang,
     cover: waCover, isbn: waIsbn, interlibrary: waIll === true,
+    /* v2.8.8: 담을 때 적어 둔 메모도 함께 */
+    memo: (($('#waMemo') || {}).value || ''),
     /* v2.8.0: 고른 사용자 폴더에 함께 담는다 */
     folderId: waFolder,
     jlevel: waLiveLevel(), ar: waLiveAr() });
@@ -8901,7 +9118,7 @@ function syncShelfSaveToggle(){
 function openForm(dateStr, book){
   if(scanState.running) closeScan();
   draft = book ? Object.assign({}, book) : {
-    id: '', date: dateStr || view.sel, title: '', author: '', lang: '', isbn: '', publisher: '', cover: '', coverData: '', childIds: [], shelfId: '', jlevel: ''
+    id: '', date: dateStr || view.sel, title: '', author: '', lang: '', isbn: '', publisher: '', cover: '', coverData: '', childIds: [], shelfId: '', jlevel: '', memo: ''
   };
   const fallbackKid = db.children[0] ? db.children[0].id : '';
   let pre = book ? (book.childIds || []).slice() : [];
@@ -8923,6 +9140,8 @@ function openForm(dateStr, book){
   draft.jlevel = jlevelNorm(draft.jlevel);
   jlTouched = false; jlAuto = ''; jlPick = null;
   syncLangUI();
+  /* v2.8.8: 저장해 둔 메모를 칸에 채우고 글자 수를 맞춘다 */
+  memoFill('fMemo', memoOf(draft));
   showScanNotice('');
   /* 앞선 검색이 늦게 도착해 새 시트를 덮지 않도록 무효화한다 */
   searchSeq += 1;
@@ -8988,6 +9207,8 @@ $('#btnSave').onclick = () => {
     /* v2.6.13: 수정 저장 때도 출판사·메모·가져온 기록 표시를 잃지 않는다 */
     publisher: draft.publisher || '',
     note: draft.note || '',
+    /* v2.8.8: 내가 쓴 메모 (책벌레 note 는 그대로 둔다) */
+    memo: memoClean(($('#fMemo') || {}).value),
     imp: draft.imp || '',
     /* v2.6.20: 이 기록의 유튜브 음원 주소 */
     audioUrl: audioRaw ? audioUrlClean(audioRaw) : '',
@@ -11033,6 +11254,96 @@ function isbn10to13(s){
 let detailId = null;
 let confirmDelete = false;
 
+/* ===== v2.8.8: 책 메모 =============================================
+   db.books[].memo · db.wishlist[].memo — 내가 쓴 메모(최대 300자).
+   책벌레에서 가져온 db.books[].note 는 손대지 않고 그대로 두어
+   상세의 '가져온 기록 · 책벌레' 상자와 잠수네 단계 판정(resolveBookJLevel)이 그대로 남는다. */
+const MEMO_MAX = 300;
+function memoClean(v){
+  return v ? String(v).replace(/\s+$/, '').slice(0, 300) : '';
+}
+function memoOf(o){
+  return (o && typeof o.memo === 'string') ? o.memo : '';
+}
+/* 글자 수 표시 — 메모 칸 id → 숫자 칸 id */
+const MEMO_COUNTS = { fMemo: 'fMemoCnt', wMemo: 'wMemoCnt', waMemo: 'waMemoCnt', wmMemo: 'wmMemoCnt' };
+function memoCountFor(id){
+  const ta = $('#' + id), c = $('#' + MEMO_COUNTS[id]);
+  if(ta && c) c.textContent = String(ta.value || '').length + '/' + MEMO_MAX;
+}
+function memoFill(id, text){
+  const ta = $('#' + id);
+  if(ta) ta.value = String(text || '');
+  memoCountFor(id);
+}
+document.addEventListener('input', e => {
+  if(e.target && MEMO_COUNTS[e.target.id]) memoCountFor(e.target.id);
+});
+/* 상세 시트의 메모 상자 — 메모가 있으면 내용 + 수정, 없으면 '메모 남기기' */
+function memoBox(b){
+  const box = document.createElement('div');
+  const text = memoOf(b).replace(/\s+$/, '');
+  if(text){
+    box.className = 'memo-box';
+    const head = document.createElement('div');
+    head.className = 'mb-head';
+    const lb = document.createElement('span');
+    lb.className = 'mb-label';
+    lb.textContent = '📝 메모';
+    const ed = document.createElement('button');
+    ed.type = 'button'; ed.className = 'mb-edit'; ed.textContent = '수정';
+    head.appendChild(lb); head.appendChild(ed);
+    const body = document.createElement('div');
+    body.className = 'mb-body';
+    body.textContent = text;
+    box.appendChild(head); box.appendChild(body);
+    ed.onclick = () => memoEdit(box, b);
+  }else{
+    box.className = 'memo-box empty';
+    const add = document.createElement('button');
+    add.type = 'button'; add.className = 'mb-add';
+    add.innerHTML = '<em>📝</em><span>메모 남기기</span>';
+    add.onclick = () => memoEdit(box, b);
+    box.appendChild(add);
+  }
+  return box;
+}
+function memoEdit(box, b){
+  box.className = 'memo-box editing';
+  box.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'mb-head';
+  const lb = document.createElement('span');
+  lb.className = 'mb-label';
+  lb.textContent = '📝 메모';
+  head.appendChild(lb);
+  const ta = document.createElement('textarea');
+  ta.className = 'input mb-ta';
+  ta.rows = 3;
+  ta.maxLength = MEMO_MAX;
+  ta.placeholder = '아이 반응이나 기억하고 싶은 내용을 적어 두세요';
+  ta.value = memoOf(b);
+  const acts = document.createElement('div');
+  acts.className = 'mb-acts';
+  const cancel = document.createElement('button');
+  cancel.type = 'button'; cancel.className = 'btn line'; cancel.textContent = '취소';
+  const saveB = document.createElement('button');
+  saveB.type = 'button'; saveB.className = 'btn dark'; saveB.textContent = '저장';
+  acts.appendChild(cancel); acts.appendChild(saveB);
+  box.appendChild(head); box.appendChild(ta); box.appendChild(acts);
+  setTimeout(() => { try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }, 60);
+  cancel.onclick = () => { box.replaceWith(memoBox(b)); };
+  saveB.onclick = () => {
+    const rec = db.books.find(x => x.id === b.id);
+    if(!rec) return;
+    rec.memo = memoClean(ta.value);
+    save();
+    box.replaceWith(memoBox(rec));
+    renderDay();          /* 날짜 카드의 📝 표시도 바로 따라온다 */
+    toast(rec.memo ? '메모를 저장했어요' : '메모를 지웠어요');
+  };
+}
+
 function openDetail(id){
   const b = db.books.find(x => x.id === id);
   if(!b) return;
@@ -11109,12 +11420,20 @@ function openDetail(id){
   body.appendChild(head);
   /* v2.6.13: 표지가 없는 기록(잠수네에서 가져온 옛 기록 등)은 상세를 열 때 표지를 찾아 채운다 */
   bkCovWatch(covBox, b);
-  /* 잠수네에서 가져온 기록은 출판사·시리즈·급수 메모를 함께 보여 준다 */
+  /* v2.8.8: 표지·배지 아래에 내가 쓴 메모 — 따뜻한 종이색 상자, 바로 고칠 수 있다 */
+  body.appendChild(memoBox(b));
+  /* v2.8.8: 책벌레에서 가져온 기록(출판사·시리즈·급수 note)은 회색 상자로 따로 보여 준다 */
   if(b.publisher || b.note){
-    const dn = document.createElement('p');
-    dn.className = 'detail-note';
-    dn.textContent = [b.publisher, b.note].filter(Boolean).join(' · ');
-    body.appendChild(dn);
+    const wb = document.createElement('div');
+    wb.className = 'worm-box';
+    const wl = document.createElement('div');
+    wl.className = 'wb-label';
+    wl.textContent = '가져온 기록 · 책벌레';
+    const wv = document.createElement('div');
+    wv.className = 'wb-body';
+    wv.textContent = [b.publisher, b.note].filter(Boolean).join(' · ');
+    wb.appendChild(wl); wb.appendChild(wv);
+    body.appendChild(wb);
   }
 
   const actions = document.createElement('div');
@@ -15540,7 +15859,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.7',
+  version: '2.8.8',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -15557,7 +15876,7 @@ window.__rc = {
   kids: () => db.children.map(c => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color,
     birth: c.birth || '', age: kidKoreanAge(c.birth), stage: kidStageFromBirth(c.birth),
     books: kidBookCount(c.id) })),
-  books: () => db.books.map(b => ({ id: b.id, date: b.date, title: b.title, lang: b.lang, pages: toPages(b.pages), childIds: (b.childIds || []).slice(), jlevel: b.jlevel || '', note: b.note || '' })),
+  books: () => db.books.map(b => ({ id: b.id, date: b.date, title: b.title, lang: b.lang, pages: toPages(b.pages), childIds: (b.childIds || []).slice(), jlevel: b.jlevel || '', note: b.note || '', memo: b.memo || '' })),
   setChild: setChild,
   setFilter: setFilter,
   setView: setViewMode,
@@ -15857,7 +16176,8 @@ window.__rc = {
       coverUrl: w.cover || '', coverData: w.coverData ? 'data' : '',
       interlibrary: w.interlibrary === true,
       /* v2.7.9 */ jlevel: w.jlevel || '', ar: w.ar || '',
-      /* v2.8.0 */ folderId: w.folderId || ''
+      /* v2.8.0 */ folderId: w.folderId || '',
+      /* v2.8.8 */ memo: w.memo || ''
     })),
     /* v2.6.32: 상호대차 표시·모아보기 확인용 */
     wishIllState: () => ({
@@ -15906,6 +16226,9 @@ window.__rc = {
     waIllToggle: (on) => { const b = $('#waIll'); if(!b) return null; if((on === true) !== waIll) b.click(); return waIll; },
     setWishInterlibrary: (id, on) => { const w = db.wishlist.find(x => x.id === id); if(!w) return null; w.interlibrary = !!on; save(); renderWish(); return w.interlibrary; },
     addManual: (title, author, lang) => addToWish({ title: title, author: author || '', lang: lang || 'ko' }),
+    /* v2.8.8: 읽을 목록 메모 확인·시험용 */
+    memoOf: (id) => { const w = db.wishlist.find(x => x.id === id); return w ? memoOf(w) : null; },
+    setMemo: (id, text) => { const w = db.wishlist.find(x => x.id === id); if(!w) return null; w.memo = memoClean(text); save(); renderWish(); return w.memo; },
     /* v2.6.8 읽을 목록 직접 추가 시트의 검색 확인용 */
     waOpen: () => { $('#btnWishAddNew').click(); return true; },
     waState: () => ({
