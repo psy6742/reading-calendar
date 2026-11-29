@@ -339,6 +339,93 @@ textarea.input{resize:vertical;min-height:60px}
 .lang-btn.on{border-color:var(--ink);background:var(--ink);color:#fff}
 /* v2.7.13 시안: 잠수네 단계 — 셀렉트 대신 눌러서 고르는 칩 (영어책일 때 표지·구분 바로 아래에 펼쳐진다) */
 .field > label .opt{color:#B7B2A5;font-weight:700;letter-spacing:0}
+/* ══ v2.8.11: 최고 ═══════════════════════════════════════════════════
+   읽은 책 기록에 best:true 를 두고, 표지의 금색 ★ 배지 · 상세 시트 토글 ·
+   헤더 ★ 버튼의 모아보기 시트로 쓴다. (상단 탭은 6개 그대로) */
+
+/* 1) 날짜 카드 표지 왼쪽 위의 금색 ★ 배지 — 글자 없이 별만 남겨 표지를 덜 가린다.
+   📝 는 오른쪽 아래(4,4), AR·J·3회 배지는 표지 아래 메타 줄이라 겹치지 않는다. */
+.book-best{
+  position:absolute;left:3px;top:3px;z-index:4;
+  display:grid;place-items:center;width:16px;height:16px;border-radius:50%;
+  background:linear-gradient(150deg,#FFE9A4,#F7C244 58%,#E9A112);
+  border:1.2px solid #FFF6DC;
+  color:#6B4400;font-size:9.5px;line-height:1;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 1px 4px rgba(140,86,0,.45);
+}
+@media(max-width:379px){
+  .book-best{width:15px;height:15px;font-size:9px;left:2.5px;top:2.5px}
+}
+
+/* 2) 상세 시트의 최고 토글 — 한 번 눌러 켜고 끈다 */
+.best-pill{
+  display:flex;align-items:center;gap:10px;width:100%;
+  margin:0 0 14px;padding:11px 13px;border-radius:15px;text-align:left;
+  background:#FFFDF5;border:1.5px solid #EFE2C1;
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.best-pill:active{transform:translateY(.5px)}
+.best-pill .bp-ic{
+  flex:0 0 auto;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+  background:#FFF6DC;border:1px solid #F0DCA9;color:#C79512;font-size:13px;line-height:1;
+}
+.best-pill .bp-tx{flex:1;min-width:0}
+.best-pill .bp-t{display:block;font-size:13.5px;font-weight:800;color:#8A6A22;letter-spacing:-.3px}
+.best-pill .bp-s{display:block;font-size:11px;font-weight:700;color:#B5AA90;margin-top:2px;letter-spacing:-.2px}
+.best-pill .bp-sw{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  border:1.6px solid #E2CDA0;background:#fff;color:transparent;font-size:11px;font-weight:900;
+}
+.best-pill.on{
+  background:linear-gradient(135deg,#FFF2C8,#FBE09A);border-color:#EDBE4E;
+  box-shadow:0 2px 10px rgba(206,152,30,.16);
+}
+.best-pill.on .bp-ic{background:#fff;border-color:#E9C066;color:#B07C00}
+.best-pill.on .bp-t{color:#77500A}
+.best-pill.on .bp-s{color:#A98C4F}
+.best-pill.on .bp-sw{background:#8A5C05;border-color:#8A5C05;color:#FFE9AE}
+.best-pill.rep-best{margin:0 0 14px}
+
+/* 3) 헤더의 최고 모아보기 버튼 + 개수 */
+.icon-btn.best-btn{position:relative}
+.icon-btn.best-btn.has{background:#FFFBEF;border-color:#F0DFB4;box-shadow:0 2px 10px rgba(190,140,30,.16)}
+.best-btn .bb-star{font-size:17px;line-height:1;color:#E8B331;text-shadow:0 1px 1px rgba(140,90,0,.18)}
+.best-btn .bb-cnt{
+  position:absolute;top:1px;right:1px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:999px;background:#F3B32F;color:#4B3000;border:1.6px solid #fff;
+  font-size:9.5px;font-weight:900;line-height:1;display:grid;place-items:center;letter-spacing:-.2px;
+}
+
+/* 4) 최고 모아보기 시트 */
+.best-sum{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:2px 2px 11px;
+  font-size:12px;font-weight:700;color:#9A958A;letter-spacing:-.2px}
+.best-sum b{color:#5B6270}
+.best-sum .dot{opacity:.45}
+.best-list{display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
+.best-row{
+  display:flex;gap:11px;align-items:center;width:100%;text-align:left;
+  padding:8px;border-radius:15px;background:#FBFAF5;border:1px solid #EFEBDF;
+}
+.best-row:active{background:#F3F0E6}
+.best-row .br-cov{flex:0 0 auto;width:40px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;
+  background:var(--lav-soft);box-shadow:0 1px 4px rgba(30,41,59,.15)}
+.best-row .br-cov img{width:100%;height:100%;object-fit:cover}
+.best-row .br-cov .ph{width:100%;height:100%;display:grid;place-items:center;font-size:15px;color:#B9B4D2}
+.best-row .br-tx{flex:1;min-width:0}
+.best-row .br-t{font-size:13.5px;font-weight:800;color:#2C3444;line-height:1.34;letter-spacing:-.2px;
+  word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.best-row .br-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;
+  font-size:11px;font-weight:700;color:#9A958A;letter-spacing:-.2px}
+.best-row .br-m .jl-rd{font-size:9.5px;padding:1px 6px}
+.best-row .br-star{flex:0 0 auto;font-size:15px;line-height:1;color:#EFB32E;
+  text-shadow:0 1px 1px rgba(150,100,0,.22)}
+.best-empty{text-align:center;padding:30px 14px 26px;border-radius:16px;
+  background:#FBFAF5;border:1px dashed #E7DFC7}
+.best-empty .be-em{font-size:24px;color:#EFC45B;margin-bottom:8px;line-height:1}
+.best-empty p{font-size:13px;color:#8E897C;font-weight:600;line-height:1.6}
+.best-empty p + p{margin-top:2px;font-size:12px;color:#A8A294}
+.best-empty b{color:#8A6A22}
 /* ══ v2.8.8: 책 메모 ══════════════════════════════════════════════
    기존 책벌레 note(가져온 기록)와 섞이지 않도록 새 필드 memo 를 따로 둔다.
    읽은 책(기록·상세·날짜 카드)과 읽을 목록(카드·담기 시트·기록으로 넘기기)이 같은 색·모양을 쓴다. */
@@ -1410,6 +1497,11 @@ select.input:focus{background-color:#fff}
         <h1>독서 캘린더</h1>
       </div>
       <div class="head-acts">
+        <!-- v2.8.11: 최고로 표시한 책만 모아 보기 (탭은 6개 그대로) -->
+        <button class="icon-btn best-btn" id="btnBest" aria-label="최고 모아보기" title="최고 모아보기">
+          <span class="bb-star" aria-hidden="true">★</span>
+          <span class="bb-cnt hidden" id="bestCount" aria-hidden="true">0</span>
+        </button>
         <button class="icon-btn" id="btnFindRead" aria-label="읽은 책 찾기" title="읽은 책 찾기">
           <svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round">
             <circle cx="10.5" cy="10.5" r="6.6"/>
@@ -2305,6 +2397,25 @@ select.input:focus{background-color:#fff}
   </div>
 </div>
 
+<!-- ===== 최고 모아보기 시트 (v2.8.11) ===== -->
+<div class="sheet-wrap" id="bestSheet" role="dialog" aria-modal="true" aria-labelledby="bestTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="bestTitle">★ 최고 모아보기</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="seg lang" id="bestLang" role="tablist" aria-label="최고 책 언어 필터">
+      <button data-bf="all" class="on" role="tab" aria-selected="true">전체</button>
+      <button data-bf="ko" role="tab" aria-selected="false">한글책</button>
+      <button data-bf="en" role="tab" aria-selected="false">영어책</button>
+    </div>
+    <div class="best-sum" id="bestSum"></div>
+    <div class="best-list" id="bestList"></div>
+  </div>
+</div>
+
 <!-- ===== 책 상세 시트 ===== -->
 <div class="sheet-wrap" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
   <div class="backdrop" data-close></div>
@@ -2701,6 +2812,8 @@ function sanitize(b){
     imp: b.imp ? String(b.imp).slice(0, 80) : '',
     publisher: b.publisher ? String(b.publisher).slice(0, 60) : '',
     note: b.note ? String(b.note).slice(0, 160) : '',
+    /* v2.8.11: 아이가 아주 좋아한 책 — 최고 표시 */
+    best: b.best === true,
     /* v2.8.8: 내가 쓴 메모 — 책벌레에서 가져온 note 와 따로 보관한다 (최대 300자) */
     memo: memoClean(b.memo),
     /* v2.6.20: 이 책만의 유튜브 음원 주소 (없으면 제목으로 찾는다) */
@@ -3224,6 +3337,8 @@ function render(){
   const isJam = view.ymode === 'jam';
   // 첫 실행(기록 0권)에는 빈 상태 안내의 버튼을 가리지 않도록 하단 고정 버튼을 숨긴다
   const cta = document.querySelector('.cta-wrap');
+  /* v2.8.11: 어느 탭에서든 헤더 ★ 개수를 맞춘다 */
+  updateBestCount();
   if(cta) cta.classList.toggle('hidden', db.books.length === 0 || isYear || isShelf || isWish || isRec || isJam);
   const mc = $('#monthCard'), dc = $('#dayCard'), yc = $('#yearCard'), sc = $('#shelfCard'), rc = $('#recCard'), wc = $('#wishCard'), jc = $('#jamCard');
   if(mc) mc.classList.toggle('hidden', isYear || isShelf || isWish || isRec || isJam);
@@ -4379,6 +4494,17 @@ function renderDay(){
         cov.appendChild(img);
       }else{
         cov.innerHTML = '<div class="ph">📕</div>';
+      }
+
+      /* v2.8.11: 최고로 표시한 책은 표지 왼쪽 위에 작은 금색 ★ 배지
+         (글자 없이 별만 — 📝·AR·J·3회 배지와 겹치지 않는다) */
+      if(g.items.some(isBest)){
+        const bb = document.createElement('span');
+        bb.className = 'book-best';
+        bb.textContent = '★';
+        bb.title = '최고로 표시한 책';
+        bb.setAttribute('aria-hidden', 'true');
+        cov.appendChild(bb);
       }
 
       /* v2.8.8: 메모가 있는 책은 표지 오른쪽 아래에 작은 📝 — 제목·배지 줄은 그대로 둔다
@@ -9421,6 +9547,8 @@ $('#btnSave').onclick = () => {
     /* v2.6.13: 수정 저장 때도 출판사·메모·가져온 기록 표시를 잃지 않는다 */
     publisher: draft.publisher || '',
     note: draft.note || '',
+    /* v2.8.11: 기록을 고쳐 저장해도 최고 표시는 그대로 남는다 */
+    best: draft.best === true,
     /* v2.8.8: 내가 쓴 메모 (책벌레 note 는 그대로 둔다) */
     memo: memoClean(($('#fMemo') || {}).value),
     imp: draft.imp || '',
@@ -11558,6 +11686,206 @@ function memoEdit(box, b){
   };
 }
 
+/* ===== v2.8.11: 최고 ==================================================
+   db.books[].best === true — 아이가 아주 좋아한 책. 기록 하나하나에 붙는다.
+   (같은 날 여러 번 읽어 묶인 카드는 그중 하나라도 최고면 ★ 배지가 붙는다 — 📝 와 같은 규칙) */
+function isBest(b){ return !!(b && b.best === true); }
+function bestAll(){ return db.books.filter(b => b.best === true && matchChild(b)); }
+function bestOn(recs, on){
+  const ids = (recs || []).map(r => r && r.id).filter(Boolean);
+  if(!ids.length) return 0;
+  let n = 0;
+  db.books.forEach(b => {
+    if(ids.indexOf(b.id) >= 0){ b.best = on === true; n++; }
+  });
+  save();
+  render();                                   /* 날짜 카드 ★ 배지·헤더 개수 */
+  if($('#bestSheet') && $('#bestSheet').classList.contains('open')) renderBest();
+  return n;
+}
+/* 헤더 ★ 버튼의 개수 배지 */
+function updateBestCount(){
+  const n = bestRowsList().length;
+  const btn = $('#btnBest'), c = $('#bestCount');
+  if(btn) btn.classList.toggle('has', n > 0);
+  if(c){
+    c.textContent = n > 9 ? '9+' : String(n);
+    c.classList.toggle('hidden', n === 0);
+  }
+}
+/* 같은 날 같은 책(제목·언어·지은이·날짜) 기록 묶음 — 상세 시트 토글이 이 묶음 전체에 적용된다 */
+function sameDayGroup(b){
+  return db.books.filter(x => x.date === b.date && x.title === b.title && x.lang === b.lang
+    && (x.author || '') === (b.author || ''));
+}
+/* 최고 토글 버튼 — 상세 시트·재독 시트 공용. recs 는 기록 1개 또는 여러 개 */
+function bestPill(recs){
+  const live = () => recs.map(r => db.books.find(x => x.id === r.id)).filter(Boolean);
+  const anyOn = () => live().some(isBest);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  const paint = () => {
+    const on = anyOn();
+    btn.className = 'best-pill' + (on ? ' on' : '');
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.innerHTML = '';
+    const ic = document.createElement('span');
+    ic.className = 'bp-ic';
+    ic.textContent = '★';
+    const tx = document.createElement('span');
+    tx.className = 'bp-tx';
+    const t = document.createElement('span');
+    t.className = 'bp-t';
+    t.textContent = on ? '최고로 표시했어요' : '최고로 표시하기';
+    const s = document.createElement('span');
+    s.className = 'bp-s';
+    s.textContent = on ? '다시 누르면 해제돼요' : '아이가 아주 좋아한 책에 붙여 두세요';
+    tx.appendChild(t); tx.appendChild(s);
+    const sw = document.createElement('span');
+    sw.className = 'bp-sw';
+    sw.textContent = '✓';
+    btn.appendChild(ic); btn.appendChild(tx); btn.appendChild(sw);
+  };
+  paint();
+  btn.onclick = () => {
+    const wasOn = anyOn();
+    bestOn(live(), !wasOn);
+    paint();
+    toast(wasOn ? '최고에서 뺐어요' : '최고로 표시했어요');
+  };
+  return btn;
+}
+
+/* ----- 최고 모아보기 시트 (헤더 ★ 버튼) ----- */
+let bestFilter = 'all';
+function bestDateLabel(b){
+  const d = parseISO(b.date);
+  const now = new Date();
+  const y = d.getFullYear() === now.getFullYear() ? '' : d.getFullYear() + '. ';
+  return y + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + (WD[d.getDay()] || '') + '요일';
+}
+/* 목록에 올릴 기록 — 같은 날 같은 책이 여러 번이면 한 줄로 묶는다 */
+function bestRowsList(){
+  const seen = Object.create(null), out = [];
+  bestAll().forEach(b => {
+    const k = b.title + '\u0001' + b.lang + '\u0001' + (b.author || '') + '\u0001' + b.date;
+    if(seen[k]) return;
+    seen[k] = 1;
+    out.push(b);
+  });
+  out.sort((a, b) => {
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+  return out;
+}
+function renderBest(){
+  const all = bestRowsList();
+  const shown = all.filter(b => bestFilter === 'all' || b.lang === bestFilter);
+  const ko = all.filter(b => b.lang === 'ko').length, en = all.length - ko;
+  const sum = $('#bestSum');
+  if(sum){
+    sum.innerHTML = all.length
+      ? '<b>최고 ' + all.length + '권</b> <span class="dot">·</span> 한글 ' + ko + '권 <span class="dot">·</span> 영어 ' + en + '권'
+      : '';
+  }
+  const list = $('#bestList');
+  if(!list) return;
+  list.innerHTML = '';
+  if(!shown.length){
+    const box = document.createElement('div');
+    box.className = 'best-empty';
+    box.innerHTML = all.length
+      ? '<div class="be-em">★</div><p><b>이 구분의 최고 책은 아직 없어요.</b></p><p>전체를 누르면 ' + all.length + '권이 있어요.</p>'
+      : '<div class="be-em">★</div><p><b>아직 최고로 표시한 책이 없어요.</b></p><p>읽은 책을 눌러 상세에서 <b>최고</b>를 켜면 여기 모여요.</p>';
+    list.appendChild(box);
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  shown.forEach(b => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'best-row';
+    row.dataset.id = b.id;
+    row.setAttribute('aria-label', b.title + ' 상세 보기');
+
+    const cov = document.createElement('div');
+    cov.className = 'br-cov';
+    const src = coverSrcOf(b);
+    if(src){
+      const img = document.createElement('img');
+      img.src = src; img.alt = ''; img.loading = 'lazy';
+      img.onerror = () => { img.onerror = null; img.src = coverFromTitle(b.title, shelfSeed(b.title)); };
+      cov.appendChild(img);
+    }else{
+      cov.innerHTML = '<div class="ph">📕</div>';
+    }
+
+    const tx = document.createElement('div');
+    tx.className = 'br-tx';
+    const t = document.createElement('div');
+    t.className = 'br-t';
+    t.textContent = b.title;
+    const m = document.createElement('div');
+    m.className = 'br-m';
+    m.appendChild(document.createTextNode(bestDateLabel(b) + ' · ' + (b.lang === 'ko' ? '한글책' : '영어책')
+      + (pagesOf(b) ? ' · ' + fmtNum(pagesOf(b)) + '쪽' : '')));
+    const jl = bookJLevelBadge(b);
+    if(jl){
+      const j = document.createElement('span');
+      j.className = 'jl-rd';
+      j.textContent = jl;
+      m.appendChild(j);
+    }
+    tx.appendChild(t); tx.appendChild(m);
+
+    const st = document.createElement('span');
+    st.className = 'br-star';
+    st.textContent = '★';
+    st.setAttribute('aria-hidden', 'true');
+
+    row.appendChild(cov); row.appendChild(tx); row.appendChild(st);
+    frag.appendChild(row);
+  });
+  list.appendChild(frag);
+  /* 표지가 없는 기록은 화면에 들어올 때 채운다 */
+  $$('#bestList .best-row').forEach(el => {
+    const b = db.books.find(x => x.id === el.dataset.id);
+    if(b && !coverSrcOf(b)){
+      const box = el.querySelector('.br-cov');
+      if(box && typeof bkCovWatch === 'function') bkCovWatch(box, b);
+    }
+  });
+}
+function openBest(){
+  bestFilter = 'all';
+  $$('#bestLang button').forEach(b => {
+    const on = b.dataset.bf === 'all';
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  renderBest();
+  openSheet('bestSheet');
+}
+$('#btnBest').onclick = () => openBest();
+$('#bestLang').addEventListener('click', e => {
+  const b = e.target.closest('button[data-bf]');
+  if(!b) return;
+  bestFilter = b.dataset.bf;
+  $$('#bestLang button').forEach(x => {
+    const on = x === b;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  renderBest();
+});
+/* 모아보기 목록에서 책을 누르면 그 기록의 상세가 위에 열린다(최고 해제·수정 가능) */
+$('#bestList').addEventListener('click', e => {
+  const row = e.target.closest('.best-row');
+  if(!row) return;
+  openDetail(row.dataset.id);
+});
+
 function openDetail(id){
   const b = db.books.find(x => x.id === id);
   if(!b) return;
@@ -11634,6 +11962,8 @@ function openDetail(id){
   body.appendChild(head);
   /* v2.6.13: 표지가 없는 기록(잠수네에서 가져온 옛 기록 등)은 상세를 열 때 표지를 찾아 채운다 */
   bkCovWatch(covBox, b);
+  /* v2.8.11: 표지·배지 바로 아래에 최고 토글 — 한 번 누르면 켜고 끈다 */
+  body.appendChild(bestPill(sameDayGroup(b)));
   /* v2.8.8: 표지·배지 아래에 내가 쓴 메모 — 따뜻한 종이색 상자, 바로 고칠 수 있다 */
   body.appendChild(memoBox(b));
   /* v2.8.8: 책벌레에서 가져온 기록(출판사·시리즈·급수 note)은 회색 상자로 따로 보여 준다 */
@@ -11770,6 +12100,11 @@ function renderRepeatSheet(){
 
   const tagBox = body.querySelector('.tags');
   if(tagBox && b.lang === 'en') arWatchCard(tagBox, b.title, b.author);
+  /* v2.8.11: 같은 날 여러 번 읽은 책도 여기서 바로 최고를 켜고 끈다(묶인 기록 모두) */
+  const repBest = bestPill(repeatItems());
+  repBest.classList.add('rep-best');
+  const repActs = body.querySelector('.detail-actions');
+  if(repActs) body.insertBefore(repBest, repActs); else body.appendChild(repBest);
 
   body.onclick = e => {
     const st = e.target.closest('[data-step]');
@@ -16076,7 +16411,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.10',
+  version: '2.8.11',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
