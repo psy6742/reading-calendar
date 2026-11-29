@@ -2612,6 +2612,19 @@ select.input:focus{background-color:#fff}
       <button class="btn sm line" id="btnCoverReset" type="button" style="width:100%">🧹 자동 표지 초기화</button>
       <div class="hint">자동으로 붙은 표지를 모두 지우고, 화면에 들어올 때 새 기준으로 다시 찾아요. 영어책은 <b>AR(arbookfind.com)</b> 표지를 먼저 찾고, 전집 낱권은 <b>출판사가 같은 책</b>의 표지만 붙여요. 직접 올린 표지 사진과 기록은 그대로 남아요.</div>
     </div>
+    <!-- v2.8.12: ☁️ 클라우드 자동 백업 (Cloudflare Worker + KV) -->
+    <div class="field" id="cbBox" style="margin-top:16px;background:#F2F6FF;border:1.5px solid #D3E2F3;border-radius:14px;padding:12px 12px 6px">
+      <label for="fCbUrl" style="margin-bottom:8px">☁️ 클라우드 자동 백업 · Cloudflare</label>
+      <input class="input" id="fCbUrl" placeholder="https://cloud-backup.내아이디.workers.dev" autocomplete="off" spellcheck="false" inputmode="url">
+      <input class="input" id="fCbCode" type="password" placeholder="개인 백업 코드" autocomplete="new-password" spellcheck="false" style="margin-top:8px">
+      <div class="key-row">
+        <button class="btn sm dark" id="btnCbCheck" type="button">연결 확인</button>
+        <button class="btn sm line" id="btnCbNow" type="button">지금 백업</button>
+        <button class="btn sm line" id="btnCbPull" type="button">☁️ 클라우드에서 불러오기</button>
+      </div>
+      <div class="key-state" id="cbState" style="display:block;margin-top:8px">아직 클라우드에 백업한 적이 없어요</div>
+      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>8초 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>잠수네 목록(IndexedDB)은 백업에 담기지 않아요</b>. 불러오기는 지금 기록을 지우지 않고 없는 것만 더해요.</div>
+    </div>
     <p class="sheet-note" style="margin-top:14px">기록·내 책장·읽을 목록은 이 브라우저(localStorage)에 저장되고, JSON 백업에도 함께 담겨요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 주세요.</p>
   </div>
 </div>
@@ -2779,16 +2792,198 @@ function save(){
   jamReadMemo = null;
   jamWarmKick();
 
+  let text = '';
   try{
-    localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    text = JSON.stringify(db);
+    localStorage.setItem(STORE_KEY, text);
   }catch(e){
     console.warn('저장 실패', e);
     toast('저장 공간이 부족해요. 표지를 줄이거나 백업 후 정리해 주세요.');
   }
+  /* v2.8.12: 내용이 실제로 바뀐 저장만 8초 뒤 클라우드로 (같은 내용이면 보내지 않는다) */
+  if(text) cloudTouch(text);
 }
 function uid(){
   return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
+
+/* ---------- ☁️ 클라우드 자동 백업 (v2.8.12) ----------
+   Cloudflare Worker(downloads/cloud-backup-worker.js)의 /backup 으로 이 브라우저의 기록을 통째로 보낸다.
+   · 주소·개인 백업 코드는 db.settings가 아닌 기기 저장소의 별도 키에 둔다 — JSON 백업 파일에 코드가 섞이지 않게.
+   · 내용이 바뀐 저장만 8초 디바운스로 한 번 보낸다(같은 내용이면 건너뛴다). */
+const CLOUD_KEY = 'readingCalendar.cloudBackup.v1';
+const CLOUD_APP = 'reading';
+const CLOUD_DELAY = 8000;
+let cloudCfg = null, cloudTimer = 0, cloudBusy = false;
+
+function cloudStore(){
+  try{ return JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null') || {}; }catch(e){ return {}; }
+}
+function cloudGet(){
+  if(!cloudCfg) cloudCfg = cloudStore();
+  return cloudCfg;
+}
+function cloudWrite(patch){
+  cloudCfg = Object.assign({}, cloudStore(), patch || {});
+  try{ localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCfg)); }catch(e){}
+  return cloudCfg;
+}
+function cloudUrl(){ return String(cloudGet().url || ''); }
+function cloudCode(){ return String(cloudGet().code || ''); }
+function cloudReady(){ return !!(cloudUrl() && cloudCode()); }
+function cloudNormUrl(v){
+  let s = String(v == null ? '' : v).trim().replace(/\s+/g, '');
+  if(!s) return '';
+  if(!/^https?:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+  return s.replace(/\/+$/, '');
+}
+/* 내용 서명 — 같은 기록을 또 백업하지 않으려고 쓴다(저장할 때 만든 문자열 그대로) */
+function cloudSig(text){
+  const s = String(text || '');
+  let h = 0x811c9dc5;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16) + '-' + s.length;
+}
+function cloudFmt(iso){
+  const d = iso ? new Date(iso) : null;
+  if(!d || isNaN(d.getTime())) return '—';
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function cloudMsg(e){
+  const m = String((e && e.message) || e || '');
+  if(/failed to fetch|networkerror|load failed/i.test(m)) return 'Worker 주소를 확인해 주세요 (연결 안 됨)';
+  if(m === 'unauthorized') return '백업 코드가 달라요';
+  if(m === 'no_code_configured') return 'Worker에 백업 코드(secret)가 없어요';
+  if(m === 'empty') return '저장된 백업이 없어요';
+  return m || '알 수 없는 오류';
+}
+function cloudSummary(){
+  const ko = db.books.filter(b => b.lang === 'ko').length;
+  const en = db.books.length - ko;
+  return '기록 ' + db.books.length + '권(한글 ' + ko + '·영어 ' + en + ') · 책장 ' + db.shelf.length + '종 · 읽을 목록 ' + db.wishlist.length + '권';
+}
+function cloudShow(msg, bad){
+  const el = $('#cbState');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'key-state' + (bad ? ' bad' : (cloudReady() ? ' ok' : ''));
+}
+async function cloudFetch(path, init){
+  const url = cloudUrl();
+  if(!url) throw new Error('Worker 주소를 먼저 넣어 주세요');
+  if(!cloudCode()) throw new Error('백업 코드를 먼저 넣어 주세요');
+  const opt = Object.assign({ cache: 'no-store' }, init || {});
+  opt.headers = Object.assign({ 'X-Backup-Code': cloudCode() }, (init && init.headers) || {});
+  const res = await fetch(url + path, opt);
+  let data = null;
+  try{ data = await res.json(); }catch(e){ data = null; }
+  return { status: res.status, data: data };
+}
+/* 화면의 두 칸을 설정으로 삼는다(저장 버튼 없이 바꾸는 즉시 반영) */
+function cloudReadInputs(){
+  const u = $('#fCbUrl'), c = $('#fCbCode');
+  const url = u ? cloudNormUrl(u.value) : cloudUrl();
+  const code = c ? String(c.value || '').trim() : cloudCode();
+  if(u && u.value !== url) u.value = url;
+  cloudWrite({ url: url, code: code });
+  const s = cloudGet();
+  cloudShow(s.at ? ('☁️ 마지막 백업 ' + cloudFmt(s.at)) : '아직 클라우드에 백업한 적이 없어요', false);
+  return { url: url, code: code };
+}
+async function cloudCheck(){
+  try{
+    cloudReadInputs();
+    if(!cloudReady()){ cloudShow('Worker 주소와 백업 코드를 넣어 주세요', true); return; }
+    cloudShow('연결 확인 중…', false);
+    const h = await cloudFetch('/health');
+    if(h.status !== 200 || !h.data || h.data.ok !== true) throw new Error('Worker에 연결할 수 없어요');
+    if(!h.data.hasCode){ cloudShow('Worker는 살아 있지만 BACKUP_CODE(secret)가 비어 있어요', true); return; }
+    const g = await cloudFetch('/backup?app=' + CLOUD_APP);
+    if(g.status === 401){ cloudShow('백업 코드가 Worker의 BACKUP_CODE와 달라요', true); return; }
+    if(g.status !== 200 && g.status !== 404) throw new Error((g.data && g.data.error) || ('HTTP ' + g.status));
+    cloudShow(g.status === 200
+      ? ('연결됨 · 클라우드 마지막 백업 ' + cloudFmt(g.data.savedAt))
+      : '연결됨 · 아직 클라우드에 백업이 없어요', false);
+  }catch(e){ cloudShow('연결 실패 · ' + cloudMsg(e), true); }
+}
+/* 실제로 보내기. quiet=true면 실패해도 토스트를 띄우지 않는다(자동 백업) */
+async function cloudSend(sig, quiet){
+  cloudBusy = true;
+  try{
+    const summary = cloudSummary();
+    const r = await cloudFetch('/backup?app=' + CLOUD_APP, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ savedAt: new Date().toISOString(), summary: summary, payload: exportPayload() })
+    });
+    if(r.status === 401) throw new Error('unauthorized');
+    if(r.status !== 200 || !r.data || r.data.ok !== true) throw new Error((r.data && r.data.error) || ('HTTP ' + r.status));
+    cloudWrite({ sig: sig, at: r.data.savedAt || new Date().toISOString(), summary: summary });
+    cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at), false);
+    return r.data;
+  }catch(e){
+    cloudShow('클라우드 백업 실패 · ' + cloudMsg(e), true);
+    if(!quiet) toast('클라우드 백업에 실패했어요 · ' + cloudMsg(e));
+    return null;
+  }finally{ cloudBusy = false; }
+}
+function cloudTouch(text){
+  if(!cloudReady()) return;
+  if(cloudSig(text) === String(cloudGet().sig || '')) return;   /* 이미 클라우드에 있는 내용 */
+  if(cloudTimer) clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => { cloudTimer = 0; cloudAuto(); }, CLOUD_DELAY);
+}
+async function cloudAuto(){
+  if(cloudBusy || !cloudReady()) return;
+  const sig = cloudSig(JSON.stringify(db));
+  if(sig === String(cloudGet().sig || '')) return;
+  await cloudSend(sig, true);
+}
+async function cloudNow(){
+  cloudReadInputs();
+  if(!cloudReady()){ toast('Worker 주소와 백업 코드를 먼저 넣어 주세요'); return; }
+  if(cloudBusy){ toast('조금 전에 백업했어요'); return; }
+  if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = 0; }
+  const r = await cloudSend(cloudSig(JSON.stringify(db)), false);
+  if(r) toast('☁️ 클라우드에 백업했어요 · ' + cloudSummary());
+}
+async function cloudPull(){
+  cloudReadInputs();
+  if(!cloudReady()){ toast('Worker 주소와 백업 코드를 먼저 넣어 주세요'); return; }
+  try{
+    cloudShow('클라우드에서 불러오는 중…', false);
+    const g = await cloudFetch('/backup?app=' + CLOUD_APP);
+    if(g.status === 401){ cloudShow('백업 코드가 Worker의 BACKUP_CODE와 달라요', true); return; }
+    if(g.status === 404){ cloudShow('클라우드에 저장된 백업이 아직 없어요', true); return; }
+    if(g.status !== 200 || !g.data || !g.data.payload) throw new Error((g.data && g.data.error) || ('HTTP ' + g.status));
+    const n = Array.isArray(g.data.payload.books) ? g.data.payload.books.length : 0;
+    const when = cloudFmt(g.data.savedAt);
+    if(!confirm('☁️ 클라우드 백업(' + when + ' · 기록 ' + n + '권)을 불러올까요?\n\n지금 이 기기의 기록은 그대로 두고, 없는 것만 더해요.')) return;
+    importJson(JSON.stringify(g.data.payload));
+  }catch(e){
+    cloudShow('불러오기 실패 · ' + cloudMsg(e), true);
+    toast('클라우드에서 불러오지 못했어요 · ' + cloudMsg(e));
+  }
+}
+function syncCloudUI(){
+  const u = $('#fCbUrl'), c = $('#fCbCode');
+  if(u) u.value = cloudUrl();
+  if(c) c.value = cloudCode();
+  const at = cloudGet().at;
+  cloudShow(at ? ('☁️ 마지막 백업 ' + cloudFmt(at)) : '아직 클라우드에 백업한 적이 없어요', false);
+}
+if($('#btnCbCheck')) $('#btnCbCheck').onclick = cloudCheck;
+if($('#btnCbNow')) $('#btnCbNow').onclick = cloudNow;
+if($('#btnCbPull')) $('#btnCbPull').onclick = cloudPull;
+['#fCbUrl', '#fCbCode'].forEach(function(sel){
+  const el = $(sel);
+  if(!el) return;
+  el.addEventListener('change', cloudReadInputs);
+  el.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); cloudReadInputs(); } });
+});
+/* 확인용 (앱 동작에는 영향 없음) */
+window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: cloudTouch, now: cloudNow, pull: cloudPull, check: cloudCheck };
+
 function sanitize(b){
   if(!b || typeof b !== 'object') return null;
   const title = String(b.title || '').trim();
@@ -12873,6 +13068,7 @@ function openMenu(){
   syncKakaoKeyState();
   syncNlKeyState();
   syncLibSettings();
+  syncCloudUI();
   jamSyncImp();
   if(!jam.ready) jamInit();
   openSheet('menuSheet');
@@ -16411,7 +16607,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.11',
+  version: '2.8.12',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
