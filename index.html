@@ -577,7 +577,7 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
    32px 높이로 키우고 글자를 넣어 무엇을 누르는지 한눈에 보이게 했다. */
 #wishList .card-acts{display:flex;align-items:center;gap:5px;margin-top:5px;min-width:0}
 #wishList .card-acts>button{
-  flex:1 1 auto;width:auto;align-self:center;vertical-align:middle;
+  flex:1 1 0;width:auto;align-self:center;vertical-align:middle;
   height:32px;margin:0;padding:0 4px;box-sizing:border-box;
   display:flex;align-items:center;justify-content:center;gap:3px;
   font-size:11px;font-weight:800;line-height:1;letter-spacing:-.35px;
@@ -585,7 +585,6 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
   white-space:nowrap;overflow:hidden;text-overflow:clip;
 }
 /* 메모·도서관·삭제는 글자가 잘리지 않게 내용 폭을 지키고, 폴더 단추만 남는 폭을 먹는다 */
-#wishList .card-acts>button[data-act="memo"],
 #wishList .card-acts>button.rec-btn.lib,
 #wishList .card-acts>button.rec-btn.del{min-width:max-content}
 #wishList .card-acts>button.wish-fold-chip{min-width:0}
@@ -605,6 +604,61 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 /* 메모 시트의 책 이름 줄 */
 .wm-book{margin:0 0 12px;font-size:13px;font-weight:800;line-height:1.45;color:#2C3444;
   letter-spacing:-.2px;word-break:keep-all}
+
+/* ══ v2.8.14: 읽을 목록 카드를 누르면 세부수정 (시안 2) ══════════════════
+   액션 줄은 폴더·도서관·삭제 3단추(flex:1 1 0)이고, 카드 본문을 누르면 수정 시트가 열린다.
+   '누를 수 있다'는 표시는 제목 줄 끝의 옅은 › 하나 + 누르는 동안의 옅은 눌림 뿐이다. */
+#wishList .wish-item{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wishList .wish-item .rec-nm{padding-right:12px;position:relative}
+#wishList .wish-item .rec-nm::after{
+  content:'\203A';position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-size:14px;line-height:1;font-weight:700;letter-spacing:0;color:#CBC5B6;
+}
+#wishList .wish-item.we-tap-press{filter:brightness(.965);box-shadow:inset 0 0 0 1.2px rgba(150,140,115,.16)}
+#wishList .wish-item:focus-visible{outline:2px solid #CBBFE8;outline-offset:2px}
+/* 시트 안쪽 여백 — 390×844 한 화면에 가깝게 */
+#wishEditSheet .sheet{padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+#wishEditSheet .sheet-head{padding:10px 0 10px}
+#wishEditSheet .sheet-head h2{font-size:16.5px}
+.we-head{display:flex;align-items:center;gap:9px;margin:0 0 11px;min-width:0}
+.we-head .cov{width:32px;height:46px;border-radius:6px;object-fit:cover;flex:0 0 auto;
+  border:1px solid #EEEAE0;background:#F4F1E8}
+.we-head .tx{min-width:0;flex:1 1 auto}
+.we-head .t{font-size:12.5px;font-weight:800;line-height:1.35;color:#2C3444;letter-spacing:-.2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.we-head .a{font-size:10.5px;font-weight:700;line-height:1.3;color:#9A958A;margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wishEditSheet .field{margin-bottom:10px}
+#wishEditSheet .field>label{margin-bottom:6px;font-size:12px}
+#wishEditSheet .input{padding:10px 12px;font-size:14.5px;border-radius:12px}
+#wishEditSheet .lang-toggle{gap:7px}
+#wishEditSheet .jl-chip{height:37px;font-size:12.5px;border-radius:11px}
+#wishEditSheet .jl-note{font-size:11px;padding:8px 10px;margin-bottom:8px}
+#wishEditSheet .wa-folders{padding-bottom:2px}
+#wishEditSheet .wa-fchip{padding:7px 11px;font-size:12px}
+#wishEditSheet textarea.memo-ta{min-height:58px;border-radius:12px}
+#wishEditSheet .field.memo-field{margin-bottom:6px}
+#wishEditSheet .save-bar{padding:12px 0 0;margin-top:4px}
+#wishEditSheet .save-bar::before{top:-18px;height:18px}
+/* 지은이·출판사는 한 줄에 나란히 — 시트 높이를 아끼면서 둘 다 고칠 수 있게 */
+#wishEditSheet .we-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wishEditSheet .we-row2 .field{margin-bottom:10px;min-width:0}
+/* 구분과 상호대차를 한 줄에 — 시트가 390×844 한 화면에 들어오게 */
+#wishEditSheet .we-row-lang .lang-btn{padding:0;height:38px;font-size:12.5px;border-radius:11px}
+#wishEditSheet .we-ill-btn{width:100%;height:38px;padding:0 8px;border-radius:11px;font-size:12px;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:800px){
+  #wishEditSheet .field{margin-bottom:8px}
+  #wishEditSheet .we-row-lang .lang-btn,
+  #wishEditSheet .we-ill-btn{height:35px}
+  #wishEditSheet .input{padding:9px 11px;font-size:14px}
+  #wishEditSheet .jl-chip{height:35px;font-size:12px}
+  #wishEditSheet .jl-note{padding:7px 9px;margin-bottom:7px}
+  #wishEditSheet .lang-btn{padding:9px 0}
+  #wishEditSheet textarea.memo-ta{min-height:48px}
+  #wishEditSheet .save-bar{padding:6px 0 0}
+  #wishEditSheet .save-bar::before{top:-14px;height:14px}
+}
 /* 읽을 목록 담기 시트는 한 화면에 가깝게 — 메모 칸을 두 줄로 */
 #waMemoField textarea.memo-ta{min-height:62px}
 .jl-wrap{animation:jlIn .18s ease}
@@ -2335,6 +2389,71 @@ select.input:focus{background-color:#fff}
   </div>
 </div>
 
+<!-- ===== v2.8.14: 읽을 목록 카드를 누르면 세부수정 (시안 2) =====
+     카드 본문(표지·배지·제목·지은이·여백)을 누르면 이 시트가 열린다.
+     ▲▼·폴더·🏛️ 도서관·🗑️ 삭제·🏫 상호대차·🔊 음원·메모 줄은 각자 하던 일만 한다. -->
+<div class="sheet-wrap" id="wishEditSheet" role="dialog" aria-modal="true" aria-labelledby="wishEditTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="wishEditTitle">✏️ 읽을 책 수정</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="we-head" id="weHead">
+      <img class="cov" id="weCov" alt="">
+      <div class="tx"><div class="t" id="weHeadT"></div><div class="a" id="weHeadA"></div></div>
+    </div>
+    <div class="field">
+      <label for="weTitle">책 제목 <span style="color:#C98B77">*</span></label>
+      <input class="input" id="weTitle" maxlength="80" autocomplete="off" placeholder="예: 이상한 엄마">
+    </div>
+    <div class="we-row2">
+      <div class="field">
+        <label for="weAuthor">지은이 <span class="opt">(선택)</span></label>
+        <input class="input" id="weAuthor" maxlength="60" autocomplete="off" placeholder="예: 백희나">
+      </div>
+      <div class="field">
+        <label for="wePublisher">출판사 <span class="opt">(선택)</span></label>
+        <input class="input" id="wePublisher" maxlength="40" autocomplete="off" placeholder="예: 북극곰">
+      </div>
+    </div>
+    <div class="we-row2 we-row-lang">
+      <div class="field">
+        <label>구분</label>
+        <div class="lang-toggle" id="weLang" role="group" aria-label="한글책·영어책 고르기">
+          <button class="lang-btn" data-lang="ko" type="button">한글책</button>
+          <button class="lang-btn" data-lang="en" type="button">영어책</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>상호대차</label>
+        <button class="btn ill-toggle we-ill-btn" id="weIll" type="button" aria-pressed="false">🏫 상호대차</button>
+      </div>
+    </div>
+    <div class="field" id="weJField">
+      <label>잠수네 단계 <span class="opt">(선택)</span></label>
+      <div class="jl-note wait" id="weJNote"></div>
+      <div class="jl-chips" id="weJChips" role="group" aria-label="잠수네 단계 고르기"></div>
+    </div>
+    <div class="field hidden" id="weFFolder">
+      <label>폴더 <span class="opt">(선택)</span></label>
+      <div class="wa-folders" id="weFolders"></div>
+    </div>
+    <div class="field memo-field">
+      <label for="weMemo"><span>메모 <span class="opt">(선택)</span></span><span class="memo-cnt" id="weMemoCnt">0/300</span></label>
+      <div class="memo-wrap">
+        <textarea class="input memo-ta" id="weMemo" rows="2" maxlength="300" autocomplete="off"
+          placeholder="아이 반응이나 읽고 싶은 이유를 적어 두세요"></textarea>
+      </div>
+    </div>
+    <div class="save-bar">
+      <button class="btn dark" id="btnWishEditSave" type="button"
+        style="width:100%;padding:14px;border-radius:16px">저장하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 읽을 목록: 책 폴더 옮기기 v2.8.0 ===== -->
 <div class="sheet-wrap" id="wishMoveSheet" role="dialog" aria-modal="true" aria-labelledby="wishMoveTitle">
   <div class="backdrop" data-close></div>
@@ -2753,13 +2872,24 @@ function toPages(v){
   if(v === null || v === undefined || v === '') return null;
   const list = Array.isArray(v) ? v : [v];
   for(let i = 0; i < list.length; i++){
-    const s = String(list[i] == null ? '' : list[i]);
-    if(/unpaged|면수\s*복잡/i.test(s)) continue;          /* 쪽수 없는 책 */
-    const m = s.replace(/[,\s]/g, '').match(/\d+/);
+    const s = String(list[i] == null ? '' : list[i]).replace(/\s+/g, ' ').trim();
+    if(!s) continue;
+    if(/unpaged|면수\s*복잡|쪽수\s*없/i.test(s)) continue;   /* 쪽수 없는 책 */
+    /* v2.8.14: 파싱 보강 — 첫 숫자 덩어리를 그냥 쓰던 규칙을 표기별로 나눈다.
+       · '1책(32 p.)'·'3 v.(120 p.)' → 괄호 안 쪽수
+       · '32, 5 p.'(다권 합본) → 32  (예전엔 쉼표를 지워 '325'로 읽었다)
+       · '[46] p.'·'96 p.'·'171페이지 내외'·'25쪽' → 그 숫자
+       · '1 v.'·'2책' 같은 권수 표기는 쪽수가 아니다 */
+    let m = s.match(/[(\[]\s*(\d{1,5})\s*(?:p\b|p\.|pp|페이지|쪽)/i);
+    if(!m) m = s.match(/^\s*(\d{1,5})\s*,\s*\d{1,5}\s*(?:p\b|p\.|pp|페이지|쪽|권)/i);
+    if(!m) m = s.match(/\[?\s*(\d{1,5})\s*\]?\s*(?:p\b|p\.|pp|페이지|쪽)/i);
+    if(!m){
+      if(/^\s*\d{1,4}\s*(?:v\.?|vol\.?|책|권)\s*$/i.test(s)) continue;
+      m = s.match(/^\s*(\d{1,5})\s*$/);
+    }
     if(!m) continue;
-    const n = parseInt(m[0], 10);
+    const n = parseInt(m[1], 10);
     if(!Number.isFinite(n) || n < 1 || n > PAGES_MAX) continue;
-    if(n === 1 && /(책|vol|권)/i.test(s)) continue;        /* "1책"·"1 v."는 1권 표기 */
     return n;
   }
   return null;
@@ -2814,14 +2944,31 @@ function uid(){
   return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-/* ---------- ☁️ 클라우드 자동 백업 (v2.8.12) ----------
+/* ---------- ☁️ 클라우드 자동 백업 (v2.8.12 · v2.8.14) ----------
    Cloudflare Worker(downloads/cloud-backup-worker.js)의 /backup 으로 이 브라우저의 기록을 통째로 보낸다.
    · 주소·개인 백업 코드는 db.settings가 아닌 기기 저장소의 별도 키에 둔다 — JSON 백업 파일에 코드가 섞이지 않게.
-   · 내용이 바뀐 저장만 8초 디바운스로 한 번 보낸다(같은 내용이면 건너뛴다). */
+   · v2.8.14: 데이터가 바뀌면 **마지막 변경으로부터 5분 뒤** 한 번만 보낸다(그사이 더 바뀌면 5분을 다시 센다).
+   · 5분이 지나기 전에 창을 닫거나 앱을 옮기면(pagehide·hidden) 미전송 표시가 있을 때 keepalive 로 바로 보낸다.
+   · 강제 종료·오프라인으로 못 보내고 미전송 표시가 남으면 다음 실행에서 바로 한 번 올린다. */
 const CLOUD_KEY = 'readingCalendar.cloudBackup.v1';
+/* 미전송 표시 — true 인 동안은 클라우드에 아직 올리지 못한 변경이 있다는 뜻 */
+const CLOUD_DIRTY_KEY = 'readingCalendar.cloudDirty';
 const CLOUD_APP = 'reading';
-const CLOUD_DELAY = 8000;
+const CLOUD_DELAY_DEFAULT = 300000;   /* 5분 */
+let cloudDelay = CLOUD_DELAY_DEFAULT;
 let cloudCfg = null, cloudTimer = 0, cloudBusy = false;
+/* 저장이 일어날 때마다 하나씩 늘리는 번호 — 업로드 중에 또 바뀌었는지 가른다 */
+let cloudSeq = 0;
+
+function cloudDirtyGet(){
+  try{ return localStorage.getItem(CLOUD_DIRTY_KEY) === '1'; }catch(e){ return false; }
+}
+function cloudDirtySet(on){
+  try{
+    if(on) localStorage.setItem(CLOUD_DIRTY_KEY, '1');
+    else localStorage.removeItem(CLOUD_DIRTY_KEY);
+  }catch(e){}
+}
 
 function cloudStore(){
   try{ return JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null') || {}; }catch(e){ return {}; }
@@ -2915,6 +3062,7 @@ async function cloudCheck(){
 }
 /* 실제로 보내기. quiet=true면 실패해도 토스트를 띄우지 않는다(자동 백업) */
 async function cloudSend(sig, quiet){
+  const seq = cloudSeq;   /* v2.8.14: 보내는 도중에 또 바뀌었는지 가릴 기준 */
   cloudBusy = true;
   try{
     const summary = cloudSummary();
@@ -2926,6 +3074,8 @@ async function cloudSend(sig, quiet){
     if(r.status === 401) throw new Error('unauthorized');
     if(r.status !== 200 || !r.data || r.data.ok !== true) throw new Error((r.data && r.data.error) || ('HTTP ' + r.status));
     cloudWrite({ sig: sig, at: r.data.savedAt || new Date().toISOString(), summary: summary });
+    /* v2.8.14: 보내는 사이에 또 바뀌지 않았으면 미전송 표시를 지운다(바뀌었으면 그대로 둔다) */
+    cloudDirtySet(seq !== cloudSeq);
     cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at), false);
     return r.data;
   }catch(e){
@@ -2937,8 +3087,10 @@ async function cloudSend(sig, quiet){
 function cloudTouch(text){
   if(!cloudReady()) return;
   if(cloudSig(text) === String(cloudGet().sig || '')) return;   /* 이미 클라우드에 있는 내용 */
+  cloudSeq++;
+  cloudDirtySet(true);                                           /* v2.8.14: 아직 못 올린 변경이 있다 */
   if(cloudTimer) clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(() => { cloudTimer = 0; cloudAuto(); }, CLOUD_DELAY);
+  cloudTimer = setTimeout(() => { cloudTimer = 0; cloudAuto(); }, cloudDelay);
 }
 async function cloudAuto(){
   if(cloudBusy || !cloudReady()) return;
@@ -2989,7 +3141,38 @@ if($('#btnCbPull')) $('#btnCbPull').onclick = cloudPull;
   el.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); cloudReadInputs(); } });
 });
 /* 확인용 (앱 동작에는 영향 없음) */
-window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: cloudTouch, now: cloudNow, pull: cloudPull, check: cloudCheck };
+/* ---------- v2.8.14: 창을 닫거나 앱을 옮길 때 미전송 변경을 바로 보낸다 ----------
+   keepalive 는 브라우저가 요청 본문을 64KB까지만 받아 준다. 그것보다 큰 백업은 보내지 못하고
+   미전송 표시가 남아 다음 실행에서 올라간다(그래도 기록은 잃지 않는다). */
+const CLOUD_KEEPALIVE_MAX = 60000;
+function cloudFlushOnHide(){
+  if(!cloudDirtyGet() || !cloudReady()) return;
+  let body = '';
+  try{
+    body = JSON.stringify({ savedAt: new Date().toISOString(), summary: cloudSummary(), payload: exportPayload() });
+  }catch(e){ return; }
+  if(!body || body.length > CLOUD_KEEPALIVE_MAX) return;
+  try{
+    const p = fetch(cloudUrl() + '/backup?app=' + CLOUD_APP, {
+      method: 'POST', keepalive: true, cache: 'no-store',
+      headers: { 'X-Backup-Code': cloudCode(), 'Content-Type': 'application/json' },
+      body: body
+    });
+    if(p && p.catch) p.catch(() => {});
+  }catch(e){ /* 다음 실행에서 올린다 */ }
+}
+/* 강제 종료·오프라인으로 못 보내고 남은 변경을 앱을 열 때 바로 올린다 */
+function cloudResume(){
+  if(!cloudReady() || !cloudDirtyGet()) return;
+  setTimeout(() => { if(cloudDirtyGet()) cloudAuto(); }, 1200);
+}
+if(typeof document !== 'undefined'){
+  document.addEventListener('visibilitychange', () => { if(document.hidden) cloudFlushOnHide(); });
+}
+if(typeof window !== 'undefined') window.addEventListener('pagehide', cloudFlushOnHide);
+
+window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: cloudTouch, now: cloudNow, pull: cloudPull, check: cloudCheck,
+  dirty: cloudDirtyGet, flush: cloudFlushOnHide, resume: cloudResume, delay: () => cloudDelay, setDelay: ms => { cloudDelay = Math.max(0, Number(ms) || 0); } };
 
 function sanitize(b){
   if(!b || typeof b !== 'object') return null;
@@ -6017,6 +6200,14 @@ function sfSearchApply(r){
     toast('쪽수도 채웠어요 — ' + n + '쪽');
   };
   (async () => {
+    /* v2.8.14: 검색 결과에서 책 1권을 고른 순간 — 동대문구통합도서관 쪽수를 먼저 본다(1권씩만) */
+    if(ddmPagesReady()){
+      try{
+        const d = await ddmPagesLookup({ isbn: r.isbn, title: name,
+          author: String(($('#sfAuthor') || {}).value || '').trim(), lang: shelfDraft.lang });
+        if(d && d.pages){ fillPages(d.pages); return; }
+      }catch(e){}
+    }
     if(r.isbn){
       try{
         const f = await lookupPagesByIsbn(r.isbn);
@@ -7405,6 +7596,8 @@ function sanitizeWish(w){
     id: w.id ? String(w.id) : uidW(),
     title: title,
     author: String(w.author || '').trim().slice(0, 60),
+    /* v2.8.14: 카드를 눌러 여는 세부수정에서 출판사까지 고칠 수 있다(기록으로 넘길 때 함께 간다) */
+    publisher: String(w.publisher || '').trim().slice(0, 40),
     lang: w.lang === 'en' ? 'en' : 'ko',
     isbn: String(w.isbn || '').replace(/[^0-9Xx]/g, '').slice(0, 14),
     cover: typeof w.cover === 'string' ? w.cover.slice(0, 500) : '',
@@ -8323,6 +8516,10 @@ function renderWishList(){
     const item = document.createElement('div');
     item.className = 'wish-item' + (rd ? ' read' : '');
     item.dataset.wid = w.id;
+    /* v2.8.14: 카드 본문을 누르면 세부수정 시트 — 키보드·화면 읽기 프로그램도 닿을 수 있게 */
+    item.tabIndex = 0;
+    item.title = '누르면 세부 수정 — 잠수네 단계 · 출판사 · 폴더 · 메모';
+    item.setAttribute('aria-label', w.title + ' — 세부 수정 열기 (잠수네 단계·출판사·폴더·메모)');
     item.appendChild(wishCoverBox(w));
 
     const body = document.createElement('div');
@@ -8400,19 +8597,14 @@ function renderWishList(){
     fchip.setAttribute('aria-label', w.title + ' — 폴더 옮기기 (지금 ' + (fname || '기본') + ')');
     wishActLabel(fchip, '', (fname || '기본'));
 
-    /* v2.8.10: 액션 한 줄 — 📝 메모 · 폴더명 · 🏛️ 도서관 · 🗑️ 삭제
+    /* v2.8.10: 액션 한 줄 — (v2.8.14부터) 폴더명 · 🏛️ 도서관 · 🗑️ 삭제 세 단추, 폭을 똑같이 나눈다
        '+ 읽었어요'는 뺐다(도서관 대출용 목록이라 대출한 뒤 목록에서 지우는 용도).
        그래서 읽을 목록 카드에서는 바로 읽음 기록 시트를 열지 않는다 — 읽음 기록은
        추천·잠수네 카드의 '+ 읽었어요'로 하고, 그 기록에 메모가 그대로 이어진다. */
     const acts = document.createElement('div');
     acts.className = 'card-acts';
-    const memoBtn = document.createElement('button');
-    memoBtn.type = 'button';
-    memoBtn.className = 'wish-memo';
-    memoBtn.dataset.act = 'memo';
-    memoBtn.title = '메모 보기·고치기';
-    memoBtn.setAttribute('aria-label', w.title + ' — 메모 보기·고치기');
-    wishActLabel(memoBtn, '📝', '메모');
+    /* v2.8.14: `📝 메모` 단추를 없앴다 — 메모는 카드를 눌러 여는 수정 시트에서 적고,
+       메모가 있는 책은 카드의 메모 줄을 누르면 지금처럼 메모 시트가 바로 열린다. */
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'rec-btn del';
@@ -8426,7 +8618,7 @@ function renderWishList(){
     lgb.title = libName(w.lang) + '에서 찾기';
     lgb.setAttribute('aria-label', w.title + ' — ' + libName(w.lang) + '에서 청구기호 찾기');
     wishActLabel(lgb, '🏛️', '도서관');
-    acts.appendChild(memoBtn); acts.appendChild(fchip); acts.appendChild(lgb); acts.appendChild(del);
+    acts.appendChild(fchip); acts.appendChild(lgb); acts.appendChild(del);
 
     body.appendChild(meta); body.appendChild(nm); body.appendChild(sub);
     /* v2.8.8: 메모 줄 — 읽은 책의 📝 메모와 같은 색, 메모가 있는 책만 한 줄 */
@@ -8543,6 +8735,8 @@ function openBookRecord(src){
   wishDraft = {
     title: title0,
     author: author0,
+    /* v2.8.14: 읽을 목록에서 고친 출판사도 기록으로 넘긴다 */
+    publisher: String(src.publisher || (hit && hit.publisher) || ''),
     lang: lang0,
     isbn: String(src.isbn || (hit && hit.isbn) || ''),
     cover: String(src.cover || (hit && hit.cover) || ''),
@@ -8583,6 +8777,7 @@ function saveBookRecord(){
     date: date,
     title: wishDraft.title,
     author: wishDraft.author,
+    publisher: wishDraft.publisher || '',
     lang: wishDraft.lang,
     isbn: wishDraft.isbn,
     cover: wishDraft.cover || recFallback(wishDraft),
@@ -8651,6 +8846,212 @@ $('#btnWishMemoSave').onclick = () => {
   toast(w.memo ? '메모를 저장했어요' : '메모를 지웠어요');
 };
 
+/* ---------- v2.8.14: 읽을 목록 카드를 누르면 세부수정 (시안 2) ----------
+   제목·지은이·출판사·구분·잠수네 단계·폴더·메모·상호대차를 한 시트에서 고친다.
+   저장은 앱이 담을 때 쓰는 규칙(sanitizeWish · memoClean · wishLvClean · wishFind)을 그대로 지난다. */
+let weId = '';
+let weLang = 'ko';
+let weTouched = false;          /* 단계 칩을 직접 골랐는지 */
+let weSel = '';                 /* 직접 고른 단계('' = 미정) */
+let weAuto = '';                /* 잠수네 목록에서 찾은 단계 */
+let weSaved = { ko: '', en: '' };
+let weFolder = '';
+let weIll = false;
+
+/* 저장된 단계는 그 구분의 것일 때만 그 구분 값으로 쓴다.
+   앱의 wishLvClean 은 'JK3'을 영어로 넘기면 'J3'으로 바꿔 버리므로, 구분을 바꿨을 때
+   JK3 이 J3 으로 둔갑하지 않게 여기서 한 번 더 가른다. */
+function weFamSaved(v, lang){
+  const t = String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, '');
+  if(lang === 'en') return /^J\d{1,2}$/.test(t) ? (wishLvClean(t, 'en') || '') : '';
+  return /^JK\d{1,2}$/.test(t) ? (wishLvClean(t, 'ko') || '') : '';
+}
+function weChipValue(){
+  if(weTouched) return weSel || '';
+  return weSaved[weLang] || weAuto || '';
+}
+function weCountMemo(){
+  const ta = $('#weMemo'), c = $('#weMemoCnt');
+  if(ta && c) c.textContent = String(ta.value || '').length + '/300';
+}
+function wePaintLang(){
+  $$('#weLang .lang-btn').forEach(b => {
+    const on = b.getAttribute('data-lang') === weLang;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function wePaintChips(){
+  const box = $('#weJChips');
+  if(!box) return;
+  const opts = weLang === 'en' ? JL_CHIPS.slice() : ['JK1','JK2','JK3','JK4','JK5','JK6','JK7','JK8','JK9','JK10'];
+  const val = weChipValue();
+  const noneOn = (weTouched || !!weSaved[weLang] || !!weAuto) && !val;
+  box.innerHTML = opts.map(lv =>
+    '<button type="button" class="jl-chip' + (lv === val ? ' on' : '') + '" data-lv="' + lv +
+    '" aria-pressed="' + (lv === val ? 'true' : 'false') + '">' + lv + '</button>'
+  ).join('') + '<button type="button" class="jl-chip none' + (noneOn ? ' on' : '') +
+    '" data-lv="" aria-pressed="' + (noneOn ? 'true' : 'false') + '">미정</button>';
+  const note = $('#weJNote');
+  if(!note) return;
+  const ic = t => '<span class="jl-ic">' + t + '</span>';
+  let cls = 'wait', txt = '';
+  if(weTouched && !val){
+    cls = 'manual'; txt = ic('✎') + '<span>단계를 비워 둘게요 · 알게 되면 위에서 눌러 주세요</span>';
+  }else if(weTouched && val){
+    cls = 'picked'; txt = ic('✓') + '<span>' + val + '로 저장할게요 · 다시 누르면 비워져요</span>';
+  }else if(weSaved[weLang]){
+    cls = 'picked'; txt = ic('✓') + '<span>저장된 단계예요 · 바꿀 수도 있어요</span>';
+  }else if(weAuto){
+    cls = 'auto'; txt = ic('✓') + '<span>잠수네 목록에서 자동으로 찾았어요 · 저장하면 ' + weAuto + '로 남겨요</span>';
+  }else{
+    cls = 'manual'; txt = ic('!') + '<span>잠수네 목록에 없는 책이에요 — 단계를 직접 골라 주세요</span>';
+  }
+  note.className = 'jl-note ' + cls;
+  note.innerHTML = txt;
+}
+function wePaintFolders(){
+  const box = $('#weFolders'), field = $('#weFFolder');
+  if(!box || !field) return;
+  wishFoldersInit();
+  field.classList.toggle('hidden', !db.wishFolders.length);
+  box.innerHTML = '';
+  if(!db.wishFolders.length){ weFolder = ''; return; }
+  if(weFolder && !wishFolderById(weFolder)) weFolder = '';
+  const mk = (id, label) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'wa-fchip' + ((id || '') === (weFolder || '') ? ' on' : '');
+    b.textContent = label;
+    b.dataset.wfold = id || '';
+    b.setAttribute('aria-pressed', (id || '') === (weFolder || '') ? 'true' : 'false');
+    box.appendChild(b);
+  };
+  mk('', '기본');
+  db.wishFolders.forEach(f => mk(f.id, f.name));
+}
+function wePaintIll(){
+  const b = $('#weIll');
+  if(!b) return;
+  b.classList.toggle('on', weIll === true);
+  b.setAttribute('aria-pressed', weIll === true ? 'true' : 'false');
+  b.textContent = weIll === true ? '🏫 상호대차 ✓' : '🏫 상호대차';
+}
+function weAutoLevel(){
+  try{ return jamLevelForBook(weLang === 'en' ? 'en' : 'ko', $('#weTitle').value.trim(), $('#weAuthor').value.trim()) || ''; }
+  catch(e){ return ''; }
+}
+function openWishEdit(wid){
+  const w = db.wishlist.find(x => x.id === wid);
+  if(!w) return;
+  weId = wid;
+  weLang = w.lang === 'en' ? 'en' : 'ko';
+  weSaved = { ko: weFamSaved(w.jlevel, 'ko'), en: weFamSaved(w.jlevel, 'en') };
+  weTouched = false;
+  weSel = '';
+  weAuto = weAutoLevel();
+  weFolder = w.folderId || '';
+  weIll = w.interlibrary === true;
+  const cov = $('#weCov');
+  if(cov){
+    if(w.cover){ cov.src = w.cover; cov.style.display = ''; }
+    else { cov.removeAttribute('src'); cov.style.display = 'none'; }
+  }
+  $('#weHeadT').textContent = w.title;
+  $('#weHeadA').textContent = (w.author || '지은이 정보 없음') + ' · ' + (weLang === 'en' ? '영어책' : '한글책');
+  $('#weTitle').value = w.title;
+  $('#weAuthor').value = w.author || '';
+  $('#wePublisher').value = w.publisher || '';
+  memoFill('weMemo', memoOf(w));
+  wePaintLang();
+  wePaintChips();
+  wePaintFolders();
+  wePaintIll();
+  openSheet('wishEditSheet');
+  const sh = $('#wishEditSheet .sheet');
+  if(sh) sh.scrollTop = 0;
+}
+$('#weLang').addEventListener('click', e => {
+  const b = e.target.closest('.lang-btn');
+  if(!b || !b.dataset.lang || b.dataset.lang === weLang) return;
+  weLang = b.dataset.lang === 'en' ? 'en' : 'ko';
+  weTouched = false;
+  weSel = '';
+  weAuto = weAutoLevel();
+  wePaintLang();
+  wePaintChips();
+});
+$('#weJChips').addEventListener('click', e => {
+  const b = e.target.closest('.jl-chip');
+  if(!b) return;
+  const v = String(b.getAttribute('data-lv') || '');
+  const cur = weChipValue();
+  const wasOwn = weTouched && !!weSel;
+  weTouched = true;
+  weSel = (wasOwn && v === cur) ? '' : v;
+  wePaintChips();
+});
+$('#weFolders').addEventListener('click', e => {
+  const b = e.target.closest('.wa-fchip');
+  if(!b) return;
+  weFolder = b.getAttribute('data-wfold') || '';
+  wePaintFolders();
+});
+$('#weTitle').addEventListener('input', () => {
+  if(weTouched) return;
+  weAuto = weAutoLevel();
+  wePaintChips();
+});
+$('#weAuthor').addEventListener('input', () => {
+  if(weTouched) return;
+  weAuto = weAutoLevel();
+  wePaintChips();
+});
+$('#weIll').onclick = () => { weIll = weIll !== true; wePaintIll(); };
+$('#btnWishEditSave').onclick = () => {
+  const w = db.wishlist.find(x => x.id === weId);
+  if(!w) { toast('지금은 저장할 수 없어요 · 다시 열어 주세요'); return; }
+  const title = String(($('#weTitle') || {}).value || '').trim().slice(0, 80);
+  if(!title){ toast('책 제목을 적어 주세요'); const t = $('#weTitle'); if(t) t.focus(); return; }
+  const author = String(($('#weAuthor') || {}).value || '').trim().slice(0, 60);
+  const publisher = String(($('#wePublisher') || {}).value || '').trim().slice(0, 40);
+  const lang = weLang === 'en' ? 'en' : 'ko';
+  const dup = wishFind({ title: title, author: author, lang: lang });
+  if(dup && dup.id !== w.id){ toast('이미 읽을 목록에 있는 책이에요 · ' + dup.title); return; }
+  const before = {
+    title: w.title, author: w.author || '', publisher: w.publisher || '', lang: w.lang === 'en' ? 'en' : 'ko',
+    jlevel: String(w.jlevel || ''), folderId: w.folderId || '', memo: memoOf(w), interlibrary: w.interlibrary === true
+  };
+  w.title = title;
+  w.author = author;
+  w.publisher = publisher;
+  w.lang = lang;
+  w.jlevel = wishLvClean(weChipValue(), lang);
+  w.folderId = (weFolder && wishFolderById(weFolder)) ? weFolder : '';
+  w.memo = memoClean(($('#weMemo') || {}).value);
+  w.interlibrary = weIll === true;
+  save();
+  renderWish();
+  closeSheet($('#wishEditSheet'));
+  toast(weSavedMsgOf(before, w));
+};
+function weSavedMsgOf(before, w){
+  const parts = [];
+  const after = {
+    title: w.title, author: w.author || '', publisher: w.publisher || '', lang: w.lang,
+    jlevel: String(w.jlevel || ''), folderId: w.folderId || '', memo: memoOf(w), interlibrary: w.interlibrary === true
+  };
+  if(before.jlevel !== after.jlevel) parts.push(after.jlevel ? after.jlevel + ' 단계를 넣었어요' : '잠수네 단계를 비웠어요');
+  if(before.lang !== after.lang) parts.push(after.lang === 'en' ? '영어책으로 바꿨어요' : '한글책으로 바꿨어요');
+  if(before.title !== after.title) parts.push('제목을 고쳤어요');
+  if(before.author !== after.author) parts.push('지은이를 고쳤어요');
+  if(before.publisher !== after.publisher) parts.push(after.publisher ? '출판사를 넣었어요' : '출판사를 비웠어요');
+  if(before.folderId !== after.folderId) parts.push((wishFolderName(after.folderId) || '기본') + ' 폴더로 옮겼어요');
+  if(before.memo !== after.memo) parts.push(after.memo ? '메모를 저장했어요' : '메모를 지웠어요');
+  if(before.interlibrary !== after.interlibrary) parts.push(after.interlibrary ? '🏫 상호대차로 표시했어요' : '상호대차 표시를 해제했어요');
+  return parts.length ? parts.join(' · ') : '그대로 두었어요';
+}
+
 /* ---------- 추천 탭 이벤트 ---------- */
 $('#ageChips').addEventListener('click', e => {
   const b = e.target.closest('.age-chip[data-age]');
@@ -8673,6 +9074,31 @@ $('#recList').addEventListener('click', e => {
   if(act === 'wish') toggleWish(r);
   else if(act === 'read') openBookRecord(r);
   else if(act === 'lib') openLibrary(r.lang, r.title);
+});
+/* v2.8.14: 누르는 순간의 옅은 피드백 — 단추를 누를 때는 카드가 눌린 것처럼 보이지 않게.
+   손가락이 10px 넘게 움직였으면(배지 줄 가로 스크롤 등) 수정 시트를 열지 않는다. */
+let wishTapDown = null;
+function wishTapUnpress(){
+  const el = $('#wishList');
+  const old = el ? el.querySelector('.wish-item.we-tap-press') : null;
+  if(old) old.classList.remove('we-tap-press');
+}
+$('#wishList').addEventListener('pointerdown', e => {
+  const item = e.target.closest('.wish-item');
+  wishTapDown = null;
+  if(!item || e.target.closest('button, a, input, textarea, select, label, [role="button"]')) return;
+  wishTapDown = { x: e.clientX, y: e.clientY, wid: item.dataset.wid };
+  item.classList.add('we-tap-press');
+});
+$('#wishList').addEventListener('pointerup', wishTapUnpress);
+$('#wishList').addEventListener('pointercancel', () => { wishTapDown = null; wishTapUnpress(); });
+/* 카드에 초점을 두고 Enter·Space 로도 연다 */
+$('#wishList').addEventListener('keydown', e => {
+  if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+  const item = e.target.closest('.wish-item');
+  if(!item || e.target !== item) return;
+  e.preventDefault();
+  openWishEdit(item.dataset.wid);
 });
 $('#wishList').addEventListener('click', e => {
   /* v2.8.9: 카드 오른쪽 위 ▲▼ — 지금 보고 있는 목록 안에서 바로 위·아래 책과 자리를 바꾼다 */
@@ -8710,9 +9136,22 @@ $('#wishList').addEventListener('click', e => {
     toast(w.interlibrary ? '🏫 상호대차로 표시했어요' : '상호대차 표시를 해제했어요');
     return;
   }
-  /* v2.6.15: 버튼 줄(+ 읽었어요 · 🗑️ 삭제 · 🏛️ 도서관)의 버튼 하나로 처리한다 */
+  /* v2.8.14: 카드 본문(표지·배지·제목·지은이·여백)을 누르면 세부수정 시트를 연다.
+     카드 안이라도 자기 일이 있는 것(▲▼·폴더·도서관·삭제·상호대차·음원·메모 줄·링크)은 열지 않는다. */
   const btn = e.target.closest('.wish-item .rec-btn');
-  if(!btn) return;
+  if(!btn){
+    const tapItem = e.target.closest('.wish-item');
+    const inner = e.target.closest('button, a, input, textarea, select, label, [role="button"]');
+    if(tapItem && !inner){
+      /* 배지 줄을 옆으로 밀어 보던 손가락이면 열지 않는다 */
+      const d = wishTapDown;
+      wishTapDown = null;
+      if(!d || d.wid !== tapItem.dataset.wid || (Math.abs(e.clientX - d.x) <= 10 && Math.abs(e.clientY - d.y) <= 10)){
+        openWishEdit(tapItem.dataset.wid);
+      }
+    }
+    return;
+  }
   const item = e.target.closest('.wish-item');
   if(!item) return;
   const wid = item.dataset.wid;
@@ -10980,22 +11419,56 @@ async function openLibraryPagesByIsbn(isbn){
   }catch(e){ /* 쪽수 없음 */ }
   return null;
 }
-/* 국내 ISBN은 국립중앙도서관을 먼저, 그 밖에는 Open Library를 먼저 본다 */
-async function lookupPagesByIsbn(isbn){
+/* ---------- v2.8.14: 동대문구통합도서관(l4d) 쪽수 — 1권을 고른 순간에만 ----------
+   이 기기의 설정에 넣어 둔 Cloudflare 중계(ar-proxy 의 /ddm-pages)에 물어 사서가 입력한 쪽수를 받는다.
+   · 검색해서 책 1권을 고를 때만 부른다(일괄·전집·붙여넣기 가져오기에서는 절대 부르지 않는다).
+   · 도서관에 없거나 쪽수가 비어 있으면 null → 부른 쪽이 기존 2순위(국립중앙도서관·Google·Open Library)로 넘긴다. */
+function ddmProxyBase(){ return String((db.settings && db.settings.arProxyUrl) || '').replace(/\/+$/, ''); }
+function ddmPagesReady(){ return !!ddmProxyBase(); }
+async function ddmPagesLookup(o){
+  const base = ddmProxyBase();
+  if(!base) return null;
+  const opt = o || {};
+  const isbn = cleanIsbn(opt.isbn || '');
+  const title = String(libCleanTitle(opt.title) || opt.title || '').trim();
+  if(!isbn && !title) return null;
+  const qs = new URLSearchParams();
+  if(isbn) qs.set('isbn', isbn);
+  if(title) qs.set('title', title);
+  if(opt.author) qs.set('author', String(opt.author).slice(0, 60));
+  qs.set('lang', opt.lang === 'en' ? 'en' : 'ko');
+  try{
+    const data = await fetchJson(base + '/ddm-pages?' + qs.toString(), 12000);
+    const n = data && data.ok === true ? toPages(data.pages) : null;
+    if(n) return { pages: n, from: 'ddm', title: String(data.title || ''), library: String(data.library || '') };
+    return data && data.ok === false && data.error ? { pages: null, from: 'ddm-miss', error: String(data.error) } : null;
+  }catch(e){ return null; }
+}
+/* 국내 ISBN은 국립중앙도서관을 먼저, 그 밖에는 Open Library를 먼저 본다.
+   opt.pick = 사용자가 검색 결과에서 책 1권을 고른 순간 — 이때만 동대문구통합도서관을 1순위로 본다. */
+async function lookupPagesByIsbn(isbn, opt){
   const c = cleanIsbn(isbn);
+  const o = opt || {};
+  if(o.pick && ddmPagesReady()){
+    const d = await ddmPagesLookup({ isbn: c, title: o.title, author: o.author, lang: o.lang });
+    if(d && d.pages) return d;
+  }
   if(!c) return null;
   const nlFirst = !!(nlKey() && isKoreanIsbn(c));
   if(nlFirst){
     const n = await nlPages(c);
     if(n) return { pages: n, from: 'nl' };
   }
-  const o = await openLibraryPagesByIsbn(c);
-  if(o) return { pages: o, from: 'ol' };
+  const ol = await openLibraryPagesByIsbn(c);
+  if(ol) return { pages: ol, from: 'ol' };
   if(nlKey() && !nlFirst){
     const n2 = await nlPages(c);
     if(n2) return { pages: n2, from: 'nl' };
   }
   return null;
+}
+function pagesFromLabel(from){
+  return from === 'ddm' ? '동대문구통합도서관' : from === 'nl' ? '국립중앙도서관' : 'Open Library';
 }
 let pagesSeq = 0;
 function setPagesNote(msg){
@@ -11004,16 +11477,25 @@ function setPagesNote(msg){
   el.textContent = msg || '';
   el.classList.toggle('hidden', !msg);
 }
-/* 지금 입력 중인 책의 ISBN으로 쪽수를 찾아 빈 칸만 채운다 (사용자가 적은 값은 덮지 않는다) */
+/* 지금 입력 중인 책의 ISBN으로 쪽수를 찾아 빈 칸만 채운다 (사용자가 적은 값은 덮지 않는다)
+   v2.8.14: 검색에서 책 1권을 고른 순간이라 동대문구통합도서관 쪽수를 먼저 본다.
+   ISBN이 없는 카카오 결과도 제목으로 찾을 수 있어, 제목만 있어도 한 번 시도한다. */
 async function autoPagesForDraft(){
   if(!draft) return null;
   const f = $('#fPages');
   if(!f || String(f.value).trim()) return null;
   const isbn = cleanIsbn(draft.isbn || '');
-  if(!isbn) return null;
+  const title = String(draft.title || '').trim();
+  if(!isbn && !title) return null;
   const seq = ++pagesSeq;
   let found = null;
-  try{ found = await lookupPagesByIsbn(isbn); }catch(e){ found = null; }
+  if(ddmPagesReady()){
+    try{ found = await ddmPagesLookup({ isbn: isbn, title: title, author: draft.author, lang: draft.lang }); }catch(e){ found = null; }
+    if(found && !found.pages) found = null;
+  }
+  if(!found){
+    try{ found = await lookupPagesByIsbn(isbn); }catch(e){ found = null; }
+  }
   if(seq !== pagesSeq || !draft) return null;
   const f2 = $('#fPages');
   if(!f2 || String(f2.value).trim()) return null;
@@ -11021,7 +11503,7 @@ async function autoPagesForDraft(){
   if(!found || !found.pages) return null;
   f2.value = String(found.pages);
   draft.pages = found.pages;
-  setPagesNote((found.from === 'nl' ? '국립중앙도서관' : 'Open Library') + '에서 ' + fmtNum(found.pages) + '쪽을 찾았어요');
+  setPagesNote(pagesFromLabel(found.from) + '에서 ' + fmtNum(found.pages) + '쪽을 찾았어요');
   return found.pages;
 }
 /* 여러 서점 결과를 합치고 같은 책(같은 ISBN)은 하나로 묶는다 */
@@ -16708,6 +17190,8 @@ if(migrated){
 if(wormCleaned){
   setTimeout(() => toast('책벌레 누적 횟수로 중복 들어간 기록 ' + fmtNum(wormCleaned) + '권을 정리했어요'), migrated ? 3400 : 700);
 }
+/* v2.8.14: 지난번에 창을 닫느라 못 올린 클라우드 백업이 남아 있으면 열자마자 한 번 올린다 */
+cloudResume();
 
 (function checkStorage(){
   let ok = true;
@@ -16722,7 +17206,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.13',
+  version: '2.8.14',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -17179,6 +17663,10 @@ window.__rc = {
     ofShelf: (id) => { const s = shelfById(id); return s ? toPages(s.pages) : null; },
     total: () => db.books.reduce((n, b) => n + pagesOf(b), 0),
     lookup: (isbn) => lookupPagesByIsbn(isbn),
+    /* v2.8.14: 동대문구통합도서관(Worker /ddm-pages) 쪽수 — 검색에서 1권을 골랐을 때만 쓰는 길 */
+    ddm: (o) => ddmPagesLookup(o || {}),
+    ddmReady: () => ddmPagesReady(),
+    pickLookup: (isbn, o) => lookupPagesByIsbn(isbn, Object.assign({ pick: true }, o || {})),
     nlUrl: (isbn) => nlIsbnUrl(isbn),
     nlParse: nlPagesOf,
     auto: () => autoPagesForDraft(),
@@ -17196,6 +17684,49 @@ window.__rc = {
       view.yunit = u === 'pages' ? 'pages' : 'count';
       if(view.ymode === 'year') render();
     }
+  },
+  /* v2.8.14: 읽을 목록 카드 → 세부수정 시트 확인용 */
+  wishApi: {
+    items: () => db.wishlist.map(w => ({ id: w.id, title: w.title, author: w.author || '', publisher: w.publisher || '',
+      lang: w.lang, jlevel: w.jlevel || '', folderId: w.folderId || '', memo: memoOf(w), interlibrary: w.interlibrary === true })),
+    add: (o) => {
+      wishFoldersInit();
+      const w = sanitizeWish(Object.assign({ id: uidW(), createdAt: Date.now() }, o || {}));
+      if(!w) return null;
+      db.wishlist.push(w); save(); renderWish();
+      return w.id;
+    },
+    folderAdd: (name) => {
+      wishFoldersInit();
+      const f = sanitizeWishFolder({ id: 'f' + Date.now().toString(36), name: name || '폴더' });
+      if(!f) return null;
+      db.wishFolders.push(f); save(); renderWish();
+      return f.id;
+    },
+    open: (wid) => { openWishEdit(wid); return !!($('#wishEditSheet') || {}).classList && $('#wishEditSheet').classList.contains('open'); },
+    close: () => closeSheet($('#wishEditSheet')),
+    state: () => ({
+      open: !!($('#wishEditSheet') && $('#wishEditSheet').classList.contains('open')),
+      id: weId, lang: weLang, touched: weTouched, sel: weSel, auto: weAuto,
+      shown: weChipValue(), folder: weFolder, ill: weIll,
+      title: ($('#weTitle') || {}).value || '', author: ($('#weAuthor') || {}).value || '',
+      publisher: ($('#wePublisher') || {}).value || '', memo: ($('#weMemo') || {}).value || '',
+      head: ($('#weHeadT') || {}).textContent || '',
+      note: ($('#weJNote') || {}).textContent || '',
+      chips: $$('#weJChips .jl-chip').map(b => b.getAttribute('data-lv') || '미정'),
+      folderChips: $$('#weFolders .wa-fchip').map(b => b.textContent),
+      scroll: (() => { const sh = $('#wishEditSheet .sheet'); return sh ? { h: Math.round(sh.scrollHeight), view: Math.round(sh.clientHeight) } : null; })()
+    }),
+    type: (id, v) => { const el = $('#' + id); if(!el) return false; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); return true; },
+    pickLevel: (lv) => { const b = $('#weJChips .jl-chip[data-lv="' + lv + '"]'); if(!b) return false; b.click(); return true; },
+    pickFolder: (name) => {
+      const b = $$('#weFolders .wa-fchip').find(x => x.textContent === name);
+      if(!b) return false; b.click(); return true;
+    },
+    lang: (l) => { const b = $('#weLang .lang-btn[data-lang="' + l + '"]'); if(!b) return false; b.click(); return true; },
+    ill: () => { $('#weIll').click(); return weIll; },
+    save: () => { $('#btnWishEditSave').click(); return true; },
+    toast: () => ($('#toast') ? $('#toast').textContent : '')
   },
   /* v2.7.0 영어책분석·잠수네 단계 확인용 */
   enxApi: {
@@ -17288,6 +17819,17 @@ window.__rc = {
       return jlChipValue();
     },
     setLang: (l) => { setLang(l); return draft ? draft.lang : ''; },
+    /* v2.8.14: 검색에서 1권을 고른 상태를 만들어 쪽수 자동 채움(ddm)을 확인한다 */
+    draft: (o) => {
+      if(!draft) return null;
+      const x = o || {};
+      ['title','author','isbn','lang','publisher'].forEach(k => { if(x[k] !== undefined) draft[k] = String(x[k]); });
+      if(x.pages !== undefined) draft.pages = x.pages;
+      if(x.title !== undefined && $('#fTitle')) $('#fTitle').value = String(x.title);
+      if(x.author !== undefined && $('#fAuthor')) $('#fAuthor').value = String(x.author);
+      if(x.pages !== undefined && $('#fPages')) $('#fPages').value = x.pages == null ? '' : String(x.pages);
+      return { title: draft.title, author: draft.author, isbn: draft.isbn, lang: draft.lang, pages: draft.pages };
+    },
     setTitle: (t, a) => {
       if($('#fTitle')){
         $('#fTitle').value = String(t == null ? '' : t);
