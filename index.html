@@ -2275,6 +2275,13 @@ select.input:focus{background-color:#fff}
       </div>
     </div>
 
+    <!-- v2.8.13: 읽을 목록에 담을 때도 영어책이면 잠수네 단계를 불러오거나 직접 고른다 (기록 시트와 같은 칩) -->
+    <div class="field hidden" id="waJLevelField">
+      <label>잠수네 단계 <span class="opt">(선택)</span></label>
+      <div class="jl-note wait" id="waJLevelNote"></div>
+      <div class="jl-chips" id="waJLevelChips" role="group" aria-label="잠수네 단계 고르기"></div>
+    </div>
+
     <!-- v2.8.0: 담을 때 사용자 폴더를 고른다 (폴더가 1개 이상일 때만 보임) -->
     <div class="field hidden" id="waFolderField">
       <label>폴더 (선택)</label>
@@ -7449,12 +7456,13 @@ function addToWish(o){
   if(!Array.isArray(db.wishlist)) db.wishlist = [];
   if(wishFind(o)) return null;
   const lang0 = o.lang === 'en' ? 'en' : 'ko';
+  const lv0 = wishLvClean(o.jlevel, lang0);
   const w = sanitizeWish({
     id: uidW(), title: o.title, author: o.author, lang: o.lang, isbn: o.isbn,
     cover: o.cover || wishCoverLookup(o.lang, o.title, o.author), age: o.age,
     recId: o.recId || o.id || '', reason: o.reason, interlibrary: o.interlibrary === true,
-    /* v2.7.9: 담는 순간 알아낸 단계·AR을 함께 남긴다 — 없으면 기기 잠수네 목록·AR 캐시에서 한 번 찾는다 */
-    jlevel: wishLvClean(o.jlevel, lang0) || jamLevelForBook(lang0, o.title, o.author),
+    /* v2.8.13: 담기 시트에서 단계를 정했으면(jlSet) 그 값을 그대로 — '미정'을 골랐으면 빈 값으로 둔다 */
+    jlevel: o.jlSet === true ? lv0 : (lv0 || jamLevelForBook(lang0, o.title, o.author)),
     ar: wishArClean(o.ar) || (lang0 === 'en' ? wishArFromCache(o.title, o.author) : ''),
     /* v2.8.0: 사용자 폴더에 담기 (없는 폴더면 기본) */
     folderId: (o.folderId && wishFolderById(o.folderId)) ? o.folderId : '',
@@ -8986,6 +8994,9 @@ let waIsbn = '';
 let waJlevel = '';
 let waAr = '';
 let waPickKey = '';
+/* v2.8.13: 담기 시트에서 직접 고른 잠수네 단계 — 기록 시트의 jlTouched/jlAuto와 같은 방식 */
+let waJlTouched = false;   /* 사용자가 칩을 직접 눌렀는지 */
+let waJlSel = '';          /* 고른 칩 값 ('' = 미정) */
 let waBusy = false, waSeq = 0;
 /* v2.7.9: 검색 결과 한 줄에 잠수네 단계·AR 배지를 붙인다 */
 function resBadgeCls(cls, text, label){
@@ -9065,7 +9076,8 @@ function paintWaBadges(){
   tg.className = 'tg ' + (waLang === 'en' ? 'en' : 'ko');
   tg.textContent = waLang === 'en' ? '영어' : '한글';
   meta.appendChild(tg);
-  const lv = waLiveLevel();
+  /* v2.8.13: 영어책에서 단계 칩을 직접 골랐으면 미리보기 배지도 그 값으로 보여 준다 */
+  const lv = (waLang === 'en' && waJlTouched) ? jlevelNorm(waJlSel) : waLiveLevel();
   if(lv){
     const b = document.createElement('span');
     b.className = 'jl-rd';
@@ -9085,11 +9097,77 @@ function paintWaBadges(){
     meta.appendChild(a);
   }
 }
+/* v2.8.13: 읽을 목록 담기 시트의 잠수네 단계 칸 — 기록 시트(syncFormJLevel)와 같은 규칙을 쓴다.
+   ① 영어책일 때만 펼친다 ② 제목·지은이가 채워지면 잠수네 목록(또는 고른 검색 결과)에서 단계를 찾아 골라 둔다
+   ③ 사용자가 J0~J10을 직접 누르면 그 값, 미정을 누르면 빈 값으로 담는다. */
+function waJlAutoLevel(){
+  if(waLang !== 'en') return '';
+  const t = String((($('#waTitle') || {}).value) || '').trim();
+  const a = String((($('#waAuthor') || {}).value) || '').trim();
+  if(!t) return '';
+  /* 검색·바코드로 고른 책이 단계를 함께 알려 줬으면 그 값을, 아니면 잠수네 목록 색인에서 찾는다 */
+  if(waPickKey === waKeyOf('en', t, a) && waJlevel) return jlevelNorm(waJlevel);
+  return jamLevelForBook('en', t, a);
+}
+/* 지금 담을 단계 — 영어책이 아니면 빈 값 */
+function waJlChipValue(){
+  if(waLang !== 'en') return '';
+  return waJlTouched ? jlevelNorm(waJlSel) : waJlAutoLevel();
+}
+function waJlChipsPaint(val, noneOn){
+  const box = $('#waJLevelChips');
+  if(!box) return;
+  box.innerHTML = JL_CHIPS.map(lv =>
+    '<button type="button" class="jl-chip' + (lv === val ? ' on' : '') + '" data-lv="' + lv +
+    '" aria-pressed="' + (lv === val ? 'true' : 'false') + '">' + lv + '</button>'
+  ).join('') + '<button type="button" class="jl-chip none' + (noneOn ? ' on' : '') +
+    '" data-lv="" aria-pressed="' + (noneOn ? 'true' : 'false') + '">미정</button>';
+}
+function syncWaJLevel(){
+  const box = $('#waJLevelField');
+  if(!box) return;
+  const en = waLang === 'en';
+  const wasHidden = box.classList.contains('hidden');
+  box.classList.toggle('hidden', !en);
+  if(!en) return;
+  if(wasHidden){
+    box.classList.remove('jl-wrap'); void box.offsetWidth; box.classList.add('jl-wrap');
+    /* v2.8.13: 칸이 새로 펼쳐질 때는 담기 단추(아래 고정)와 그 위 흰 그라데이션에 가리지 않게 칩이 다 보이도록 살짝 올린다 */
+    setTimeout(waJLevelKeepVisible, 80);
+  }
+  const auto = waJlAutoLevel();
+  const val = waJlChipValue();
+  waJlChipsPaint(val, (waJlTouched || !!auto) && !val);
+  const note = $('#waJLevelNote');
+  if(!note) return;
+  if(!jam.ready) jamInit();
+  const ic = t => '<span class="jl-ic">' + t + '</span>';
+  let cls = 'wait', txt = '';
+  if(!jam.ready && !auto && !waJlTouched){
+    txt = ic('…') + '<span>잠수네 목록을 불러오는 중이에요 · 목록에 없으면 직접 골라 주세요</span>';
+  }else if(waJlTouched && !val){
+    cls = 'manual'; txt = ic('✎') + '<span>단계를 비워 둘게요 · 알게 되면 위에서 눌러 주세요</span>';
+  }else if(waJlTouched && val){
+    cls = 'picked'; txt = ic('✓') + '<span>' + val + '로 담을게요 · 다시 누르면 비워져요</span>';
+  }else if(auto){
+    cls = 'auto'; txt = ic('✓') + '<span>잠수네 목록에서 자동으로 찾았어요 · 바꿀 수도 있어요</span>';
+  }else if(!String((($('#waTitle') || {}).value) || '').trim()){
+    txt = ic('…') + '<span>책 제목을 넣으면 잠수네 목록에서 단계를 찾아볼게요</span>';
+  }else{
+    cls = 'manual'; txt = ic('!') + '<span>잠수네 목록에 없는 책이에요 — 단계를 직접 골라 주세요</span>';
+  }
+  note.className = 'jl-note ' + cls;
+  note.innerHTML = txt;
+}
 function renderWishAddLang(){
   $$('#waLang .lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === waLang));
   renderWishAddIll();
   renderWishAddFolders();
+  /* v2.8.13: 구분을 바꾸거나 책을 새로 고르면 직접 고른 칩을 풀고 그 책의 단계를 다시 찾는다 */
+  waJlTouched = false;
+  waJlSel = '';
   syncWaHero();
+  syncWaJLevel();
 }
 /* v2.8.0: 담을 때 사용자 폴더를 고르는 칩 (폴더가 1개 이상일 때만 보인다) */
 function renderWishAddFolders(){
@@ -9148,14 +9226,32 @@ function renderWaHero(){
   box.appendChild(body);
   paintWaBadges();
 }
+/* v2.8.13: 칩 줄이 아래 고정된 담기 단추에 완전히 가리면 그만큼만 시트를 올린다(가릴 때만) */
+function waJLevelKeepVisible(){
+  const box = $('#waJLevelField');
+  if(!box || box.classList.contains('hidden')) return;
+  const sheet = box.closest('.sheet');
+  if(!sheet) return;
+  const bar = sheet.querySelector('.save-bar');
+  const sr = sheet.getBoundingClientRect();
+  const br = bar ? bar.getBoundingClientRect() : null;
+  const limit = Math.min(br ? br.top : sr.bottom, sr.bottom) - 30;   /* 단추 위 흰 그라데이션(22px)까지 */
+  const need = box.getBoundingClientRect().bottom - limit;
+  if(need > 0) sheet.scrollTop += Math.ceil(need);
+}
 function syncWaHero(){
   const box = $('#waHero');
-  if(!box || box.classList.contains('hidden')){ renderWaHero(); return; }
-  const nm = box.querySelector('.wa-nm'), au = box.querySelector('.wa-au');
-  const title = $('#waTitle').value.trim(), author = $('#waAuthor').value.trim();
-  if(nm) nm.textContent = title || '표지를 골랐어요';
-  if(au) au.textContent = author || (waLang === 'en' ? '영어책' : '한글책');
-  paintWaBadges();   /* v2.7.9: 제목을 고치면 그 제목으로 단계를 다시 찾는다 */
+  const wasHidden = !!box && box.classList.contains('hidden');
+  if(!box || wasHidden){ renderWaHero(); }
+  else{
+    const nm = box.querySelector('.wa-nm'), au = box.querySelector('.wa-au');
+    const title = $('#waTitle').value.trim(), author = $('#waAuthor').value.trim();
+    if(nm) nm.textContent = title || '표지를 골랐어요';
+    if(au) au.textContent = author || (waLang === 'en' ? '영어책' : '한글책');
+    paintWaBadges();   /* v2.7.9: 제목을 고치면 그 제목으로 단계를 다시 찾는다 */
+  }
+  /* v2.8.13: 제목을 넣어 미리보기(표지) 줄이 새로 생기면 칸이 아래로 밀리므로 다시 보이게 맞춘다 */
+  if(wasHidden && box && !box.classList.contains('hidden') && waLang === 'en') setTimeout(waJLevelKeepVisible, 60);
 }
 function waReset(){
   $('#waTitle').value = '';
@@ -9175,6 +9271,8 @@ function waReset(){
   waJlevel = '';
   waAr = '';
   waPickKey = '';
+  waJlTouched = false;
+  waJlSel = '';
   waBusy = false;
   memoFill('waMemo', '');
   renderWishAddLang();
@@ -9331,8 +9429,20 @@ $('#waIll').onclick = () => {
   waIll = !waIll;
   renderWishAddIll();
 };
-$('#waTitle').addEventListener('input', syncWaHero);
-$('#waAuthor').addEventListener('input', syncWaHero);
+$('#waTitle').addEventListener('input', () => { syncWaHero(); syncWaJLevel(); });
+$('#waAuthor').addEventListener('input', () => { syncWaHero(); syncWaJLevel(); });
+/* v2.8.13: 잠수네 단계 칩 — 이미 고른 칩을 다시 누르면 비우고(미정), 자동으로 찾은 칩은 한 번 눌러 확정한다 */
+$('#waJLevelChips').addEventListener('click', e => {
+  const b = e.target.closest('.jl-chip');
+  if(!b) return;
+  const v = String(b.dataset.lv || '');
+  const cur = waJlChipValue();
+  const wasOwn = waJlTouched && !!jlevelNorm(waJlSel);
+  waJlTouched = true;
+  waJlSel = (wasOwn && v === cur) ? '' : v;
+  syncWaJLevel();
+  syncWaHero();
+});
 $('#btnWishAddNew').onclick = () => {
   waReset();
   /* v2.8.0: 사용자 폴더 탭에서 열었으면 그 폴더가 골라진 채로 연다 */
@@ -9357,7 +9467,9 @@ $('#btnWishAdd').onclick = () => {
     memo: (($('#waMemo') || {}).value || ''),
     /* v2.8.0: 고른 사용자 폴더에 함께 담는다 */
     folderId: waFolder,
-    jlevel: waLiveLevel(), ar: waLiveAr() });
+    /* v2.8.13: 영어책이면 위에서 부른 단계 칸의 값(직접 고른 값·미정 포함)을 그대로 담는다 */
+    jlevel: waLang === 'en' ? waJlChipValue() : waLiveLevel(), ar: waLiveAr(),
+    jlSet: waLang === 'en' });
   if(!w){ toast('이미 읽을 목록에 있는 책이에요'); return; }
   setViewMode('wish');
   render();
@@ -14070,6 +14182,9 @@ function jamAfterLoad(){
   if(view.filter === 'enx') render();
   const jb = $('#fJLevelField');
   if(jb && !jb.classList.contains('hidden')) syncFormJLevel(false);
+  /* v2.8.13: 읽을 목록 담기 시트도 목록이 준비되면 단계를 다시 찾아 골라 둔다 */
+  const wb = $('#waJLevelField');
+  if(wb && !wb.classList.contains('hidden')) syncWaJLevel();
 }
 
 /* ---------- 파일 읽기·모양 맞추기 ---------- */
@@ -16607,7 +16722,7 @@ if(wormCleaned){
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.12',
+  version: '2.8.13',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -17000,7 +17115,20 @@ window.__rc = {
       heroSrc: (() => { const i = $('#waHero') && $('#waHero').querySelector('img'); return i ? i.getAttribute('src') : ''; })(),
       /* v2.7.9: 고른 책의 잠수네 단계·AR과 미리보기 배지 */
       jlevel: waJlevel, ar: waAr,
-      heroBadges: $('#waHero') ? $$('#waHero .jl-rd, #waHero .ar-rd').map(e => e.textContent) : []
+      heroBadges: $('#waHero') ? $$('#waHero .jl-rd, #waHero .ar-rd').map(e => e.textContent) : [],
+      /* v2.8.13: 담기 시트의 잠수네 단계 칸 */
+      jlField: (() => {
+        const f = $('#waJLevelField');
+        return {
+          shown: !!f && !f.classList.contains('hidden'),
+          chips: $$('#waJLevelChips .jl-chip').map(b => b.dataset.lv || ''),
+          on: $$('#waJLevelChips .jl-chip.on').map(b => b.dataset.lv || ''),
+          note: (($('#waJLevelNote') || {}).textContent) || '',
+          save: waLang === 'en' ? waJlChipValue() : '',
+          touched: waJlTouched,
+          box: f ? (() => { const r = f.getBoundingClientRect(); return { x: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height) }; })() : null
+        };
+      })()
     }),
     /* v2.7.9: 읽을 목록 검색 결과·카드의 잠수네 단계·AR 배지 확인용 */
     waBadges: () => ({
