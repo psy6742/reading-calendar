@@ -11198,6 +11198,9 @@ async function doSearch(){
     row.onclick = () => {
       $('#fTitle').value = r.title;
       $('#fAuthor').value = r.author || '';
+      /* v2.8.15: 제목·지은이를 draft 에도 넣는다 — 쪽수 자동 조회가 draft.title 로 도서관에 묻는다 */
+      draft.title = r.title || '';
+      draft.author = r.author || '';
       draft.isbn = r.isbn || '';
       if(r.cover){ draft.cover = r.cover; draft.coverData = ''; }
       /* v2.8.7: 서점이 언어를 안 알려 줘도 제목·ISBN으로 영어책/한글책을 가려 구분을 고르고,
@@ -11479,18 +11482,24 @@ function setPagesNote(msg){
 }
 /* 지금 입력 중인 책의 ISBN으로 쪽수를 찾아 빈 칸만 채운다 (사용자가 적은 값은 덮지 않는다)
    v2.8.14: 검색에서 책 1권을 고른 순간이라 동대문구통합도서관 쪽수를 먼저 본다.
+   v2.8.15: 제목·지은이는 draft 가 비면 화면 칸에서 읽는다(검색 결과를 눌러 채운 책도 제목을 보낸다).
    ISBN이 없는 카카오 결과도 제목으로 찾을 수 있어, 제목만 있어도 한 번 시도한다. */
 async function autoPagesForDraft(){
   if(!draft) return null;
   const f = $('#fPages');
   if(!f || String(f.value).trim()) return null;
   const isbn = cleanIsbn(draft.isbn || '');
-  const title = String(draft.title || '').trim();
+  /* v2.8.15: 제목·지은이가 draft 에 비어 있어도 화면 칸 값을 함께 읽는다 — ISBN 만 보내면
+     도서관이 못 찾아 2순위(국립중앙도서관)로 넘어가 쪽수가 달라진다. */
+  const tEl = $('#fTitle');
+  const aEl = $('#fAuthor');
+  const title = String(draft.title || (tEl && tEl.value) || '').trim();
+  const author = String(draft.author || (aEl && aEl.value) || '').trim();
   if(!isbn && !title) return null;
   const seq = ++pagesSeq;
   let found = null;
   if(ddmPagesReady()){
-    try{ found = await ddmPagesLookup({ isbn: isbn, title: title, author: draft.author, lang: draft.lang }); }catch(e){ found = null; }
+    try{ found = await ddmPagesLookup({ isbn: isbn, title: title, author: author, lang: draft.lang }); }catch(e){ found = null; }
     if(found && !found.pages) found = null;
   }
   if(!found){
@@ -17206,7 +17215,7 @@ cloudResume();
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.14',
+  version: '2.8.15',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
