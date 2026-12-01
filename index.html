@@ -1539,6 +1539,226 @@ select.input:focus{background-color:#fff}
 }
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.8.16 — ① 탭이 6 → 7개(영어도서관)가 되며 한 줄에 다 들어가게
+            ② 영어도서관 카드(목록·필터·엑셀 불러오기)
+            ③ 도서관 소장 팝업(가운데 작은 카드)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ---------- ① 탭 바 (7개) ---------- */
+#viewSeg{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#viewSeg::-webkit-scrollbar{display:none}
+#viewSeg button{flex:1 0 auto;padding:9px 2px;font-size:11.2px;letter-spacing:-.5px}
+@media(min-width:541px){
+  #viewSeg button{font-size:12.5px;letter-spacing:-.4px;padding:10px 6px}
+}
+
+/* ---------- ② 영어도서관 ---------- */
+.el-card{margin-top:16px;padding-bottom:16px}
+.el-src{
+  display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 11px;
+  border-radius:16px;background:#FBFAF6;border:1px solid #EEEAE0;
+}
+.el-src-tx{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:#7B7567;
+  line-height:1.5;letter-spacing:-.25px;word-break:keep-all}
+.el-src-tx b{font-weight:800;color:#4B5262}
+.el-src-tx .u{white-space:nowrap}
+.el-src-tx .pop{color:#8A6A12;white-space:nowrap}
+.el-src-tx span.sep{opacity:.45;margin:0 3px}
+.el-imp{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  border:1.5px solid #E4DFD2;background:#fff;border-radius:11px;padding:8px 10px;
+  font-size:11.5px;font-weight:800;color:#4B5262;letter-spacing:-.3px;
+}
+.el-imp:active{transform:scale(.985);background:#F7F5EE}
+.el-f{margin-top:10px}
+.el-f-lb{display:block;font-size:10.5px;font-weight:800;color:#A9A395;letter-spacing:-.2px;margin:0 0 3px 3px}
+.el-chips{display:flex;gap:5px;overflow-x:auto;padding:0 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.el-chips::-webkit-scrollbar{display:none}
+.el-chips.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
+.el-chips.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px);mask-image:linear-gradient(90deg,transparent,#000 16px)}
+.el-chips.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.el-chip{
+  flex:0 0 auto;border:1.5px solid #E8E3D7;background:#fff;border-radius:999px;
+  padding:5px 10px;font-size:12px;font-weight:800;color:#78736A;white-space:nowrap;letter-spacing:-.2px;
+}
+.el-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.el-chip:active{transform:scale(.97)}
+.el-chip.pop{border-color:#EFE2BC;background:#FFFDF5;color:#7A6A3E}
+.el-chip.pop.on{background:#FBE9A8;border-color:#E3C871;color:#6B5310;box-shadow:0 2px 7px rgba(180,140,30,.16)}
+.el-sum{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:7px;
+  font-size:12px;font-weight:700;color:#9A958A;letter-spacing:-.2px}
+.el-sum b{color:var(--ink);font-weight:800}
+.el-sum .sep{opacity:.5}
+.el-sum .pop{color:#8A6A12;font-weight:800}
+.el-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.el-item{display:flex;align-items:flex-start;gap:9px;padding:9px 12px 10px;border-radius:15px}
+.el-item .rec-cov{width:44px;border-radius:7px;box-shadow:0 2px 6px rgba(30,41,59,.12)}
+.el-item .rec-body{padding-top:0;gap:0}
+.el-item.pop{background:#FFFBEC;border-color:#F1E4BE}
+.el-item.read{background:#E9F3E9;border-color:#C2DBC2}
+.el-top{display:flex;align-items:flex-start;gap:7px;min-height:17px}
+.el-ttl{
+  flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;line-height:1.26;
+  color:#2C3444;letter-spacing:-.2px;word-break:keep-all;
+}
+.el-popb{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.2px;
+  color:#8A6A12;background:#FBE9A8;border-radius:999px;padding:3px 7px;white-space:nowrap;
+}
+.el-item .rec-meta{margin-top:4px;gap:4px}
+.el-item .rec-meta .jl-rd{font-size:10px;padding:1px 6px}
+.el-item .rec-meta .tg.cat{font-size:10px;border-radius:5px;max-width:62%;padding:1px 6px}
+.el-item .rec-meta .rec-rd{font-size:10px;padding:1px 6px}
+.el-auth{margin-top:3px;font-size:11px;font-weight:700;line-height:1.25;color:#7C8291;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
+.el-auth i{font-style:normal;color:#C0BAAE;margin:0 3px}
+.el-item .card-acts{margin-top:5px;gap:4px}
+.el-item .card-acts button{height:30px;padding:0 3px;font-size:10px;border-radius:8px;letter-spacing:-.45px}
+.el-item .rec-cov{position:relative}
+.el-bestb{
+  position:absolute;left:2px;top:2px;z-index:4;
+  display:grid;place-items:center;width:15px;height:15px;border-radius:50%;
+  background:linear-gradient(150deg,#FFE9A4,#F7C244 58%,#E9A112);
+  border:1.1px solid #FFF6DC;
+  color:#6B4400;font-size:9px;line-height:1;font-weight:400;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 1px 3px rgba(140,86,0,.45);
+}
+.el-item .card-acts button.bs{border-color:#EFE2C1;background:#FFFDF5;color:#A9873F;letter-spacing:-.5px}
+.el-item .card-acts button.bs.on{border-color:#E9C066;background:#FFF6DC;color:#7A5208;box-shadow:0 1px 4px rgba(180,130,20,.14)}
+.el-item .card-acts button.bs.dim{border-style:dashed;border-color:#E7DCC0;background:#FBF9F3;color:#C6B68C}
+.el-more{
+  width:100%;margin-top:9px;border-radius:12px;padding:11px;font-size:12.5px;font-weight:800;
+  color:#5F6673;background:#F4F1E8;border:1px solid #EAE5D8;
+}
+.el-note{margin:10px 2px 0;font-size:10.5px;font-weight:700;color:#B0AA9C;line-height:1.55;letter-spacing:-.2px;text-align:center}
+.el-note b{color:#A9873F;font-weight:800}
+/* 검색칸의 브라우저 기본 ✕ 가 옆의 ✕ 단추와 겹치지 않게 */
+#engLibCard input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+
+/* 엑셀 불러오기 시트 */
+.el-drop{
+  display:flex;align-items:center;gap:10px;width:100%;padding:15px 12px;border-radius:15px;
+  border:1.6px dashed #DCD5C4;background:#FBFAF6;text-align:left;
+}
+.el-drop .tx{flex:1 1 auto;min-width:0;display:block}
+.el-drop b{display:block;font-size:13px;font-weight:800;color:#3C4352;letter-spacing:-.25px}
+.el-drop .tx span{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#A8A294;line-height:1.45;word-break:keep-all}
+.el-drop .ic{flex:0 0 auto;font-size:19px;line-height:1}
+.el-drop .plus{flex:0 0 auto;font-size:15px;font-weight:800;color:#B7B2A5;line-height:1}
+.el-drop:active{background:#F4F1E8}
+.el-files{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.el-file{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:13px;background:#FBFAF6;border:1px solid #EEEAE0}
+.el-file .nm{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;color:#3C4352;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el-file .rows{flex:0 0 auto;font-size:11px;font-weight:800;color:#A9A395}
+.el-file .del{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#F4F1E8;display:grid;place-items:center;font-size:11px;color:#8A8577}
+.el-opts{display:flex;flex-direction:column;gap:7px}
+.el-opt{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:#FBFAF6;border:1.5px solid #EEEAE0}
+.el-opt.on{background:#EFF6E9;border-color:#BED4B2}
+.el-opt .rad{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:1.8px solid #D5CFC0;background:#fff;margin-top:1px}
+.el-opt.on .rad{border-color:#5E7B49;background:#fff;box-shadow:inset 0 0 0 3.5px #5E7B49}
+.el-opt .tx{min-width:0;flex:1}
+.el-opt b{display:block;font-size:13px;font-weight:800;color:#3C4352;letter-spacing:-.25px}
+.el-opt.on b{color:#3B5330}
+.el-opt small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#A8A294;line-height:1.45;word-break:keep-all}
+.el-opt.on small{color:#6B8552}
+.el-rules{padding:10px 12px;border-radius:14px;background:#FBFAF6;border:1px solid #EEEAE0}
+.el-rule{display:flex;gap:6px;align-items:flex-start;font-size:11px;font-weight:700;color:#6C7280;line-height:1.45;letter-spacing:-.15px;word-break:keep-all}
+.el-rule + .el-rule{margin-top:5px}
+.el-rule .ck{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#5E8A5B;line-height:1.6}
+.el-rule b{font-weight:800;color:#4B5262}
+.el-rule .mut{color:#B7B2A5}
+.el-go{width:100%;padding:13px;border-radius:15px;font-size:14px;letter-spacing:-.3px}
+.el-go-note{margin-top:7px;text-align:center;font-size:11px;font-weight:700;color:#A8A294;line-height:1.5}
+#engImpSheet .sheet-note{margin-top:0;margin-bottom:12px}
+#engImpSheet .field{margin-bottom:12px}
+#engImpSheet .save-bar{margin-top:8px;padding:10px 0 2px}
+
+/* ---------- ③ 도서관 소장 팝업 ---------- */
+.lp-wrap{position:fixed;inset:0;z-index:75;display:none}
+.lp-wrap.open{display:block}
+.lp-bd{position:absolute;inset:0;background:rgba(30,41,59,.42);animation:fade .18s ease}
+.lp-card{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(342px,calc(100vw - 32px));max-height:min(82dvh,660px);
+  display:flex;flex-direction:column;background:#fff;border-radius:22px;
+  box-shadow:0 18px 48px rgba(30,41,59,.30);
+  animation:lp-pop .2s cubic-bezier(.2,.9,.3,1);overflow:hidden;
+}
+@keyframes lp-pop{from{transform:translate(-50%,-50%) scale(.965);opacity:.55}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.lp-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 12px 9px 15px;background:#fff;border-bottom:1px solid #F3EFE4}
+.lp-head h2{font-size:15px;font-weight:800;letter-spacing:-.35px;color:var(--ink);display:flex;align-items:center;gap:5px;min-width:0}
+.lp-head h2 .lp-hi{font-size:15px;line-height:1}
+.lp-x{width:36px;height:36px;border-radius:50%;background:#F4F1E8;color:#6B7180;display:grid;place-items:center;font-size:15px;flex:0 0 auto;line-height:1}
+.lp-x:active{background:#ECE8DC}
+.lp-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:11px 13px 2px;overscroll-behavior:contain}
+.lp-book{display:flex;align-items:center;gap:9px;min-width:0;margin:0 1px 10px}
+.lp-book .cov{width:34px;height:48px;border-radius:6px;object-fit:cover;flex:0 0 auto;border:1px solid #EEEAE0;background:#F4F1E8}
+.lp-book .cov.ph{display:grid;place-items:center;font-size:14px;color:#C4BEAF}
+.lp-book .tx{min-width:0;flex:1 1 auto}
+.lp-book .t{font-size:13px;font-weight:800;line-height:1.3;letter-spacing:-.25px;color:#2C3444;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.lp-book .a{font-size:10.5px;font-weight:700;line-height:1.35;color:#9A958A;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-note{display:flex;align-items:flex-start;gap:6px;padding:8px 10px;border-radius:12px;margin:0 0 10px;
+  font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.2px;
+  background:#FFF9EE;border:1px solid #F2E0C0;color:#8A6231;word-break:keep-all}
+.lp-note .lp-note-ic{flex:0 0 auto;font-size:12px;line-height:1.45}
+.lp-note b{font-weight:800;color:#7A5322}
+.lp-note.ok{background:#F3F7ED;border-color:#D7E4C9;color:#587A3E}
+.lp-note.ok b{color:#476631}
+.lp-note.none{background:#F5F3EC;border-color:#E6E1D2;color:#7A7566}
+.lp-note.none b{color:#5F6B57}
+.lp-hold{background:#FBFAF6;border:1px solid #EEEADE;border-radius:14px;padding:8px 10px 9px;margin:0 0 7px}
+.lp-hold:last-child{margin-bottom:2px}
+.lp-hold-top{display:flex;align-items:center;gap:5px;min-width:0}
+.lp-lib{flex:0 0 auto;font-size:10.5px;font-weight:800;line-height:1;letter-spacing:-.25px;padding:4px 7px;border-radius:999px;
+  background:#F3EFE3;color:#7A6A44;border:1px solid #E7E0CC;white-space:nowrap}
+.lp-lib.dsn{background:#EEF2E4;border-color:#DBE3CA;color:#55703C}
+.lp-lib.yelc{background:#E9EFF7;border-color:#D3DFEE;color:#44607E}
+.lp-room{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:#8A8577;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
+.lp-cnt{flex:0 0 auto;font-size:9.5px;font-weight:800;color:#A8A294;padding:2px 5px;border-radius:6px;background:#F4F1E8;line-height:1.2}
+.lp-copy{display:flex;align-items:center;gap:6px;margin-top:5px;min-width:0}
+.lp-callbox{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;background:#F4F0FB;border:1.2px solid #DED4F0;
+  border-radius:10px;padding:4px 4px 4px 9px;min-height:38px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lp-callbox:active{background:#EDE7F9}
+.lp-call-k{flex:0 0 auto;font-size:9.5px;font-weight:800;color:#7B69AB;letter-spacing:-.1px;line-height:1.1}
+.lp-call-v{flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;color:#3D3363;letter-spacing:-.2px;line-height:1.25;word-break:break-all;font-variant-numeric:tabular-nums}
+.lp-copy-btn{flex:0 0 auto;height:30px;padding:0 8px;border-radius:8px;background:#FFF9EE;border:1.2px solid #F2E0C0;color:#9A6A38;
+  font-size:10.5px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:2px}
+.lp-copy-btn:active{background:#FCEBCF}
+.lp-copy-btn .lp-ci{font-size:10px;line-height:1}
+.lp-state{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:5px 0 0 1px;min-width:0}
+.lp-badge{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;font-size:10.5px;font-weight:800;line-height:1;
+  letter-spacing:-.25px;padding:4px 7px;border-radius:999px;border:1px solid transparent}
+.lp-badge.in{background:#E9F4E7;border-color:#C9DCC0;color:#3F7A46}
+.lp-badge.out{background:#FBEAE7;border-color:#F3D9D3;color:#B4574A}
+.lp-badge.unk{background:#F4F1E8;border-color:#E6E1D2;color:#8A8577}
+.lp-badge .lp-bi{font-size:9.5px;line-height:1}
+.lp-due{flex:0 1 auto;min-width:0;font-size:10.5px;font-weight:700;color:#9A958A;letter-spacing:-.2px;line-height:1.3}
+.lp-due b{font-weight:800;color:#7E7A6C;font-variant-numeric:tabular-nums}
+.lp-fresh{margin:5px 2px 3px;font-size:9.5px;font-weight:700;line-height:1.45;color:#B6B0A2;letter-spacing:-.2px;word-break:keep-all}
+.lp-more{margin:2px 1px 4px;font-size:10.5px;font-weight:700;line-height:1.5;color:#A8A294;letter-spacing:-.2px;word-break:keep-all}
+.lp-load{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 8px 20px;text-align:center}
+.lp-load .sp{width:22px;height:22px;border-radius:50%;border:2.6px solid #EFEAF7;border-top-color:#8E7BC0;animation:lpspin .8s linear infinite}
+@keyframes lpspin{to{transform:rotate(360deg)}}
+.lp-load p{font-size:12px;font-weight:700;color:#8E897C;line-height:1.5;word-break:keep-all}
+.lp-foot{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:10px 13px calc(11px + env(safe-area-inset-bottom));border-top:1px solid #F3EFE4;background:#fff}
+.lp-home{flex:1 1 auto;min-width:0;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:4px;
+  background:#fff;border:1.4px solid #E8E3D7;color:#5F6673;font-size:12px;font-weight:800;letter-spacing:-.3px;
+  text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-home:active{background:#F7F4EA}
+.lp-home .lp-arrow{font-size:10.5px;line-height:1;color:#9A958A}
+.lp-close{flex:0 0 auto;height:42px;padding:0 17px;border-radius:13px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.3px}
+.lp-close:active{opacity:.88}
+@media (max-width:360px){
+  .lp-card{width:calc(100vw - 24px)}
+  .lp-call-v{font-size:14px}
+  .lp-home{font-size:11.5px}
+  .lp-more{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -1578,6 +1798,8 @@ select.input:focus{background-color:#fff}
       <button data-view="wish" role="tab" aria-selected="false" aria-label="읽을 목록"><span class="vw-full">읽을 목록</span><span class="vw-short">읽을목록</span></button>
       <button data-view="rec" role="tab" aria-selected="false" aria-label="책 추천"><span class="vw-full">책 추천</span><span class="vw-short">추천</span></button>
       <button data-view="jam" role="tab" aria-selected="false" aria-label="잠수네">잠수네</button>
+      <!-- v2.8.16: 용두어린이영어도서관 장서 표(.xlsx)를 담아 보는 탭 -->
+      <button data-view="englib" role="tab" aria-selected="false" aria-label="영어도서관">영어도서관</button>
     </div>
     <div class="kids-row" id="kidBar" role="tablist" aria-label="아이 선택"></div>
     <div class="seg" id="filterSeg" role="tablist" aria-label="언어 필터">
@@ -1755,6 +1977,31 @@ select.input:focus{background-color:#fff}
       <div id="jamEnPane" class="hidden"></div>
       <div id="jamKcPane" class="hidden"></div>
       <div id="jamEcPane" class="hidden"></div>
+    </section>
+
+    <!-- ===== v2.8.16: 영어도서관 (기기에만 저장 · IndexedDB) ===== -->
+    <section class="card jam-card el-card hidden" id="engLibCard" aria-label="영어도서관">
+      <div class="jam-head">
+        <div class="jam-title">
+          <h2>영어도서관</h2>
+          <span class="badge" id="elBadge">0권</span>
+        </div>
+      </div>
+      <div class="el-src">
+        <div class="el-src-tx" id="elSrcTx">아직 표를 불러오지 않았어요</div>
+        <button class="el-imp" id="elImp" type="button">📂 엑셀 불러오기</button>
+      </div>
+      <div class="jam-search el-f" id="elSearchRow">
+        <input class="input" id="elQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="도서명 · 저자 · 출판사 · ISBN">
+        <button type="button" id="elQc" aria-label="검색어 지우기">✕</button>
+      </div>
+      <div class="el-f" id="elFiltPop"><div class="el-chips" id="elPopRow"></div></div>
+      <div class="el-f" id="elFiltStage"><span class="el-f-lb">단계</span><div class="el-chips" id="elStageRow"></div></div>
+      <div class="el-f" id="elFiltKind"><span class="el-f-lb">종류</span><div class="el-chips" id="elKindRow"></div></div>
+      <div class="el-sum" id="elSum"></div>
+      <div class="el-list" id="elList"></div>
+      <button class="el-more hidden" id="elMore" type="button"></button>
+      <p class="el-note" id="elNote"><b>★ 최고</b>는 달력의 읽은 기록에 붙는 표시예요 — 최고로 표시한 책은 표지에 금색 ★ 이 보여요</p>
     </section>
   </main>
 </div>
@@ -2773,6 +3020,66 @@ select.input:focus{background-color:#fff}
 
 <div id="toast"></div>
 
+<!-- ===== v2.8.16: 도서관 소장 팝업 (🏛️ 누름) ===== -->
+<div class="lp-wrap" id="libPopup" role="dialog" aria-modal="true" aria-labelledby="lpTitle">
+  <div class="lp-bd" data-lp-close></div>
+  <div class="lp-card">
+    <div class="lp-head">
+      <h2 id="lpTitle"><span class="lp-hi" aria-hidden="true">🏛️</span><span>도서관 소장 정보</span></h2>
+      <button class="lp-x" type="button" data-lp-close aria-label="닫기">✕</button>
+    </div>
+    <div class="lp-body" id="lpBody"></div>
+    <div class="lp-foot">
+      <a class="lp-home" id="lpHome" target="_blank" rel="noopener"><span>도서관 홈페이지 열기</span><span class="lp-arrow" aria-hidden="true">↗</span></a>
+      <button class="lp-close" type="button" data-lp-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== v2.8.16: 영어도서관 엑셀 불러오기 ===== -->
+<div class="sheet-wrap" id="engImpSheet" role="dialog" aria-modal="true" aria-labelledby="engImpTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="engImpTitle">📂 엑셀 불러오기</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-note">내려받은 표(.xlsx)를 그대로 고르면 목록이 만들어져요.</p>
+    <div class="field">
+      <button class="el-drop" id="elDrop" type="button">
+        <span class="ic">📄</span>
+        <span class="tx"><b>엑셀 파일(.xlsx) 고르기</b><span>여러 개를 한꺼번에 골라도 돼요 · 합칠 필요 없어요</span></span>
+        <span class="plus">＋</span>
+      </button>
+      <div class="el-files" id="elFiles"></div>
+    </div>
+    <div class="field">
+      <label>어떻게 담을까요?</label>
+      <div class="el-opts" id="elOpts">
+        <button class="el-opt on" type="button" data-mode="replace">
+          <span class="rad"></span><span class="tx"><b>새 파일로 갈아끼우기</b><small>지금 목록을 바꿔요 · 읽음·읽을목록 기록은 그대로</small></span></button>
+        <button class="el-opt" type="button" data-mode="append">
+          <span class="rad"></span><span class="tx"><b>기존 목록에 이어 붙이기</b><small>뒤에 붙은 책만 더해요 · 새 파일이 나올 때마다</small></span></button>
+      </div>
+    </div>
+    <div class="field">
+      <label>자동으로 이렇게 해요</label>
+      <div class="el-rules">
+        <div class="el-rule"><span class="ck">✓</span><span><b>단계</b> 칸이 비어 있는 줄은 자동으로 빼요 <span class="mut">(한글책·원서 줄)</span></span></div>
+        <div class="el-rule"><span class="ck">✓</span><span><b>추천</b>(또는 인기) 칸에 표시가 있으면 <b>⭐ 추천</b>으로 담아요</span></div>
+        <div class="el-rule"><span class="ck">✓</span><span>같은 책의 읽음·읽을목록·<b>최고</b> 기록은 그대로 남겨요</span></div>
+        <div class="el-rule"><span class="ck">✓</span><span>파일은 <b>내 기기 안에서만</b> 처리하고 어디로도 보내지 않아요</span></div>
+      </div>
+    </div>
+    <div class="save-bar">
+      <button class="btn dark el-go" id="elGo" type="button">📥 불러오기</button>
+      <p class="el-go-note" id="elGoNote">엑셀 파일(.xlsx)을 하나 이상 골라 주세요</p>
+    </div>
+  </div>
+</div>
+<input type="file" id="elFileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple class="hidden">
+
 <input type="file" id="coverInput" accept="image/*" class="hidden">
 <input type="file" id="shelfCoverInput" accept="image/*" class="hidden">
 <input type="file" id="importInput" accept="application/json,.json" class="hidden">
@@ -3142,8 +3449,10 @@ if($('#btnCbPull')) $('#btnCbPull').onclick = cloudPull;
 });
 /* 확인용 (앱 동작에는 영향 없음) */
 /* ---------- v2.8.14: 창을 닫거나 앱을 옮길 때 미전송 변경을 바로 보낸다 ----------
-   keepalive 는 브라우저가 요청 본문을 64KB까지만 받아 준다. 그것보다 큰 백업은 보내지 못하고
-   미전송 표시가 남아 다음 실행에서 올라간다(그래도 기록은 잃지 않는다). */
+   keepalive 는 브라우저가 요청 본문을 64KB까지만 받아 준다.
+   v2.8.16: 그보다 큰 백업도 **일반 fetch(keepalive 없이)로 한 번 더 시도**한다 —
+   창이 바로 닫히면 끝까지 못 갈 수 있지만, 시도해 보지도 않고 5분 뒤까지 기다리게 하지 않는다.
+   실패하면 미전송 표시가 그대로 남아 다음 실행에서 다시 올린다(기록은 잃지 않는다). */
 const CLOUD_KEEPALIVE_MAX = 60000;
 function cloudFlushOnHide(){
   if(!cloudDirtyGet() || !cloudReady()) return;
@@ -3151,10 +3460,12 @@ function cloudFlushOnHide(){
   try{
     body = JSON.stringify({ savedAt: new Date().toISOString(), summary: cloudSummary(), payload: exportPayload() });
   }catch(e){ return; }
-  if(!body || body.length > CLOUD_KEEPALIVE_MAX) return;
+  if(!body) return;
+  /* 60KB 이하면 keepalive(창이 닫혀도 보냄), 넘으면 일반 fetch 로 한 번 시도 */
+  const keepalive = body.length <= CLOUD_KEEPALIVE_MAX;
   try{
     const p = fetch(cloudUrl() + '/backup?app=' + CLOUD_APP, {
-      method: 'POST', keepalive: true, cache: 'no-store',
+      method: 'POST', keepalive: keepalive, cache: 'no-store',
       headers: { 'X-Backup-Code': cloudCode(), 'Content-Type': 'application/json' },
       body: body
     });
@@ -3720,22 +4031,25 @@ function render(){
   const isWish = view.ymode === 'wish';
   const isRec = view.ymode === 'rec';
   const isJam = view.ymode === 'jam';
+  /* v2.8.16: 영어도서관 탭 */
+  const isEngLib = view.ymode === 'englib';
   // 첫 실행(기록 0권)에는 빈 상태 안내의 버튼을 가리지 않도록 하단 고정 버튼을 숨긴다
   const cta = document.querySelector('.cta-wrap');
   /* v2.8.11: 어느 탭에서든 헤더 ★ 개수를 맞춘다 */
   updateBestCount();
-  if(cta) cta.classList.toggle('hidden', db.books.length === 0 || isYear || isShelf || isWish || isRec || isJam);
-  const mc = $('#monthCard'), dc = $('#dayCard'), yc = $('#yearCard'), sc = $('#shelfCard'), rc = $('#recCard'), wc = $('#wishCard'), jc = $('#jamCard');
-  if(mc) mc.classList.toggle('hidden', isYear || isShelf || isWish || isRec || isJam);
-  if(dc) dc.classList.toggle('hidden', isYear || isShelf || isWish || isRec || isJam);
+  if(cta) cta.classList.toggle('hidden', db.books.length === 0 || isYear || isShelf || isWish || isRec || isJam || isEngLib);
+  const mc = $('#monthCard'), dc = $('#dayCard'), yc = $('#yearCard'), sc = $('#shelfCard'), rc = $('#recCard'), wc = $('#wishCard'), jc = $('#jamCard'), ec = $('#engLibCard');
+  if(mc) mc.classList.toggle('hidden', isYear || isShelf || isWish || isRec || isJam || isEngLib);
+  if(dc) dc.classList.toggle('hidden', isYear || isShelf || isWish || isRec || isJam || isEngLib);
   if(yc) yc.classList.toggle('hidden', !isYear);
   if(sc) sc.classList.toggle('hidden', !isShelf);
   if(rc) rc.classList.toggle('hidden', !isRec);
   if(wc) wc.classList.toggle('hidden', !isWish);
   if(jc) jc.classList.toggle('hidden', !isJam);
+  if(ec) ec.classList.toggle('hidden', !isEngLib);
   const fs = $('#filterSeg'), kb = $('#kidBar');
-  if(fs) fs.classList.toggle('hidden', isShelf || isWish || isRec || isJam);
-  if(kb) kb.classList.toggle('hidden', isShelf || isWish || isRec);
+  if(fs) fs.classList.toggle('hidden', isShelf || isWish || isRec || isJam || isEngLib);
+  if(kb) kb.classList.toggle('hidden', isShelf || isWish || isRec || isEngLib);
   /* v2.7.0: '영어책분석'은 연간 탭에서만 보인다. 연간을 벗어나면 전체로 되돌린다. */
   if(!isYear && view.filter === 'enx') applyFilter('all');
   const fx = $('#filterEnx');
@@ -3744,6 +4058,7 @@ function render(){
   applyViewSeg();
   renderKidBar();
   if(isJam){ renderJam(); return; }
+  if(isEngLib){ renderEngLib(); return; }
   if(isWish){ renderWish(); return; }
   if(isRec){ renderRec(); return; }
   if(isShelf){ renderShelf(); return; }
@@ -3896,7 +4211,8 @@ function applyViewSeg(){
     : (view.ymode === 'shelf' ? 'shelf'
     : (view.ymode === 'wish' ? 'wish'
     : (view.ymode === 'rec' ? 'rec'
-    : (view.ymode === 'jam' ? 'jam' : 'month'))));
+    : (view.ymode === 'jam' ? 'jam'
+    : (view.ymode === 'englib' ? 'englib' : 'month')))));
   $$('#viewSeg button').forEach(b => {
     const on = b.dataset.view === mode;
     b.classList.toggle('on', on);
@@ -3915,7 +4231,8 @@ function setViewMode(mode){
     : (mode === 'shelf' ? 'shelf'
     : (mode === 'wish' ? 'wish'
     : (mode === 'rec' ? 'rec'
-    : (mode === 'jam' ? 'jam' : 'month'))));
+    : (mode === 'jam' ? 'jam'
+    : (mode === 'englib' ? 'englib' : 'month')))));
   if(view.ymode === next) return;
   view.ymode = next;
   view.rec.sub = next === 'wish' ? 'wish' : 'age';
@@ -7652,6 +7969,8 @@ function addToWish(o){
   const lv0 = wishLvClean(o.jlevel, lang0);
   const w = sanitizeWish({
     id: uidW(), title: o.title, author: o.author, lang: o.lang, isbn: o.isbn,
+    /* v2.8.16: 출판사를 아는 곳(영어도서관·검색 결과)에서 담으면 함께 남긴다 */
+    publisher: o.publisher,
     cover: o.cover || wishCoverLookup(o.lang, o.title, o.author), age: o.age,
     recId: o.recId || o.id || '', reason: o.reason, interlibrary: o.interlibrary === true,
     /* v2.8.13: 담기 시트에서 단계를 정했으면(jlSet) 그 값을 그대로 — '미정'을 골랐으면 빈 값으로 둔다 */
@@ -9405,6 +9724,7 @@ function wishPickConfirm(){
   if(!st) return;
   const o = st.o;
   const w = addToWish({ title: o.title, author: o.author, lang: o.lang, cover: o.cover, isbn: o.isbn,
+    publisher: o.publisher,   /* v2.8.16: 영어도서관 카드처럼 출판사를 아는 책은 함께 담는다 */
     recId: o.recId || o.id || '', age: o.age, reason: o.reason, jlevel: o.jlevel, ar: o.ar,
     interlibrary: st.ill === true, folderId: st.folderId });
   const sheet = $('#wishPickSheet');
@@ -13599,12 +13919,12 @@ function libSearchUrl(lang, title){
   if(tpl.indexOf('{query}') >= 0) return tpl.split('{query}').join(enc);
   return tpl + enc;
 }
-function openLibrary(lang, title){
-  const url = libSearchUrl(lang, title);
-  if(!url){ toast('도서관에서 찾을 책 제목이 없어요'); return; }
-  if(!/^https?:\/\//i.test(url)){ toast('도서관 주소를 https://부터 다시 확인해 주세요'); return; }
-  try{ window.open(url, '_blank', 'noopener'); }
-  catch(e){ location.href = url; }
+/* v2.8.16: `🏛️ 도서관` 은 새 창으로 넘어가지 않고 앱 안의 소장 팝업을 연다.
+   (이름 openLibrary 와 libSearchUrl 은 그대로 — 팝업 안의 '도서관 홈페이지 열기'가 libSearchUrl 을 쓴다) */
+function openLibrary(lang, title, extra){
+  const info = libBookInfo(lang, title, extra);
+  if(!info.title && !info.isbn){ toast('도서관에서 찾을 책 제목이 없어요'); return; }
+  libHoldingsOpen(info);
 }
 function syncLibSettings(){
   const ko = $('#fLibKo'), en = $('#fLibEn');
@@ -17202,6 +17522,1199 @@ if(wormCleaned){
 /* v2.8.14: 지난번에 창을 닫느라 못 올린 클라우드 백업이 남아 있으면 열자마자 한 번 올린다 */
 cloudResume();
 
+/* ══════════════════════════════════════════════════════════════════════
+   v2.8.16 — ④ 도서관 소장 팝업  ·  ⑤ 영어도서관 탭
+   ──────────────────────────────────────────────────────────────────────
+   ④ `🏛️ 도서관`(openLibrary) 을 누르면 새 창 대신 앱 안의 작은 카드가 열리고,
+      ar-proxy Worker 의 `/ddm-holdings` 에 물어 청구기호·자료실·대출상태·반납예정일을 보여 준다.
+      · 일반 탭: 답십리·용두를 먼저 → 없으면 동대문구 다른 도서관
+      · 영어도서관 탭: scope=local — 용두(또는 답십리) 소장만, 다른 도서관 목록 없음
+      · 책두레 상호대차 알약은 두지 않는다(요청). 다른 도서관도 대출중이면 반납예정일을 같이 보여 준다.
+   ⑤ 잠수네 옆 `영어도서관` 탭 — 용두어린이영어도서관 장서 표(.xlsx)를 브라우저에서 바로 읽어
+      기기(IndexedDB)에 담고, ⭐추천·단계·종류로 걸러 `읽음 · 읽을목록 · ★최고 · 🏛️도서관` 으로 잇는다.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ---------- (A) 도서관 소장 팝업 ---------- */
+const LIB_LINK = {
+  dsn: 'https://www.l4d.or.kr/dsn/plusSearchResultList.do?searchType=SIMPLE&searchCategory=ALL&searchLibraryArr=MF&searchKey=ALL&searchKeyword=',
+  yelc: 'https://www.l4d.or.kr/yelc/plusSearchResultList.do?searchType=SIMPLE&searchCategory=ALL&searchLibraryArr=MC&searchKey=ALL&searchKeyword=',
+  intro: 'https://www.l4d.or.kr/intro/plusSearchResultList.do?searchType=SIMPLE&searchCategory=ALL&searchKey=ALL&searchKeyword='
+};
+const LIB_SITE_NAME = { dsn: '답십리도서관', yelc: '용두어린이영어도서관', intro: '동대문구립도서관 통합' };
+const LIB_CACHE_MS = 10 * 60 * 1000;      /* 같은 책을 10분 안에 다시 누르면 저장해 둔 값을 바로 */
+const libCache = new Map();
+let libPopSeq = 0, libPopBook = null;
+
+function libNormKey(t){ return jamNorm(t).replace(/ /g, ''); }
+function libEl(tag, cls, txt){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(txt != null) e.textContent = txt;
+  return e;
+}
+function libNormScope(v){ return v === 'local' ? 'local' : 'auto'; }
+
+/* 제목만 받아도 지은이·ISBN·표지를 기록·읽을목록·책장에서 찾아 보강한다 */
+function libBookInfo(lang, title, extra){
+  const L = lang === 'en' ? 'en' : 'ko';
+  const raw = String(title == null ? '' : title).trim();
+  const out = {
+    title: libCleanTitle(raw) || raw, fullTitle: raw, lang: L,
+    author: '', isbn: '', cover: '', publisher: '', scope: 'auto'
+  };
+  if(extra && typeof extra === 'object'){
+    if(extra.author) out.author = String(extra.author).trim();
+    if(extra.isbn) out.isbn = String(extra.isbn).replace(/[^0-9Xx]/g, '');
+    if(extra.cover) out.cover = String(extra.cover);
+    if(extra.publisher) out.publisher = String(extra.publisher);
+    if(extra.scope) out.scope = libNormScope(extra.scope);
+  }
+  if(!raw) return out;
+  if(out.author && out.isbn) return out;
+  const k = libNormKey(raw);
+  const pool = [];
+  (db.wishlist || []).forEach(w => pool.push({ t: w.title, a: w.author, i: w.isbn, c: w.cover, p: w.publisher, l: w.lang }));
+  (db.books || []).forEach(b => pool.push({ t: b.title, a: b.author, i: b.isbn, c: b.cover, p: b.publisher, l: b.lang }));
+  (db.shelf || []).forEach(s => pool.push({ t: s.name, a: s.author, i: s.isbn, c: s.cover, p: s.publisher, l: s.lang }));
+  for(let i = 0; i < pool.length; i++){
+    const p = pool[i];
+    if(!p.t) continue;
+    const pk = libNormKey(p.t);
+    if(!pk) continue;
+    const same = pk === k;
+    if(!same && pk.indexOf(k) !== 0 && k.indexOf(pk) !== 0) continue;
+    if(!same && (p.l === 'en' ? 'en' : 'ko') !== L) continue;
+    if(!out.author && p.a) out.author = String(p.a).trim();
+    if(!out.isbn && p.i) out.isbn = String(p.i).replace(/[^0-9Xx]/g, '');
+    if(!out.cover && p.c) out.cover = String(p.c);
+    if(!out.publisher && p.p) out.publisher = String(p.p);
+    if(out.author && out.isbn) break;
+  }
+  return out;
+}
+
+/* 창 열고 닫기 */
+function libPopupOpen(){
+  const w = $('#libPopup');
+  if(!w) return;
+  w.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function libPopupClose(){
+  const w = $('#libPopup');
+  if(!w) return;
+  w.classList.remove('open');
+  if(!document.querySelector('.sheet-wrap.open')) document.body.style.overflow = '';
+}
+function libPopupIsOpen(){ const w = $('#libPopup'); return !!(w && w.classList.contains('open')); }
+
+function libBookLine(book){
+  const line = libEl('div', 'lp-book');
+  if(book.cover){
+    const img = libEl('img', 'cov');
+    img.src = book.cover;
+    img.alt = '';
+    img.onerror = () => { img.onerror = null; img.src = coverFromTitle(book.fullTitle || book.title || '', shelfSeed(book.fullTitle || book.title || '')); };
+    line.appendChild(img);
+  }else{
+    line.appendChild(libEl('div', 'cov ph', '📕'));
+  }
+  const tx = libEl('div', 'tx');
+  const t = libEl('div', 't', book.fullTitle || book.title || '제목 없음');
+  t.title = book.fullTitle || book.title || '';
+  const who = [elCleanAuthor(String(book.author || '')), book.publisher].filter(Boolean).join(' · ');
+  const a = libEl('div', 'a', who || (book.lang === 'en' ? '영어책' : '한글책'));
+  a.title = a.textContent;
+  tx.appendChild(t);
+  tx.appendChild(a);
+  line.appendChild(tx);
+  return line;
+}
+function libHomeLink(book, site){
+  const home = $('#lpHome');
+  if(!home) return;
+  const q = String(book.fullTitle || book.title || '').trim();
+  if(!q){ home.href = 'https://www.l4d.or.kr/'; home.title = '동대문구통합도서관'; return; }
+  const key = LIB_LINK[site] ? site : 'intro';
+  home.href = LIB_LINK[key] + encodeURIComponent(q);
+  home.title = (LIB_SITE_NAME[key] || '도서관') + '에서 "' + q + '" 찾기';
+}
+function libDueText(iso){
+  const p = String(iso || '').split('-');
+  if(p.length !== 3) return String(iso || '');
+  const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] || '';
+  return Number(p[1]) + '.' + Number(p[2]) + '(' + wd + ')';
+}
+function libBadge(kind, icon, txt){
+  const b = libEl('span', 'lp-badge ' + kind);
+  const i = libEl('span', 'lp-bi', icon);
+  i.setAttribute('aria-hidden', 'true');
+  b.appendChild(i);
+  b.appendChild(libEl('span', null, txt));
+  return b;
+}
+function libCopyText(txt){
+  const v = String(txt || '').trim();
+  if(!v){ toast('복사할 청구기호가 없어요'); return; }
+  const done = ok => toast(ok ? '청구기호 ' + v + '를 복사했어요' : '복사하지 못했어요 — 길게 눌러 복사해 주세요');
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(v).then(() => done(true), () => done(false));
+      return;
+    }
+  }catch(e){ /* 아래 옛 방식 */ }
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = v;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e2){ ok = false; }
+    ta.remove();
+    done(ok);
+  }catch(e3){ done(false); }
+}
+/* 대출 가능한 복본을 먼저, 그다음 반납이 빠른 순 */
+function libCopiesSort(list){
+  const rank = c => c.state === 'in' ? 0 : (c.state === 'out' ? 1 : 2);
+  return list.slice().sort((a, b) => {
+    const ra = rank(a), rb = rank(b);
+    if(ra !== rb) return ra - rb;
+    if(a.due && b.due) return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0);
+    if(a.due) return -1;
+    if(b.due) return 1;
+    return 0;
+  });
+}
+/* 유아·어린이·아동 자료실을 먼저 보여 준다(아이 책이라서) */
+function libHoldRank(h){
+  const r = String(h.room || '');
+  if(/유아|어린이|아동/.test(r)) return 0;
+  if(/종합|일반|보존|서고/.test(r)) return 2;
+  return 1;
+}
+function libShortName(h){
+  const n = String((h && (h.lib || h.short)) || '');
+  if(/^답십리도서관/.test(n)) return '답십리';
+  if(/용두어린이영어도서관/.test(n)) return '용두';
+  return String((h && h.short) || n.replace(/도서관$/, '') || '도서관');
+}
+function libHoldRow(h){
+  const box = libEl('div', 'lp-hold');
+  const top = libEl('div', 'lp-hold-top');
+  const shortName = libShortName(h);
+  const lib = libEl('span', 'lp-lib' + (h.site === 'dsn' ? ' dsn' : h.site === 'yelc' ? ' yelc' : ''), shortName);
+  lib.title = h.lib || shortName;
+  top.appendChild(lib);
+  const room = libEl('span', 'lp-room', String(h.room || '자료실 정보 없음'));
+  room.title = String(h.room || '');
+  top.appendChild(room);
+  const copies = libCopiesSort(h.copies || []);
+  if(copies.length > 1) top.appendChild(libEl('span', 'lp-cnt', copies.length + '권'));
+  box.appendChild(top);
+
+  const show = copies.slice(0, 4);
+  show.forEach(c => {
+    const line = libEl('div', 'lp-copy');
+    const cb = libEl('div', 'lp-callbox');
+    cb.appendChild(libEl('span', 'lp-call-k', '청구기호'));
+    const val = libEl('b', 'lp-call-v', c.call || '청구기호 없음');
+    cb.appendChild(val);
+    const cp = libEl('button', 'lp-copy-btn');
+    cp.type = 'button';
+    cp.setAttribute('aria-label', (c.call || '') + ' 청구기호 복사');
+    const ci = libEl('span', 'lp-ci', '📋');
+    ci.setAttribute('aria-hidden', 'true');
+    cp.appendChild(ci);
+    cp.appendChild(libEl('span', null, '복사'));
+    cp.addEventListener('click', e => { e.stopPropagation(); libCopyText(c.call); });
+    cb.appendChild(cp);
+    /* 청구기호 상자 자체를 눌러도 복사된다 — 작은 단추보다 누르기 쉽다 */
+    cb.setAttribute('role', 'button');
+    cb.setAttribute('tabindex', '0');
+    cb.setAttribute('aria-label', (c.call || '') + ' 청구기호 복사');
+    cb.addEventListener('click', e => {
+      if(e.target === cp || (cp.contains && cp.contains(e.target))) return;
+      e.stopPropagation();
+      libCopyText(c.call);
+    });
+    cb.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); libCopyText(c.call); }
+    });
+    line.appendChild(cb);
+    box.appendChild(line);
+
+    const st = libEl('div', 'lp-state');
+    if(c.state === 'in'){
+      st.appendChild(libBadge('in', '●', '대출가능'));
+    }else if(c.state === 'out'){
+      st.appendChild(libBadge('out', '●', '대출중'));
+      if(c.due){
+        const due = libEl('span', 'lp-due');
+        due.appendChild(document.createTextNode('반납예정 '));
+        due.appendChild(libEl('b', null, libDueText(c.due)));
+        st.appendChild(due);
+      }
+      if(Number(c.reserve) > 0) st.appendChild(libEl('span', 'lp-due', '예약 ' + Number(c.reserve) + '명'));
+    }else{
+      st.appendChild(libBadge('unk', '●', '상태 확인 필요'));
+    }
+    box.appendChild(st);
+  });
+  if(copies.length > show.length){
+    const rest = copies.slice(show.length);
+    const inn = rest.filter(c => c.state === 'in').length;
+    box.appendChild(libEl('div', 'lp-more', '그 밖에 ' + rest.length + '권 더' + (inn ? ' (대출가능 ' + inn + '권)' : '')));
+  }
+  return box;
+}
+
+function libPaintLoading(book){
+  const body = $('#lpBody');
+  if(!body) return;
+  body.innerHTML = '';
+  body.appendChild(libBookLine(book));
+  const box = libEl('div', 'lp-load');
+  box.appendChild(libEl('span', 'sp'));
+  const where = book.scope === 'local' ? '용두어린이영어도서관·답십리도서관' : '답십리·용두와 동대문구 다른 도서관';
+  box.appendChild(libEl('p', null, where + '에 물어보는 중…'));
+  body.appendChild(box);
+  libHomeLink(book, book.scope === 'local' ? 'yelc' : 'intro');
+}
+function libPaintError(book, msg, sub){
+  const body = $('#lpBody');
+  if(!body) return;
+  body.innerHTML = '';
+  body.appendChild(libBookLine(book));
+  const note = libEl('div', 'lp-note none');
+  const ic = libEl('span', 'lp-note-ic', 'ℹ️');
+  ic.setAttribute('aria-hidden', 'true');
+  note.appendChild(ic);
+  const tx = libEl('span');
+  tx.appendChild(libEl('b', null, msg));
+  note.appendChild(tx);
+  body.appendChild(note);
+  if(sub) body.appendChild(libEl('div', 'lp-fresh', sub));
+  libHomeLink(book, book.scope === 'local' ? 'yelc' : 'intro');
+}
+function libPaintResult(book, data){
+  const body = $('#lpBody');
+  if(!body) return;
+  body.innerHTML = '';
+  body.appendChild(libBookLine(book));
+  const kind = data.kind || 'none';
+  const holds = (Array.isArray(data.holds) ? data.holds.slice() : []).sort((a, b) => libHoldRank(a) - libHoldRank(b));
+  const main = holds.filter(h => !h.small);
+  const small = holds.filter(h => h.small);
+
+  /* 안내 줄 */
+  const note = libEl('div', 'lp-note' + (kind === 'local' ? ' ok' : ''));
+  const ic = libEl('span', 'lp-note-ic', kind === 'local' ? '✓' : 'ℹ️');
+  ic.setAttribute('aria-hidden', 'true');
+  note.appendChild(ic);
+  const tx = libEl('span');
+  if(kind === 'local'){
+    const first = main[0] || {};
+    const nm = first.short ? first.short + '도서관' : (book.lang === 'en' ? '용두어린이영어도서관' : '답십리도서관');
+    const local = main.filter(h => h.site === 'dsn' || h.site === 'yelc').map(h => libShortName(h));
+    const uniq = local.filter((v, i) => v && local.indexOf(v) === i);
+    tx.appendChild(libEl('b', null, uniq.length > 1 ? uniq.join('·') + ' 소장' : nm + ' 소장'));
+    const primary = book.lang === 'en' ? '용두' : '답십리';
+    tx.appendChild(document.createTextNode(uniq.some(v => v.indexOf(primary) >= 0)
+      ? (book.lang === 'en' ? ' — 영어책은 용두부터 찾아요' : ' — 한글책은 답십리부터 찾아요')
+      : ' — ' + primary + '에는 없어 여기서 찾았어요'));
+  }else if(kind === 'other'){
+    tx.appendChild(document.createTextNode('답십리·용두에는 없어 '));
+    tx.appendChild(libEl('b', null, '동대문구 다른 도서관'));
+    tx.appendChild(document.createTextNode('을 찾았어요'));
+  }else{
+    if(book.scope === 'local'){
+      tx.appendChild(document.createTextNode('용두어린이영어도서관에도, 답십리도서관에도 없어요'));
+    }else{
+      tx.appendChild(document.createTextNode('답십리·용두에도, '));
+      tx.appendChild(libEl('b', null, '동대문구 다른 도서관'));
+      tx.appendChild(document.createTextNode('에도 없어요 — 홈페이지에서 확인해 주세요'));
+    }
+  }
+  note.appendChild(tx);
+  body.appendChild(note);
+
+  /* 소장 목록 — 너무 많으면 앞의 네 곳만 */
+  let shown = main, extra = 0;
+  if(main.length > 4){ shown = main.slice(0, 4); extra = main.length - 4; }
+  shown.forEach(h => body.appendChild(libHoldRow(h)));
+  if(extra) body.appendChild(libEl('div', 'lp-more', '그 밖에 ' + extra + '곳에도 있어요'));
+  if(small.length){
+    const names = small.map(h => String(h.short || h.lib || '').replace(/도서관$/, '')).filter(Boolean);
+    const uniq = names.filter((v, i) => names.indexOf(v) === i);
+    body.appendChild(libEl('div', 'lp-more',
+      '작은도서관 ' + small.length + '곳에도 있어요' + (uniq.length ? ' (' + uniq.slice(0, 4).join(' · ') + (uniq.length > 4 ? ' …' : '') + ')' : '')));
+  }
+  if(kind !== 'none') body.appendChild(libEl('div', 'lp-fresh', '방금 도서관에서 확인한 값이에요 · 대출 상태는 바뀔 수 있어요'));
+  const site = (holds[0] && holds[0].site) || 'intro';
+  libHomeLink(book, site);
+}
+
+async function libHoldingsFetch(book){
+  const base = ddmProxyBase();
+  if(!base) return { __err: 'nocfg' };
+  const key = [book.lang, book.scope, libNormKey(book.fullTitle || book.title), book.isbn || ''].join('|');
+  const hit = libCache.get(key);
+  if(hit && (Date.now() - hit.at) < LIB_CACHE_MS) return hit.data;
+  const qs = new URLSearchParams();
+  if(book.isbn) qs.set('isbn', String(book.isbn).replace(/[^0-9Xx]/g, ''));
+  const q = String(book.fullTitle || book.title || '').trim();
+  if(q) qs.set('title', q.slice(0, 120));
+  if(book.author) qs.set('author', String(book.author).slice(0, 60));
+  qs.set('lang', book.lang === 'en' ? 'en' : 'ko');
+  qs.set('scope', book.scope === 'local' ? 'local' : 'auto');
+  const data = await fetchJson(base + '/ddm-holdings?' + qs.toString(), 25000);
+  if(data && data.ok === true && typeof data.kind === 'string' && Array.isArray(data.holds)){
+    libCache.set(key, { at: Date.now(), data: data });
+  }
+  return data;
+}
+
+/* `🏛️ 도서관` — 여기로 모든 누름이 모인다 */
+async function libHoldingsOpen(bookIn){
+  const book = Object.assign({ lang: 'ko', scope: 'auto', author: '', isbn: '', cover: '', publisher: '' }, bookIn || {});
+  book.title = String(book.title || '').trim();
+  if(!book.title && !book.isbn){ toast('도서관에서 찾을 책 제목이 없어요'); return; }
+  libPopBook = book;
+  const seq = ++libPopSeq;
+  libPopupOpen();
+  libPaintLoading(book);
+  let data = null;
+  try{
+    data = await libHoldingsFetch(book);
+  }catch(e){
+    if(seq !== libPopSeq) return;
+    libPaintError(book, '도서관에 물어보지 못했어요', '잠시 뒤에 다시 눌러 주세요 · 아래에서 홈페이지로도 찾아볼 수 있어요');
+    return;
+  }
+  if(seq !== libPopSeq) return;
+  if(data && data.__err === 'nocfg'){
+    libPaintError(book, '중계(Worker) 주소가 없어 소장 정보를 볼 수 없어요',
+      '⋮ 백업 및 설정 → 중계 주소에 ar-proxy Worker 주소를 넣어 주세요');
+    return;
+  }
+  if(!data || data.ok !== true || typeof data.kind !== 'string'){
+    libPaintError(book, '소장 정보를 받지 못했어요',
+      '중계(Worker)를 v3로 올리면 여기서 청구기호를 볼 수 있어요 · 아래에서 홈페이지로도 찾아볼 수 있어요');
+    return;
+  }
+  libPaintResult(book, data);
+}
+
+/* 팝업 닫기 — 배경·✕·닫기 · Esc(아래 시트는 그대로) */
+if($('#libPopup')){
+  $('#libPopup').addEventListener('click', e => {
+    if(e.target.closest('[data-lp-close]')) libPopupClose();
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Escape' || !libPopupIsOpen()) return;
+    libPopupClose();
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+  }, true);
+}
+
+/* ---------- (B) .xlsx 읽기 (브라우저 안에서만 · 라이브러리 없이) ----------
+   .xlsx 는 ZIP + XML 이다. ZIP 은 브라우저 기본 DecompressionStream('deflate-raw')으로 풀고
+   (크롬·안드로이드 크롬·사파리 16.4+), 아주 예전 브라우저면 SheetJS(CDN)로 한 번 더 시도한다. */
+function elZipOpen(buf){
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let eocd = -1;
+  const min = Math.max(0, buf.length - 66000);
+  for(let i = buf.length - 22; i >= min; i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('zip-eocd');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const entries = new Map();
+  for(let i = 0; i < count; i++){
+    if(off + 46 > buf.length || dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nlen = dv.getUint16(off + 28, true);
+    const elen = dv.getUint16(off + 30, true);
+    const clen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(off + 46, off + 46 + nlen));
+    entries.set(name, { method: method, csize: csize, lho: lho });
+    off += 46 + nlen + elen + clen;
+  }
+  return { buf: buf, dv: dv, entries: entries };
+}
+async function elZipRead(zip, name){
+  const e = zip.entries.get(name);
+  if(!e) return null;
+  const nlen = zip.dv.getUint16(e.lho + 26, true);
+  const elen = zip.dv.getUint16(e.lho + 28, true);
+  const start = e.lho + 30 + nlen + elen;
+  const raw = zip.buf.subarray(start, start + e.csize);
+  if(e.method === 0) return raw;
+  if(e.method !== 8) throw new Error('zip-method');
+  if(typeof DecompressionStream !== 'function') throw new Error('no-inflate');
+  const stream = new Response(raw).body.pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function elXmlText(bytes){
+  if(!bytes) return '';
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function elXmlTextOf(html){
+  return String(html || '')
+    .replace(/<rPh\b[\s\S]*?<\/rPh>/gi, '')     /* 일본어 후리가나 등 */
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"').replace(/&apos;/gi, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n)))
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function elSharedStrings(xml){
+  const out = [];
+  if(!xml) return out;
+  const re = /<si>([\s\S]*?)<\/si>/g;
+  let m;
+  while((m = re.exec(xml))) out.push(elXmlTextOf(m[1]));
+  return out;
+}
+function elColIndex(letters){
+  let n = 0;
+  for(let i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+  return Math.max(0, n - 1);
+}
+function elSheetRows(xml, shared){
+  const rows = [];
+  const rowRe = /<row[^>]*>([\s\S]*?)<\/row>/g;
+  let m;
+  while((m = rowRe.exec(xml))){
+    const cells = [];
+    const body = m[1];
+    const cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let c, auto = 0;
+    while((c = cellRe.exec(body))){
+      const attrs = c[1] || '';
+      const inner = c[2] || '';
+      const ref = attrs.match(/r="([A-Z]+)\d+"/);
+      const col = ref ? elColIndex(ref[1]) : auto;
+      auto = col + 1;
+      const t = (attrs.match(/\bt="([^"]+)"/) || [])[1] || 'n';
+      let v = '';
+      if(t === 'inlineStr'){
+        const ism = inner.match(/<is>([\s\S]*?)<\/is>/);
+        v = elXmlTextOf(ism ? ism[1] : inner);
+      }else{
+        const vm = inner.match(/<v>([\s\S]*?)<\/v>/);
+        v = vm ? vm[1] : '';
+        if(t === 's'){
+          const idx = Number(v);
+          v = (shared[idx] != null) ? shared[idx] : '';
+        }else{
+          v = elXmlTextOf(v);
+        }
+      }
+      cells[col] = String(v == null ? '' : v).trim();
+    }
+    rows.push(cells);
+    if(rows.length > 200000) break;
+  }
+  return rows;
+}
+async function elFirstSheetPath(zip){
+  try{
+    if(zip.entries.has('xl/workbook.xml') && zip.entries.has('xl/_rels/workbook.xml.rels')){
+      const wb = elXmlText(await elZipRead(zip, 'xl/workbook.xml'));
+      const rels = elXmlText(await elZipRead(zip, 'xl/_rels/workbook.xml.rels'));
+      const sm = wb.match(/<sheet\b[^>]*r:id="([^"]+)"/i) || wb.match(/<sheet\b[^>]*Id="([^"]+)"/i);
+      if(sm){
+        const id = sm[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const t = rels.match(new RegExp('<Relationship[^>]*Id="' + id + '"[^>]*Target="([^"]+)"', 'i'))
+          || rels.match(new RegExp('<Relationship[^>]*Target="([^"]+)"[^>]*Id="' + id + '"', 'i'));
+        if(t){
+          let p = t[1].replace(/^\.\//, '').replace(/^\//, '');
+          if(p.indexOf('xl/') !== 0) p = 'xl/' + p;
+          if(zip.entries.has(p)) return p;
+        }
+      }
+    }
+  }catch(e){ /* 아래 후보로 */ }
+  const cands = [];
+  zip.entries.forEach((v, k) => { if(/^xl\/worksheets\/sheet\d+\.xml$/.test(k)) cands.push(k); });
+  cands.sort((a, b) => (Number(a.replace(/\D/g, '')) || 0) - (Number(b.replace(/\D/g, '')) || 0));
+  return cands[0] || '';
+}
+async function elXlsxRowsLocal(file){
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const zip = elZipOpen(buf);
+  const shared = zip.entries.has('xl/sharedStrings.xml')
+    ? elSharedStrings(elXmlText(await elZipRead(zip, 'xl/sharedStrings.xml')))
+    : [];
+  const path = await elFirstSheetPath(zip);
+  if(!path) throw new Error('no-sheet');
+  const xml = elXmlText(await elZipRead(zip, path));
+  if(!xml) throw new Error('no-sheet-xml');
+  return elSheetRows(xml, shared);
+}
+function elLoadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => res(true);
+    s.onerror = () => rej(new Error('script'));
+    document.head.appendChild(s);
+  });
+}
+async function elXlsxRowsCdn(file){
+  if(!window.XLSX){
+    await elLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+  }
+  if(!window.XLSX) throw new Error('xlsx-lib');
+  const buf = await file.arrayBuffer();
+  const wb = window.XLSX.read(buf, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  if(!ws) throw new Error('xlsx-empty');
+  return window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
+}
+async function elXlsxRows(file){
+  try{
+    return await elXlsxRowsLocal(file);
+  }catch(e){
+    console.warn('엑셀을 브라우저 안에서 풀지 못해 다른 방법으로 읽어요', e);
+    return await elXlsxRowsCdn(file);
+  }
+}
+
+/* ---------- (C) 표 → 목록 ---------- */
+const EL_LEVELS = ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9'];
+const EL_KINDS = ['그림책', '그림책같은리더스', '리더스북', '챕터북', '소설', '지식책', '만화'];
+const EL_PAGE = 50;
+const elS = {
+  ready: false, loading: null,
+  items: [], hay: [], popCount: 0,
+  files: [], rows: 0, skipped: 0,
+  q: '', stage: '', kind: '', pop: false,
+  shown: EL_PAGE, filtered: null,
+  picked: [], mode: 'replace', busy: false,
+  extraLevels: []
+};
+
+function elLevelClean(v){
+  const s = String(v == null ? '' : v).replace(/\s+/g, '').trim();
+  if(!s) return '';
+  const m = s.match(/^J0?(\d{1,2})$/i);
+  if(m){
+    const n = Number(m[1]);
+    if(n >= 0 && n <= 12) return 'J' + n;
+  }
+  return s.toUpperCase();
+}
+function elRecTrue(v){
+  const s = String(v == null ? '' : v).trim();
+  if(!s) return false;
+  if(/^(0|n|no|x|×|false|아니오|아니요|-|없음)$/i.test(s)) return false;
+  return true;
+}
+function elHeaderMap(row){
+  const map = {};
+  (row || []).forEach((v, i) => {
+    const k = String(v == null ? '' : v).replace(/\s+/g, '').toLowerCase();
+    if(!k) return;
+    if(map.title == null && /^(도서명|제목|책제목|서명|title|book)$/.test(k)) map.title = i;
+    else if(map.author == null && /^(저자|지은이|글쓴이|작가|author)$/.test(k)) map.author = i;
+    else if(map.publisher == null && /^(출판사|발행자|출판|publisher)$/.test(k)) map.publisher = i;
+    else if(map.isbn == null && /^isbn(13|10)?$/.test(k)) map.isbn = i;
+    else if(map.level == null && /^(단계|레벨|급수|잠수네단계|level)$/.test(k)) map.level = i;
+    else if(map.kind == null && /^(종류|분류|유형|장르|kind|type|category)$/.test(k)) map.kind = i;
+    else if(map.rec == null && /^(추천|인기|추천여부|인기도|popular|recommend(ed)?)$/.test(k)) map.rec = i;
+  });
+  return map;
+}
+function elRowsToItems(rows){
+  let hi = -1, map = null;
+  for(let i = 0; i < Math.min(rows.length, 10); i++){
+    const m = elHeaderMap(rows[i] || []);
+    if(m.title != null && (m.level != null || m.rec != null || m.kind != null)){ hi = i; map = m; break; }
+  }
+  if(hi < 0) throw new Error('header');
+  const items = [];
+  let count = 0, skipped = 0;
+  for(let i = hi + 1; i < rows.length; i++){
+    const r = rows[i] || [];
+    const cell = idx => (idx == null ? '' : String(r[idx] == null ? '' : r[idx]).trim());
+    const title = cell(map.title).replace(/\s+/g, ' ');
+    const isbn = cell(map.isbn).replace(/[^0-9Xx]/g, '');
+    if(!title && !isbn) continue;
+    count++;
+    const lv = map.level == null ? '' : elLevelClean(cell(map.level));
+    if(!lv){ skipped++; continue; }              /* 단계가 빈 줄은 담지 않는다 */
+    if(!title){ skipped++; continue; }
+    items.push([
+      title,
+      cell(map.author).replace(/\s+/g, ' '),
+      cell(map.publisher).replace(/\s+/g, ' '),
+      isbn,
+      lv,
+      cell(map.kind).replace(/\s+/g, ' '),
+      (map.rec != null && elRecTrue(cell(map.rec))) ? 1 : 0
+    ]);
+  }
+  return { rows: count, skipped: skipped, items: items };
+}
+function elItemKey(it){
+  const isbn = String(it[3] || '').replace(/[^0-9Xx]/g, '');
+  if(isbn) return 'i' + isbn;
+  return 't' + libNormKey(it[0] + '|' + it[1]);
+}
+
+/* ---------- (D) 저장·불러오기 ---------- */
+function elReindex(){
+  const n = elS.items.length;
+  const hay = new Array(n);
+  let pop = 0;
+  const lvSet = {};
+  for(let i = 0; i < n; i++){
+    const it = elS.items[i];
+    hay[i] = (it[0] + ' ' + it[1] + ' ' + it[2] + ' ' + it[3]).toLowerCase();
+    if(it[6]) pop++;
+    if(it[4]) lvSet[it[4]] = 1;
+  }
+  elS.hay = hay;
+  elS.popCount = pop;
+  elS.extraLevels = Object.keys(lvSet).filter(v => EL_LEVELS.indexOf(v) < 0).sort((a, b) => {
+    const na = parseInt(String(a).replace(/\D/g, ''), 10) || 0;
+    const nb = parseInt(String(b).replace(/\D/g, ''), 10) || 0;
+    return na - nb;
+  });
+  elS.filtered = null;
+}
+function elSaveData(){
+  const payload = {
+    v: 1, at: Date.now(), rows: elS.rows, skipped: elS.skipped,
+    files: elS.files, items: elS.items
+  };
+  return jamPut('englib', payload);
+}
+function elBoot(){
+  if(elS.loading) return elS.loading;
+  elS.loading = jamGet('englib').then(v => {
+    if(v && Array.isArray(v.items)){
+      elS.items = v.items;
+      elS.files = Array.isArray(v.files) ? v.files : [];
+      elS.rows = Number(v.rows) || 0;
+      elS.skipped = Number(v.skipped) || 0;
+      elReindex();
+    }
+    elS.ready = true;
+    elSyncHead();
+    if(view.ymode === 'englib') renderEngLib();
+  }).catch(e => {
+    console.warn('영어도서관 자료를 읽지 못했어요', e);
+    elS.ready = true;
+    elSyncHead();
+  });
+  return elS.loading;
+}
+
+/* ---------- (E) 화면 ---------- */
+function elSyncHead(){
+  const n = elS.items.length;
+  const badge = $('#elBadge');
+  if(badge) badge.textContent = fmtNum(n) + '권';
+  const tx = $('#elSrcTx');
+  if(!tx) return;
+  if(!n){
+    tx.textContent = '아직 표를 불러오지 않았어요';
+    return;
+  }
+  tx.innerHTML = '<span class="u"><b>단계 입력된 ' + fmtNum(n) + '권</b><span class="sep">·</span></span><wbr>' +
+    '<span class="pop">⭐ 추천 ' + fmtNum(elS.popCount) + '권</span>';
+}
+function elSyncFades(){
+  const card = $('#engLibCard');
+  if(!card) return;
+  const rows = card.querySelectorAll('.el-chips');
+  for(let i = 0; i < rows.length; i++){
+    const el = rows[i];
+    const over = el.scrollWidth - el.clientWidth;
+    el.classList.toggle('fade-r', over > 2 && el.scrollLeft < over - 2);
+    el.classList.toggle('fade-l', over > 2 && el.scrollLeft > 2);
+  }
+}
+function elChipsBuild(){
+  const keep = ['#elPopRow', '#elStageRow', '#elKindRow'].map(sel => {
+    const el = $(sel);
+    return el ? el.scrollLeft : 0;
+  });
+  const popRow = $('#elPopRow');
+  if(popRow){
+    popRow.innerHTML = '<button type="button" class="el-chip pop' + (elS.pop ? ' on' : '') + '" data-elpop="1" aria-pressed="' + (elS.pop ? 'true' : 'false') + '">⭐ 추천만</button>';
+  }
+  const stRow = $('#elStageRow');
+  if(stRow){
+    const levels = EL_LEVELS.concat(elS.extraLevels || []);
+    let h = '<button type="button" class="el-chip' + (elS.stage ? '' : ' on') + '" data-elstage="" aria-pressed="' + (elS.stage ? 'false' : 'true') + '">전체</button>';
+    levels.forEach(v => {
+      const on = elS.stage === v;
+      h += '<button type="button" class="el-chip' + (on ? ' on' : '') + '" data-elstage="' + escXML(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escXML(v) + '</button>';
+    });
+    stRow.innerHTML = h;
+  }
+  const kRow = $('#elKindRow');
+  if(kRow){
+    let h = '<button type="button" class="el-chip' + (elS.kind ? '' : ' on') + '" data-elkind="" aria-pressed="' + (elS.kind ? 'false' : 'true') + '">전체</button>';
+    EL_KINDS.forEach(v => {
+      const on = elS.kind === v;
+      h += '<button type="button" class="el-chip' + (on ? ' on' : '') + '" data-elkind="' + escXML(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escXML(v) + '</button>';
+    });
+    kRow.innerHTML = h;
+  }
+  ['#elPopRow', '#elStageRow', '#elKindRow'].forEach((sel, i) => {
+    const el = $(sel);
+    if(el) el.scrollLeft = keep[i];
+  });
+  elSyncFades();
+}
+function elFiltered(){
+  if(elS.filtered) return elS.filtered;
+  const items = elS.items, hay = elS.hay;
+  const q = elS.q.trim().toLowerCase();
+  const qd = q.replace(/[^0-9x]/g, '');
+  const out = [];
+  for(let i = 0; i < items.length; i++){
+    const it = items[i];
+    if(elS.stage && it[4] !== elS.stage) continue;
+    if(elS.kind && it[5] !== elS.kind) continue;
+    if(elS.pop && !it[6]) continue;
+    if(q){
+      let hit = hay[i].indexOf(q) >= 0;
+      if(!hit && qd && String(it[3] || '').replace(/[^0-9x]/g, '').indexOf(qd) >= 0) hit = true;
+      if(!hit) continue;
+    }
+    out.push(i);
+  }
+  elS.filtered = out;
+  return out;
+}
+function elCleanAuthor(s){
+  let v = String(s || '');
+  v = v.split(';')[0];
+  v = v.replace(/\billustrated\s+by\b[\s\S]*$/i, '');
+  v = v.replace(/\b(by|written\s+by|story\s+by|text\s+by|adapted\s+by|retold\s+by|translated\s+by)\b/i, '');
+  v = v.replace(/^[\s,·:]+|[\s,·:]+$/g, '').replace(/\s{2,}/g, ' ');
+  return v;
+}
+/* 최고(★) — 달력의 읽은 기록(db.books[].best)을 그대로 읽는다(새로 만들지 않는다) */
+let elBestIdx = { sig: '', byTitle: null, byIsbn: null };
+function elBestMap(){
+  const sig = db.books.length + '|' + db.books.reduce((n, b) => n + (b && b.best === true ? 1 : 0), 0);
+  if(elBestIdx.sig === sig && elBestIdx.byTitle) return elBestIdx;
+  const byTitle = new Map(), byIsbn = new Map();
+  db.books.forEach(b => {
+    if(!b || !b.title) return;
+    const v = { id: b.id, best: b.best === true };
+    const isbn = String(b.isbn || '').replace(/[^0-9Xx]/g, '');
+    if(isbn){
+      const a = byIsbn.get(isbn);
+      if(a) a.push(v); else byIsbn.set(isbn, [v]);
+    }
+    const t = libNormKey(b.title);
+    if(t){
+      const a = byTitle.get(t);
+      if(a) a.push(v); else byTitle.set(t, [v]);
+    }
+  });
+  elBestIdx = { sig: sig, byTitle: byTitle, byIsbn: byIsbn };
+  return elBestIdx;
+}
+function elRecordsFor(it){
+  const m = elBestMap();
+  const isbn = String(it[3] || '').replace(/[^0-9Xx]/g, '');
+  if(isbn && m.byIsbn.has(isbn)) return m.byIsbn.get(isbn);
+  const k = libNormKey(it[0]);
+  return (k && m.byTitle.has(k)) ? m.byTitle.get(k) : [];
+}
+function elCardHtml(idx){
+  const it = elS.items[idx];
+  const title = it[0], author = it[1], pub = it[2], lv = it[4], kind = it[5], pop = it[6] ? 1 : 0;
+  const rd = isBookRead(title, author);
+  const recs = elRecordsFor(it);
+  const bs = recs.some(r => r.best);
+  const ws = !!wishFind({ title: title, lang: 'en' });
+  const cls = 'rec-item el-item' + (pop ? ' pop' : '') + (rd ? ' read' : '');
+  const cov = coverFromTitle(title, shelfSeed(title));
+  const who = elCleanAuthor(author) || '저자 미상';
+  let h = '<article class="' + cls + '" data-el="' + idx + '">';
+  h += '<div class="rec-cov">' + (cov ? '<img alt="" loading="lazy" src="' + cov + '">' : '<div class="ph">📕</div>') +
+    (bs ? '<span class="el-bestb" title="최고로 표시한 책">★</span>' : '') + '</div>';
+  h += '<div class="rec-body">';
+  h += '<div class="el-top"><span class="el-ttl">' + escXML(title) + '</span>' +
+    (pop ? '<span class="el-popb">⭐ 추천</span>' : '') + '</div>';
+  h += '<div class="rec-meta"><span class="jl-rd">' + escXML(lv) + '</span>' +
+    (kind ? '<span class="tg cat">' + escXML(kind) + '</span>' : '') +
+    (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') + '</div>';
+  h += '<div class="el-auth">' + escXML(who) + (pub ? '<i>·</i>' + escXML(pub) : '') + '</div>';
+  h += '<div class="card-acts">' +
+    '<button type="button" class="rd' + (rd ? ' on' : '') + '" data-elact="read">' + (rd ? '✓ 읽음' : '읽음') + '</button>' +
+    '<button type="button" class="ws' + (ws ? ' on' : '') + '" data-elact="wish">' + (ws ? '✓ 읽을목록' : '읽을목록') + '</button>' +
+    /* ☆ 최고 단추는 카드에 두지 않는다 — 최고는 달력 기록의 표시를 표지 ★ 배지로만 보여 준다 */
+    '<button type="button" class="lib" data-elact="lib">🏛️ 도서관</button>' +
+    '</div>';
+  h += '</div></article>';
+  return h;
+}
+function elRenderList(){
+  const list = $('#elList');
+  if(!list) return;
+  const sum = $('#elSum'), more = $('#elMore'), note = $('#elNote');
+  const total = elS.items.length;
+  /* 표가 없을 때는 검색·필터 줄을 감춘다(빈 화면에 고를 것이 없으므로) */
+  ['#elSearchRow', '#elFiltPop', '#elFiltStage', '#elFiltKind'].forEach(sel => {
+    const el = $(sel);
+    if(el) el.classList.toggle('hidden', !total);
+  });
+  if(!total){
+    list.innerHTML = '<div class="rec-empty"><div class="em">📂</div>' +
+      '<p><b>아직 표를 불러오지 않았어요.</b></p>' +
+      '<p>용두어린이영어도서관 장서 표(.xlsx)를 불러오면<br>여기서 단계·종류로 골라 볼 수 있어요.</p>' +
+      '<div class="row"><button type="button" class="pill dark" id="elEmptyImp">📂 엑셀 불러오기</button></div></div>';
+    if(sum) sum.innerHTML = '';
+    if(more) more.classList.add('hidden');
+    if(note) note.classList.add('hidden');
+    return;
+  }
+  if(note) note.classList.remove('hidden');
+  const rows = elFiltered();
+  const n = Math.min(rows.length, elS.shown);
+  if(!rows.length){
+    list.innerHTML = '<div class="rec-empty"><div class="em">🔍</div><p>조건에 맞는 책이 없어요.<br>검색어나 필터를 풀어 보세요.</p></div>';
+  }else{
+    let h = '';
+    for(let i = 0; i < n; i++) h += elCardHtml(rows[i]);
+    list.innerHTML = h;
+  }
+  const parts = [];
+  if(elS.pop) parts.push('⭐ 추천');
+  if(elS.stage) parts.push(elS.stage);
+  if(elS.kind) parts.push(elS.kind);
+  if(elS.q.trim()) parts.push("'" + elS.q.trim() + "'");
+  if(sum){
+    sum.innerHTML = '보이는 책 <b>' + fmtNum(rows.length) + '권</b>' +
+      (parts.length ? '<span class="sep">·</span>' + escXML(parts.join(' · ')) : '<span class="sep">·</span>전체');
+  }
+  if(more){
+    const rest = rows.length - n;
+    if(rest > 0){
+      more.classList.remove('hidden');
+      more.textContent = '더 보기 (' + fmtNum(rest) + '권 남음)';
+    }else{
+      more.classList.add('hidden');
+    }
+  }
+  elSyncFades();
+}
+function elResetList(){
+  elS.filtered = null;
+  elS.shown = EL_PAGE;
+  elRenderList();
+}
+function renderEngLib(){
+  elSyncHead();
+  elChipsBuild();
+  elRenderList();
+}
+
+/* ---------- (F) 카드 단추 ---------- */
+function elToastToday(){
+  const md = todayISO.slice(5, 7).replace(/^0/, '') + '월 ' + todayISO.slice(8, 10).replace(/^0/, '') + '일';
+  return md;
+}
+function elReadNow(it){
+  const title = String(it[0] || '').trim();
+  const author = String(it[1] || '').trim();
+  if(!title) return;
+  if(isBookRead(title, author)){ toast('이미 읽은 책이에요 · 달력에서 기록을 볼 수 있어요'); return; }
+  const kids = (view.child !== 'all' && kidById(view.child)) ? [view.child] : (db.children[0] ? [db.children[0].id] : []);
+  if(!kids.length){ toast('아이를 먼저 등록해 주세요'); return; }
+  const rec = sanitize({
+    id: uid(), date: todayISO, title: title, author: author, lang: 'en',
+    isbn: it[3] || '', publisher: it[2] || '', jlevel: it[4] || '',
+    pages: null, cover: '', coverData: '', childIds: kids, createdAt: Date.now()
+  });
+  if(!rec){ toast('기록하지 못했어요'); return; }
+  db.books.push(rec);
+  save();
+  updateBestCount();
+  elResetList();
+  toast('오늘(' + elToastToday() + ') 기록에 담았어요', '되돌리기', () => {
+    const i = db.books.findIndex(b => b.id === rec.id);
+    if(i >= 0) db.books.splice(i, 1);
+    save();
+    updateBestCount();
+    elResetList();
+  });
+}
+function elWishToggle(it){
+  const o = {
+    title: it[0], author: it[1], publisher: it[2], isbn: it[3],
+    lang: 'en', jlevel: it[4] || '', jlSet: true
+  };
+  const hit = wishFind(o);
+  if(hit){
+    const back = removeFromWish(hit.id);
+    elResetList();
+    toast('읽을 목록에서 뺐어요', '되돌리기', () => {
+      if(back) db.wishlist.splice(Math.min(back.index, db.wishlist.length), 0, back.item);
+      save();
+      elResetList();
+    });
+    return;
+  }
+  /* 사용자 폴더가 있으면 담을 폴더를 먼저 고른다(앱의 담기 시트 그대로) */
+  if(wishPickOpen(o, () => elResetList())) return;
+  const w = addToWish(o);
+  if(!w){ toast('읽을 목록에 담지 못했어요'); return; }
+  elResetList();
+  toast('읽을 목록에 담았어요', '되돌리기', () => {
+    removeFromWish(w.id);
+    save();
+    elResetList();
+  });
+}
+
+/* ---------- (G) 엑셀 불러오기 시트 ---------- */
+function elRenderFiles(){
+  const box = $('#elFiles');
+  const go = $('#elGo');
+  const note = $('#elGoNote');
+  if(!box) return;
+  if(!elS.picked.length){
+    box.innerHTML = '';
+  }else{
+    box.innerHTML = elS.picked.map((p, i) =>
+      '<div class="el-file"><span class="nm">' + escXML(p.name) + '</span>' +
+      '<span class="rows">' + fmtNum(p.items.length) + '권</span>' +
+      '<button class="del" type="button" data-elfdel="' + i + '" aria-label="' + escXML(p.name) + ' 빼기">✕</button></div>'
+    ).join('');
+  }
+  const add = elS.picked.reduce((s, p) => s + p.items.length, 0);
+  const rows = elS.picked.reduce((s, p) => s + p.rows, 0);
+  const skip = elS.picked.reduce((s, p) => s + p.skipped, 0);
+  if(go){
+    go.disabled = !elS.picked.length || elS.busy;
+    go.textContent = !elS.picked.length ? '엑셀 파일(.xlsx)을 골라 주세요'
+      : (elS.busy ? '읽는 중…' : '📥 ' + fmtNum(add) + '권 불러오기');
+  }
+  if(note){
+    if(!elS.picked.length) note.textContent = '엑셀 파일(.xlsx)을 하나 이상 골라 주세요';
+    else if(elS.mode === 'append') note.textContent = '지금 목록 뒤에 ' + fmtNum(add) + '권을 더해요';
+    else note.textContent = '표 ' + fmtNum(rows) + '줄에서 단계가 빈 ' + fmtNum(skip) + '줄을 빼고 ' + fmtNum(add) + '권을 담아요';
+  }
+}
+function elSyncOpts(){
+  const box = $('#elOpts');
+  if(!box) return;
+  box.querySelectorAll('.el-opt').forEach(b => b.classList.toggle('on', b.dataset.mode === elS.mode));
+  elRenderFiles();
+}
+function elSheetOpen(){
+  elS.picked = [];
+  elS.mode = 'replace';
+  elSyncOpts();
+  openSheet('engImpSheet');
+}
+async function elTakeFiles(files){
+  const list = Array.prototype.slice.call(files || []);
+  if(!list.length) return;
+  elS.busy = true;
+  elRenderFiles();
+  for(let i = 0; i < list.length; i++){
+    const f = list[i];
+    const name = String(f.name || '');
+    if(!/\.xlsx$/i.test(name)){ toast(name + ' — .xlsx 파일만 읽을 수 있어요'); continue; }
+    if(elS.picked.some(p => p.name === name && p.size === f.size && p.lastModified === f.lastModified)) continue;
+    const note = $('#elGoNote');
+    if(note) note.textContent = name + ' 읽는 중… (' + (i + 1) + '/' + list.length + ')';
+    try{
+      const rows = await elXlsxRows(f);
+      const parsed = elRowsToItems(rows);
+      elS.picked.push({
+        name: name, size: f.size, lastModified: f.lastModified,
+        rows: parsed.rows, skipped: parsed.skipped, items: parsed.items
+      });
+    }catch(e){
+      console.warn('표를 읽지 못했어요', name, e);
+      toast(name + ' — 표를 읽지 못했어요 (첫 줄에 도서명·단계 칸이 있는지 확인해 주세요)');
+    }
+    elRenderFiles();
+  }
+  elS.busy = false;
+  elRenderFiles();
+}
+async function elDoImport(){
+  if(!elS.picked.length || elS.busy) return;
+  elS.busy = true;
+  elRenderFiles();
+  try{
+    const incoming = [];
+    elS.picked.forEach(p => p.items.forEach(it => incoming.push(it)));
+    let base = [];
+    if(elS.mode === 'append'){
+      base = elS.items.map(x => x.slice());
+      elS.files = (Array.isArray(elS.files) ? elS.files.slice() : []);
+    }else{
+      elS.files = [];
+    }
+    const seen = {};
+    base.forEach(it => { seen[elItemKey(it)] = 1; });
+    let added = 0, dup = 0;
+    incoming.forEach(it => {
+      const k = elItemKey(it);
+      if(seen[k]){ dup++; return; }
+      seen[k] = 1;
+      base.push(it);
+      added++;
+    });
+    elS.picked.forEach(p => {
+      elS.files.push({ name: p.name, size: p.size, lastModified: p.lastModified, rows: p.rows, added: p.items.length, at: Date.now() });
+    });
+    elS.items = base;
+    elS.rows = elS.files.reduce((s, f) => s + (Number(f.rows) || 0), 0);
+    elS.skipped = elS.picked.reduce((s, p) => s + p.skipped, 0) + (elS.mode === 'append' ? elS.skipped : 0);
+    elReindex();
+    elS.shown = EL_PAGE;
+    await elSaveData();
+    elS.picked = [];
+    closeSheet($('#engImpSheet'));
+    renderEngLib();
+    const bits = ['표 ' + fmtNum(elS.items.length) + '권을 담았어요'];
+    if(dup) bits.push('이미 있던 ' + fmtNum(dup) + '권은 건너뜀');
+    toast(bits.join(' · '));
+  }finally{
+    elS.busy = false;
+    elRenderFiles();
+  }
+}
+
+/* ---------- (H) 이벤트 ---------- */
+if($('#engLibCard')){
+  $('#engLibCard').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.id === 'elEmptyImp'){ elSheetOpen(); return; }
+    if(b.dataset.elpop !== undefined){ elS.pop = !elS.pop; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
+    if(b.dataset.elstage !== undefined){ elS.stage = b.dataset.elstage; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
+    if(b.dataset.elkind !== undefined){ elS.kind = b.dataset.elkind; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
+    const act = b.dataset.elact;
+    if(!act) return;
+    const art = b.closest('[data-el]');
+    if(!art) return;
+    const idx = Number(art.getAttribute('data-el'));
+    if(!(idx >= 0) || !elS.items[idx]) return;
+    const it = elS.items[idx];
+    if(act === 'read') elReadNow(it);
+    else if(act === 'wish') elWishToggle(it);
+    else if(act === 'lib'){
+      libHoldingsOpen({ title: it[0], author: elCleanAuthor(it[1]) || it[1], isbn: it[3], publisher: it[2], lang: 'en', scope: 'local' });
+    }
+  });
+  $('#engLibCard').addEventListener('scroll', elSyncFades, true);
+  window.addEventListener('resize', elSyncFades);
+  const q = $('#elQ');
+  if(q) q.addEventListener('input', () => { elS.q = q.value; elS.shown = EL_PAGE; elResetList(); });
+  const qc = $('#elQc');
+  if(qc) qc.addEventListener('click', () => { elS.q = ''; if(q) q.value = ''; elS.shown = EL_PAGE; elResetList(); if(q) q.focus(); });
+  const mo = $('#elMore');
+  if(mo) mo.addEventListener('click', () => { elS.shown += EL_PAGE; elRenderList(); });
+}
+if($('#elImp')) $('#elImp').addEventListener('click', elSheetOpen);
+if($('#elDrop')) $('#elDrop').addEventListener('click', () => {
+  const f = $('#elFileInput');
+  if(!f){ toast('이 브라우저에서는 파일을 고를 수 없어요'); return; }
+  f.value = '';
+  f.click();
+});
+if($('#elFileInput')) $('#elFileInput').addEventListener('change', e => {
+  const files = Array.prototype.slice.call((e.target && e.target.files) || []);
+  if(files.length) elTakeFiles(files);
+});
+if($('#engImpSheet')){
+  $('#engImpSheet').addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if(!t) return;
+    if(t.dataset.elfdel !== undefined){
+      elS.picked.splice(Number(t.dataset.elfdel), 1);
+      elRenderFiles();
+      return;
+    }
+    if(t.dataset.mode){
+      elS.mode = t.dataset.mode === 'append' ? 'append' : 'replace';
+      elSyncOpts();
+      return;
+    }
+    if(t.id === 'elGo'){ elDoImport(); return; }
+  });
+}
+
+/* ---------- (I) 시작·시험용 훅 ---------- */
+elBoot();
+
+function elExposeHooks(){
+  if(!window.__rc) return false;
+  window.__rc.engLib = {
+    state: () => ({
+      ready: elS.ready, total: elS.items.length, pop: elS.popCount, skipped: elS.skipped,
+      files: elS.files.map(f => ({ name: f.name, rows: f.rows, added: f.added })),
+      q: elS.q, stage: elS.stage, kind: elS.kind, popOnly: elS.pop,
+      shown: elS.shown, filtered: elFiltered().length,
+      rendered: (function(){ const l = $('#elList'); return l ? l.querySelectorAll('.el-item').length : 0; })()
+    }),
+    openSheet: elSheetOpen,
+    setQ: v => { const q = $('#elQ'); elS.q = String(v || ''); if(q) q.value = elS.q; elS.shown = EL_PAGE; elResetList(); return elS.filtered ? elS.filtered.length : 0; },
+    setStage: v => { elS.stage = String(v || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return elFiltered().length; },
+    setKind: v => { elS.kind = String(v || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return elFiltered().length; },
+    setPop: v => { elS.pop = !!v; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return elFiltered().length; },
+    more: () => { elS.shown += EL_PAGE; elRenderList(); return elS.shown; },
+    resetList: elResetList,
+    item: i => (elS.items[i] ? { title: elS.items[i][0], author: elS.items[i][1], isbn: elS.items[i][3], level: elS.items[i][4], kind: elS.items[i][5], rec: elS.items[i][6] } : null),
+    recordsFor: i => (elS.items[i] ? elRecordsFor(elS.items[i]) : []),
+    clear: () => { elS.items = []; elS.files = []; elS.rows = 0; elS.skipped = 0; elReindex(); elSaveData(); renderEngLib(); return true; }
+  };
+  window.__rc.libPopup = {
+    open: libHoldingsOpen,
+    close: libPopupClose,
+    isOpen: libPopupIsOpen,
+    book: () => libPopBook,
+    state: () => {
+      const b = $('#lpBody');
+      return {
+        open: libPopupIsOpen(),
+        text: b ? b.innerText : '',
+        notes: b ? b.querySelectorAll('.lp-note').length : 0,
+        holds: b ? b.querySelectorAll('.lp-hold').length : 0,
+        copies: b ? b.querySelectorAll('.lp-callbox').length : 0,
+        loading: b ? b.querySelectorAll('.lp-load').length : 0,
+        home: (($('#lpHome') || {}).href || '')
+      };
+    },
+    clearCache: () => { libCache.clear(); return true; }
+  };
+  return true;
+}
+setTimeout(elExposeHooks, 0);
+
+
 (function checkStorage(){
   let ok = true;
   try{
@@ -17215,7 +18728,7 @@ cloudResume();
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.15',
+  version: '2.8.16',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
