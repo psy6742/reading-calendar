@@ -11927,19 +11927,35 @@ async function ddmPagesLookup(o){
   if(!base) return null;
   const opt = o || {};
   const isbn = cleanIsbn(opt.isbn || '');
-  const title = String(libCleanTitle(opt.title) || opt.title || '').trim();
-  if(!isbn && !title) return null;
-  const qs = new URLSearchParams();
-  if(isbn) qs.set('isbn', isbn);
-  if(title) qs.set('title', title);
-  if(opt.author) qs.set('author', String(opt.author).slice(0, 60));
-  qs.set('lang', opt.lang === 'en' ? 'en' : 'ko');
-  try{
-    const data = await fetchJson(base + '/ddm-pages?' + qs.toString(), 12000);
-    const n = data && data.ok === true ? toPages(data.pages) : null;
-    if(n) return { pages: n, from: 'ddm', title: String(data.title || ''), library: String(data.library || '') };
-    return data && data.ok === false && data.error ? { pages: null, from: 'ddm-miss', error: String(data.error) } : null;
-  }catch(e){ return null; }
+  const rawTitle = libTitleRaw(opt.title || '');
+  const plainTitle = libTitleForPagesPlain(opt.title || '');
+  if(!isbn && !rawTitle) return null;
+  /* v2.8.19: 보낼 제목 후보 —
+     ① 원본 제목 그대로(공백만 정리). 「아빠 안아주세요 (양장본…)」처럼 뒤에 부연설명이 붙은 제목도,
+        원래 책 이름 자체에 괄호가 들어 있는 책도 이 첫 번째 제목으로는 손상 없이 그대로 나간다.
+     ② 1차가 0건(not_found·쪽수 없음)이고 **제목 뒤쪽에 괄호가 있을 때만** 뒤쪽 괄호를 뗀 제목으로 한 번 더. */
+  const titles = [];
+  if(rawTitle) titles.push(rawTitle);
+  if(libHasTailBracket(rawTitle) && plainTitle && plainTitle !== rawTitle) titles.push(plainTitle);
+  if(!titles.length) titles.push('');            /* ISBN만 아는 책 — 예전처럼 제목 없이 한 번 */
+  let miss = null;
+  for(let i = 0; i < titles.length; i++){
+    const qs = new URLSearchParams();
+    if(isbn) qs.set('isbn', isbn);
+    if(titles[i]) qs.set('title', titles[i]);
+    if(opt.author) qs.set('author', String(opt.author).slice(0, 60));
+    qs.set('lang', opt.lang === 'en' ? 'en' : 'ko');
+    let data = null;
+    try{ data = await fetchJson(base + '/ddm-pages?' + qs.toString(), 12000); }
+    catch(e){ return null; }                     /* 응답이 없으면 더 묻지 않는다(도서관 부담) */
+    if(!data) return null;
+    const n = data.ok === true ? toPages(data.pages) : null;
+    if(n) return { pages: n, from: 'ddm', title: String(data.title || ''), library: String(data.library || ''),
+      titleTried: titles[i], attempts: i + 1 };
+    if(data.ok === false && data.error) miss = data;
+    /* 쪽수를 못 받았으면 다음 후보(뒤쪽 괄호를 뗀 제목)로 한 번 더 */
+  }
+  return miss ? { pages: null, from: 'ddm-miss', error: String(miss.error) } : null;
 }
 /* 국내 ISBN은 국립중앙도서관을 먼저, 그 밖에는 Open Library를 먼저 본다.
    opt.pick = 사용자가 검색 결과에서 책 1권을 고른 순간 — 이때만 동대문구통합도서관을 1순위로 본다. */
@@ -14076,19 +14092,44 @@ function libName(lang){
 }
 /* 제목 끝의 시리즈·판본 메모를 덜어 낸다:
    "엄마, 어디 계세요? (네버랜드 아기 그림책 시리즈)" → "엄마, 어디 계세요?" */
-function libCleanTitle(title){
+function libTitleRaw(title){
   let t = String(title == null ? '' : title);
   try{ t = t.normalize('NFKC'); }catch(e){}
-  t = t.replace(/\s+/g, ' ').trim();
-  const tail = /\s*[\(\[\{（〈《「『【]\s*[^\(\)\[\]\{\}（）〈〉《》「」『』【】]{0,80}?\s*[\)\]\}）〉》」』】]\s*$/;
+  return t.replace(/\s+/g, ' ').trim();
+}
+/* v2.8.19: 제목 **뒤쪽**에 붙은 괄호 하나를 잡는 규칙 — 가운데 괄호는 건드리지 않는다 */
+function libTitleTailRe(){
+  return /\s*[\(\[\{（〈《「『【]\s*[^\(\)\[\]\{\}（）〈〉《》「」『』【】]{0,80}?\s*[\)\]\}）〉》」』】]\s*$/;
+}
+function libHasTailBracket(title){
+  const t = libTitleRaw(title);
+  return !!t && (libTitleTailRe().test(t) || libTitleOpenTailRe().test(t));
+}
+function libTitleNoTailBracket(title){
+  let t = libTitleRaw(title);
+  const tail = libTitleTailRe();
   for(let i = 0; i < 4 && tail.test(t); i++){
     const next = t.replace(tail, '').trim();
     if(next.length < 2) break;
     t = next;
   }
-  t = t.replace(/[\s,·:;\-\/]+$/, '').trim();
+  return t.replace(/[\s,·:;\-\/]+$/, '').trim();
+}
+/* v2.8.19: 끝에서 잘렸거나 닫는 괄호가 없는 뒤쪽 괄호("(양장본")도 한 번 더 떨어 낸다. */
+function libTitleOpenTailRe(){
+  return /\s*[\(\[\{（〈《「『【][^\)\]\}）〉》」』】]*$/;
+}
+function libTitleForPagesPlain(title){
+  let t = libTitleNoTailBracket(title);
+  const open = libTitleOpenTailRe();
+  for(let i = 0; i < 3 && open.test(t); i++){
+    const next = t.replace(open, '').trim();
+    if(next.length < 2) break;
+    t = libTitleNoTailBracket(next);
+  }
   return t;
 }
+function libCleanTitle(title){ return libTitleNoTailBracket(title); }
 function libSearchUrl(lang, title){
   const q = libCleanTitle(title);
   if(!q) return '';
@@ -19291,7 +19332,7 @@ setTimeout(elExposeHooks, 0);
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.18',
+  version: '2.8.19',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -19757,6 +19798,11 @@ window.__rc = {
     nlUrl: (isbn) => nlIsbnUrl(isbn),
     nlParse: nlPagesOf,
     auto: () => autoPagesForDraft(),
+    /* v2.8.19: 제목 정리 확인용 — 원본 그대로 / 뒤쪽 괄호만 뗀 제목 */
+    titleRaw: (t) => libTitleRaw(t),
+    titlePlain: (t) => libTitleForPagesPlain(t),
+    titleClean: (t) => libCleanTitle(t),
+    hasTail: (t) => libHasTailBracket(t),
     note: () => { const el = $('#pagesNote'); return el ? el.textContent : ''; },
     monthBadge: () => ($('#monthTotal') ? $('#monthTotal').textContent : ''),
     yearBadge: () => ($('#yearBadge') ? $('#yearBadge').textContent : ''),
