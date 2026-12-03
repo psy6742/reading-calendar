@@ -1795,6 +1795,71 @@ select.input:focus{background-color:#fff}
   .lp-home{font-size:11.5px}
   .lp-more{font-size:10px}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.20: 시리즈 다음 권 팝업 (v28_20 시안 그대로 · nv- 접두어)
+   잠수네 카드의 .card-acts 버튼 색·모서리를 그대로 쓰고, 누르는
+   높이만 38px로 조금 키운다. z-index 72 — 시트(60) 위, 소장 팝업(75)아래.
+   ══════════════════════════════════════════════════════════════════ */
+.nv-wrap{position:fixed;inset:0;z-index:72;display:none}
+.nv-wrap.open{display:block}
+.nv-bd{position:absolute;inset:0;background:rgba(30,41,59,.44);animation:fade .16s ease}
+.nv-card{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(342px,calc(100vw - 36px));max-height:calc(100dvh - 56px);overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  background:#fff;border-radius:24px;padding:15px 16px 13px;
+  box-shadow:0 18px 52px rgba(30,41,59,.3);
+  animation:nvpop .2s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes nvpop{
+  from{transform:translate(-50%,-46%) scale(.97);opacity:.4}
+  to{transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+.nv-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nv-head h2{display:flex;align-items:center;gap:6px;font-size:16.5px;font-weight:800;letter-spacing:-.35px;color:var(--ink)}
+.nv-hi{font-size:15px;line-height:1}
+.nv-from{display:flex;gap:9px;align-items:center;margin-top:11px;padding:9px 10px;border-radius:14px;background:#FBFAF6;border:1px solid #EEEAE0}
+.nv-fcov{width:26px;flex:0 0 auto;aspect-ratio:2/3;border-radius:5px;overflow:hidden;background:var(--lav-soft);box-shadow:0 1px 4px rgba(30,41,59,.14)}
+.nv-fcov img{width:100%;height:100%;object-fit:cover;display:block}
+.nv-fcov .ph{width:100%;height:100%;display:grid;place-items:center;font-size:11px;color:#B9B4D2}
+.nv-ftx{min-width:0;flex:1}
+.nv-fline{font-size:12px;font-weight:700;color:#6C7280;line-height:1.4;word-break:keep-all;
+  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nv-fline b{font-weight:800;color:#2C3444}
+.nv-fsub{font-size:10.5px;font-weight:800;color:#9A958A;margin-top:2px;letter-spacing:-.1px;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.nv-label{display:flex;align-items:center;gap:6px;margin:13px 2px 6px;font-size:10.5px;font-weight:800;color:#9A958A;letter-spacing:-.1px}
+.nv-label::after{content:"";flex:1;height:1px;background:#EFECE2}
+.nv-next{display:flex;gap:11px;align-items:flex-start;padding:10px;border-radius:16px;background:#FBFAF6;border:1px solid #EEEAE0}
+.nv-ncov{position:relative;width:62px;flex:0 0 auto;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--lav-soft);box-shadow:0 2px 8px rgba(30,41,59,.16)}
+.nv-ncov img{width:100%;height:100%;object-fit:cover;display:block}
+.nv-ncov .ph{width:100%;height:100%;display:grid;place-items:center;font-size:18px;color:#B9B4D2}
+.nv-ntx{min-width:0;flex:1;padding-top:1px}
+.nv-nt{font-size:15px;font-weight:800;line-height:1.34;color:#2C3444;letter-spacing:-.3px;word-break:keep-all}
+.nv-na{font-size:11.5px;font-weight:700;color:#8E897C;margin-top:3px;line-height:1.4;word-break:keep-all}
+.nv-badges{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:7px}
+.nv-badges .tg{font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;flex:0 0 auto}
+.nv-badges .tg.ko{background:var(--ko-bg);color:var(--ko)}
+.nv-badges .tg.en{background:var(--en-bg);color:var(--en)}
+.nv-badges .tg.vn{background:#F1EEE4;color:#6C7280}
+.nv-badges .jl-rd,.nv-badges .ar-rd{font-size:10px;padding:2px 7px}
+.nv-state{display:flex;align-items:center;gap:6px;margin-top:11px;padding:9px 11px;border-radius:12px;
+  font-size:12px;font-weight:800;letter-spacing:-.2px;line-height:1.35;word-break:keep-all}
+.nv-state .ic{flex:0 0 auto;font-size:11px}
+.nv-state.read{background:#E9F3E9;border:1px solid #C2DBC2;color:#4F6B3B}
+.nv-state.wish{background:#FBF0EC;border:1px solid #F0D9CF;color:#A8563F}
+.nv-state.none{background:#F7F5EE;border:1px solid #EEEAE0;color:#8C8676}
+.nv-state.both{background:#F6F4FA;border:1px solid #E2DAF0;color:#5B4B7A}
+.nv-acts{margin-top:12px;gap:7px}
+.nv-acts button{padding:10px 6px;font-size:12px;border-radius:11px;min-height:38px;display:flex;align-items:center;justify-content:center}
+.nv-acts button.on{background:#FBF0EC;border-color:#F0D9CF;color:#A8563F}
+.nv-later{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;
+  font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#7C8291;background:transparent}
+.nv-later:active{background:#F4F1E8}
+/* v2.8.20: 읽을 목록 제목 줄 오른쪽 끝의 ‘+ 직접 추가’ */
+.rec-head .wish-add{padding:8px 12px;font-size:12px;font-weight:800;color:var(--ink);background:#F4F1E8;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.rec-head .wish-add:active{background:#EDE8DC}
 </style>
 </head>
 <body>
@@ -1944,9 +2009,7 @@ select.input:focus{background-color:#fff}
           <h2>읽을 목록</h2>
           <span class="badge" id="wishBadge">0권</span>
         </div>
-      </div>
-      <div class="wish-top">
-        <p>담아 둔 책은 <b>읽었어요</b> 한 번으로 달력에 기록돼요.</p>
+        <!-- v2.8.20: 안내 문구는 덜고, ‘+ 직접 추가’를 ‘읽을 목록 N권’ 줄 오른쪽 끝으로 -->
         <button class="wish-add" id="btnWishAddNew" type="button">+ 직접 추가</button>
       </div>
       <!-- v2.8.0: 전체 | 한글책 | 영어책 | 사용자 폴더… | ＋ 폴더 (옆으로 밀어 보기) -->
@@ -2560,10 +2623,7 @@ select.input:focus{background-color:#fff}
       <div class="hint" id="wMemoHint">이 기록에만 남는 메모예요.</div>
     </div>
 
-    <label class="wish-toggle" id="wRemoveRow" for="wRemove">
-      <input type="checkbox" id="wRemove" checked>
-      <span>기록하면 읽을 목록에서 빼기</span>
-    </label>
+    <!-- v2.8.20: 기록하면 읽을 목록에서 저절로 빠지므로 ‘기록하면 빼기’ 토글은 없앴다 -->
 
     <div class="save-bar">
       <button class="btn dark" id="btnWishSave" type="button" style="width:100%;padding:15px;border-radius:16px">기록하기</button>
@@ -5528,18 +5588,23 @@ function shelfLogRead(id){
   });
   if(!rec){ toast('기록하지 못했어요'); return null; }
   db.books.push(rec);
+  /* v2.8.20: 기록한 책이 읽을 목록에 있으면 그 자리에서 뺀다 */
+  const droppedWish = wishDropRecorded(rec);
   save();
   render();
   if(seriesViewOpen()) renderSeriesView();
   const md = todayISO.slice(5, 7).replace(/^0/, '') + '월 ' + todayISO.slice(8, 10).replace(/^0/, '') + '일';
-  toast('오늘(' + md + ') 기록에 담았어요', '되돌리기', () => {
+  toast('오늘(' + md + ') 기록에 담았어요' + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i >= 0) db.books.splice(i, 1);
+    if(droppedWish) droppedWish.restore();
+    nvUndoRecord(rec.id);
     save();
     render();
     if(seriesViewOpen()) renderSeriesView();
     toast('되돌렸어요');
   });
+  nextVolAfterRecord(rec);
   return rec;
 }
 function seriesShelfItems(name){
@@ -7599,6 +7664,8 @@ function saveQuick(){
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
+  /* v2.8.20: 기록한 책이 읽을 목록에 있으면 그 자리에서 뺀다 */
+  const droppedWish = wishDropRecorded(rec);
   save();
   view.sel = date;
   const d = parseISO(date);
@@ -7609,15 +7676,18 @@ function saveQuick(){
   render();
   closeSheet($('#quickSheet'));
   if(seriesViewOpen()) renderSeriesView();
-  toast('기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일', '되돌리기', () => {
+  toast('기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i < 0) return;
     db.books.splice(i, 1);
+    if(droppedWish) droppedWish.restore();
+    nvUndoRecord(rec.id);
     save();
     render();
     if(seriesViewOpen()) renderSeriesView();
     toast('되돌렸어요');
   });
+  nextVolAfterRecord(rec);
 }
 $('#btnQuickSave').onclick = saveQuick;
 $('#btnQuickFull').onclick = () => {
@@ -8080,6 +8150,50 @@ function removeFromWish(id){
   const item = db.wishlist.splice(i, 1)[0];
   save();
   return { item: item, index: i };
+}
+/* ---------- v2.8.20: 기록한 책은 읽을 목록에서 저절로 뺀다 ----------
+   제목만 같은 다른 책(전래동화·다른 번역본·같은 이름 그림책)을 잘못 지우지 않도록
+   ‘정확히 같은 책’일 때만 뺀다.
+     · ISBN이 양쪽 다 있고 같으면 같은 책 (판본을 가장 정확히 가른다)
+     · 아니면 구분(한글/영어)과 정규화 제목이 같아야 하고,
+       지은이가 양쪽 다 있으면 정규화한 지은이까지 같아야 한다.
+   (한쪽에 지은이가 비어 있으면 제목·구분만 본다 — 앱의 isBookRead와 같은 태도) */
+function wishIsbnKey(v){
+  return String(v == null ? '' : v).replace(/[^0-9Xx]/g, '').toUpperCase();
+}
+function wishSameBookAs(w, rec){
+  if(!w || !rec) return false;
+  const wi = wishIsbnKey(w.isbn), ri = wishIsbnKey(rec.isbn);
+  if(wi.length >= 10 && wi === ri) return true;
+  const wl = w.lang === 'en' ? 'en' : 'ko';
+  const rl = rec.lang === 'en' ? 'en' : 'ko';
+  if(wl !== rl) return false;
+  const wt = jamNorm(w.title), rt = jamNorm(rec.title);
+  if(!wt || wt !== rt) return false;
+  const wa = jamNormAuthor(w.author), ra = jamNormAuthor(rec.author);
+  if(wa && ra && wa !== ra) return false;
+  return true;
+}
+/* 지운 책과 그 자리를 기억해, 기록의 ‘되돌리기’에서 원래 자리로 되돌린다.
+   alsoId — 기록 시트를 그 읽을 목록 책에서 열었으면(제목을 고쳤어도) 그 책도 함께 뺀다 */
+function wishDropRecorded(rec, alsoId){
+  if(!rec || !Array.isArray(db.wishlist) || !db.wishlist.length) return null;
+  const back = [];
+  db.wishlist = db.wishlist.filter((w, i) => {
+    if(wishSameBookAs(w, rec) || (alsoId && w.id === alsoId)){ back.push({ i: i, item: w }); return false; }
+    return true;
+  });
+  if(!back.length) return null;
+  save();
+  return {
+    n: back.length,
+    restore: () => {
+      back.slice().sort((a, b) => a.i - b.i).forEach(x => {
+        db.wishlist.splice(Math.min(x.i, db.wishlist.length), 0, x.item);
+      });
+      save();
+    }
+  };
 }
 function toggleWish(o){
   const hit = wishFind(o);
@@ -9189,8 +9303,7 @@ function openBookRecord(src){
   const fallbackKid = db.children[0] ? db.children[0].id : '';
   wishKids = (view.child !== 'all' && kidById(view.child)) ? [view.child] : (fallbackKid ? [fallbackKid] : []);
   $('#wDate').value = /^\d{4}-\d{2}-\d{2}$/.test(view.sel) ? view.sel : todayISO;
-  $('#wRemoveRow').classList.toggle('hidden', !wishDraft.wishId);
-  $('#wRemove').checked = true;
+  /* v2.8.20: 기록하면 읽을 목록에서 저절로 빠진다 — ‘기록하면 빼기’ 토글 없음 */
   /* v2.8.8: 읽을 목록에 적어 둔 메모를 기록 칸에 그대로 채운다 */
   memoFill('wMemo', wishDraft.memo);
   const mHint = $('#wMemoHint');
@@ -9228,13 +9341,8 @@ function saveBookRecord(){
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
-  let removed = null;
-  if(wishDraft.wishId && $('#wRemove').checked) removed = removeFromWish(wishDraft.wishId);
-  /* v2.8.8: 읽을 목록에 그대로 남는 책이면 여기서 고친 메모를 목록에도 맞춰 둔다 */
-  else if(wishDraft.wishId){
-    const ww = db.wishlist.find(x => x.id === wishDraft.wishId);
-    if(ww && ww.memo !== rec.memo) ww.memo = rec.memo;
-  }
+  /* v2.8.20: 기록한 책은 읽을 목록에서 저절로 뺀다 — 같은 책일 때만(ISBN 또는 구분+제목+지은이) */
+  const droppedWish = wishDropRecorded(rec, wishDraft.wishId);
   save();
   view.sel = date;
   const d = parseISO(date);
@@ -9245,15 +9353,17 @@ function saveBookRecord(){
   render();
   closeSheet($('#wishSheet'));
   const stay = view.ymode === 'rec' || view.ymode === 'wish';
-  toast('기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (removed ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
+  toast('기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i >= 0) db.books.splice(i, 1);
-    if(removed) db.wishlist.splice(Math.min(removed.index, db.wishlist.length), 0, removed.item);
+    if(droppedWish) droppedWish.restore();
+    nvUndoRecord(rec.id);
     save();
     render();
     toast('되돌렸어요');
   });
   if(stay){ /* 기록 후에도 추천/읽을 목록 탭에 머문다 */ }
+  nextVolAfterRecord(rec);
 }
 
 /* ---------- v2.8.8: 읽을 목록 책 메모 시트 ---------- */
@@ -10818,6 +10928,8 @@ $('#btnSave').onclick = () => {
       if(item){ db.shelf.push(item); shelfAdded = true; }
     }
   }
+  /* v2.8.20: 새로 기록한 책이면 읽을 목록에서도 뺀다 (고쳐 저장할 때는 그대로) */
+  const droppedWish = (i < 0) ? wishDropRecorded(rec) : null;
   save();
 
   view.sel = date;
@@ -10830,7 +10942,8 @@ $('#btnSave').onclick = () => {
   if(needKidReset) view.child = 'all';
   render();
   closeSheet($('#formSheet'));
-  toast((i >= 0 ? '수정했어요' : '기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일') + (shelfAdded ? ' · 책장에도 담았어요' : ''));
+  toast((i >= 0 ? '수정했어요' : '기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일') + (shelfAdded ? ' · 책장에도 담았어요' : '') + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''));
+  if(i < 0) nextVolAfterRecord(rec);
 };
 
 $('#fPages').addEventListener('input', e => {
@@ -16936,6 +17049,8 @@ function jamListLogRead(k, it, el){
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
+  /* v2.8.20: 기록한 책이 읽을 목록에 있으면 그 자리에서 뺀다 */
+  const droppedWish = wishDropRecorded(rec);
   save();
   if(jam.lf[k].read === ''){
     if(el){
@@ -16954,12 +17069,15 @@ function jamListLogRead(k, it, el){
     jamListRender(k, true);
   }
   const md = todayISO.slice(5, 7).replace(/^0/, '') + '월 ' + todayISO.slice(8, 10).replace(/^0/, '') + '일';
-  toast('오늘(' + md + ') 기록에 담았어요', '되돌리기', () => {
+  toast('오늘(' + md + ') 기록에 담았어요' + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i >= 0) db.books.splice(i, 1);
+    if(droppedWish) droppedWish.restore();
+    nvUndoRecord(rec.id);
     save();
     render();
   });
+  nextVolAfterRecord(rec);
 }
 /* 목록 안의 누름 처리 — 검색·칩·카드 단추 */
 function jamListClick(e, host){
@@ -17066,6 +17184,8 @@ function jamLogRead(kind, it, el){
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
+  /* v2.8.20: 기록한 책이 읽을 목록에 있으면 그 자리에서 뺀다 */
+  const droppedWish = wishDropRecorded(rec);
   save();
   if(jam.f[kind].read === ''){
     if(el){
@@ -17086,12 +17206,15 @@ function jamLogRead(kind, it, el){
     jamRenderList(kind, true);
   }
   const md = todayISO.slice(5, 7).replace(/^0/, '') + '월 ' + todayISO.slice(8, 10).replace(/^0/, '') + '일';
-  toast('오늘(' + md + ') 기록에 담았어요', '되돌리기', () => {
+  toast('오늘(' + md + ') 기록에 담았어요' + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i >= 0) db.books.splice(i, 1);
+    if(droppedWish) droppedWish.restore();
+    nvUndoRecord(rec.id);
     save();
     render();
   });
+  nextVolAfterRecord(rec);
 }
 
 /* ---------- 잠수네 전집 낱권 보기 (v2.6.18) ----------
@@ -17335,19 +17458,24 @@ function jamSeriesRead(row, x){
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
+  /* v2.8.20: 기록한 책이 읽을 목록에 있으면 그 자리에서 뺀다 */
+  const droppedWish = wishDropRecorded(rec);
   save();               /* save()가 읽은 책 색인(jamIdx)을 비워 새 기록이 바로 반영된다 */
   jamSeriesMark(row, true);
   jamSeriesSyncSum();
   jamSeriesBadgeSync(sKind, sTitle);
   const md = todayISO.slice(5, 7).replace(/^0/, '') + '월 ' + todayISO.slice(8, 10).replace(/^0/, '') + '일';
-  toast('오늘(' + md + ') 기록에 담았어요', '되돌리기', () => {
+  toast('오늘(' + md + ') 기록에 담았어요' + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i >= 0) db.books.splice(i, 1);
+    if(droppedWish) droppedWish.restore();
+    nvUndoRecord(rec.id);
     save();
     jamSeriesMark(row, false);
     jamSeriesSyncSum();
     jamSeriesBadgeSync(sKind, sTitle);
   });
+  nextVolAfterRecord(rec);
 }
 function jamSeriesMark(row, read){
   if(!row) return;
@@ -18895,8 +19023,9 @@ function elCardHtml(idx){
     (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') + '</div>';
   h += '<div class="el-auth">' + escXML(who) + (pub ? '<i>·</i>' + escXML(pub) : '') + '</div>';
   h += '<div class="card-acts">' +
-    '<button type="button" class="rd' + (rd ? ' on' : '') + '" data-elact="read">' + (rd ? '✓ 읽음' : '읽음') + '</button>' +
-    '<button type="button" class="ws' + (ws ? ' on' : '') + '" data-elact="wish">' + (ws ? '✓ 읽을목록' : '읽을목록') + '</button>' +
+    /* v2.8.20: 잠수네 카드와 같은 기호·띄어쓰기·이모티콘으로 통일 */
+    '<button type="button" class="rd" data-elact="read">+ 읽었어요</button>' +
+    '<button type="button" class="ws' + (ws ? ' on' : '') + '" data-elact="wish">' + (ws ? '✓ 읽을 목록' : '♡ 읽을 목록') + '</button>' +
     /* ☆ 최고 단추는 카드에 두지 않는다 — 최고는 달력 기록의 표시를 표지 ★ 배지로만 보여 준다 */
     '<button type="button" class="lib" data-elact="lib">🏛️ 도서관</button>' +
     '</div>';
@@ -18991,16 +19120,21 @@ function elReadNow(it){
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
+  /* v2.8.20: 기록한 책이 읽을 목록에 있으면 그 자리에서 뺐다 */
+  const droppedWish = wishDropRecorded(rec);
   save();
   updateBestCount();
   elResetList();
-  toast('오늘(' + elToastToday() + ') 기록에 담았어요', '되돌리기', () => {
+  toast('오늘(' + elToastToday() + ') 기록에 담았어요' + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
     const i = db.books.findIndex(b => b.id === rec.id);
     if(i >= 0) db.books.splice(i, 1);
+    if(droppedWish) droppedWish.restore();
+    nvUndoRecord(rec.id);
     save();
     updateBestCount();
     elResetList();
   });
+  nextVolAfterRecord(rec);
 }
 function elWishToggle(it){
   const o = {
@@ -19330,9 +19464,531 @@ setTimeout(elExposeHooks, 0);
   }
 })();
 
+/* ══════════════════════════════════════════════════════════════════════
+   v2.8.20 — 시리즈 다음 권 팝업 (v28_20 시안을 앱 안으로 옮긴 것)
+   · 기록이 저장된 직후(기록 시트 저장 · 내 책장 + 읽었어요 · 잠수네
+     + 읽었어요 · 영어도서관 읽음 …) 그 책이 시리즈물이면
+     ’다음 권은 이거예요’ 카드를 띄운다.
+   · 시리즈를 찾는 길 세 가지 — 앱이 이미 가진 자료를 그대로 읽는다.
+       ① 내 책장 전집   : db.shelf[].series (seriesShelfItems 순서 그대로)
+       ② 잠수네 시리즈  : 기기(IndexedDB)의 ko·en·kobest·kocl·encl 낱권
+       ③ 영어도서관     : 제목의 권수 표기(#3·Vol.3·3권·-3·(3))로 같은
+                          시리즈를 묶어 다음 번호를 찾는다
+   · 단추는 잠수네 카드와 같은 .card-acts 의
+     ♡ 읽을 목록(담기면 ✓) · 🏛️ 도서관 · 나중에(오늘은 같은 시리즈 숨김).
+   · 토스트 글자를 지켜보는 대신, 기록 저장 함수가 끝나는 곳에서
+     nextVolAfterRecord(rec)을 바로 부른다. (v28_20 시안의 toast 훅 대신)
+   ══════════════════════════════════════════════════════════════════════ */
+const NV_SNOOZE_KEY = 'readingCalendar.nextVolSnooze';
+let nvWrap = null, nvCtx = null, nvBusy = false, nvTimer = 0;
+const nvCatCache = Object.create(null);
+
+function nvMdText(iso){
+  const p = String(iso || '').split('-');
+  if(p.length !== 3) return '';
+  const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  if(isNaN(d.getTime())) return '';
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+  return Number(p[1]) + '월 ' + Number(p[2]) + '일(' + wd + ')';
+}
+/* 표지 — 기기에 이미 받아 둔 주소(잠수네·AR 캐시)만 쓰고, 없으면 카드와 같은 그림 */
+function nvCover(lang, title, author){
+  const kind = lang === 'en' ? 'en' : 'ko';
+  let u = '';
+  try{ u = jamCovGet(jamCovKey(kind, title, author)); }catch(e){ u = ''; }
+  if(!u && kind === 'en'){
+    try{ const a = arHas(title, author); if(a && a.cover) u = String(a.cover); }catch(e){}
+  }
+  return u ? String(u) : coverFromTitle(String(title || ''), shelfSeed(title));
+}
+function nvCoverShelf(s){
+  if(!s) return '';
+  if(s.coverData) return s.coverData;
+  if(s.cover) return s.cover;
+  return nvCover(s.lang === 'en' ? 'en' : 'ko', s.name, s.author);
+}
+function nvArOf(lang, title, author){
+  if(lang !== 'en') return '';
+  try{
+    const a = arHas(title, author);
+    if(a && a.bl !== null && a.bl !== undefined && String(a.bl).trim() !== '') return String(a.bl);
+  }catch(e){}
+  return '';
+}
+function nvIsRead(title, author){
+  try{ return isBookRead(title, author); }catch(e){ return false; }
+}
+function nvInWish(title, lang){
+  try{ return !!wishFind({ title: title, lang: lang }); }catch(e){ return false; }
+}
+/* 같은 책인지 — 제목이 같아도 지은이가 둘 다 적혀 있으면 지은이까지 맞아야 한다 */
+function nvSameBook(t1, a1, t2, a2){
+  if(jamNorm(t1) !== jamNorm(t2)) return false;
+  const x = jamNormAuthor(a1), y = jamNormAuthor(a2);
+  if(x && y && x !== y) return false;
+  return true;
+}
+/* 제목 끝의 권수 표기 — 'Magic Tree House #3' · 'Vol. 3' · '3권' · '- 3' · '(3)' */
+function nvParseVol(title){
+  const t = String(title == null ? '' : title).trim();
+  let m;
+  if((m = t.match(/^(.*?)\s*(?:#|no\.?|vol\.?|book)\s*(\d{1,3})$/i)) && m[1].trim()) return { base: m[1].trim(), n: Number(m[2]) };
+  if((m = t.match(/^(.*?)\s*(\d{1,3})\s*(?:권|책)$/)) && m[1].trim()) return { base: m[1].trim(), n: Number(m[2]) };
+  if((m = t.match(/^(.*?)\s*[-–]\s*(\d{1,3})$/)) && m[1].trim()) return { base: m[1].trim(), n: Number(m[2]) };
+  if((m = t.match(/^(.*?)\s*[\(\[]\s*(\d{1,3})\s*[\)\]]$/)) && m[1].trim()) return { base: m[1].trim(), n: Number(m[2]) };
+  return null;
+}
+function nvCleanSeries(t){
+  return String(t == null ? '' : t).trim().replace(/\s*시리즈\s*[:：]\s*/, ' · ').replace(/\s*시리즈\s*$/, '');
+}
+function nvMakeResult(o){
+  const nx = o.next || {};
+  const lang = nx.lang === 'en' ? 'en' : 'ko';
+  return {
+    source: o.source || '', sourceName: o.sourceName || '',
+    seriesName: o.seriesName || '', pos: o.pos || 0, total: o.total || 0,
+    nextNo: o.nextNo || 0, date: o.date || '', recId: o.recId || '',
+    recorded: o.recorded || { title: '', cover: '' },
+    next: {
+      title: nx.title || '', author: nx.author || '', publisher: nx.publisher || '',
+      isbn: nx.isbn || '', lang: lang, cover: nx.cover || '', level: nx.level || '',
+      ar: nx.ar || nvArOf(lang, nx.title, nx.author)
+    },
+    alreadyRead: !!o.readFlag,
+    inWish: nvInWish(nx.title, lang),
+    bookKey: o.bookKey || (o.source + '|' + jamNorm(o.seriesName) + '|' + jamNorm(nx.title))
+  };
+}
+
+/* ① 내 책장 전집 — db.shelf 순서 그대로, 다음 낱권이 다음 권 */
+function nvShelfDetect(r){
+  const shelf = Array.isArray(db.shelf) ? db.shelf : [];
+  let cur = r.shelfId ? shelfById(r.shelfId) : null;
+  if(!cur){
+    const want = jamNorm(r.title);
+    for(let i = 0; i < shelf.length; i++){
+      const s = shelf[i];
+      if(!s) continue;
+      if((s.lang === 'en' ? 'en' : 'ko') !== r.lang) continue;
+      if(jamNorm(s.name) === want){ cur = s; break; }
+    }
+  }
+  if(!cur || !String(cur.series || '').trim()) return null;
+  const items = seriesShelfItems(cur.series);
+  if(items.length < 2) return null;
+  const idx = items.findIndex(s => s && s.id === cur.id);
+  if(idx < 0 || idx + 1 >= items.length) return null;   /* 마지막 권 → 팝업 없음 */
+  const nxt = items[idx + 1];
+  return nvMakeResult({
+    source: 'shelf', sourceName: '내 책장',
+    seriesName: String(cur.series).replace(/\s+/g, ' ').trim(),
+    pos: idx + 1, total: items.length, date: r.date, recId: r.id,
+    recorded: { title: cur.name, cover: nvCoverShelf(cur) },
+    next: {
+      title: nxt.name, author: nxt.author || '', publisher: nxt.publisher || '',
+      isbn: nxt.isbn || '', lang: nxt.lang === 'en' ? 'en' : 'ko', cover: nvCoverShelf(nxt)
+    },
+    nextNo: idx + 2,
+    readFlag: nxt.readDone === true || nvIsRead(nxt.name, nxt.author),
+    bookKey: 'shelf|' + jamNorm(cur.series)
+  });
+}
+
+/* ② 잠수네 시리즈 낱권 — 기록한 책이 낱권인 경우, 전집 카드 자체를 기록한 경우 */
+function nvJamCfg(){
+  return [
+    { key: 'ko', kind: 'ko', label: '잠수네 한글 위클리 플랜', lang: 'ko' },
+    { key: 'en', kind: 'en', label: '잠수네 영어 베스트', lang: 'en' },
+    { key: 'kobest', kind: 'kobest', label: '잠수네 한글 베스트', lang: 'ko' },
+    { key: 'kocl', kind: 'kocl', label: '잠수네 우리 고전', lang: 'ko' },
+    { key: 'encl', kind: 'encl', label: '잠수네 외국 고전', lang: 'ko' }
+  ];
+}
+function nvJamCat(key){
+  const mem = key === 'ko' ? jam.ko : key === 'en' ? jam.en : (jam.lists ? jam.lists[key] : null);
+  if(mem && Array.isArray(mem.items)) return Promise.resolve(mem);   /* 앱이 들고 있는 최신 자료 */
+  if(nvCatCache[key] !== undefined) return Promise.resolve(nvCatCache[key]);
+  return jamGet(key).then(c => {
+    nvCatCache[key] = (c && Array.isArray(c.items)) ? c : null;
+    return nvCatCache[key];
+  }).catch(() => { nvCatCache[key] = null; return null; });
+}
+function nvJamDetect(r){
+  const cfg = nvJamCfg();
+  const order = cfg.filter(c => c.lang === r.lang).concat(cfg.filter(c => c.lang !== r.lang));
+  let ci = 0;
+  function nextCat(){
+    if(ci >= order.length) return Promise.resolve(null);
+    const c = order[ci++];
+    return nvJamCat(c.key).then(cat => {
+      if(!cat) return nextCat();
+      const items = cat.items || [];
+      for(let n = 0; n < items.length; n++){
+        const it = items[n];
+        if(!it) continue;
+        const subs = jamSubItems(c.kind, it);
+        if(!subs || subs.length < 2) continue;
+        const rep = String(jamTitleOf(c.kind, it) || '');
+        let at = -1, fromCard = false;
+        for(let j = 0; j < subs.length; j++){
+          if(subs[j] && nvSameBook(subs[j].title, subs[j].author, r.title, r.author)){ at = j; break; }
+        }
+        /* 전집 카드 자체를 기록한 경우 — 아직 안 읽은 첫 낱권이 ’다음 권’ */
+        if(at < 0 && jamNorm(rep) === jamNorm(r.title)){
+          for(let k = 0; k < subs.length; k++){
+            if(!nvIsRead(subs[k].title, subs[k].author)){ at = k; break; }
+          }
+          if(at < 0) continue;
+          fromCard = true;
+        }
+        if(at < 0) continue;
+        /* v2.8.20: 전집 카드를 기록했을 때는 ’아직 안 읽은 첫 낱권’이 바로 다음 권이다.
+           (시안은 그 다음 칸을 골라 한 권을 건너뛰었다 — 여기서 바로잡았다) */
+        if(!fromCard && at + 1 >= subs.length) continue;    /* 마지막 권 → 팝업 없음 */
+        const nx = fromCard ? subs[at] : subs[at + 1];
+        return nvMakeResult({
+          source: 'jam', sourceName: c.label, seriesName: nvCleanSeries(rep),
+          pos: fromCard ? 0 : at + 1, total: subs.length, date: r.date, recId: r.id,
+          recorded: { title: r.title, cover: nvCover(r.lang, r.title, r.author) },
+          next: {
+            title: nx.title, author: nx.author || '', publisher: nx.publisher || '',
+            lang: c.lang, cover: nvCover(c.lang, nx.title, nx.author),
+            level: String(jamLevelOf(c.kind, it) || '').trim()
+          },
+          nextNo: fromCard ? at + 1 : at + 2,
+          readFlag: nvIsRead(nx.title, nx.author),
+          bookKey: 'jam|' + jamNorm(rep)
+        });
+      }
+      return nextCat();
+    });
+  }
+  return nextCat().catch(() => null);
+}
+
+/* ③ 영어도서관 장서 — 시리즈 열이 없어 제목의 권수 표기로 같은 시리즈를 묶는다 */
+function nvEngLibDetect(r){
+  const pv = nvParseVol(r.title);
+  if(!pv) return Promise.resolve(null);
+  return elBoot().then(() => {
+    const rows = (elS && Array.isArray(elS.items)) ? elS.items : [];
+    const base = jamNorm(pv.base);
+    let best = null;
+    for(let i = 0; i < rows.length; i++){
+      const it = rows[i];
+      if(!Array.isArray(it)) continue;
+      const qv = nvParseVol(elTitleOf(it));
+      if(!qv || jamNorm(qv.base) !== base) continue;
+      if(qv.n === pv.n + 1){ best = it; break; }
+    }
+    if(!best) return null;
+    const nxTitle = elTitleOf(best), nxAuthor = elAuthorOf(best) || '';
+    return nvMakeResult({
+      source: 'englib', sourceName: '영어도서관', seriesName: pv.base,
+      pos: pv.n, total: 0, date: r.date, recId: r.id,
+      recorded: { title: r.title, cover: nvCover('en', r.title, r.author) },
+      next: {
+        title: nxTitle, author: nxAuthor, publisher: best[2] || '',
+        isbn: best[3] || '', lang: 'en', cover: nvCover('en', nxTitle, nxAuthor),
+        level: String(best[4] || '').trim()
+      },
+      nextNo: pv.n + 1,
+      readFlag: nvIsRead(nxTitle, nxAuthor),
+      bookKey: 'englib|' + base
+    });
+  }).catch(() => null);
+}
+
+function nvDetect(rec){
+  rec = rec || {};
+  const r = {
+    id: String(rec.id || ''), title: String(rec.title || '').trim(),
+    author: String(rec.author || '').trim(), lang: rec.lang === 'en' ? 'en' : 'ko',
+    shelfId: String(rec.shelfId || ''), date: String(rec.date || '')
+  };
+  if(!r.title) return Promise.resolve(null);
+  let hit = null;
+  try{ hit = nvShelfDetect(r); }catch(e){ hit = null; }
+  if(hit) return Promise.resolve(hit);
+  return nvJamDetect(r).then(j => j || nvEngLibDetect(r)).catch(() => null);
+}
+
+/* ── 팝업 ─────────────────────────────────────────────────────────── */
+function nvBuild(){
+  if(nvWrap) return nvWrap;
+  nvWrap = document.createElement('div');
+  nvWrap.className = 'nv-wrap';
+  nvWrap.id = 'nextVolPopup';
+  nvWrap.setAttribute('role', 'dialog');
+  nvWrap.setAttribute('aria-modal', 'true');
+  nvWrap.setAttribute('aria-labelledby', 'nvTitle');
+  nvWrap.innerHTML =
+    '<div class="nv-bd" data-nv-close></div>' +
+    '<div class="nv-card">' +
+      '<div class="nv-head">' +
+        '<h2 id="nvTitle"><span class="nv-hi" aria-hidden="true">📚</span><span>다음 권은 이거예요</span></h2>' +
+        '<button type="button" class="x" data-nv-close aria-label="닫기">✕</button>' +
+      '</div>' +
+      '<div class="nv-from" id="nvFrom"></div>' +
+      '<div class="nv-label">다음 권</div>' +
+      '<div class="nv-next" id="nvNext"></div>' +
+      '<div class="nv-state" id="nvState"></div>' +
+      '<div class="card-acts nv-acts">' +
+        '<button type="button" class="ws" id="nvWish" data-nv-act="wish">♡ 읽을 목록</button>' +
+        '<button type="button" class="lib" id="nvLib" data-nv-act="lib">🏛️ 도서관</button>' +
+      '</div>' +
+      '<button type="button" class="nv-later" id="nvLater" data-nv-act="later">나중에</button>' +
+    '</div>';
+  document.body.appendChild(nvWrap);
+  nvWrap.addEventListener('click', nvOnClick);
+  return nvWrap;
+}
+function nvPaintFrom(c){
+  const host = nvWrap.querySelector('#nvFrom');
+  host.innerHTML = '';
+  const cov = document.createElement('div');
+  cov.className = 'nv-fcov';
+  if(c.recorded.cover){
+    const img = document.createElement('img');
+    img.alt = ''; img.src = c.recorded.cover;
+    img.onerror = () => { cov.innerHTML = '<span class="ph">📕</span>'; };
+    cov.appendChild(img);
+  }else{
+    cov.innerHTML = '<span class="ph">📕</span>';
+  }
+  const tx = document.createElement('div');
+  tx.className = 'nv-ftx';
+  const line = document.createElement('div');
+  line.className = 'nv-fline';
+  const b = document.createElement('b');
+  b.textContent = '『' + c.recorded.title + '』';
+  line.appendChild(b);
+  line.appendChild(document.createTextNode(' 기록에 담았어요'));
+  const bits = [];
+  if(c.date) bits.push(nvMdText(c.date) || c.date);
+  if(c.sourceName) bits.push(c.sourceName);
+  if(c.seriesName) bits.push(c.seriesName);
+  if(c.total > 1 && c.pos > 0) bits.push(c.total + '권 중 ' + c.pos + '권');
+  const sub = document.createElement('div');
+  sub.className = 'nv-fsub';
+  sub.textContent = bits.filter(Boolean).join(' · ');
+  sub.title = sub.textContent;
+  tx.appendChild(line);
+  tx.appendChild(sub);
+  host.appendChild(cov);
+  host.appendChild(tx);
+}
+function nvPaintNext(c){
+  const host = nvWrap.querySelector('#nvNext');
+  host.innerHTML = '';
+  const cov = document.createElement('div');
+  cov.className = 'nv-ncov';
+  if(c.next.cover){
+    const img = document.createElement('img');
+    img.alt = ''; img.src = c.next.cover;
+    img.onerror = () => { cov.innerHTML = '<span class="ph">📕</span>'; };
+    cov.appendChild(img);
+  }else{
+    cov.innerHTML = '<span class="ph">📕</span>';
+  }
+  const tx = document.createElement('div');
+  tx.className = 'nv-ntx';
+  const tt = document.createElement('div');
+  tt.className = 'nv-nt';
+  tt.textContent = c.next.title;
+  tx.appendChild(tt);
+  const who = [c.next.author, c.next.publisher].filter(Boolean).join(' · ');
+  if(who){
+    const a = document.createElement('div');
+    a.className = 'nv-na';
+    a.textContent = who;
+    a.title = who;
+    tx.appendChild(a);
+  }
+  const bd = document.createElement('div');
+  bd.className = 'nv-badges';
+  const lg = document.createElement('span');
+  lg.className = 'tg ' + c.next.lang;
+  lg.textContent = c.next.lang === 'en' ? '영어' : '한글';
+  bd.appendChild(lg);
+  if(c.next.level){
+    const lv = document.createElement('span');
+    lv.className = 'jl-rd';
+    lv.textContent = c.next.level;
+    bd.appendChild(lv);
+  }
+  if(c.next.ar){
+    const ar = document.createElement('span');
+    ar.className = 'ar-rd';
+    ar.textContent = 'AR ' + c.next.ar;
+    bd.appendChild(ar);
+  }
+  if(c.nextNo){
+    const vn = document.createElement('span');
+    vn.className = 'tg vn';
+    vn.textContent = c.nextNo + '권';
+    bd.appendChild(vn);
+  }
+  tx.appendChild(bd);
+  host.appendChild(cov);
+  host.appendChild(tx);
+}
+function nvPaintState(c){
+  const st = nvWrap.querySelector('#nvState');
+  st.className = 'nv-state';
+  st.innerHTML = '';
+  const ic = document.createElement('span');
+  ic.className = 'ic';
+  ic.setAttribute('aria-hidden', 'true');
+  let msg = '';
+  if(c.alreadyRead && c.inWish){
+    st.classList.add('both'); ic.textContent = '✓';
+    msg = '이미 읽었고, 읽을 목록에도 담겨 있어요';
+  }else if(c.alreadyRead){
+    st.classList.add('read'); ic.textContent = '✓';
+    msg = '이미 읽은 책이에요 — 읽을 목록에는 아직 없어요';
+  }else if(c.inWish){
+    st.classList.add('wish'); ic.textContent = '♡';
+    msg = '읽을 목록에 담겨 있어요';
+  }else{
+    st.classList.add('none');
+    msg = '아직 읽지 않은 다음 권이에요';
+  }
+  if(ic.textContent) st.appendChild(ic);
+  const tx = document.createElement('span');
+  tx.textContent = msg;
+  st.appendChild(tx);
+  const wb = nvWrap.querySelector('#nvWish');
+  wb.textContent = c.inWish ? '✓ 읽을 목록' : '♡ 읽을 목록';
+  wb.classList.toggle('on', !!c.inWish);
+}
+function nvRender(c){
+  nvPaintFrom(c);
+  nvPaintNext(c);
+  nvPaintState(c);
+}
+function nvOpen(c){
+  if(!c) return null;
+  nvBuild();
+  nvCtx = c;
+  nvRender(c);
+  nvWrap.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  const x = nvWrap.querySelector('.x');
+  if(x){ try{ x.focus({ preventScroll: true }); }catch(e){} }
+  return c;
+}
+function nvClose(){
+  if(!nvWrap) return;
+  nvWrap.classList.remove('open');
+  document.body.style.overflow = $('.sheet-wrap.open') ? 'hidden' : '';
+}
+function nvOnClick(e){
+  const t = e.target;
+  if(!t || !t.closest) return;
+  if(t.closest('[data-nv-close]')){ e.preventDefault(); nvClose(); return; }
+  const act = t.closest('[data-nv-act]');
+  if(!act || !nvCtx) return;
+  e.preventDefault();
+  const a = act.getAttribute('data-nv-act');
+  if(a === 'wish') nvWishToggle();
+  else if(a === 'lib') nvLibOpen();
+  else if(a === 'later') nvLater();
+}
+function nvWishToggle(){
+  if(!nvCtx) return;
+  const nx = nvCtx.next;
+  const hit = wishFind({ title: nx.title, lang: nx.lang });
+  if(hit){
+    const back = removeFromWish(hit.id);
+    nvCtx.inWish = false;
+    nvPaintState(nvCtx);
+    if(view.ymode === 'wish') renderWish();
+    toast('읽을 목록에서 뺐어요', '되돌리기', () => {
+      if(back) db.wishlist.splice(Math.min(back.index, db.wishlist.length), 0, back.item);
+      save();
+      if(nvCtx){ nvCtx.inWish = true; nvPaintState(nvCtx); }
+      if(view.ymode === 'wish') renderWish();
+    });
+    return;
+  }
+  const w = addToWish({
+    title: nx.title, author: nx.author, publisher: nx.publisher, isbn: nx.isbn,
+    lang: nx.lang, cover: nx.cover, jlevel: nx.level, jlSet: true
+  });
+  if(!w){ toast('읽을 목록에 담지 못했어요'); return; }
+  nvCtx.inWish = true;
+  nvPaintState(nvCtx);
+  if(view.ymode === 'wish') renderWish();
+  toast('읽을 목록에 담았어요', '되돌리기', () => {
+    removeFromWish(w.id);
+    if(nvCtx){ nvCtx.inWish = false; nvPaintState(nvCtx); }
+    if(view.ymode === 'wish') renderWish();
+  });
+}
+/* `🏛️ 도서관` — 팝업을 먼저 닫고 앱의 소장 팝업을 그 자리에서 연다 */
+function nvLibOpen(){
+  if(!nvCtx) return;
+  const nx = nvCtx.next;
+  nvClose();
+  openLibrary(nx.lang, nx.title, { author: nx.author, isbn: nx.isbn, publisher: nx.publisher });
+}
+/* `나중에` — 오늘은 같은 시리즈를 다시 묻지 않는다 */
+function nvSnoozeMap(){
+  try{ return JSON.parse(localStorage.getItem(NV_SNOOZE_KEY) || '{}') || {}; }catch(e){ return {}; }
+}
+function nvSnoozeSave(m){
+  try{ localStorage.setItem(NV_SNOOZE_KEY, JSON.stringify(m)); }catch(e){}
+}
+function nvSnoozed(key){
+  if(!key) return false;
+  return nvSnoozeMap()[key] === todayISO;
+}
+function nvLater(){
+  if(nvCtx && nvCtx.bookKey){
+    const m = nvSnoozeMap();
+    m[nvCtx.bookKey] = todayISO;
+    nvSnoozeSave(m);
+  }
+  nvClose();
+}
+/* ── 기록 저장 뒤에 부르는 곳 ─────────────────────────────────────── */
+function nextVolAfterRecord(rec){
+  if(!rec || !rec.title) return;
+  clearTimeout(nvTimer);
+  nvTimer = setTimeout(() => {
+    if(nvBusy) return;
+    if(nvWrap && nvWrap.classList.contains('open')) return;
+    if(!db.books.some(b => b.id === rec.id)) return;   /* 되돌리기로 지워진 기록 */
+    nvBusy = true;
+    nvDetect(rec).then(c => {
+      nvBusy = false;
+      if(!c) return;
+      if(nvSnoozed(c.bookKey)) return;
+      if(nvWrap && nvWrap.classList.contains('open')) return;
+      nvOpen(c);
+    }).catch(e => {
+      nvBusy = false;
+      try{ console.warn('다음 권을 찾지 못했어요', e); }catch(e2){}
+    });
+  }, 320);
+}
+function nvUndoRecord(recId){
+  if(nvCtx && nvCtx.recId && nvCtx.recId === recId) nvClose();
+  clearTimeout(nvTimer);
+}
+/* Esc — 팝업만 닫고 아래 시트는 건드리지 않는다 */
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape' || !nvWrap || !nvWrap.classList.contains('open')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+  nvClose();
+}, true);
+
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 window.__rc = {
-  version: '2.8.19',
+  version: '2.8.20',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -20395,6 +21051,47 @@ window.__rc.setWishLang = (v) => window.__rc.recApi.setWishLang(v);
 window.__rc.setWishIll = (v) => window.__rc.recApi.setWishIll(v);
 window.__rc.wishlistApi = window.__rc.recApi;
 window.__rc.folderOf = (wid) => window.__rc.recApi.folderOf(wid);
+/* v2.8.20: 시리즈 다음 권 팝업 확인용 */
+window.__rc.nextVol = {
+  detect: (rec) => nvDetect(rec || {}),
+  open: (rec) => nvDetect(rec || {}).then(c => c ? nvOpen(c) : null),
+  close: nvClose,
+  state: () => {
+    if(!nvWrap || !nvWrap.classList.contains('open')) return { open: false };
+    const card = nvWrap.querySelector('.nv-card');
+    const cr = card.getBoundingClientRect();
+    const out = [], clip = [], below = [];
+    [].forEach.call(card.querySelectorAll('*'), e => {
+      const r = e.getBoundingClientRect();
+      if(!r.width && !r.height) return;
+      if(r.right > cr.right + 0.8 || r.left < cr.left - 0.8) out.push((e.className || e.tagName) + ':' + Math.round(r.left) + '~' + Math.round(r.right));
+      if(r.bottom > cr.bottom + 0.8) below.push(e.className || e.tagName);
+      if(e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) clip.push((e.className || e.tagName) + ' ' + e.scrollWidth + '>' + e.clientWidth);
+    });
+    const btns = [].map.call(card.querySelectorAll('.nv-acts button, .nv-later, .x'), b => {
+      const r = b.getBoundingClientRect();
+      return { t: (b.textContent || '').trim(), w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    return {
+      open: true,
+      card: { x: Math.round(cr.left), y: Math.round(cr.top), w: Math.round(cr.width), h: Math.round(cr.height) },
+      vw: innerWidth, vh: innerHeight,
+      scroll: { h: Math.round(card.scrollHeight), v: Math.round(card.clientHeight) },
+      overflowX: out.slice(0, 8), clipped: clip.slice(0, 8), below: below.slice(0, 8),
+      buttons: btns,
+      title: (nvWrap.querySelector('#nvTitle') || {}).textContent || '',
+      wish: (nvWrap.querySelector('#nvWish') || {}).textContent || '',
+      state: (nvWrap.querySelector('#nvState') || {}).textContent || '',
+      series: (nvWrap.querySelector('.nv-fsub') || {}).textContent || '',
+      bodyOverflow: document.body.style.overflow,
+      ctx: nvCtx
+    };
+  },
+  ctx: () => nvCtx,
+  snooze: nvSnoozeMap,
+  afterRecord: nextVolAfterRecord,
+  busy: () => nvBusy
+};
 function addKidDirect(name, emoji, color, birth){
   const c = sanitizeChild({ id: uidC(), name: name, emoji: emoji || '🧒', color: color || KID_COLORS[0],
     birth: birth || '', createdAt: Date.now() });
