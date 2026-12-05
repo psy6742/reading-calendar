@@ -1927,7 +1927,642 @@ button.el-libb{font-family:inherit;cursor:pointer}
 /* v2.8.20: 읽을 목록 제목 줄 오른쪽 끝의 ‘+ 직접 추가’ */
 .rec-head .wish-add{padding:8px 12px;font-size:12px;font-weight:800;color:var(--ink);background:#F4F1E8;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 .rec-head .wish-add:active{background:#EDE8DC}
+/* ============================================================
+   v2.8.22 아이 모드 · 책나무 시안 (사본 전용)
+   보호자 모드 화면(#app)은 건드리지 않고, 아이 모드를 덮는 층만 만든다.
+   ============================================================ */
+
+:root{
+  --k-bg:#FBF4E6;
+  --k-card:#FFFDF7;
+  --k-ink:#4A3A28;
+  --k-ink2:#7C6A54;
+  --k-mut:#A9997F;
+  --k-line:#EFE2CB;
+  --k-coral:#E8785C;
+  --k-coral-d:#D3654A;
+  --k-sage:#8CA875;
+  --k-sage-d:#5F7F4E;
+  --k-sky:#7FA6C9;
+  --k-wood:#EFD9B8;
+  --k-wood-d:#C9A26F;
+  --k-ko:#7EA265;
+  --k-en:#7C9DBE;
+  --k-shadow:0 8px 26px rgba(150,115,70,.12);
+}
+body.kid-mode{background:var(--k-bg);overflow:hidden}
+body.kid-mode #app,
+body.kid-mode .cta-wrap{display:none !important}
+
+#kidRoot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+  background:
+    radial-gradient(1200px 520px at 12% -10%, #FFF9EC 0%, rgba(255,249,236,0) 70%),
+    radial-gradient(900px 420px at 96% 0%, #FDF1E1 0%, rgba(253,241,225,0) 65%),
+    var(--k-bg);
+  color:var(--k-ink);
+  font-family:"Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+body:not(.kid-mode) #kidRoot{display:none}
+
+#kidRoot .jua{font-family:"Jua","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  font-weight:400;letter-spacing:-.2px}
+
+/* ---------- 머리 ---------- */
+.k-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+  padding:22px 34px 0}
+.k-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.k-logo{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px;
+  background:linear-gradient(160deg,#FBE8C8,#F3D3A6);box-shadow:0 5px 14px rgba(190,150,95,.22),inset 0 1px 0 #FFF8EB}
+.k-brand h1{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:30px;font-weight:400;letter-spacing:-.4px;line-height:1.1}
+.k-date{margin-top:3px;font-size:14px;font-weight:600;color:var(--k-ink2);letter-spacing:-.1px}
+.k-stats{display:flex;align-items:stretch;gap:0;background:rgba(255,253,247,.86);
+  border:1px solid var(--k-line);border-radius:20px;padding:9px 6px;box-shadow:var(--k-shadow)}
+.k-stat{padding:0 16px;text-align:center;border-right:1px dashed #EDDFC8;min-width:84px}
+.k-stat:last-child{border-right:0}
+.k-stat span{display:block;font-size:12.5px;font-weight:700;color:var(--k-mut);letter-spacing:-.1px}
+.k-stat b{display:block;font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:26px;font-weight:400;line-height:1.15;color:var(--k-ink)}
+.k-stat b em{font-style:normal;font-size:13px;color:var(--k-ink2);margin-left:1px}
+.k-stat.today b{color:var(--k-coral-d)}
+
+/* ---------- 탭 줄 ---------- */
+.k-tabsrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 34px 0}
+.k-tabs{display:flex;gap:6px;background:#F3E7D2;border-radius:999px;padding:6px;box-shadow:inset 0 1px 3px rgba(170,130,80,.10)}
+.k-tabs button{border:0;background:none;border-radius:999px;padding:11px 26px;cursor:pointer;
+  font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:18px;color:#96805F;letter-spacing:-.2px;
+  transition:background .15s,color .15s,box-shadow .15s}
+.k-tabs button.on{background:#FFFDF8;color:var(--k-ink);box-shadow:0 2px 8px rgba(150,110,60,.16)}
+.k-tabacts{display:flex;align-items:center;gap:9px}
+.k-ghost{border:1px solid var(--k-line);background:#FFFDF7;border-radius:14px;padding:10px 16px;
+  font-size:14px;font-weight:800;color:var(--k-ink2);cursor:pointer;box-shadow:0 2px 8px rgba(160,125,80,.07)}
+.k-ghost:active{transform:scale(.985)}
+.k-parent{border:0;background:linear-gradient(160deg,#EFE1C9,#E4D2B4);border-radius:14px;padding:10px 16px;
+  font-size:14px;font-weight:800;color:#6E5A3F;cursor:pointer;box-shadow:0 2px 8px rgba(160,125,80,.12)}
+.k-parent:active{transform:scale(.985)}
+/* 오른쪽 위 톱니바퀴 — 보호자 모드로 돌아가기 */
+.k-gear{width:44px;height:44px;flex:0 0 auto;border:1px solid var(--k-line);border-radius:14px;
+  background:linear-gradient(160deg,#FFFDF8,#F6EBD8);cursor:pointer;display:grid;place-items:center;
+  font-size:19px;line-height:1;color:#6E5A3F;box-shadow:0 2px 8px rgba(160,125,80,.12);transition:transform .12s,box-shadow .12s}
+.k-gear span{display:block;transform:translateY(-.5px)}
+.k-gear:hover{box-shadow:0 3px 12px rgba(160,125,80,.20)}
+.k-gear:active{transform:scale(.96)}
+
+/* ---------- 본문 ---------- */
+.k-main{flex:1;min-height:0;min-width:0;padding:14px 34px 26px;display:flex}
+.k-pane{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:14px}
+.k-pane.hidden{display:none}
+
+/* ---------- 책장 카드 ---------- */
+.k-shelfcard{flex:1;min-height:0;background:var(--k-card);border-radius:28px;
+  box-shadow:var(--k-shadow);border:1px solid #F2E7D3;display:flex;flex-direction:column;
+  padding:18px 22px 16px;position:relative;overflow:hidden}
+.k-shelfcard::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:28px;
+  background:radial-gradient(600px 200px at 8% 0%,rgba(255,244,222,.75),rgba(255,244,222,0) 70%)}
+.k-shelfhead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.k-shelfhead h2{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:20px;font-weight:400;color:#6B573C;
+  display:flex;align-items:center;gap:8px}
+.k-shelfhead h2 .emo{font-size:19px}
+.k-shelfn{font-size:13px;font-weight:700;color:var(--k-mut)}
+.k-cabinet{flex:1;min-height:0;margin-top:12px;border-radius:22px;padding:14px 20px 10px;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 2px,rgba(255,255,255,0) 2px 9px),
+    linear-gradient(180deg,#F4E2C6 0%,#EFD8B6 55%,#E8CDA4 100%);
+  box-shadow:inset 0 2px 0 #FFF6E6, inset 0 -8px 18px rgba(170,125,70,.14), 0 4px 14px rgba(170,125,70,.10);
+  display:flex;flex-direction:column;position:relative;z-index:1}
+.k-row{flex:1;min-height:0;display:flex;align-items:flex-end;gap:9px;padding:0 4px}
+.k-row.land{justify-content:flex-start}
+.k-board{height:15px;margin:0 -4px;border-radius:6px;
+  background:linear-gradient(180deg,#FBF0DC 0%,#E7CFA9 40%,#D3AF7F 100%);
+  box-shadow:0 10px 14px -6px rgba(150,110,60,.45), inset 0 1px 0 #FFF9EC}
+.k-board+.k-row{margin-top:6px}
+.k-row:first-child{padding-top:2px}
+
+/* 책 (표지) */
+.k-book{position:relative;flex:0 0 auto;border-radius:3px 6px 6px 3px;overflow:hidden;
+  background:#F4EADA;box-shadow:0 7px 12px rgba(120,86,45,.20), inset 0 0 0 1px rgba(255,255,255,.5);
+  transform-origin:bottom center;transition:transform .18s}
+.k-book img{width:100%;height:100%;object-fit:cover;display:block}
+.k-book::after{content:"";position:absolute;top:0;right:0;bottom:0;width:5px;
+  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(255,255,255,.55));opacity:.55}
+.k-book::before{content:"";position:absolute;top:0;left:0;bottom:0;width:7px;
+  background:linear-gradient(90deg,rgba(90,60,30,.28),rgba(90,60,30,0));z-index:1}
+.k-book.c1{width:104px;height:150px}
+.k-book.c2{width:100px;height:142px}
+.k-book.c3{width:108px;height:156px}
+.k-book.c4{width:96px;height:136px}
+.k-book:hover{transform:translateY(-3px) rotate(-.6deg)}
+
+/* 책등 */
+.k-spine{position:relative;flex:0 0 auto;border-radius:7px 7px 3px 3px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;padding:14px 0 12px;
+  box-shadow:0 7px 12px rgba(120,86,45,.20), inset -7px 0 9px -7px rgba(0,0,0,.30), inset 4px 0 6px -4px rgba(255,255,255,.55), inset 1px 0 0 rgba(255,255,255,.35)}
+.k-spine .t{display:flex;flex-direction:column;align-items:center;gap:0;font-size:13.5px;font-weight:800;
+  line-height:1.1;max-height:100%;overflow:hidden;font-family:"Jua","Apple SD Gothic Neo",sans-serif}
+.k-spine .t i{font-style:normal;display:block;line-height:1.1}
+.k-spine .t.lat{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.2px;white-space:nowrap;display:block}
+.k-spine::after{content:"";position:absolute;left:5px;right:5px;top:8px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.55)}
+.k-spine::before{content:"";position:absolute;left:5px;right:5px;bottom:8px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.45)}
+.k-spine.s1{width:30px;height:152px}
+.k-spine.s2{width:27px;height:140px}
+.k-spine.s3{width:33px;height:158px}
+.k-spine.s4{width:28px;height:146px}
+
+/* 책장 위 소품 */
+.k-prop{position:relative;flex:0 0 auto;display:flex;align-items:flex-end;gap:6px;margin-left:auto;padding-left:14px}
+.k-plant{width:46px;display:flex;flex-direction:column;align-items:center}
+.k-plant .pot{width:34px;height:26px;border-radius:4px 4px 10px 10px;background:linear-gradient(180deg,#EFC9AE,#DCA98A)}
+.k-plant .leaf{font-size:24px;line-height:1;margin-bottom:-3px}
+.k-stack{display:flex;flex-direction:column;gap:3px;align-items:flex-end;padding-bottom:3px}
+.k-stack i{display:block;height:9px;border-radius:3px;background:#DCC7A5}
+.k-stack i:nth-child(1){width:56px;background:#D9C09A}
+.k-stack i:nth-child(2){width:48px;background:#C9D8C2}
+.k-stack i:nth-child(3){width:60px;background:#E7C3B7}
+
+/* ---------- 아래: 바코드 · 직접 입력 (가로 나란히) ---------- */
+.k-actions{display:flex;align-items:flex-end;gap:18px;padding:0 22px 2px}
+.k-btns{width:624px;flex:0 0 auto;display:flex;flex-direction:row;align-items:stretch;gap:12px}
+.k-big{flex:1 1 0;min-width:0;border:0;cursor:pointer;border-radius:16px;height:52px;
+  font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:20px;letter-spacing:-.2px;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s,box-shadow .12s}
+.k-big:active{transform:translateY(1px) scale(.995)}
+.k-big.coral{background:linear-gradient(180deg,#EC8266,#DE6E52);color:#FFF8F2;
+  box-shadow:0 7px 16px rgba(214,105,80,.30), inset 0 1px 0 rgba(255,255,255,.35)}
+.k-big.line{background:#FFFDF8;color:#7A6047;border:1.5px solid #EADCC3;
+  box-shadow:0 4px 12px rgba(160,125,80,.10)}
+.k-big .ic{font-size:20px}
+.k-deco{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;padding-right:6px}
+
+/* ---------- 책나무 ---------- */
+.k-trees{display:grid;grid-template-columns:1fr 1fr 318px;gap:14px;min-height:0;height:392px}
+.k-tcard{background:var(--k-card);border:1px solid #F2E7D3;border-radius:26px;box-shadow:var(--k-shadow);
+  padding:16px 18px 14px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.k-tcard .k-thead{display:flex;align-items:center;justify-content:space-between}
+.k-tcard h3{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:19px;font-weight:400;display:flex;align-items:center;gap:7px}
+.k-tcard .k-lv{font-size:12.5px;font-weight:800;color:#8E7A5E;background:#F6EDDD;border-radius:999px;padding:4px 10px}
+.k-tcard .k-treebox{flex:1;min-height:0;position:relative;padding-bottom:8px}
+.k-tcard svg.k-tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.k-tcard .k-prog{margin-top:6px}
+.k-progbar{height:11px;border-radius:999px;background:#F1E6D2;overflow:hidden;box-shadow:inset 0 1px 3px rgba(160,120,70,.12)}
+.k-progbar i{display:block;height:100%;border-radius:999px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.k-tcard[data-lang="ko"] .k-progbar i{background:linear-gradient(90deg,#A9C68C,#7EA265)}
+.k-tcard[data-lang="en"] .k-progbar i{background:linear-gradient(90deg,#A9C6DC,#7797B8)}
+.k-progtx{display:flex;align-items:baseline;justify-content:space-between;margin-top:7px}
+.k-progtx b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:22px;font-weight:400}
+.k-progtx b small{font-size:13px;color:var(--k-mut);margin-left:2px;font-family:inherit}
+.k-progtx span{font-size:12.5px;font-weight:700;color:var(--k-mut)}
+.k-waterbtn{position:absolute;right:16px;top:44px;border:0;background:#FFFDF8;border-radius:999px;
+  padding:8px 13px;font-size:12.5px;font-weight:800;color:#5C86A8;border:1px dashed #C6DAE8;cursor:pointer}
+.k-waterbtn:active{transform:scale(.97)}
+
+/* 물방울 */
+.k-drop{position:absolute;top:86px;width:9px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  background:#8FB9DA;opacity:0;pointer-events:none}
+.k-tcard.watering .k-drop{animation:kdrop 1.15s ease-in forwards}
+.k-tcard.watering .k-can{animation:kcan 1.15s ease-in-out}
+.k-tcard.watering .k-canopy{animation:kshake 1.15s ease-in-out}
+@keyframes kdrop{0%{opacity:0;transform:translateY(-6px) scale(.7)}
+  15%{opacity:1}
+  85%{opacity:1}
+  100%{opacity:0;transform:translateY(104px) scale(.95)}}
+@keyframes kcan{0%{transform:rotate(0)}30%{transform:rotate(-18deg)}70%{transform:rotate(-18deg)}100%{transform:rotate(0)}}
+@keyframes kshake{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.2deg)}60%{transform:rotate(1.2deg)}}
+.k-plus{position:absolute;left:50%;top:30%;transform:translate(-50%,0);font-family:"Jua",sans-serif;z-index:3;
+  font-size:30px;color:#3F6B34;opacity:0;pointer-events:none;text-shadow:0 0 8px #FFFDF7,0 0 14px #FFFDF7,0 2px 0 #FFFDF7}
+.k-tcard.pouring .k-plus{animation:kplus 1.3s ease-out}
+@keyframes kplus{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}
+  30%{opacity:1;transform:translate(-50%,-4px) scale(1.08)}
+  100%{opacity:0;transform:translate(-50%,-46px) scale(.95)}}
+
+/* 옆 패널 */
+.k-side{background:linear-gradient(170deg,#FFF8EA,#FDF2DF);border:1px solid #F2E4CB;border-radius:26px;
+  box-shadow:var(--k-shadow);padding:16px 16px 14px;display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
+.k-side h3{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:18px;font-weight:400;color:#6B573C;display:flex;align-items:center;gap:7px}
+.k-side .k-note{font-size:13px;line-height:1.55;color:#8A775C;font-weight:600}
+.k-side .k-note b{color:#5F4C33}
+.k-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.k-mini div{background:#FFFDF8;border:1px solid #F1E4CD;border-radius:13px;padding:7px 10px}
+.k-mini span{display:block;font-size:11.5px;font-weight:800;color:#A8967B;letter-spacing:-.1px}
+.k-mini b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:19px;font-weight:400;color:#5C4A34}
+.k-mini b em{font-style:normal;font-size:11.5px;color:#9C8A70}
+.k-side .k-tips{background:#FFFDF8;border:1px dashed #E7D6BB;border-radius:13px;padding:9px 11px;
+  font-size:12px;line-height:1.55;color:#8A775C;font-weight:600}
+.k-side .k-tips b{color:#6C5740}
+.k-side .sp{flex:1}
+.k-sim{width:100%;border:0;border-radius:14px;height:44px;cursor:pointer;
+  background:linear-gradient(180deg,#BBD7EC,#9CC1DC);color:#2F5470;font-weight:800;font-size:14.5px;
+  box-shadow:0 5px 12px rgba(110,150,185,.25), inset 0 1px 0 rgba(255,255,255,.55)}
+.k-sim:active{transform:translateY(1px)}
+
+/* ---------- 책의 숲 (한 줄 · 가로 스크롤 · 최신 나무가 왼쪽) ---------- */
+.k-garden{flex:1;min-height:0;min-width:0;border-radius:26px;border:1px solid #E7EEDD;box-shadow:var(--k-shadow);
+  background:linear-gradient(180deg,#EAF4FB 0%,#F2F8EC 58%,#E4EFD8 100%);
+  padding:13px 18px 10px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.k-ghead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:2}
+.k-ghead h2{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:19px;font-weight:400;color:#4E6B45;
+  display:flex;align-items:center;gap:8px}
+.k-ghint{display:none;margin-left:auto;margin-right:2px;font-size:11.5px;font-weight:800;color:#6F8C64;
+  background:rgba(255,255,255,.66);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.k-ghint.on{display:inline-block}
+.k-gsum{font-size:12.5px;font-weight:800;color:#6C8A62;background:rgba(255,255,255,.72);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.k-gbody{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;position:relative;z-index:1;margin-top:4px;
+  display:flex;flex-flow:row nowrap;align-items:flex-end;gap:4px;padding:0 2px 4px;
+  scroll-behavior:smooth;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.k-gbody::-webkit-scrollbar{height:9px}
+.k-gbody::-webkit-scrollbar-track{background:rgba(255,255,255,.6);border-radius:999px;margin:0 6px}
+.k-gbody::-webkit-scrollbar-thumb{background:#BCD3B1;border-radius:999px}
+.k-gbody::-webkit-scrollbar-thumb:hover{background:#A9C39C}
+.k-gtile{flex:0 0 auto;width:131px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:148px;position:relative;scroll-snap-align:start}
+.k-gtile svg{width:104px;height:118px;overflow:visible}
+.k-gtile .animal{position:absolute;font-size:17px;right:16px;bottom:24px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
+.k-gtile .plq{font-size:10.5px;font-weight:800;color:#6A7C58;background:rgba(255,255,255,.8);
+  border-radius:8px;padding:1px 6px;margin-top:-2px;white-space:nowrap}
+.k-gtile .plq em{font-style:normal;color:#94A587;font-weight:700;margin-left:3px}
+.k-gempty{flex:1 1 auto;display:grid;place-items:center;height:120px;font-size:13.5px;font-weight:700;color:#88A07E}
+.k-cloud{position:absolute;border-radius:999px;background:rgba(255,255,255,.72);pointer-events:none}
+.k-sun{position:absolute;right:22px;top:44px;width:44px;height:44px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#FFE9A8,#FFD166);box-shadow:0 0 26px rgba(255,206,102,.55);pointer-events:none}
+
+/* ---------- 시트(책장 꾸미기 · 입력) ---------- */
+.k-modal{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center}
+.k-modal.open{display:flex}
+.k-modal .k-back{position:absolute;inset:0;background:rgba(74,58,40,.34);backdrop-filter:blur(2px)}
+.k-panel{position:relative;background:var(--k-card);border-radius:28px;box-shadow:0 24px 60px rgba(90,64,36,.28);
+  width:min(1080px,92vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid #F1E3C9;animation:kpop .18s ease-out}
+@keyframes kpop{from{transform:translateY(12px) scale(.99);opacity:.6}to{transform:none;opacity:1}}
+.k-panel.small{width:min(620px,92vw)}
+.k-phead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 24px 12px}
+.k-phead h2{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:24px;font-weight:400;color:#57452F}
+.k-phead p{font-size:13px;font-weight:700;color:#9A876B;margin-top:4px}
+.k-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--k-line);background:#FFFDF8;
+  cursor:pointer;font-size:16px;color:#8B785C;display:grid;place-items:center;flex:0 0 auto}
+.k-pnote{margin:0 24px 10px;background:#FFF4E0;border:1px solid #F3E2C4;border-radius:14px;
+  padding:10px 14px;font-size:13px;line-height:1.55;color:#8A6A3F;font-weight:700;display:flex;gap:8px}
+.k-pnote .ic{flex:0 0 auto}
+.k-pnote b{color:#6B4F27}
+.k-pbody{flex:1;min-height:0;overflow:auto;padding:6px 24px 10px}
+.k-pickgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px 12px}
+.k-pick{position:relative;border:2px solid #EFE3CD;background:#FFFDF8;border-radius:16px;padding:8px;
+  cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s,transform .12s;display:flex;flex-direction:column;gap:7px}
+.k-pick img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;background:#F3EADB;display:block}
+.k-pick .tt{font-size:12px;font-weight:800;color:#5E4C36;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:32px}
+.k-pick .st{position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;
+  background:rgba(90,70,45,.42);border:2px solid rgba(255,255,255,.9)}
+.k-pick.on{border-color:#8FB27A;box-shadow:0 4px 14px rgba(120,160,95,.18)}
+.k-pick.on .st{background:#7FA867}
+.k-pick.off{opacity:.55;filter:saturate(.7)}
+.k-pick.off .st{background:rgba(120,100,70,.35)}
+.k-pick:active{transform:scale(.99)}
+.k-pfoot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px 18px;border-top:1px solid #F3E8D4}
+.k-pfoot .cnt{font-size:14px;font-weight:800;color:#7C694E}
+.k-pfoot .cnt b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:20px;font-weight:400;color:#5E4A32;margin:0 2px}
+.k-done{border:0;border-radius:14px;padding:12px 26px;background:linear-gradient(180deg,#EC8266,#DE6E52);
+  color:#fff;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 6px 14px rgba(214,105,80,.28)}
+.k-done:active{transform:translateY(1px)}
+
+/* 입력 시트 */
+.k-field{margin-bottom:13px}
+.k-field label{display:block;font-size:12.5px;font-weight:800;color:#9A876B;margin-bottom:6px}
+.k-field input{width:100%;border:1.5px solid #EADCC3;border-radius:13px;background:#FFFDF8;
+  padding:13px 14px;font-size:16px;font-weight:700;color:#4A3A28;outline:none;font-family:inherit}
+.k-field input:focus{border-color:#E4A98F;box-shadow:0 0 0 3px rgba(232,120,92,.12)}
+.k-langseg{display:flex;gap:6px;background:#F5EAD7;border-radius:999px;padding:5px}
+.k-langseg button{flex:1;border:0;background:none;border-radius:999px;padding:10px;font-weight:800;font-size:14px;color:#96805F;cursor:pointer;font-family:inherit}
+.k-langseg button.on{background:#FFFDF8;color:#5C4A34;box-shadow:0 2px 6px rgba(150,110,60,.15)}
+.k-scanwrap{position:relative;border-radius:18px;overflow:hidden;background:#2B2A28;aspect-ratio:16/9;margin-bottom:12px}
+.k-scanwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.k-frame{position:absolute;inset:16% 22%;border:3px dashed rgba(255,255,255,.8);border-radius:14px;pointer-events:none}
+.k-scantx{position:absolute;left:0;right:0;bottom:0;padding:10px;text-align:center;color:#fff;font-size:13px;font-weight:800;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.5))}
+.k-found{display:flex;gap:14px;align-items:center;background:#FBF6EA;border:1px solid #EFE1C7;border-radius:16px;padding:12px}
+.k-found img{width:74px;height:104px;object-fit:cover;border-radius:8px;background:#EFE4D0}
+.k-found .tt{font-family:"Jua",sans-serif;font-size:18px;color:#55432D}
+.k-found .au{font-size:12.5px;font-weight:700;color:#94805F;margin-top:3px}
+.k-hintline{font-size:12.5px;font-weight:700;color:#A08B6C;line-height:1.55;margin-top:8px}
+.k-toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(10px);z-index:9500;
+  background:rgba(74,58,40,.94);color:#FFF8EC;border-radius:999px;padding:13px 24px;font-size:15px;font-weight:800;
+  box-shadow:0 12px 30px rgba(60,40,20,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:70vw;text-align:center}
+.k-toast.show{opacity:1;transform:translateX(-50%)}
+.k-confetti{position:fixed;inset:0;pointer-events:none;z-index:9600;overflow:hidden}
+.k-confetti i{position:absolute;top:-30px;font-size:24px;animation:kfall linear forwards}
+@keyframes kfall{to{transform:translateY(110vh) rotate(320deg);opacity:.2}}
+
+@media (max-width:1040px){
+  .k-trees{grid-template-columns:1fr 1fr}
+  .k-side{display:none}
+  .k-stats{display:none}
+}
+
+
+/* ---------- 보호자 모드 설정: 모드 전환 (사본 전용) ---------- */
+.mode-switch{margin:14px 0 18px;background:#F6F3EA;border:1px solid #EEEADE;border-radius:18px;padding:14px 16px}
+.mode-switch h3{font-size:15px;font-weight:800;letter-spacing:-.2px;margin-bottom:5px}
+.mode-switch p{font-size:12.5px;color:#6B7280;line-height:1.55;letter-spacing:-.1px}
+.mode-switch p b{color:#46506A}
+.mode-switch-seg{display:flex;gap:4px;background:#EDE9DD;border-radius:999px;padding:4px;margin:11px 0 9px}
+.mode-switch-seg button{flex:1;border:0;background:none;border-radius:999px;padding:11px 4px;font-size:13.5px;font-weight:800;color:#8A8577;letter-spacing:-.2px;transition:background .15s,color .15s,box-shadow .15s}
+.mode-switch-seg button.on{background:#FFF;color:#1E293B;box-shadow:0 1px 5px rgba(30,41,59,.10)}
+.mode-switch-hint{font-size:11.5px;color:#9A958A;line-height:1.5}
+
+/* ---------- 좁은 화면(폰) — 아이 모드로 전환했을 때도 깨지지 않게 ---------- */
+@media (max-width:860px){
+  #kidRoot{overflow:auto}
+  .k-head{padding:14px 16px 0;flex-wrap:wrap;gap:10px 12px;align-items:center}
+  .k-logo{width:44px;height:44px;border-radius:14px;font-size:22px}
+  .k-brand h1{font-size:22px}
+  .k-date{font-size:12px}
+  .k-stats{display:flex;width:100%;padding:6px 2px;border-radius:16px}
+  .k-stat{flex:1;min-width:0;padding:0 4px}
+  .k-stat span{font-size:11px}
+  .k-stat b{font-size:20px}
+  .k-stat b em{font-size:10.5px}
+  .k-tabsrow{padding:10px 16px 0;flex-wrap:wrap;gap:8px}
+  .k-tabs{padding:4px;gap:4px}
+  .k-tabs button{padding:8px 14px;font-size:14.5px}
+  .k-tabacts{gap:6px}
+  .k-ghost,.k-parent{padding:8px 11px;font-size:12px;border-radius:11px}
+  .k-gear{width:38px;height:38px;border-radius:11px;font-size:17px}
+  .k-main{padding:10px 16px 18px;display:block;overflow:visible}
+  .k-pane{display:block}
+  .k-pane[data-pane="home"] .k-shelfcard{min-height:520px}
+  .k-shelfcard{padding:12px 12px 10px;border-radius:22px}
+  .k-shelfhead h2{font-size:17px}
+  .k-cabinet{padding:10px 12px 8px;border-radius:16px}
+  .k-row{gap:5px}
+  .k-book.c1,.k-book.c3{width:60px;height:88px}
+  .k-book.c2,.k-book.c4{width:57px;height:82px}
+  .k-spine.s1,.k-spine.s3{width:22px;height:100px}
+  .k-spine.s2,.k-spine.s4{width:20px;height:92px}
+  .k-spine .t{font-size:10.5px!important}
+  .k-plant,.k-stack{display:none}
+  .k-row > *:nth-child(n+6){display:none}
+  .k-actions{display:block;padding:0 12px 2px}
+  .k-btns{width:100%;flex-direction:row;gap:8px}
+  .k-big{height:46px;font-size:16px;gap:6px}
+  .k-deco{display:none}
+  .k-trees{display:block;height:auto}
+  .k-tcard{height:330px;margin-bottom:10px}
+  .k-side{margin-bottom:10px}
+  .k-garden{height:260px}
+  .k-gtile{height:132px;width:96px}
+  .k-gtile svg{width:76px;height:92px}
+  .k-gtile .animal{right:14px;bottom:26px;font-size:15px}
+  .k-pickgrid{grid-template-columns:repeat(3,1fr)}
+  .k-panel{width:94vw}
+}
+
+/* ============================================================
+   v2.8.23 — 성장 컨셉 4종 (책나무 · 책 집 · 열기구 · 픽셀아트 미술관)
+   ============================================================ */
+.k-growwrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:14px}
+
+/* ---------- 카드 공통 ---------- */
+.k-tcard svg.k-house,
+.k-tcard svg.k-balloon{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.k-tcard .k-housebox,.k-tcard .k-balbox{padding-bottom:4px}
+.k-tcard-house .k-thead h3,.k-tcard-balloon .k-thead h3,.k-tcard-pixel .k-thead h3{font-size:18px}
+.k-tcard.building .k-plus{animation:kplus 1.3s ease-out}
+.k-tcard.firing .k-plus{animation:kplus 1.4s ease-out}
+
+/* ---------- 픽셀아트 캔버스 ---------- */
+.k-tcard-pixel .k-treebox{display:grid;place-items:center;padding-bottom:0;padding-top:6px}
+.k-pxframe{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 6px;border-radius:16px;
+  background:linear-gradient(160deg,#FFF9EC,#F7EAD4);
+  box-shadow:0 6px 16px rgba(150,115,70,.14), inset 0 0 0 1px #EFE0C4}
+.k-pxcanvas{display:grid;grid-template-columns:repeat(10,var(--px,21px));grid-auto-rows:var(--px,21px);gap:2px;
+  background:#FFFDF8;padding:3px;border-radius:6px;box-shadow:inset 0 0 0 1px #EADCC2}
+.k-pxcanvas i{display:block;border-radius:2.4px}
+.k-pxcanvas i.off{background:#FBF3E2;box-shadow:inset 0 0 0 1px #F0E3CA}
+.k-pxtag{font-size:11px;font-weight:800;color:#A08B6C;letter-spacing:-.1px;white-space:nowrap}
+
+/* ---------- 아래 세계 : 공통 ---------- */
+.k-wbtn{border:0;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;color:#7A4B34;
+  background:linear-gradient(180deg,#FFE3B8,#F6CE93);box-shadow:0 3px 9px rgba(190,140,80,.22);cursor:pointer;white-space:nowrap;margin-left:6px}
+.k-wbtn:active{transform:translateY(1px)}
+.k-world[data-theme="house"]{background:linear-gradient(180deg,#EAF5FC 0%,#F2F9ED 52%,#DCEECB 100%)}
+.k-world[data-theme="balloon"]{background:linear-gradient(180deg,#D8EDFB 0%,#E8F5FD 58%,#F7FBF3 100%)}
+.k-world[data-theme="pixel"]{background:linear-gradient(180deg,#F7ECDA 0%,#F1E3CB 68%,#E5D3B4 100%)}
+.k-world[data-theme="pixel"] .k-ghead h2{color:#7A5A3A}
+.k-world[data-theme="pixel"] .k-gsum{color:#8A6A46;background:rgba(255,253,247,.8)}
+.k-world[data-theme="pixel"] .k-ghint{color:#8A6A46}
+
+/* ---------- 🏡 책 마을 ---------- */
+.k-htile{flex:0 0 auto;width:152px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  position:relative;scroll-snap-align:start}
+.k-hsky{position:relative;width:148px;height:118px}
+.k-hsky svg{position:absolute;left:4px;right:4px;bottom:8px;width:calc(100% - 8px);height:104px}
+.k-hsun{position:absolute;right:9px;top:6px;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#FFEFB8,#FFD166);box-shadow:0 0 14px rgba(255,206,102,.6)}
+.k-hill{position:absolute;left:-8px;right:-8px;bottom:6px;height:26px;border-radius:50% 50% 0 0/78% 78% 0 0;
+  background:linear-gradient(180deg,#DCEEC7,#C7E0A9)}
+.k-htree{position:absolute;left:5px;bottom:15px;font-size:17px;z-index:3;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+.k-hanimal{position:absolute;right:8px;bottom:12px;font-size:16px;filter:drop-shadow(0 1px 1px rgba(255,255,255,.75))}
+.k-hlamp{position:absolute;left:26px;bottom:8px;width:2.5px;height:22px;border-radius:2px;background:#B99A6E}
+.k-hlamp::after{content:"";position:absolute;left:-3.5px;top:-6px;width:9px;height:8px;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(180deg,#FFE6A8,#F6C96B);box-shadow:0 0 8px rgba(255,206,102,.7)}
+.k-htile .plq,.k-btile .plq{font-size:10.5px;font-weight:800;color:#6A7C58;background:rgba(255,255,255,.85);
+  border-radius:8px;padding:1px 6px;white-space:nowrap;position:relative;z-index:2}
+.k-htile .plq em,.k-btile .plq em{font-style:normal;color:#94A587;font-weight:700;margin-left:3px}
+
+/* ---------- 🎈 하늘 지도 ---------- */
+.k-btile{flex:0 0 auto;width:134px;height:158px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  position:relative;scroll-snap-align:start;transform:translateY(calc(-1 * var(--lift,0px)))}
+.k-bwrap{position:relative;width:112px;height:126px;animation:kbob 4.6s ease-in-out infinite;animation-delay:var(--bob,0s)}
+.k-bwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 7px rgba(120,150,180,.18))}
+.k-banimal{position:absolute;left:50%;bottom:15px;transform:translateX(-50%);font-size:15px;line-height:1}
+.k-bcloud{position:absolute;left:-6px;top:16px;width:54px;height:18px;border-radius:999px;background:rgba(255,255,255,.78);
+  box-shadow:14px -6px 0 -2px rgba(255,255,255,.78);pointer-events:none}
+@keyframes kbob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-7px) rotate(.8deg)}}
+
+/* ---------- 🖼️ 미술관(아래 벽 + 모달) ---------- */
+.k-world[data-theme="pixel"] .k-gbody{align-items:flex-end;gap:10px;padding-bottom:2px}
+.k-art{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
+.k-artframe{padding:6px;border-radius:7px;background:linear-gradient(145deg,#E0C093,#C29B68);
+  box-shadow:0 7px 15px rgba(120,90,55,.26), inset 0 0 0 2px #EFD8B2, inset 0 0 0 3px #B98F5C}
+.k-artmat{padding:5px;background:#FFFDF8;border-radius:2px;box-shadow:inset 0 0 0 1px #E9D9BE}
+.k-pxmini{display:grid;grid-template-columns:repeat(10,11px);grid-auto-rows:11px;gap:1px;background:#FFFDF8}
+.k-pxmini i{display:block}
+.k-art figcaption{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+.k-art figcaption b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:12px;font-weight:400;color:#6A5137}
+.k-art figcaption span{font-size:10px;font-weight:800;color:#A08B6C}
+.k-art.small .k-pxmini{grid-template-columns:repeat(10,8px);grid-auto-rows:8px}
+.k-art.small .k-artframe{padding:5px}
+.k-art.small .k-artmat{padding:4px}
+.k-art.small figcaption b{font-size:11.5px}
+
+/* ---------- 컨셉 고르기 시트 ---------- */
+.k-panel.theme{width:min(1120px,94vw)}
+.k-panel.gallery{width:min(1120px,94vw)}
+.k-themegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.k-thcard{position:relative;border:2px solid #EFE3CD;background:#FFFDF8;border-radius:20px;padding:12px 12px 13px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;
+  transition:border-color .15s,box-shadow .15s,transform .12s;font-family:inherit}
+.k-thcard:active{transform:scale(.995)}
+.k-thcard.on{border-color:#8FB27A;box-shadow:0 8px 22px rgba(120,160,95,.20)}
+.k-thpick{position:absolute;right:10px;top:10px;font-size:11px;font-weight:800;color:#8A775C;background:rgba(255,253,247,.92);
+  border:1px solid #EFE3CD;border-radius:999px;padding:3px 9px;z-index:3}
+.k-thcard.on .k-thpick{background:#7FA867;color:#FFFDF7;border-color:#7FA867}
+.k-thprev{width:100%;height:196px;display:grid;place-items:center;background:linear-gradient(180deg,#FFF9EC,#FDF2DF);
+  border-radius:15px;overflow:hidden;padding:8px 6px 4px;box-shadow:inset 0 0 0 1px #F1E4CC}
+.k-thprev svg{width:100%;height:100%;overflow:visible}
+.k-thname{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:19px;color:#5E4A32;line-height:1.2}
+.k-thdesc{font-size:12px;line-height:1.5;color:#8A775C;font-weight:600;min-height:36px}
+.k-thstat{font-size:11.5px;font-weight:800;color:#6E8A5C;background:#F0F6E9;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.k-pxthumb{--px:13px}
+
+/* 갤러리 벽 */
+.k-panel.gallery .k-pbody{background:
+  linear-gradient(180deg,#FBF3E4 0%,#F6EAD5 62%,#EEDCC0 62%,#E7D2B2 100%);
+  padding:14px 24px 18px}
+.k-artwall{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px;align-items:start;justify-items:center}
+.k-artwall .k-art{padding-top:4px}
+.k-artwall .k-artframe{padding:8px;border-radius:9px}
+.k-artwall .k-pxmini{grid-template-columns:repeat(10,17px);grid-auto-rows:17px}
+.k-artwall .k-art figcaption b{font-size:14px}
+.k-artwall .k-art figcaption span{font-size:10.5px}
+
+/* 사이드 패널 보조 */
+.k-gnote{border-radius:12px;background:#FFFDF8;border:1px dashed #E7D6BB;padding:7px 10px;
+  font-size:11.5px;line-height:1.5;font-weight:700;color:#8A775C}
+.k-gnote b{color:#6C5740}
+.k-side .k-sim.primary{background:linear-gradient(180deg,#F6C89B,#E99B63);color:#6A3B1E;
+  box-shadow:0 5px 12px rgba(200,140,80,.28), inset 0 1px 0 rgba(255,255,255,.5)}
+
+@media (max-width:1040px){
+  .k-themegrid{grid-template-columns:repeat(2,1fr)}
+  .k-thprev{height:150px}
+  .k-artwall{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:860px){
+  .k-themegrid{grid-template-columns:1fr 1fr;gap:10px}
+  .k-thprev{height:120px}
+  .k-thdesc{display:none}
+  .k-pxcanvas{--px:18px}
+  .k-artwall{grid-template-columns:repeat(3,1fr)}
+}
+
+/* 보호자 설정: 아이 모드 성장 컨셉 */
+.mode-theme{margin-top:10px;border-top:1px dashed #E6E1D4;padding-top:10px}
+.mode-theme-t{font-size:12.5px;font-weight:800;color:#6B7280;margin-bottom:7px}
+.mode-theme-row{display:flex;gap:6px;flex-wrap:wrap}
+.mode-theme-row button{border:1px solid #E7E2D6;background:#FFF;border-radius:999px;padding:7px 11px;
+  font-size:12px;font-weight:800;color:#8A8577;cursor:pointer;font-family:inherit;transition:all .15s}
+.mode-theme-row button.on{border-color:#8FB27A;background:#F2F8EC;color:#4E6B45}
+
+/* ============================================================
+   v2.8.22 (C) — 표지 모서리 👑 최고 · ×N 다독
+   ============================================================ */
+.k-book{cursor:pointer}
+.k-book:focus-visible{outline:3px solid #E8B76A;outline-offset:2px}
+.k-book .k-crown{position:absolute;left:3px;top:3px;z-index:4;font-size:15px;line-height:1;
+  background:rgba(255,251,240,.9);border-radius:9px;padding:1px 3px 2px;
+  box-shadow:0 2px 6px rgba(80,50,10,.28)}
+.k-book .k-mult{position:absolute;right:4px;top:4px;z-index:4;font-family:"Jua","Apple SD Gothic Neo",sans-serif;
+  font-size:12px;line-height:1;color:#7A4A16;background:rgba(255,247,225,.95);border:1px solid #EBD7A8;
+  border-radius:8px;padding:3px 5px;box-shadow:0 1px 3px rgba(120,85,35,.2)}
+
+/* ---------- 책 자세히 ---------- */
+.k-bdet{display:flex;gap:16px;align-items:flex-start}
+.k-bcov{position:relative;width:112px;height:158px;flex:0 0 auto;border-radius:4px 8px 8px 4px;overflow:hidden;
+  background:#F4EADA;box-shadow:0 8px 18px rgba(120,86,45,.22)}
+.k-bcov img{width:100%;height:100%;object-fit:cover;display:block}
+.k-bcov .ph{display:grid;place-items:center;height:100%;font-size:34px}
+.k-bcov .k-crown{position:absolute;left:4px;top:4px;font-size:18px;line-height:1;
+  background:rgba(255,251,240,.92);border-radius:10px;padding:1px 4px}
+.k-binfo{min-width:0;flex:1}
+.k-binfo h3{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:21px;font-weight:400;line-height:1.25;color:var(--k-ink)}
+.k-binfo .au{margin-top:5px;font-size:13.5px;font-weight:700;color:var(--k-ink2)}
+.k-bstat{margin-top:9px;font-size:14px;font-weight:800;color:#6E5A3F}
+.k-bstat b{font-family:"Jua",sans-serif;font-size:20px;color:var(--k-coral-d);margin-right:2px}
+.k-bstat.dim{font-weight:700;font-size:12.5px;color:var(--k-mut)}
+.k-bestbtn{margin-top:16px;width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+  border:1px solid #EBDCC2;background:#FFFDF7;border-radius:16px;padding:13px 15px;cursor:pointer;
+  box-shadow:0 2px 8px rgba(160,125,80,.08);font-family:inherit}
+.k-bestbtn .ic{font-size:22px;line-height:1}
+.k-bestbtn .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.k-bestbtn .tx b{font-size:14.5px;font-weight:800;color:var(--k-ink)}
+.k-bestbtn .tx small{font-size:12px;font-weight:700;color:var(--k-mut)}
+.k-bestbtn .sw{width:24px;height:24px;border-radius:50%;background:#F1E7D3;color:transparent;
+  display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto}
+.k-bestbtn.on{background:#FFF7E0;border-color:#E8C979}
+.k-bestbtn.on .sw{background:#E8B846;color:#FFFDF7}
+
+/* 휴대폰 폭에서 배지는 조금 작게 */
+@media (max-width:900px){
+  .k-book .k-crown{font-size:12px;padding:1px 2px}
+  .k-book .k-mult{font-size:10px;padding:2px 4px;right:3px;top:3px}
+  .k-bcov{width:88px;height:124px}
+  .k-bdet{gap:12px}
+}
+
+/* ============================================================
+   v2.8.22 — 보호자 모드 「도서관 대출증」 시트
+   ============================================================ */
+.lc-wrap{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:16px}
+.lc-wrap.open{display:flex}
+.lc-back{position:absolute;inset:0;background:rgba(24,20,14,.44);backdrop-filter:blur(2px)}
+.lc-sheet{position:relative;width:100%;max-width:420px;max-height:92vh;display:flex;flex-direction:column;
+  background:#FFFDF8;border-radius:24px;box-shadow:0 24px 60px rgba(40,26,10,.34);overflow:hidden;
+  font-family:"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#2E2A24}
+.lc-head{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 8px}
+.lc-head h2{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.lc-head p{margin-top:3px;font-size:12px;font-weight:600;color:#8C8375;line-height:1.45}
+.lc-x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#F2EDE3;color:#6B6152;
+  font-size:13px;flex:0 0 auto;border:0;cursor:pointer}
+.lc-body{padding:6px 18px 4px;overflow-y:auto;flex:1;min-height:0}
+.lc-foot{display:flex;gap:7px;padding:12px 14px 16px;border-top:1px solid #F1E9DB;flex-wrap:wrap}
+.lc-btn{flex:1 1 0;min-width:0;min-height:40px;border:0;border-radius:12px;background:#F5EFE3;color:#4A4238;
+  font-family:inherit;font-size:12.5px;font-weight:800;padding:0 8px;white-space:nowrap;cursor:pointer}
+.lc-btn:active{transform:translateY(1px)}
+.lc-btn.primary{background:#E2705A;color:#FFF8F4}
+.lc-btn.danger{background:#FBEDE8;color:#B0513C}
+.lc-btn.ghost{background:#fff;border:1px solid #EADFCE}
+.lc-stage{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0 2px;touch-action:pan-y}
+.lc-card{flex:1;min-width:0;background:linear-gradient(160deg,#FFFDF6,#FBF3E3);border:1px solid #EADCC2;
+  border-radius:16px;padding:12px 12px 10px;box-shadow:0 8px 20px rgba(140,105,55,.12)}
+.lc-cardtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lc-lib{font-size:11px;font-weight:800;color:#9A8A6E}
+.lc-owner{font-size:13px;font-weight:800;color:#3E362C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-bar{display:block;width:100%;height:68px;color:#231F1A}
+.lc-bar rect{fill:currentColor}
+.lc-num{margin-top:6px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.14em;color:#4A4238}
+.lc-nav{width:30px;height:44px;border-radius:10px;background:#F5EFE3;color:#7A6E5B;font-size:13px;
+  flex:0 0 auto;border:0;cursor:pointer}
+.lc-dots{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.lc-dot{width:6px;height:6px;border-radius:50%;background:#E3D8C4}
+.lc-dot.on{background:#D2705A;width:14px;border-radius:3px}
+.lc-note{margin-top:11px;font-size:11.5px;font-weight:600;color:#9A8A6E;line-height:1.5}
+.lc-empty{text-align:center;padding:18px 6px 6px;color:#6B6152}
+.lc-emptyic{font-size:40px}
+.lc-empty p{margin-top:6px;font-size:13px}
+.lc-hint{font-size:11.5px;color:#9A8A6E;line-height:1.5;margin-top:8px}
+.lc-form{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px}
+.lc-form label{font-size:11.5px;font-weight:800;color:#8A7E6C;margin-top:6px}
+.lc-in{width:100%;height:44px;border:1px solid #E6DAC6;border-radius:12px;padding:0 12px;
+  font-size:15px;font-weight:700;background:#fff;font-family:inherit}
+.lc-camwrap{position:relative;border-radius:14px;overflow:hidden;background:#101418;aspect-ratio:4/3}
+.lc-camwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.lc-camframe{position:absolute;left:8%;right:8%;top:30%;bottom:30%;border:2.5px solid rgba(255,255,255,.85);
+  border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.22)}
+.lc-camtx{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:12px;
+  font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.lc-file{display:none}
+.lc-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:rgba(40,32,22,.94);
+  color:#fff;font-size:13px;font-weight:700;padding:11px 16px;border-radius:999px;z-index:9600;opacity:0;
+  transition:.18s;pointer-events:none;max-width:86vw;text-align:center}
+.lc-toast.show{opacity:1;transform:translate(-50%,0)}
+/* 상단 ★ 옆 대출증 버튼 */
+.icon-btn.loan-btn svg{width:20px;height:20px}
+
 </style>
+<!-- v2.8.22: 아이 모드 둥근 글꼴 Jua · Gaegu (없으면 시스템 글꼴로 떨어진다) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+
 </head>
 <body>
 
@@ -1943,6 +2578,12 @@ button.el-libb{font-family:inherit;cursor:pointer}
         <button class="icon-btn best-btn" id="btnBest" aria-label="최고 모아보기" title="최고 모아보기">
           <span class="bb-star" aria-hidden="true">★</span>
           <span class="bb-cnt hidden" id="bestCount" aria-hidden="true">0</span>
+        </button>
+        <!-- v2.8.22: 도서관 대출증 (보호자 모드에만) -->
+        <button class="icon-btn loan-btn" id="btnLoan" aria-label="도서관 대출증" title="도서관 대출증">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6v12M6.4 6v12M9.6 6v8M12.6 6v12M15.8 6v8M19 6v12M21.4 6v12"/>
+          </svg>
         </button>
         <button class="icon-btn" id="btnFindRead" aria-label="읽은 책 찾기" title="읽은 책 찾기">
           <svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round">
@@ -1967,7 +2608,7 @@ button.el-libb{font-family:inherit;cursor:pointer}
       <button data-view="rec" role="tab" aria-selected="false" aria-label="책 추천"><span class="vw-full">책 추천</span><span class="vw-short">추천</span></button>
       <button data-view="jam" role="tab" aria-selected="false" aria-label="잠수네">잠수네</button>
       <!-- v2.8.16: 용두어린이영어도서관 장서 표(.xlsx)를 담아 보는 탭 -->
-      <button data-view="englib" role="tab" aria-selected="false" aria-label="영어도서관">영어도서관</button>
+      <button data-view="englib" role="tab" aria-selected="false" aria-label="도서관">도서관</button>
     </div>
     <div class="kids-row" id="kidBar" role="tablist" aria-label="아이 선택"></div>
     <div class="seg" id="filterSeg" role="tablist" aria-label="언어 필터">
@@ -2146,10 +2787,10 @@ button.el-libb{font-family:inherit;cursor:pointer}
     </section>
 
     <!-- ===== v2.8.16: 영어도서관 (기기에만 저장 · IndexedDB) ===== -->
-    <section class="card jam-card el-card hidden" id="engLibCard" aria-label="영어도서관">
+    <section class="card jam-card el-card hidden" id="engLibCard" aria-label="도서관">
       <div class="jam-head">
         <div class="jam-title">
-          <h2>영어도서관</h2>
+          <h2>도서관</h2>
           <span class="badge" id="elBadge">0권</span>
         </div>
       </div>
@@ -3040,6 +3681,17 @@ button.el-libb{font-family:inherit;cursor:pointer}
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
     <div class="stats" id="menuStats"></div>
+
+    <!-- v2.8.22: 보호자 모드 ↔ 아이 모드 -->
+    <div class="mode-switch" id="modeSwitchBlock">
+      <h3>모드 전환</h3>
+      <p>아이패드에서는 <b>아이 모드</b>, 폰에서는 <b>보호자 모드</b>로 열려요. 언제든 바꿀 수 있어요.</p>
+      <div class="mode-switch-seg" role="tablist" aria-label="모드 전환">
+        <button type="button" data-mode="parent" class="on" role="tab" aria-selected="true">🧑‍💻 보호자 모드</button>
+        <button type="button" data-mode="kid" role="tab" aria-selected="false">🧸 아이 모드</button>
+      </div>
+      <p class="mode-switch-hint">아이 모드에서 돌아올 때는 오른쪽 위 <b>⚙️</b>를 눌러요.</p>
+    </div>
     <div class="menu-list">
       <button class="menu-item" id="menuExport">
         <span class="mi">⬇️</span>
@@ -12943,7 +13595,7 @@ function closeScan(){
   document.body.style.overflow = $('.sheet-wrap.open') ? 'hidden' : '';
 }
 async function openScan(target){
-  scanTarget = target === 'find' ? 'find' : (target === 'wish' ? 'wish' : (target === 'shelf' ? 'shelf' : (target === 'englib' ? 'englib' : 'record')));
+  scanTarget = target === 'find' ? 'find' : (target === 'wish' ? 'wish' : (target === 'shelf' ? 'shelf' : (target === 'englib' ? 'englib' : (target === 'kid' ? 'kid' : 'record'))));
   if(scanTarget === 'record' && !draft) return false;
   if(scanTarget === 'shelf' && !shelfDraft) return false;
   if(!scanSupported()){
@@ -13039,6 +13691,7 @@ async function onScanIsbn(isbn){
   try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){}
   const target = scanTarget;
   closeScan();
+  if(target === 'kid'){ if(window.__rcKid && window.__rcKid.onScanned) window.__rcKid.onScanned(isbn); return; }   /* v2.8.22: 아이 모드 바코드 */
   if(target === 'find'){ await onFindScanIsbn(isbn); return; }
   if(target === 'wish'){ await onWishScanIsbn(isbn); return; }   /* v2.6.8: 읽을 목록에 바로 채운다 */
   if(target === 'shelf'){ await onShelfScanIsbn(isbn); return; }  /* v2.6.26: 책장 등록 창에서도 바로 찾는다 */
@@ -18296,24 +18949,53 @@ function libPaintResult(book, data){
   libHomeLink(book, site);
 }
 
+/* v2.8.22 (A): `우리는 친구 (웅진 세계그림책 #125)`처럼 괄호와 그 뒷말이 붙은 제목은
+   원본 제목 그대로 물으면 도서관에서 0건이 나온다. 원본 → 괄호를 뗀 순수 제목 순서로 물어보고
+   **0건일 때만** 다음 후보로 자동 재조회한다. (괄호가 없는 제목은 한 번만 묻는다) */
+function libTitleCandidates(book){
+  const raw = String(book.fullTitle || book.title || '').trim();
+  const out = [];
+  const push = t => {
+    const v = String(t == null ? '' : t).trim();
+    if(!v || out.indexOf(v) >= 0) return;
+    out.push(v);
+  };
+  push(raw);
+  push(libTitleForPagesPlain(raw));            /* 괄호·뒷말까지 뗀 순수 제목 */
+  push(String(book.title || '').trim());       /* 화면 제목이 따로 있으면 */
+  return out.slice(0, 4);
+}
+function libHoldsHit(data){
+  return !!(data && data.ok === true && typeof data.kind === 'string'
+    && Array.isArray(data.holds) && data.holds.length);
+}
 async function libHoldingsFetch(book){
   const base = ddmProxyBase();
   if(!base) return { __err: 'nocfg' };
   const key = [book.lang, book.scope, libNormKey(book.fullTitle || book.title), book.isbn || ''].join('|');
   const hit = libCache.get(key);
   if(hit && (Date.now() - hit.at) < LIB_CACHE_MS) return hit.data;
-  const qs = new URLSearchParams();
-  if(book.isbn) qs.set('isbn', String(book.isbn).replace(/[^0-9Xx]/g, ''));
-  const q = String(book.fullTitle || book.title || '').trim();
-  if(q) qs.set('title', q.slice(0, 120));
-  if(book.author) qs.set('author', String(book.author).slice(0, 60));
-  qs.set('lang', book.lang === 'en' ? 'en' : 'ko');
-  qs.set('scope', book.scope === 'local' ? 'local' : 'auto');
-  const data = await fetchJson(base + '/ddm-holdings?' + qs.toString(), 25000);
-  if(data && data.ok === true && typeof data.kind === 'string' && Array.isArray(data.holds)){
-    libCache.set(key, { at: Date.now(), data: data });
+  const titles = libTitleCandidates(book);
+  if(!titles.length) titles.push('');
+  let last = null;
+  for(let i = 0; i < titles.length; i++){
+    const qs = new URLSearchParams();
+    if(book.isbn) qs.set('isbn', String(book.isbn).replace(/[^0-9Xx]/g, ''));
+    if(titles[i]) qs.set('title', titles[i].slice(0, 120));
+    if(book.author) qs.set('author', String(book.author).slice(0, 60));
+    qs.set('lang', book.lang === 'en' ? 'en' : 'ko');
+    qs.set('scope', book.scope === 'local' ? 'local' : 'auto');
+    const data = await fetchJson(base + '/ddm-holdings?' + qs.toString(), 25000);
+    if(!data) continue;
+    last = data;
+    if(libHoldsHit(data)){
+      libCache.set(key, { at: Date.now(), data: data });
+      return data;
+    }
+    /* 0건이면 괄호를 뗀 제목으로 한 번 더 (마지막 후보면 그만) */
   }
-  return data;
+  if(last && last.ok === true && typeof last.kind === 'string') libCache.set(key, { at: Date.now(), data: last });
+  return last;
 }
 
 /* `🏛️ 도서관` — 여기로 모든 누름이 모인다 */
@@ -18830,7 +19512,7 @@ function elChipsBuild(){
     const one = (code, label, cnt) => '<button type="button" class="el-chip lb ' +
       (code ? (code === 'dsn' ? 'd' : 'y') : '') + (elS.lib === code ? ' on' : '') +
       '" data-ellib="' + code + '" aria-pressed="' + (elS.lib === code ? 'true' : 'false') + '">' +
-      label + '<span class="n">' + fmtNum(cnt) + '</span></button>';
+      label + '</button>';
     lRow.innerHTML = one('', '전체', elS.items.length) + one('yelc', '용두', c.yelc) + one('dsn', '답십리', c.dsn);
   }
   const popRow = $('#elPopRow');
@@ -20315,8 +20997,27 @@ document.addEventListener('keydown', e => {
 }, true);
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
+
+/* v2.8.22 — 아이 모드·대출증이 앱 안 함수에 닿는 다리 (앱은 IIFE라 밖에서 볼 수 없다) */
+window.__rcBridge = {
+  db: () => db,
+  save: () => save(),
+  render: () => render(),
+  today: () => todayISO,
+  sanitize: (b) => sanitize(b),
+  isbnLookup: (q) => isbnLookupList(q),
+  toast: (m) => toast(m),
+  closeSheets: () => { $$('.sheet-wrap.open').forEach(s => s.classList.remove('open')); document.body.style.overflow = ''; },
+  /* 아이 모드에서 새로 남기는 기록은 지금 보고 있는 아이(없으면 외동)에게 붙인다 */
+  kidIds: () => (view.child !== 'all' ? [view.child] : (db.children.length === 1 ? [db.children[0].id] : [])),
+  engLibSeed: (items) => { elS.items = items; elReindex(); elSyncHead(); if(view.ymode === 'englib') renderEngLib(); return elS.items.length; },
+  /* 아이 모드 바코드 → 앱의 하이브리드 스캐너(BarcodeDetector + zxing-wasm) */
+  scanBook: () => openScan('kid'),
+  holdings: (b) => libHoldingsOpen(b),
+  zx: () => loadScanZXing()
+};
 window.__rc = {
-  version: '2.8.21',
+  version: '2.8.22',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -21430,6 +22131,2014 @@ function addKidDirect(name, emoji, color, birth){
   return c.id;
 }
 })();
+</script>
+<script>
+/* ============================================================
+   v2.8.22 아이 모드 · 책나무 시안 (사본 전용 스크립트)
+   - 라이브 앱의 기록(db.books)·저장(save)을 그대로 읽고 쓴다.
+   - 아이 책장에서 표지를 빼는 것은 '아이 책장 표지'에만 영향 — 읽은 기록은 건드리지 않는다.
+   ============================================================ */
+(function(){
+  'use strict';
+  if (window.__rcKid) return;
+
+  var KID_KEY = 'readingCalendar.kidMode';
+  var SHELF_KEY = 'readingCalendar.kidShelf.v1';
+  var TAB_KEY = 'readingCalendar.kidTab';
+
+  var root = null;
+  var state = { tab: 'home', active: false, picker: [], scanning: null, found: null, lang: 'ko', theme: 'tree' };
+
+  /* ---------- 작은 도구 ---------- */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function B(){ return window.__rcBridge || window.__kidBridge || null; }
+  function books(){ var b = B(); return (b && Array.isArray(b.db().books)) ? b.db().books : []; }
+  function coverOf(b){ return (b && (b.coverData || b.cover)) || ''; }
+  function titleKey(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function byNewest(a, b){
+    return String(b.date || '').localeCompare(String(a.date || '')) || ((b.createdAt || 0) - (a.createdAt || 0));
+  }
+  function byOldest(a, b){
+    return String(a.date || '').localeCompare(String(b.date || '')) || ((a.createdAt || 0) - (b.createdAt || 0));
+  }
+  function todayStr(){
+    var b = B();
+    if (b && typeof b.today === 'function') return b.today();
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmt(n){ return Number(n || 0).toLocaleString('ko-KR'); }
+  function hashStr(s){
+    var h = 5381, t = String(s || '');
+    for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+
+  /* ---------- 아이 책장 상태 ---------- */
+  function shelfState(){
+    try{
+      var o = JSON.parse(localStorage.getItem(SHELF_KEY) || '{}');
+      return { hidden: Array.isArray(o.hidden) ? o.hidden : [] };
+    }catch(e){ return { hidden: [] }; }
+  }
+  function setShelfState(st){
+    try{ localStorage.setItem(SHELF_KEY, JSON.stringify(st)); }catch(e){}
+  }
+  function isHidden(title, st){ return (st || shelfState()).hidden.indexOf(titleKey(title)) >= 0; }
+
+  /* ---------- 통계 ---------- */
+  function countOn(dateStr){ return books().filter(function(b){ return b.date === dateStr; }).length; }
+  function countRange(a, b){
+    return books().filter(function(x){ return x.date >= a && x.date <= b; }).length;
+  }
+  function weekStartStr(){
+    var d = new Date();
+    var dow = (d.getDay() + 6) % 7;              /* 월요일 = 0 */
+    var s = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
+    return s.getFullYear() + '-' + String(s.getMonth() + 1).padStart(2, '0') + '-' + String(s.getDate()).padStart(2, '0');
+  }
+  function stats(){
+    var d = new Date();
+    var t = todayStr();
+    var y = d.getFullYear(), m = d.getMonth() + 1;
+    return {
+      today: countOn(t),
+      week: countRange(weekStartStr(), t),
+      month: countRange(y + '-' + String(m).padStart(2, '0') + '-01', y + '-' + String(m).padStart(2, '0') + '-31'),
+      year: countRange(y + '-01-01', y + '-12-31')
+    };
+  }
+  function langCount(lang){ return books().filter(function(b){ return b.lang === lang; }).length; }
+
+  /* ============================================================
+     화면 뼈대
+     ============================================================ */
+  function build(){
+    root = document.createElement('div');
+    root.id = 'kidRoot';
+    root.setAttribute('role', 'application');
+    root.setAttribute('aria-label', '아이 모드 — 우리 집 책장');
+    root.innerHTML =
+      '<div class="k-shell">' +
+        '<header class="k-head">' +
+          '<div class="k-brand">' +
+            '<div class="k-logo">📚</div>' +
+            '<div><h1 class="jua">우리 집 책장</h1><p class="k-date" id="kDate"></p></div>' +
+          '</div>' +
+          '<div class="k-stats" id="kStats"></div>' +
+        '</header>' +
+        '<div class="k-tabsrow">' +
+          '<nav class="k-tabs" role="tablist" aria-label="아이 모드 화면">' +
+            '<button type="button" data-ktab="home" class="on" role="tab" aria-selected="true">🏠 책장 홈</button>' +
+            '<button type="button" data-ktab="tree" role="tab" aria-selected="false" id="kGrowTab">🌳 책나무</button>' +
+          '</nav>' +
+          '<div class="k-tabacts">' +
+            '<button type="button" class="k-ghost" id="kPickBtn">🖼️ 책장 꾸미기</button>' +
+            '<button type="button" class="k-ghost" id="kThemeBtn">🎨 컨셉 바꾸기</button>' +
+            '<button type="button" class="k-gear" id="kExitBtn" aria-label="보호자 모드로 돌아가기" title="보호자 모드로 돌아가기"><span aria-hidden="true">⚙️</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<main class="k-main">' +
+          '<section class="k-pane" data-pane="home" aria-label="책장 홈">' +
+            '<div class="k-shelfcard">' +
+              '<div class="k-shelfhead"><h2><span class="emo">🌈</span>최근 읽은 책</h2><span class="k-shelfn" id="kShelfN"></span></div>' +
+              '<div class="k-cabinet">' +
+                '<div class="k-row" id="kRow1"></div>' +
+                '<div class="k-board"></div>' +
+                '<div class="k-row" id="kRow2"></div>' +
+                '<div class="k-board"></div>' +
+              '</div>' +
+              '<div class="k-actions">' +
+                '<div class="k-btns">' +
+                  '<button type="button" class="k-big coral" id="kScanBtn"><span class="ic">📷</span>바코드 찍기</button>' +
+                  '<button type="button" class="k-big line" id="kManualBtn"><span class="ic">✏️</span>직접 입력</button>' +
+                '</div>' +
+                '<div class="k-deco" id="kDeco"></div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section class="k-pane hidden" data-pane="tree" aria-label="성장">' +
+            '<div class="k-growwrap" id="kGrow" data-theme="tree"></div>' +
+          '</section>' +
+        '</main>' +
+      '</div>' +
+      '<div class="k-modal" id="kPickModal"><div class="k-back" data-kclose></div><div class="k-panel" role="dialog" aria-modal="true" aria-label="책장 꾸미기">' +
+        '<div class="k-phead"><div><h2 class="jua">책장 꾸미기</h2><p>표지가 있는 최근 30권 중에서 우리 책장에 꽂을 책을 골라요</p></div>' +
+          '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
+        '<div class="k-pnote"><span class="ic">💡</span><span>여기서 <b>빼도 보호자 모드의 읽은 기록은 지워지지 않아요.</b> 아이 책장 표지에서만 빠져요.</span></div>' +
+        '<div class="k-pbody"><div class="k-pickgrid" id="kPickGrid"></div></div>' +
+        '<div class="k-pfoot"><span class="cnt" id="kPickCount"></span><button type="button" class="k-done" data-kclose>완료</button></div>' +
+      '</div></div>' +
+      '<div class="k-modal" id="kManualModal"><div class="k-back" data-kclose></div><div class="k-panel small" role="dialog" aria-modal="true" aria-label="직접 입력">' +
+        '<div class="k-phead"><div><h2 class="jua">✏️ 직접 입력</h2><p>오늘 읽은 책을 우리 책장에 꽂아요</p></div>' +
+          '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
+        '<div class="k-pbody">' +
+          '<div class="k-field"><label for="kMTitle">책 제목</label><input id="kMTitle" autocomplete="off" placeholder="예) 구름빵"></div>' +
+          '<div class="k-field"><label for="kMAuthor">지은이 (선택)</label><input id="kMAuthor" autocomplete="off" placeholder="예) 백희나"></div>' +
+          '<div class="k-field"><label>어떤 책인가요?</label><div class="k-langseg" id="kLangSeg">' +
+            '<button type="button" data-klang="ko" class="on">한글책</button><button type="button" data-klang="en">영어책</button></div></div>' +
+          '<p class="k-hintline">저장하면 보호자 모드의 <b>오늘 읽은 기록</b>에 바로 들어가요.</p>' +
+        '</div>' +
+        '<div class="k-pfoot"><span class="cnt" id="kManualCnt"></span><button type="button" class="k-done" id="kManualSave">우리 책장에 꽂기</button></div>' +
+      '</div></div>' +
+      '<div class="k-modal" id="kScanModal"><div class="k-back" data-kclose></div><div class="k-panel small" role="dialog" aria-modal="true" aria-label="바코드 찍기">' +
+        '<div class="k-phead"><div><h2 class="jua">📷 바코드 찍기</h2><p>책 뒤의 바코드를 비춰 주세요</p></div>' +
+          '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
+        '<div class="k-pbody">' +
+          '<div class="k-scanwrap" id="kScanWrap"><video id="kScanVideo" playsinline muted></video><div class="k-frame"></div>' +
+            '<div class="k-scantx" id="kScanTx">카메라를 준비하는 중…</div></div>' +
+          '<div class="k-field"><label for="kIsbn">ISBN으로 찾기 (바코드 숫자 13자리)</label>' +
+            '<input id="kIsbn" inputmode="numeric" autocomplete="off" placeholder="9788911043820"></div>' +
+          '<button type="button" class="k-done" id="kIsbnGo" style="width:100%">이 번호로 찾기</button>' +
+          '<div id="kFoundBox" style="margin-top:12px"></div>' +
+          '<p class="k-hintline">찾은 책은 <b>오늘 읽은 기록</b>에 들어가고, 책나무에 물이 들어요.</p>' +
+        '</div>' +
+      '</div></div>' +
+      '<div class="k-modal" id="kThemeModal"><div class="k-back" data-kclose></div><div class="k-panel theme" role="dialog" aria-modal="true" aria-label="성장 컨셉 고르기">' +
+        '<div class="k-phead"><div><h2 class="jua">어떤 모습으로 자라볼까요?</h2><p>책 100권마다 한 개씩 완성돼요. 마음이 바뀌면 언제든 다시 골라도 돼요.</p></div>' +
+          '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
+        '<div class="k-pnote"><span class="ic">💡</span><span>컨셉을 바꿔도 <b>지금까지 읽은 기록은 그대로</b>예요. 한글 ' + fmt(langCount('ko')) + '권 · 영어 ' + fmt(langCount('en')) + '권이 새 모습에 그대로 이어져요.</span></div>' +
+        '<div class="k-pbody"><div class="k-themegrid" id="kThemeGrid"></div></div>' +
+        '<div class="k-pfoot"><span class="cnt">고른 모습은 이 기기에 기억해 둬요</span><button type="button" class="k-done" data-kclose>좋아요</button></div>' +
+      '</div></div>' +
+      '<div class="k-modal" id="kBookModal"><div class="k-back" data-kclose></div><div class="k-panel small" role="dialog" aria-modal="true" aria-label="책 자세히">' +
+        '<div class="k-phead"><div><h2 class="jua">📖 책 자세히</h2><p>👑 최고는 보호자 모드의 ★ 최고와 같은 표시예요</p></div>' +
+          '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
+        '<div class="k-pbody" id="kBookBody"></div>' +
+        '<div class="k-pfoot"><span class="cnt" id="kBookFoot"></span><button type="button" class="k-done" data-kclose>닫기</button></div>' +
+      '</div></div>' +
+      '<div class="k-toast" id="kToast"></div>' +
+      '<div class="k-confetti" id="kConfetti"></div>';
+    document.body.appendChild(root);
+
+    /* 이벤트 */
+    root.addEventListener('click', onRootClick);
+    root.addEventListener('keydown', function(e){
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var bk = e.target.closest && e.target.closest('[data-kbook]');
+      if (!bk) return;
+      e.preventDefault();
+      openBook(bk.getAttribute('data-kbook'), bk.getAttribute('data-kblang'));
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape'){
+        var open = $$('.k-modal.open', root);
+        if (open.length) closeModal(open[open.length - 1]);
+      }
+    });
+  }
+
+  function onRootClick(e){
+    var t = e.target;
+    var tab = t.closest('[data-ktab]');
+    if (tab){ setTab(tab.getAttribute('data-ktab')); return; }
+    if (t.closest('[data-kclose]')){ closeModal(t.closest('.k-modal')); return; }
+    if (t.closest('#kExitBtn')){ setMode('0'); return; }
+    if (t.closest('#kPickBtn')){ openPicker(); return; }
+    if (t.closest('#kThemeBtn')){ openThemePicker(); return; }
+    var thc = t.closest('[data-ktheme]');
+    if (thc){ setTheme(thc.getAttribute('data-ktheme')); closeModal($('#kThemeModal')); return; }
+    var bk = t.closest('[data-kbook]');
+    if (bk){ openBook(bk.getAttribute('data-kbook'), bk.getAttribute('data-kblang')); return; }
+    if (t.closest('#kBestToggle')){ toggleBest(); return; }
+    if (t.closest('[data-kbuild]')){ demoBuild(); return; }
+    if (t.closest('[data-kflame]')){ demoFlame(); return; }
+    if (t.closest('#kScanBtn')){ openScan(); return; }
+    if (t.closest('#kManualBtn')){ openManual(); return; }
+    var lng = t.closest('[data-klang]');
+    if (lng){ state.lang = lng.getAttribute('data-klang'); paintLangSeg(); return; }
+    var pk = t.closest('.k-pick');
+    if (pk){ togglePick(pk.getAttribute('data-key')); return; }
+    if (t.closest('#kManualSave')){ saveManual(); return; }
+    if (t.closest('#kIsbnGo')){ lookupIsbn($('#kIsbn').value); return; }
+    if (t.closest('#kFoundSave')){ saveFound(); return; }
+    var wb = t.closest('[data-kwater]');
+    if (wb){ pour(wb.getAttribute('data-kwater'), 0); return; }
+  }
+
+  /* ============================================================
+     모드
+     ============================================================ */
+  function savedMode(){ try{ return localStorage.getItem(KID_KEY); }catch(e){ return null; } }
+  function defaultMode(){
+    var wide = window.innerWidth >= 900;
+    var ipad = /iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth >= 768);
+    return (wide || ipad) ? '1' : '0';
+  }
+  function isKid(){ var v = savedMode(); return (v == null ? defaultMode() : v) === '1'; }
+
+  function setMode(v){
+    v = (v === 'kid' || v === '1') ? '1' : '0';
+    try{ localStorage.setItem(KID_KEY, v); }catch(e){}
+    /* 열려 있던 보호자 시트를 닫는다 */
+    var br0 = B();
+    if (br0 && br0.closeSheets) br0.closeSheets();
+    else $$('.sheet-wrap.open').forEach(function(s){ s.classList.remove('open'); });
+    document.body.style.overflow = '';
+    applyMode();
+    if (v === '1'){ setTab(state.tab || 'home'); }
+  }
+  function applyMode(){
+    state.active = isKid();
+    document.body.classList.toggle('kid-mode', state.active);
+    if (!root) return;
+    if (state.active){
+      renderKid();
+    } else {
+      closeAllModals();
+      try{ var br = B(); if (br) br.render(); }catch(e){}
+    }
+    syncModeButtons();
+  }
+  function syncModeButtons(){
+    $$('#modeSwitchBlock [data-mode]').forEach(function(b){
+      var on = (b.getAttribute('data-mode') === 'kid') === state.active;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  /* 보호자 설정 시트의 모드 전환 */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('#modeSwitchBlock [data-mode]');
+    if (!b) return;
+    setMode(b.getAttribute('data-mode'));
+  });
+
+  /* ============================================================
+     탭
+     ============================================================ */
+  function setTab(name){
+    state.tab = (name === 'tree') ? 'tree' : 'home';
+    try{ localStorage.setItem(TAB_KEY, state.tab); }catch(e){}
+    $$('#kidRoot [data-pane]').forEach(function(p){
+      p.classList.toggle('hidden', p.getAttribute('data-pane') !== state.tab);
+    });
+    $$('#kidRoot [data-ktab]').forEach(function(b){
+      var on = b.getAttribute('data-ktab') === state.tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    /* 책장 꾸미기는 '책장 홈'에서만 — 책나무 탭에서는 숨긴다 */
+    var pickBtn = $('#kPickBtn');
+    if (pickBtn) pickBtn.style.display = (state.tab === 'home') ? '' : 'none';
+    var thBtn = $('#kThemeBtn');
+    if (thBtn) thBtn.style.display = (state.tab === 'home') ? 'none' : '';
+    if (state.tab === 'tree') renderGrow();
+  }
+
+  /* ============================================================
+     그리기
+     ============================================================ */
+  function renderKid(){
+    if (!state.active) return;
+    paintDate();
+    paintStats();
+    paintShelf();
+    renderGrow();
+  }
+
+  function paintDate(){
+    var d = new Date();
+    var wd = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'][d.getDay()];
+    $('#kDate').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd;
+  }
+
+  function paintStats(){
+    var s = stats();
+    var one = function(label, n, cls){
+      return '<div class="k-stat ' + (cls || '') + '"><span>' + label + '</span><b>' + fmt(n) + '<em>권</em></b></div>';
+    };
+    $('#kStats').innerHTML = one('오늘', s.today, 'today') + one('이번 주', s.week) +
+      one('이번 달', s.month) + one('올해', s.year);
+  }
+
+  /* ---------- 책장 ---------- */
+  function shelfBooks(){
+    var st = shelfState();
+    var seen = {}, out = [];
+    books().slice().sort(byNewest).forEach(function(b){
+      var k = titleKey(b.title);
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      if (isHidden(b.title, st)) return;
+      out.push(b);
+    });
+    return out;
+  }
+
+  var SPINE_COLORS = [
+    ['#E2A9A3', '#6E3B36'], ['#A9C2DD', '#2F4A6B'], ['#BCCF9C', '#41562C'],
+    ['#E9C583', '#6B4B14'], ['#D7B4CE', '#5A3352'], ['#9DCBC0', '#245B53'],
+    ['#EDB797', '#7A3F22'], ['#BCB2DC', '#403667'], ['#E7CBA0', '#6A4A22'],
+    ['#B9D3B2', '#375228']
+  ];
+  function spineHTML(b, i){
+    var c = SPINE_COLORS[hashStr(b.title) % SPINE_COLORS.length];
+    var sz = 's' + (1 + (i % 4));
+    var ko = /[가-힣]/.test(b.title);
+    var chars = String(b.title).replace(/\s+/g, ' ').trim().split('');
+    var fs = chars.length <= 5 ? 14 : chars.length <= 7 ? 12.5 : chars.length <= 9 ? 11.5 : 10.5;
+    var inner = ko
+      ? '<span class="t" style="font-size:' + fs + 'px">' + chars.map(function(ch){ return '<i>' + esc(ch) + '</i>'; }).join('') + '</span>'
+      : '<span class="t lat">' + esc(b.title) + '</span>';
+    return '<div class="k-spine ' + sz + '" style="background:' + c[0] + ';color:' + c[1] + '" title="' + esc(b.title) + '">' + inner + '</div>';
+  }
+  /* 같은 책(제목+언어)의 기록 전부 — 최고(★·👑)와 다독 횟수를 여기서 센다 */
+  function titleRecs(title, lang){
+    var k = titleKey(title);
+    return books().filter(function(x){
+      return titleKey(x.title) === k && (!lang || (x.lang || 'ko') === lang);
+    });
+  }
+  function isBestTitle(title, lang){
+    return titleRecs(title, lang).some(function(x){ return x.best === true; });
+  }
+  function bookHTML(b, i){
+    var sz = 'c' + (1 + (i % 4));
+    var src = coverOf(b);
+    var recs = titleRecs(b.title, b.lang);
+    var best = recs.some(function(x){ return x.best === true; });
+    var cnt = recs.length;
+    return '<div class="k-book ' + sz + '" title="' + esc(b.title) + '" data-kbook="' + esc(b.title) +
+      '" data-kblang="' + esc(b.lang || 'ko') + '" role="button" tabindex="0" aria-label="' + esc(b.title) + ' 자세히">' +
+      '<img src="' + esc(src) + '" alt="' + esc(b.title) + '" loading="eager">' +
+      (best ? '<span class="k-crown" title="최고로 표시한 책" aria-label="최고">👑</span>' : '') +
+      (cnt >= 2 ? '<span class="k-mult" title="' + cnt + '번 읽었어요">×' + (cnt > 99 ? '99+' : cnt) + '</span>' : '') +
+      '</div>';
+  }
+  var PLANT = '<div class="k-prop"><div class="k-plant"><span class="leaf">🌿</span><div class="pot"></div></div>' +
+    '<div class="k-stack"><i></i><i></i><i></i></div></div>';
+  var PENCIL = '<div class="k-prop"><div class="k-stack"><i></i><i></i></div><div class="k-plant"><span class="leaf">🖍️</span><div class="pot"></div></div></div>';
+
+  function paintShelf(){
+    var list = shelfBooks();
+    var row1 = list.slice(0, 6), row2 = list.slice(6, 12);
+    var h = function(arr, decor){
+      /* 책등을 왼쪽에 모아 세우고 표지를 오른쪽에 — 진짜 책장처럼 */
+      var spines = arr.filter(function(b){ return !coverOf(b); });
+      var covers = arr.filter(function(b){ return coverOf(b); });
+      var out = spines.concat(covers).map(function(b, i){ return coverOf(b) ? bookHTML(b, i) : spineHTML(b, i); }).join('');
+      return out + decor;
+    };
+    $('#kRow1').innerHTML = h(row1, PLANT);
+    $('#kRow2').innerHTML = h(row2, PENCIL);
+    var n = Math.min(12, list.length);
+    $('#kShelfN').textContent = n ? '최근 ' + n + '권' : '';
+    $('#kDeco').innerHTML = decoArt();
+  }
+
+  /* ---------- 책 자세히 — 표지를 누르면 열리고, 여기서 👑 최고를 토글한다 ----------
+     최고는 db.books[].best 에 바로 쓴다 — 보호자 모드의 ★ 최고와 같은 기록이다. */
+  function openBook(title, lang){
+    var recs = titleRecs(title, lang);
+    if (!recs.length) return;
+    var b = recs.slice().sort(byNewest)[0];
+    var best = recs.some(function(x){ return x.best === true; });
+    var last = String(b.date || '').replace(/-/g, '.');
+    state.book = { title: b.title, lang: b.lang || 'ko' };
+    var cv = coverOf(b);
+    var body = $('#kBookBody');
+    if (!body) return;
+    body.innerHTML =
+      '<div class="k-bdet">' +
+        '<div class="k-bcov">' + (cv ? '<img src="' + esc(cv) + '" alt="' + esc(b.title) + '">' : '<span class="ph">📕</span>') +
+          (best ? '<span class="k-crown">👑</span>' : '') + '</div>' +
+        '<div class="k-binfo"><h3>' + esc(b.title) + '</h3>' +
+          '<p class="au">' + esc(b.author || (b.lang === 'en' ? '영어책' : '한글책')) + '</p>' +
+          '<p class="k-bstat">' + (recs.length >= 2 ? '<b>×' + recs.length + '</b> ' + recs.length + '번 읽었어요' : '한 번 읽었어요') + '</p>' +
+          '<p class="k-bstat dim">마지막으로 읽은 날 ' + esc(last) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="k-bestbtn' + (best ? ' on' : '') + '" id="kBestToggle" aria-pressed="' + best + '">' +
+        '<span class="ic">👑</span>' +
+        '<span class="tx"><b>' + (best ? '최고로 표시했어요' : '최고로 표시하기') + '</b>' +
+          '<small>' + (best ? '다시 누르면 풀려요' : '아이가 아주 좋아한 책에 붙여 두세요') + '</small></span>' +
+        '<span class="sw">✓</span>' +
+      '</button>' +
+      '<p class="k-hintline">보호자 모드의 <b>★ 최고</b>와 같은 기록이라, 어느 쪽에서 눌러도 함께 바뀌어요.</p>';
+    var foot = $('#kBookFoot');
+    if (foot) foot.textContent = recs.length >= 2 ? '같은 책을 ' + recs.length + '번 읽었어요' : '';
+    openModal($('#kBookModal'));
+  }
+  function toggleBest(){
+    var sb = state.book;
+    if (!sb) return;
+    var recs = titleRecs(sb.title, sb.lang);
+    var on = !recs.some(function(x){ return x.best === true; });
+    if (on){
+      /* 켤 때는 가장 최근에 읽은 기록 하나에 붙인다 — 보호자 모드 ★ 모아보기가 날짜별로 깔끔하게 */
+      recs.slice().sort(byNewest)[0].best = true;
+    }else{
+      /* 풀 때는 그 책의 기록 전부에서 뗀다 — 어느 날짜에 붙어 있었어도 확실히 꺼진다 */
+      recs.forEach(function(x){ x.best = false; });
+    }
+    var br = B();
+    try{ if (br) br.save(); }catch(e){}
+    try{ if (br) br.render(); }catch(e){}
+    paintShelf();
+    openBook(sb.title, sb.lang);
+    toast(on ? '👑 최고로 표시했어요 · 보호자 모드 ★에도 보여요' : '👑 최고 표시를 풀었어요');
+  }
+
+  function decoArt(){
+    return '<svg width="330" height="96" viewBox="0 0 330 96" fill="none" aria-hidden="true">' +
+      '<ellipse cx="200" cy="90" rx="118" ry="5" fill="#E7D6B9" opacity=".55"/>' +
+      /* 책 더미 */
+      '<rect x="150" y="70" width="104" height="14" rx="5" fill="#DCC7A4"/>' +
+      '<rect x="156" y="57" width="94" height="13" rx="5" fill="#C9D8C2"/>' +
+      '<rect x="146" y="45" width="100" height="12" rx="5" fill="#E9C2B4"/>' +
+      '<rect x="160" y="34" width="80" height="11" rx="5" fill="#E4D6EC"/>' +
+      /* 연필꽂이 */
+      '<path d="M268 46h44l-5 42a8 8 0 0 1-8 7h-18a8 8 0 0 1-8-7z" fill="#F6E7CB" stroke="#E3C9A0" stroke-width="2"/>' +
+      '<rect x="278" y="18" width="7" height="34" rx="3" fill="#E9A88F" transform="rotate(-12 281 35)"/>' +
+      '<rect x="292" y="14" width="7" height="38" rx="3" fill="#8FB178" transform="rotate(4 295 33)"/>' +
+      '<rect x="303" y="20" width="7" height="32" rx="3" fill="#8FB0CB" transform="rotate(16 306 36)"/>' +
+      '<circle cx="281" cy="16" r="5" fill="#F4C6C4"/><circle cx="295" cy="12" r="5" fill="#C9DCEC"/><circle cx="306" cy="18" r="5" fill="#EAD9A6"/>' +
+      '<rect x="262" y="44" width="56" height="10" rx="5" fill="#EFD7B3"/>' +
+      /* 작은 화분 */
+      '<path d="M36 74h40l-4 20a6 6 0 0 1-6 5H46a6 6 0 0 1-6-5z" fill="#E9C2A3"/>' +
+      '<path d="M56 74c-14-4-18-16-10-24 10 2 14 12 10 24z" fill="#9DBF86"/>' +
+      '<path d="M58 74c12-6 14-20 5-27-9 4-11 16-5 27z" fill="#B4CE9C"/>' +
+      '</svg>';
+  }
+
+  /* ============================================================
+     책나무
+     ============================================================ */
+  var TREE_PAL = {
+    ko: ['#93B47B', '#A9C68F', '#6E9A5B', '#C3D9A5'],
+    en: ['#8FB0CB', '#A9C6DC', '#6E93B4', '#C9DCEC']
+  };
+  var GARDEN_PAL = [
+    ['#93B47B', '#A9C68F', '#6E9A5B', '#C3D9A5'],            /* 참나무 */
+    ['#E8A96B', '#F0C083', '#C97F4C', '#F6D9AE'],            /* 단풍나무 */
+    ['#F0B3C2', '#F8D2DA', '#DE93A6', '#FBE4E9'],            /* 벚나무 */
+    ['#7FA176', '#94B489', '#54785A', '#B5CBAA'],            /* 소나무 */
+    ['#E5C767', '#F2DA8B', '#C9A63E', '#F7E9B8']             /* 은행나무 */
+  ];
+
+  /* ============================================================
+     🌳 책나무 — 1~15권은 흙 위의 새싹 → 줄기, 16권부터 가지에 딱 붙은 잎
+     · 잎(캐노피)은 언제나 줄기 끝에 닿아 있어 떠 보이지 않는다
+     ============================================================ */
+  function treeSVG(pct, lang, opt){
+    opt = opt || {};
+    var p = Math.max(0, Math.min(100, pct));
+    var pal = opt.pal || TREE_PAL[lang] || TREE_PAL.ko;
+    var groundY = 208;
+
+    /* 흙 — 어느 단계에서나 같은 자리 */
+    var soil = '<ellipse cx="100" cy="' + (groundY + 6) + '" rx="54" ry="8.5" fill="#EADFC8" opacity=".75"/>' +
+      '<ellipse cx="100" cy="' + (groundY + 3) + '" rx="34" ry="5" fill="#DCCFB0" opacity=".5"/>' +
+      '<ellipse cx="100" cy="' + (groundY - 2) + '" rx="13" ry="4" fill="#9A6E45" opacity=".55"/>';
+
+    /* ── 1~15권: 새싹 → 어린 줄기 (캐노피를 그리지 않아 잎이 떠 보이지 않는다) ── */
+    if (p <= 15){
+      var k = p / 15;                                  /* 0 → 1 */
+      var stemH = 4 + 30 * k;                          /* 4px → 34px */
+      var top = groundY - stemH;
+      var lr = 3.2 + 5.2 * k;                          /* 떡잎 반지름 3 → 8.4 */
+      var art = '<path d="M100 ' + (groundY - 2) + ' C 99 ' + (groundY - stemH * .45).toFixed(1) +
+        ', 101 ' + (groundY - stemH * .72).toFixed(1) + ', 100 ' + top.toFixed(1) +
+        '" stroke="#8AA96B" stroke-width="' + (2 + 1.4 * k).toFixed(1) + '" stroke-linecap="round" fill="none"/>';
+      /* 줄기 끝에 딱 붙은 떡잎 두 장 */
+      art += '<ellipse cx="' + (100 - lr * .95).toFixed(1) + '" cy="' + (top + lr * .45).toFixed(1) + '" rx="' + lr.toFixed(1) +
+        '" ry="' + (lr * .62).toFixed(1) + '" fill="' + pal[0] + '" transform="rotate(-30 ' + (100 - lr * .95).toFixed(1) + ' ' + (top + lr * .45).toFixed(1) + ')"/>';
+      art += '<ellipse cx="' + (100 + lr * .95).toFixed(1) + '" cy="' + (top + lr * .45).toFixed(1) + '" rx="' + lr.toFixed(1) +
+        '" ry="' + (lr * .62).toFixed(1) + '" fill="' + pal[1] + '" transform="rotate(30 ' + (100 + lr * .95).toFixed(1) + ' ' + (top + lr * .45).toFixed(1) + ')"/>';
+      /* 8권부터 줄기에 붙는 잎 한 쌍, 12권부터 작은 가지 */
+      if (p >= 8){
+        var ly = groundY - stemH * .45;
+        var l2 = 2.4 + 2.6 * ((p - 8) / 7);
+        art += '<ellipse cx="' + (100 - l2 * 1.15).toFixed(1) + '" cy="' + ly.toFixed(1) + '" rx="' + l2.toFixed(1) +
+          '" ry="' + (l2 * .56).toFixed(1) + '" fill="' + pal[3] + '" transform="rotate(-22 ' + (100 - l2 * 1.15).toFixed(1) + ' ' + ly.toFixed(1) + ')"/>';
+        art += '<ellipse cx="' + (100 + l2 * 1.15).toFixed(1) + '" cy="' + (ly - 4.5).toFixed(1) + '" rx="' + l2.toFixed(1) +
+          '" ry="' + (l2 * .56).toFixed(1) + '" fill="' + pal[2] + '" transform="rotate(22 ' + (100 + l2 * 1.15).toFixed(1) + ' ' + (ly - 4.5).toFixed(1) + ')"/>';
+      }
+      if (p >= 12){
+        art += '<path d="M100 ' + (top + 9).toFixed(1) + ' l-9 -6" stroke="#9A7B52" stroke-width="2.6" stroke-linecap="round"/>';
+      }
+      return '<svg class="k-tree" viewBox="4 16 192 204" preserveAspectRatio="xMidYMax meet" role="img" aria-label="새싹 그림">' +
+        soil + art + '</svg>';
+    }
+
+    /* ── 16권부터: 줄기·가지에 딱 붙은 잎 (캐노피 아래끝이 줄기 끝에 닿는다) ── */
+    var S = 0.40 + 0.60 * Math.min(1, (p - 16) / 72);  /* 캐노피 크기 0.40 → 1 */
+    var trunkH = 40 + 46 * (p / 100);
+    var trunkTop = groundY - trunkH;
+    var ccx = 100, ccy = trunkTop - 40 * S;            /* 캐노피 중심 */
+    var blobs = [
+      [0, 0, 40, 16], [-30, 13, 26, 16], [30, 13, 26, 16],
+      [-19, -19, 26, 20], [19, -19, 26, 20], [0, -36, 22, 26],
+      [-11, 25, 20, 18], [13, 25, 20, 18],
+      [0, -48, 18, 66], [-29, -27, 18, 76], [31, -29, 18, 76]
+    ];
+    var canopy = '';
+    blobs.forEach(function(b, i){
+      if (p < b[3]) return;
+      var r = b[2] * S;
+      canopy += '<circle cx="' + (ccx + b[0] * S).toFixed(1) + '" cy="' + (ccy + b[1] * S).toFixed(1) +
+        '" r="' + r.toFixed(1) + '" fill="' + pal[i % pal.length] + '"/>';
+    });
+    /* 잎 결 — 캐노피 안쪽에만 */
+    if (p >= 30){
+      canopy += '<circle cx="' + (ccx - 6 * S).toFixed(1) + '" cy="' + (ccy - 8 * S).toFixed(1) + '" r="' + (4 * S).toFixed(1) + '" fill="#FFFFFF" opacity=".20"/>' +
+                '<circle cx="' + (ccx + 9 * S).toFixed(1) + '" cy="' + (ccy + 6 * S).toFixed(1) + '" r="' + (5 * S).toFixed(1) + '" fill="#FFFFFF" opacity=".16"/>';
+    }
+    /* 열매 · 새 — 다 자랄 즈음 */
+    var extra = '';
+    if (p >= 100){
+      extra += '<circle cx="' + (ccx - 14 * S).toFixed(1) + '" cy="' + (ccy + 10 * S).toFixed(1) + '" r="5" fill="#E8795F"/>' +
+        '<circle cx="' + (ccx + 12 * S).toFixed(1) + '" cy="' + (ccy - 6 * S).toFixed(1) + '" r="4.6" fill="#F0A05B"/>' +
+        '<circle cx="' + (ccx + 2 * S).toFixed(1) + '" cy="' + (ccy + 18 * S).toFixed(1) + '" r="4.6" fill="#E8795F"/>';
+    }
+    if (p >= 78){
+      extra += '<text x="' + (ccx + 34 * S).toFixed(1) + '" y="' + (ccy - 12 * S).toFixed(1) + '" font-size="15">🐦</text>';
+    }
+    /* 줄기 굵기 — 캐노피가 클수록 단단하게 */
+    var tw = 0.62 + 0.38 * S;
+    var trunk = '<path d="M' + (100 - 7 * tw).toFixed(1) + ' ' + (groundY - 2) +
+      ' C ' + (100 - 4 * tw).toFixed(1) + ' ' + (groundY - 18) + ', ' + (100 - 4 * tw).toFixed(1) + ' ' + (trunkTop + 10) + ', ' + (100 - 3 * tw).toFixed(1) + ' ' + trunkTop +
+      ' L' + (100 + 3 * tw).toFixed(1) + ' ' + trunkTop +
+      ' C ' + (100 + 4 * tw).toFixed(1) + ' ' + (trunkTop + 10) + ', ' + (100 + 4 * tw).toFixed(1) + ' ' + (groundY - 18) + ', ' + (100 + 7 * tw).toFixed(1) + ' ' + (groundY - 2) + ' Z" fill="#AD7F52"/>';
+    var branch = '<path d="M100 ' + (trunkTop + 20 * S).toFixed(1) + ' l' + (-20 * S).toFixed(1) + ' ' + (-13 * S).toFixed(1) +
+      '" stroke="#AD7F52" stroke-width="' + (6 * tw).toFixed(1) + '" stroke-linecap="round"/>' +
+      '<path d="M100 ' + (trunkTop + 30 * S).toFixed(1) + ' l' + (19 * S).toFixed(1) + ' ' + (-11 * S).toFixed(1) +
+      '" stroke="#AD7F52" stroke-width="' + (5 * tw).toFixed(1) + '" stroke-linecap="round"/>';
+    return '<svg class="k-tree" viewBox="4 16 192 204" preserveAspectRatio="xMidYMax meet" role="img" aria-label="나무 그림">' +
+      soil +
+      '<g class="k-canopy">' + canopy + '</g>' +
+      trunk + branch + extra +
+      '</svg>';
+  }
+
+  function wateringCan(){
+    return '<svg class="k-can" width="62" height="54" viewBox="0 0 62 54" fill="none" aria-hidden="true" style="position:absolute;right:14px;top:40px">' +
+      '<rect x="10" y="16" width="30" height="24" rx="6" fill="#A9C6DC"/>' +
+      '<path d="M40 24c8 0 8-10 2-12" stroke="#A9C6DC" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M12 20 L2 10" stroke="#A9C6DC" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="2" cy="9" rx="5" ry="3" fill="#C9DCEC" transform="rotate(-40 2 9)"/>' +
+      '<path d="M16 16c4-7 12-7 16 0" stroke="#C9DCEC" stroke-width="4" fill="none"/>' +
+      '</svg>';
+  }
+
+  function completionList(){
+    var out = [];
+    ['ko', 'en'].forEach(function(lang){
+      var arr = books().filter(function(b){ return b.lang === lang; }).sort(byOldest);
+      for (var n = 100; n <= arr.length; n += 100){
+        out.push({ lang: lang, n: n / 100, date: arr[n - 1].date });
+      }
+    });
+    out.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)) || (a.lang === 'ko' ? -1 : 1); });
+    return out;
+  }
+
+  var ANIMALS = ['🐿️', '🦉', '🐰', '🐱', '🦔', '🐦', '🦊', '🐻'];
+  function gardenTreeHTML(t, i){
+    var pal = GARDEN_PAL[(t.n - 1 + (t.lang === 'en' ? 2 : 0)) % GARDEN_PAL.length];
+    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    var label = (t.lang === 'ko' ? '한글' : '영어') + ' ' + t.n + '호';
+    return '<div class="k-gtile" data-tdate="' + esc(t.date) + '">' +
+      '<span class="animal">' + ANIMALS[i % ANIMALS.length] + '</span>' +
+      treeSVG(100, t.lang, { pal: pal }) +
+      '<span class="plq">' + label + '<em>' + d + '</em></span>' +
+      '</div>';
+  }
+
+  function markGardenOverflow(){
+    var body = $('#kGardenBody'), hint = $('#kGardenHint');
+    if (!body || !hint) return;
+    var over = body.scrollWidth - body.clientWidth > 4;
+    hint.classList.toggle('on', over);
+  }
+
+  /* ---------- 물 주기 ---------- */
+  function pour(lang, amount){
+    var card = $('.k-tcard[data-lang="' + lang + '"]');
+    if (!card){ setTab('tree'); card = $('.k-tcard[data-lang="' + lang + '"]'); }
+    if (!card) return;
+    var plus = $('.k-plus', card);
+    if (plus && amount) plus.textContent = '+' + amount + ' 💧';
+    card.classList.remove('watering', 'pouring');
+    void card.offsetWidth;
+    card.classList.add('watering', 'pouring');
+    setTimeout(function(){ card.classList.remove('watering', 'pouring'); }, 1250);
+  }
+
+  /* ============================================================
+     성장 컨셉 4종 — 🌳 책나무 · 🏡 책 집 · 🎈 열기구 · 🎨 픽셀아트 미술관
+     · 컨셉을 바꿔도 기록(db.books)은 그대로다. 화면만 다시 그린다.
+     · 100권(칸) = 한 개 완성. 진행 중인 것은 total % 100.
+     ============================================================ */
+  var THEME_KEY = 'readingCalendar.kidTheme';
+  var THEME_ORDER = ['tree', 'house', 'balloon', 'pixel'];
+  var THEMES = {
+    tree:    { emoji: '🌳', name: '책나무', tab: '책나무', unit: '나무',
+               worldEmoji: '🌲', worldName: '책의 숲', suffix: '권',
+               desc: '한 권 읽을 때마다 나무에 물이 쏙, 100권이면 다 자라요',
+               statName: '다 자란 나무', statUnit: '그루' },
+    house:   { emoji: '🏡', name: '책 집', tab: '책 집', unit: '집',
+               worldEmoji: '🏘️', worldName: '책 마을', suffix: '권',
+               desc: '한 권마다 벽돌이 한 칸씩, 100권이면 집 한 채가 완성돼요',
+               statName: '지은 집', statUnit: '채' },
+    balloon: { emoji: '🎈', name: '열기구', tab: '열기구', unit: '열기구',
+               worldEmoji: '☁️', worldName: '하늘 지도', suffix: '권',
+               desc: '한 권마다 작은 풍선이 하나씩, 100권이면 풍선 100개가 다 모여 둥실 떠올라요',
+               statName: '완성한 열기구', statUnit: '대' },
+    pixel:   { emoji: '🎨', name: '픽셀아트 미술관', tab: '미술관', unit: '캔버스',
+               worldEmoji: '🖼️', worldName: '우리 미술관', suffix: '칸',
+               desc: '한 권마다 100칸 중 한 칸이 칠해져요, 완성하면 미술관에 걸려요',
+               statName: '완성한 그림', statUnit: '점' }
+  };
+  function themeMeta(id){ return THEMES[id] || THEMES.tree; }
+  function clampP(p){ p = Number(p) || 0; return Math.max(0, Math.min(100, p)); }
+  function unitInfo(lang){
+    var total = langCount(lang);
+    return { total: total, p: total % 100, done: Math.floor(total / 100) };
+  }
+  function mixHex(a, b, t){
+    function h2r(h){
+      h = String(h).replace('#', '');
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    var A = h2r(a), C = h2r(b), o = [];
+    for (var i = 0; i < 3; i++) o.push(Math.round(A[i] + (C[i] - A[i]) * t));
+    return 'rgb(' + o.join(',') + ')';
+  }
+  function savedTheme(){ try{ var v = localStorage.getItem(THEME_KEY); return THEMES[v] ? v : 'tree'; }catch(e){ return 'tree'; } }
+  function setTheme(id){
+    if (!THEMES[id]) id = 'tree';
+    if (id === state.theme){ paintThemePicker(); return; }
+    state.theme = id;
+    try{ localStorage.setItem(THEME_KEY, id); }catch(e){}
+    paintTabLabel();
+    renderGrow();
+    paintThemePicker();
+    syncParentThemeRow();
+    var m = themeMeta(id);
+    toast(m.emoji + ' 이제 ' + m.name + '(으)로 자라요 · 지금까지 읽은 기록은 그대로예요');
+  }
+  function mountParentThemeRow(){
+    var host = document.getElementById('modeSwitchBlock');
+    if (!host || document.getElementById('kidThemeBlock')) return;
+    var d = document.createElement('div');
+    d.id = 'kidThemeBlock';
+    d.className = 'mode-theme';
+    d.innerHTML = '<p class="mode-theme-t">아이 모드 성장 컨셉</p><div class="mode-theme-row">' +
+      THEME_ORDER.map(function (id){
+        var m = THEMES[id];
+        return '<button type="button" data-kt="' + id + '">' + m.emoji + ' ' + m.name + '</button>';
+      }).join('') + '</div>';
+    host.appendChild(d);
+    d.addEventListener('click', function (e){
+      var b = e.target.closest('[data-kt]');
+      if (b) setTheme(b.getAttribute('data-kt'));
+    });
+    syncParentThemeRow();
+  }
+  function syncParentThemeRow(){
+    $$('#kidThemeBlock [data-kt]').forEach(function (b){
+      b.classList.toggle('on', b.getAttribute('data-kt') === state.theme);
+    });
+  }
+  function paintTabLabel(){
+    var b = $('#kGrowTab');
+    if (b) b.textContent = themeMeta(state.theme).emoji + ' ' + themeMeta(state.theme).tab;
+  }
+
+  /* ---------- 화면: 두 칸 카드 + 옆 패널 + 아래 세계 ---------- */
+  function renderGrow(){
+    var box = $('#kGrow');
+    if (!box) return;
+    box.setAttribute('data-theme', state.theme);
+    box.innerHTML = '<div class="k-trees k-trees-' + state.theme + '">' +
+        langCardHTML('ko') + langCardHTML('en') + sideHTML() +
+      '</div>' + worldHTML();
+    paintWorld();
+  }
+
+  function langCardHTML(lang){
+    var t = state.theme, m = themeMeta(t), u = unitInfo(lang);
+    var isKo = lang === 'ko';
+    var boxCls = { tree: '', house: 'k-housebox', balloon: 'k-balbox', pixel: 'k-pxbox' }[t];
+    var draw = t === 'tree'
+      ? treeSVG(u.p, lang) + wateringCan() +
+        '<span class="k-drop" style="left:75%;animation-delay:.05s"></span>' +
+        '<span class="k-drop" style="left:71%;animation-delay:.20s"></span>' +
+        '<span class="k-drop" style="left:78%;animation-delay:.34s"></span>'
+      : t === 'house' ? houseSVG(u.p)
+      : t === 'balloon' ? balloonSVG(u.p, lang, lang)
+      : pixelCanvasHTML(lang);
+    var nth = u.done ? (u.done + 1) + '번째 ' + m.unit : '첫 ' + m.unit;
+    var rest;
+    if (t === 'tree') rest = u.done ? '다 자란 나무 ' + u.done + '그루 · ' + (100 - u.p) + '권 더'
+                                    : (100 - u.p) + '권 더 읽으면 다 자라요';
+    else if (t === 'house') rest = u.done ? '지은 집 ' + u.done + '채 · ' + (100 - u.p) + '권 더'
+                                          : (100 - u.p) + '권 더 쌓으면 집 한 채';
+    else if (t === 'balloon') rest = u.done ? '완성한 열기구 ' + u.done + '대 · ' + (100 - u.p) + '권 더'
+                                            : (100 - u.p) + '권 더 채우면 한 대';
+    else rest = u.done ? '완성한 그림 ' + u.done + '점 · ' + (100 - u.p) + '칸 더'
+                       : (100 - u.p) + '칸 더 칠하면 완성';
+    var plus = { tree: '+1 💧', house: '+1 🧱', balloon: '+1 🎈', pixel: '+1 🖌️' }[t];
+    return '<div class="k-tcard k-tcard-' + t + '" data-lang="' + lang + '">' +
+        '<div class="k-thead"><h3>' + m.emoji + ' ' + (isKo ? '한글' : '영어') + ' ' + m.unit + '</h3>' +
+          '<span class="k-lv">' + nth + '</span></div>' +
+        '<div class="k-treebox ' + boxCls + '">' + draw + '<span class="k-plus">' + plus + '</span></div>' +
+        '<div class="k-prog"><div class="k-progbar"><i style="width:' + u.p + '%"></i></div>' +
+          '<div class="k-progtx"><b>' + u.p + '<small> / 100' + m.suffix + '</small></b><span>' + rest + '</span></div></div>' +
+      '</div>';
+  }
+
+  function sideHTML(){
+    var t = state.theme, m = themeMeta(t);
+    var ko = unitInfo('ko'), en = unitInfo('en'), s = stats();
+    var head, note, tips, btn, btnAttr, gallery = '', cls = 'k-sim';
+    if (t === 'tree'){
+      head = '💧 물 주는 방법';
+      note = '책을 <b>한 권 읽을 때마다</b> 그 책의 나무에 물이 한 방울씩 들어요. 100권이면 나무가 다 자라 <b>아래 숲에 영원히</b> 남아요.';
+      tips = '<b>한글책</b> → 한글 나무, <b>영어책</b> → 영어 나무<br>오늘 읽은 책은 <b>책장 홈</b>에서 찍거나 적어요';
+      btn = '💧 물 주는 모습 미리 보기'; btnAttr = 'data-kwater="ko"';
+    } else if (t === 'house'){
+      head = '🧱 집 짓는 방법';
+      note = '책을 <b>한 권 읽을 때마다</b> 벽돌이 한 칸씩 쌓여요. 바닥부터 차곡차곡, 100권이면 집 한 채가 완성되어 <b>책 마을</b>에 세워져요.';
+      tips = '<b>한글책</b> → 한글 집, <b>영어책</b> → 영어 집<br>창문과 문까지 다 올라가면 이사 완료!';
+      btn = '🧱 벽돌 한 칸 놓는 모습 미리 보기'; btnAttr = 'data-kbuild="ko"';
+    } else if (t === 'balloon'){
+      head = '🎈 열기구 채우는 방법';
+      note = '책을 <b>한 권 읽을 때마다</b> 작은 색풍선이 하나씩 붙여요. 영화 〈업〉처럼 100권이면 <b>풍선 100개</b>가 다 모여 열기구 한 대가 <b>하늘 지도</b>로 떠나요.';
+      tips = '<b>한글책</b> → 한글 열기구, <b>영어책</b> → 영어 열기구<br>완성하면 동물 친구가 같이 타요';
+      btn = '🎈 풍선 붙이는 모습 미리 보기'; btnAttr = 'data-kflame="ko"';
+    } else {
+      head = '🎨 그림 칠하는 방법';
+      note = '책을 <b>한 권 읽을 때마다</b> 100칸 중 <b>아직 안 칠한 칸 하나</b>가 랜덤으로 칠해져요. 다 칠해야 어떤 그림인지 알 수 있어요! 가끔은 포켓몬 그림이 나와요.';
+      tips = '<b>한글책</b> → 한글 캔버스, <b>영어책</b> → 영어 캔버스<br>완성한 그림 <b>' + (ko.done + en.done) + '점</b>은 아래 미술관 벽에 걸려 있어요';
+      btn = ''; btnAttr = '';
+      cls = 'k-sim primary';
+    }
+    return '<aside class="k-side">' +
+      '<h3><span>' + head.slice(0, 2) + '</span>' + head.slice(2) + '</h3>' +
+      '<p class="k-note">' + note + '</p>' +
+      '<div class="k-mini">' +
+        '<div><span>이번 주</span><b>' + fmt(s.week) + '<em>권</em></b></div>' +
+        '<div><span>오늘</span><b>' + fmt(s.today) + '<em>권</em></b></div>' +
+        '<div><span>한글 ' + m.unit + '</span><b>' + (100 - ko.p) + '<em>' + m.suffix + ' 남음</em></b></div>' +
+        '<div><span>영어 ' + m.unit + '</span><b>' + (100 - en.p) + '<em>' + m.suffix + ' 남음</em></b></div>' +
+      '</div>' +
+      '<div class="k-tips">' + tips + '</div>' + gallery +
+      '<div class="sp"></div>' +
+      (btn ? '<button type="button" class="' + cls + '" ' + btnAttr + '>' + btn + '</button>' : '') +
+    '</aside>';
+  }
+
+  function worldHTML(){
+    var m = themeMeta(state.theme);
+    var extra = '';
+    return '<div class="k-garden k-world" data-theme="' + state.theme + '">' +
+        '<div class="k-ghead"><h2><span>' + m.worldEmoji + '</span>' + m.worldName + '</h2>' +
+          '<span class="k-ghint" id="kGardenHint">↔ 옆으로 넘겨 보세요</span>' +
+          '<span class="k-gsum" id="kGardenSum"></span>' + extra + '</div>' +
+        '<div class="k-gbody" id="kGardenBody"></div>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     🏡 책 집 — 벽돌 80 + 지붕 20 = 100칸
+     ============================================================ */
+  var HOUSE_BW = 16, HOUSE_BH = 12.4, HOUSE_GX = 1.9, HOUSE_GY = 2.1;
+  var HOUSE_ROOF_W = [10, 8, 6, 4, 2];          /* 지붕 30장 */
+  function houseSVG(p){
+    p = clampP(p);
+    var wallW = 10 * HOUSE_BW + 9 * HOUSE_GX;        /* 177.1 */
+    var x0 = (200 - wallW) / 2;                      /* 11.45 */
+    var base = 196;
+    var roofBase = base - 7 * HOUSE_BH - 6 * HOUSE_GY;   /* 96.6 */
+    var apex = roofBase - 5 * 8.9 - 3;                   /* ~49 */
+    function bx(c){ return x0 + c * (HOUSE_BW + HOUSE_GX); }
+    function by(r){ return base - (r + 1) * HOUSE_BH - r * HOUSE_GY; }
+    var G = [], S = [], D = [], D2 = [], D3 = [];
+    D.push('<ellipse cx="100" cy="' + (base + 6) + '" rx="86" ry="8.5" fill="#E6D9BE" opacity=".5"/>');
+    D.push('<ellipse cx="100" cy="' + (base + 5) + '" rx="52" ry="5" fill="#DACBA9" opacity=".45"/>');
+    /* 굴뚝 — 지붕 뒤 */
+    var chOn = p >= 80;
+    D2.push('<g opacity="' + (chOn ? 1 : .5) + '">' +
+      '<rect x="139" y="40" width="15" height="34" rx="2.4" fill="' + (chOn ? '#CB7C61' : '#F4E6D2') + '"' + (chOn ? '' : ' stroke="#E7CFC0" stroke-width="1" stroke-dasharray="4 3"') + '/>' +
+      '<rect x="135" y="36" width="23" height="6.4" rx="2.4" fill="' + (chOn ? '#B96A52' : '#EEDCCA') + '"/></g>');
+    if (p >= 100) D2.push('<circle cx="147" cy="28" r="5.4" fill="#FFFDF7" opacity=".8"/><circle cx="153" cy="18" r="3.8" fill="#FFFDF7" opacity=".55"/>');
+    /* 지붕 도면(삼각형) */
+    G.push('<path d="M' + (x0 - 9).toFixed(1) + ' ' + roofBase.toFixed(1) + ' L100 ' + apex.toFixed(1) + ' L' + (x0 + wallW + 9).toFixed(1) + ' ' + roofBase.toFixed(1) +
+      ' Z" fill="#FAEDE7" stroke="#E9CDBF" stroke-width="1.5" stroke-dasharray="7 4" stroke-linejoin="round"/>');
+    for (var rl = 1; rl < 5; rl++){
+      var yy = roofBase - rl * 8.9;
+      var half = (wallW + 18) / 2 * (1 - rl / 5);
+      G.push('<line x1="' + (100 - half).toFixed(1) + '" y1="' + yy.toFixed(1) + '" x2="' + (100 + half).toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="#E9CDBF" stroke-width="1" stroke-dasharray="5 4" opacity=".8"/>');
+    }
+    /* 벽 도면 */
+    G.push('<rect x="' + (x0 - 1).toFixed(1) + '" y="' + (roofBase - 1).toFixed(1) + '" width="' + (wallW + 2).toFixed(1) + '" height="' + (base - roofBase + 2).toFixed(1) + '" rx="2" fill="#FCF4E2"/>');
+    for (var gr = 1; gr < 7; gr++){
+      G.push('<line x1="' + (x0 - 1).toFixed(1) + '" y1="' + (by(gr) - HOUSE_GY / 2).toFixed(1) + '" x2="' + (x0 + wallW + 1).toFixed(1) + '" y2="' + (by(gr) - HOUSE_GY / 2).toFixed(1) + '" stroke="#EEDFC3" stroke-width="1.2" stroke-dasharray="4 4"/>');
+    }
+    for (var gc = 1; gc < 10; gc++){
+      G.push('<line x1="' + (bx(gc) - HOUSE_GX / 2).toFixed(1) + '" y1="' + (roofBase + 1).toFixed(1) + '" x2="' + (bx(gc) - HOUSE_GX / 2).toFixed(1) + '" y2="' + (base - 1).toFixed(1) + '" stroke="#F1E5CC" stroke-width="1" opacity=".9"/>');
+    }
+    /* 문 · 창 도면 */
+    G.push('<rect x="' + (bx(4) - 1.4).toFixed(1) + '" y="' + (by(2) - 1.4).toFixed(1) + '" width="' + (2 * HOUSE_BW + HOUSE_GX + 2.8).toFixed(1) + '" height="' + (3 * HOUSE_BH + 2 * HOUSE_GY + 2.6).toFixed(1) + '" rx="4" fill="none" stroke="#E3CBA8" stroke-width="1.4" stroke-dasharray="4 3"/>');
+    [1, 8].forEach(function (c0){
+      G.push('<rect x="' + (bx(c0) - 1).toFixed(1) + '" y="' + (by(4) - 1).toFixed(1) + '" width="' + (2 * HOUSE_BW + HOUSE_GX + 2).toFixed(1) + '" height="' + (2 * HOUSE_BH + HOUSE_GY + 2).toFixed(1) + '" rx="3" fill="none" stroke="#D8E4E8" stroke-width="1.4" stroke-dasharray="4 3"/>');
+    });
+    /* 지붕 30장 — 아래 줄부터 */
+    var cum = 0, tw = 17.7, tg = 2.0;
+    for (var rr = 0; rr < HOUSE_ROOF_W.length; rr++){
+      var n = HOUSE_ROOF_W[rr];
+      var rw = n * tw + (n - 1) * tg;
+      var rx = (200 - rw) / 2, ry = roofBase - (rr + 1) * 8.9;
+      for (var i = 0; i < n; i++){
+        var idx = 70 + cum + i;                    /* 벽 70 + 지붕 30 = 100 */
+        if (idx < p){
+          S.push('<rect x="' + (rx + i * (tw + tg)).toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + tw + '" height="9.6" rx="4.2" fill="' +
+                 (rr % 2 === 0 ? '#E2795C' : '#D2674C') + '"/>');
+        }
+      }
+      cum += n;
+    }
+    D2.push('<rect x="84" y="' + (apex - 1).toFixed(1) + '" width="32" height="5" rx="2.5" fill="' + (p >= 100 ? '#C4573F' : '#F2DFD6') + '"/>');
+    /* 벽 70칸 */
+    for (var r = 0; r < 7; r++){
+      for (var c = 0; c < 10; c++){
+        if (r * 10 + c >= p) continue;
+        var isDoor = (c === 4 || c === 5) && r <= 2;
+        var isWin = (r === 3 || r === 4) && (c <= 1 || c >= 8);
+        var f;
+        if (isDoor) f = r === 2 ? '#B9793C' : (r === 1 ? '#CB8B54' : '#C4824A');
+        else if (isWin) f = (r + c) % 2 ? '#C6E4F2' : '#B4DCEE';
+        else f = (r + c) % 3 === 0 ? '#F1D9AE' : ((r + c) % 3 === 1 ? '#F7E4BC' : '#E9CE9F');
+        S.push('<rect x="' + bx(c).toFixed(1) + '" y="' + by(r).toFixed(1) + '" width="' + HOUSE_BW + '" height="' + HOUSE_BH + '" rx="3" fill="' + f + '"/>');
+      }
+    }
+    /* 채운 지붕 칸 테두리(가장자리 정리) */
+    if (p >= 48) S.push('<circle cx="' + (bx(4) + 9).toFixed(1) + '" cy="' + (base - 1.6 * HOUSE_BH) + '" r="2" fill="#7A4B22"/>');
+    var flowerA = Math.max(0, Math.min(1, (p - 60) / 40));
+    if (flowerA > 0.05) D3.push('<g opacity="' + flowerA.toFixed(2) + '">' +
+      '<path d="M41 ' + (base - 2) + ' v7" stroke="#7FA867" stroke-width="1.8"/><circle cx="41" cy="' + (base - 4) + '" r="3.6" fill="#F2C94C"/><circle cx="41" cy="' + (base - 4) + '" r="1.5" fill="#E2795C"/>' +
+      '<path d="M159 ' + (base - 1) + ' v7" stroke="#7FA867" stroke-width="1.8"/><circle cx="159" cy="' + (base - 3) + '" r="3.6" fill="#F0A9BE"/><circle cx="159" cy="' + (base - 3) + '" r="1.5" fill="#F2C94C"/></g>');
+    if (p < 60) D3.push('<g opacity=".7">' +
+      '<rect x="3" y="158" width="3" height="40" rx="1.5" fill="#DFC094" transform="rotate(10 4 178)"/>' +
+      '<rect x="12" y="158" width="3" height="40" rx="1.5" fill="#DFC094" transform="rotate(10 13 178)"/>' +
+      '<rect x="3" y="168" width="12" height="2.2" fill="#CFAE80" transform="rotate(10 9 169)"/>' +
+      '<rect x="3" y="180" width="12" height="2.2" fill="#CFAE80" transform="rotate(10 9 181)"/>' +
+      '<rect x="3" y="192" width="12" height="2.2" fill="#CFAE80" transform="rotate(10 9 193)"/></g>');
+    return '<svg class="k-house" viewBox="0 16 200 192" preserveAspectRatio="xMidYMax meet" role="img" aria-label="책으로 짓는 집">' +
+      D.join('') + G.join('') + D2.join('') + S.join('') + D3.join('') + '</svg>';
+  }
+
+  /* ============================================================
+     🎈 열기구 — 바구니 4 + 풍선 90 + 줄 3 + 불꽃 3 = 100칸
+     ============================================================ */
+  /* ============================================================
+     🎈 열기구 — 영화 〈업(UP)〉처럼 작은 색풍선 100개가 한 권에 하나씩
+     · 아래 줄부터 차곡차곡 붙어 100권이면 풍선 100개가 다 모인다
+     ============================================================ */
+  var BAL_ROWS = [4, 7, 9, 11, 13, 13, 13, 11, 9, 7, 3];     /* 아래 줄부터 = 100개 */
+  var BAL_COLORS = ['#E8785C', '#F2A64B', '#F2C94C', '#8CC08A', '#7FA6C9', '#A98BC9', '#F09AAE', '#F6BE93'];
+  function balloonSVG(p, lang, uid){
+    p = clampP(p);
+    var off = lang === 'en' ? 3 : 0;
+    var baseY = 166;                        /* 맨 아래 줄 풍선의 중심 */
+    var rowH = 13.2, gap = 12.6, rx = 6.1, ry = 7.6;
+    var solid = [], ghost = [], idx = 0;
+    for (var r = 0; r < BAL_ROWS.length; r++){
+      var cnt = BAL_ROWS[r];
+      var y = baseY - r * rowH;
+      var x0 = 100 - (cnt - 1) * gap / 2;
+      var sway = (r % 2) ? 0.7 : 0;         /* 줄마다 살짝 어긋나 자연스럽게 */
+      for (var c = 0; c < cnt; c++){
+        var x = x0 + c * gap + sway;
+        var base = BAL_COLORS[(r * 3 + c * 5 + off) % BAL_COLORS.length];
+        var on = idx < p;
+        var g = '<g class="k-bal ' + (on ? 'on' : 'off') + '">' +
+          '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx + '" ry="' + ry +
+            '" fill="' + (on ? base : mixHex(base, '#FFFDF7', .82)) + '"' + (on ? '' : ' opacity=".75"') + '/>' +
+          '<path d="M' + (x - 1.6).toFixed(1) + ' ' + (y + ry - 1).toFixed(1) + ' l1.6 3 l1.6 -3 z" fill="' +
+            (on ? mixHex(base, '#000000', .18) : mixHex(base, '#FFFDF7', .7)) + '"/>' +
+          (on ? '<ellipse cx="' + (x - 2).toFixed(1) + '" cy="' + (y - 2.2).toFixed(1) + '" rx="1.5" ry="2.3" fill="#FFFFFF" opacity=".5"/>' : '') +
+          '</g>';
+        if (on) solid.push(g); else ghost.push(g);
+        idx++;
+      }
+    }
+    /* 바구니 (풍선이 모자라도 바구니는 늘 보인다) */
+    var basket = '<g class="k-basket">' +
+      '<path d="M88 176 L112 176 L108 196 L92 196 Z" fill="#C99A63" stroke="#A9713A" stroke-width="1.2"/>' +
+      '<path d="M89 182 L111 182" stroke="#A9713A" stroke-width="1" opacity=".7"/>' +
+      '<path d="M90 189 L110 189" stroke="#A9713A" stroke-width="1" opacity=".7"/>' +
+      '<path d="M93 176 L92 196 M100 176 L100 196 M107 176 L108 196" stroke="#A9713A" stroke-width=".8" opacity=".45"/>' +
+      '<rect x="86" y="172" width="28" height="5" rx="2.5" fill="#B78450"/>' +
+      '<path d="M90 174 C 92 166, 96 158, 100 150" stroke="#B4936A" stroke-width="1.1" fill="none" opacity="' + (p > 0 ? .8 : .35) + '"/>' +
+      '<path d="M110 174 C 108 166, 104 158, 100 150" stroke="#B4936A" stroke-width="1.1" fill="none" opacity="' + (p > 0 ? .8 : .35) + '"/>' +
+      '</g>';
+    return '<svg class="k-balloon" viewBox="0 0 200 208" preserveAspectRatio="xMidYMax meet" role="img" aria-label="풍선 100개로 만드는 열기구">' +
+      '<ellipse cx="100" cy="202" rx="44" ry="6" fill="#E6D9BE" opacity=".45"/>' +
+      ghost.join('') + solid.join('') + basket +
+      '</svg>';
+  }
+
+  /* ============================================================
+     🎨 픽셀아트 미술관 — 10x10, 시드 기반 결정론적 셔플
+     ============================================================ */
+  var PIXEL_PRESETS = [
+    { name: '고양이', pal: ['#FDF0D8', '#F2A64B', '#D9832A', '#4A3A28', '#FFFDF8', '#F09AAE', '#F6C86A'],
+      rows: ['..........', '.aa....aa.', '.ab....ba.', '.aaaaaaaa.', '.aaaaaaaa.', '.accaacca.', '.aaaaaaaa.', '.aaaeeaaa.', '.aaaddaaa.', '..........'] },
+    { name: '공룡', pal: ['#E7F3E2', '#7FBF6A', '#4E8B3C', '#D8EDC4', '#3B3B2E', '#F2C94C', '#A8D68F'],
+      rows: ['..........', '.....aaa..', '.....aaaa.', '.....adaa.', '...eaaaaa.', '..aaccaabb', '.aacccccaa', '.aacccccaa', '.aaaaaaaa.', '.bb....bb.'] },
+    { name: '우주선', pal: ['#2E3358', '#FFFDF8', '#E8615A', '#8FBCE6', '#FFC85C', '#6E7BB8', '#4A4F7A'],
+      rows: ['.e......e.', '....bb....', '...bbbb...', '...aaaa...', '..aaaaaa..', '..acccca..', '..aaaaaa..', '..aaaaaa..', 'bbaaaaaabb', '...dddd...'] },
+    { name: '무지개', pal: ['#DCEFF8', '#E8785C', '#F2C94C', '#8CC08A', '#7CA8D6', '#A98BC9', '#FFFDF8'],
+      rows: ['..........', '...aaaa...', '..abbbba..', '.abccccba.', 'abcddddcba', 'bcdeeeedcb', '.ffeeeeff.', '.fff..fff.', '..........', '..........'] },
+    { name: '꽃', pal: ['#EAF3E2', '#F09AAE', '#E06C8A', '#F2C94C', '#8CC98A', '#5A9B48', '#C6E4B4'],
+      rows: ['...aaaa...', '.aaaaaaaa.', '.aaccccaa.', '.aaccccaa.', '.aaaaaaaa.', '...aaaa...', '....ff....', '..ddff....', '....ff....', '....ff....'] },
+    { name: '물고기', pal: ['#DCEFF2', '#F2A64B', '#D9832A', '#FFFDF8', '#3B3B2E', '#8CC0DC', '#F7C978'],
+      rows: ['..........', '....bb....', '..aaaaaa..', '.aaaaaaaa.', '.adaaaabbb', '.aaaaaaaa.', '..aaaaaa..', '....bb....', '..........', '..........'] },
+    { name: '달과 별', pal: ['#2E3358', '#F7E39B', '#6E7BB8', '#FFFDF8', '#4A4F7A', '#FFC85C', '#8E96C8'],
+      rows: ['.......ee.', '..aaaa....', '.aaaaaa...', '.abbaaa...', '.aaaaaa...', '.aabaaa...', '.aaaaaa...', '..aaaa....', '.e......b.', '..........'] },
+    { name: '나비', pal: ['#FDF0D8', '#F09AAE', '#E06C8A', '#4A3A28', '#FFFDF8', '#F6C86A', '#FBD0DB'],
+      rows: ['....cc....', '.aaaccaaa.', '.abbccbba.', '.aaaccaaa.', '.aaaccaaa.', '..aaccaa..', '..bbccbb..', '...bccb...', '....cc....', '..........'] },
+    { name: '사과', pal: ['#FDF0D8', '#E4584C', '#C43F36', '#8CC98A', '#6B4A2F', '#FFFDF8', '#F59C90'],
+      rows: ['.....cc...', '....dd....', '...aaaa...', '..aaaaaa..', '.afaaaaaa.', 'afaaaaaaaa', 'aaaaaaaaaa', 'aaaaaaaaaa', '.aaaaaaaa.', '..aaaaaa..'] },
+    { name: '강아지', pal: ['#FDF0D8', '#C99A6A', '#A97B4E', '#4A3A28', '#FFFDF8', '#F09AAE', '#E4C9A3'],
+      rows: ['..........', '..........', '.bbaaaabb.', 'bbaaaaaabb', 'baccaaccab', 'baaaaaaaab', '.adddddda.', '..ddccdd..', '...dddd...', '....ee....'] },
+    { name: '로봇', pal: ['#E7ECF2', '#A9B6C4', '#4A5866', '#E8785C', '#F2C94C', '#FFFDF8', '#CBD5DF'],
+      rows: ['....cc....', '....bb....', '.aaaaaaaa.', '.abbaabba.', '.aaaaaaaa.', '.edaaaade.', '..aaaaaa..', '..adaada..', '..aaccaa..', '..bb..bb..'] },
+    { name: '케이크', pal: ['#FDF0D8', '#F7D9E3', '#F09AAE', '#FFFDF8', '#C98A4B', '#E4584C', '#FBE9F0'],
+      rows: ['....ee....', '....cc....', '....cc....', '..cccccc..', '.aaaaaaaa.', '.aabaabaa.', '.aaaaaaaa.', 'cccccccccc', 'dddddddddd', '..dddddd..'] },
+  ];
+  /* 포켓몬 도트 — 일반 그림 사이에 가끔 섞여 나온다(3점 중 한 점) */
+  var POKE_PRESETS = [
+    { name: '피카츄', pal: ['#FFFDF8', '#F7D64B', '#E0A82E', '#3B3B2E', '#E4584C', '#F6E38A', '#D9A93A'],
+      rows: ['..a....a..', '..aa..aa..', '..ca..ac..', '..caaaac..', '.aaaaaaaa.', '.acaaaaca.', '.aaaaaaaa.', '.daaaaaad.', '..aaaaaa..', '...aaaa...'] },
+    { name: '파이리', pal: ['#FDF0D8', '#F2A05B', '#D9832A', '#3B3B2E', '#F8CFA0', '#E4584C', '#F7D64B'],
+      rows: ['..aaaaaa..', '.aaaaaaaa.', '.aaaaaaaa.', '.acaaaaca.', '.aaaaaaaa.', '.abbbbbba.', '.abbbbbba.', '..abbbba..', '..a....a..', '.aa....aa.'] },
+    { name: '꼬부기', pal: ['#DCEFF2', '#8FCBDF', '#5FA9C4', '#3B3B2E', '#E4C9A3', '#C98A4B', '#B47A3E'],
+      rows: ['..aaaaaa..', '.aaaaaaaa.', '.aaaaaaaa.', '.acaaaaca.', '.aaaaaaaa.', '.abbbbbba.', '..aaaaaa..', '.dddddddd.', '.dddddddd.', '..dddddd..'] },
+    { name: '몬스터볼', pal: ['#FFFDF8', '#E4584C', '#C43F36', '#3B3B2E', '#F6E7D8', '#F2C94C', '#8A8A8A'],
+      rows: ['..aaaaaa..', '.aaaaaaaa.', 'aaaaaaaaaa', 'aaaaaaaaaa', 'cccccccccc', 'bbbbbbbbbb', 'bbbccccbbb', 'bbbbbbbbbb', '.bbbbbbbb.', '..bbbbbb..'] }
+  ];
+  /* 한글·영어 캔버스가 서로 다른 그림을 받도록 5칸 엇갈리게 고른다 */
+  function pixelPreset(lang, n){
+    var i = (n - 1) + (lang === 'en' ? 5 : 0);
+    if (i < 0) i = 0;
+    if (i % 4 === 3) return POKE_PRESETS[Math.floor(i / 4) % POKE_PRESETS.length];
+    var k = i - Math.floor((i + 1) / 4);
+    return PIXEL_PRESETS[k % PIXEL_PRESETS.length];
+  }
+  function pixelColorAt(preset, idx){
+    var row = preset.rows[Math.floor(idx / 10)] || '';
+    var ch = row.charAt(idx % 10) || '.';
+    var i = ch === '.' ? 0 : 'abcdef'.indexOf(ch) + 1;
+    return preset.pal[i] || '#EEE4D2';
+  }
+  function pixelCellColor(lang, n, idx){ return pixelColorAt(pixelPreset(lang, n), idx); }
+  function mulberry(a){
+    return function (){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var PX_ORDERS = {};
+  function paintOrder(lang, n){
+    var key = lang + ':' + n;
+    if (PX_ORDERS[key]) return PX_ORDERS[key];
+    var rnd = mulberry(hashStr('px|' + key) || 7);
+    var seq = [], pos = new Array(100);
+    for (var i = 0; i < 100; i++) seq.push(i);
+    for (var j = 99; j > 0; j--){
+      var k = Math.floor(rnd() * (j + 1));
+      var t = seq[j]; seq[j] = seq[k]; seq[k] = t;
+    }
+    for (var s = 0; s < 100; s++) pos[seq[s]] = s;
+    PX_ORDERS[key] = pos;
+    return pos;
+  }
+  function pixelCellsHTML(lang, n, p, cls){
+    var pos = paintOrder(lang, n);
+    var out = '';
+    for (var i = 0; i < 100; i++){
+      var on = pos[i] < p;
+      out += '<i class="' + (on ? 'on' : 'off') + (cls ? ' ' + cls : '') + '"' + (on ? ' style="background:' + pixelCellColor(lang, n, i) + '"' : '') + '></i>';
+    }
+    return out;
+  }
+  function pixelCanvasHTML(lang){
+    var u = unitInfo(lang), n = u.done + 1;
+    var done = u.p >= 100;
+    return '<div class="k-pxframe">' +
+        '<div class="k-pxcanvas">' + pixelCellsHTML(lang, n, u.p) + '</div>' +
+        '<div class="k-pxtag">' + (done ? '🎉 완성!' : '🎁 다 칠하면 어떤 그림이 나올까요?') + '</div>' +
+      '</div>';
+  }
+  function galleryList(){
+    var out = [];
+    ['ko', 'en'].forEach(function (lang) {
+      var arr = books().filter(function (b){ return b.lang === lang; }).sort(byOldest);
+      for (var n = 100; n <= arr.length; n += 100) out.push({ lang: lang, n: n / 100, date: arr[n - 1].date });
+    });
+    out.sort(function (a, b){ return String(a.date).localeCompare(String(b.date)) || (a.lang === 'ko' ? -1 : 1); });
+    return out.reverse();          /* 최신 작품이 맨 앞(왼쪽) */
+  }
+  function artFrameHTML(t, small){
+    var pr = pixelPreset(t.lang, t.n);
+    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    return '<figure class="k-art' + (small ? ' small' : '') + '">' +
+        '<div class="k-artframe"><div class="k-artmat">' +
+          '<div class="k-pxmini">' + pixelCellsHTML(t.lang, t.n, 100) + '</div>' +
+        '</div></div>' +
+        '<figcaption><b>' + esc(pr.name) + '</b><span>' + (t.lang === 'ko' ? '한글' : '영어') + ' ' + t.n + '호 · ' + d + '</span></figcaption>' +
+      '</figure>';
+  }
+
+  /* ---------- 아래 세계 ---------- */
+  function worldEmpty(msg){
+    return '<div class="k-gempty">' + msg + '</div>';
+  }
+  function paintWorld(){
+    var body = $('#kGardenBody');
+    if (!body) return;
+    var list = galleryList();          /* 최신이 먼저 */
+    var t = state.theme, sum = $('#kGardenSum');
+    var ko = unitInfo('ko'), en = unitInfo('en');
+    if (t === 'tree'){
+      if (sum) sum.textContent = list.length ? '지금까지 ' + list.length + '그루 · ' + fmt(list.length * 100) + '권' : '아직 심은 나무가 없어요';
+      body.innerHTML = list.length ? list.map(gardenTreeHTML).join('') : worldEmpty('100권을 읽으면 첫 나무가 이 숲에 심겨요 🌱');
+    } else if (t === 'house'){
+      if (sum) sum.textContent = list.length ? '지금까지 ' + list.length + '채 · ' + fmt(list.length * 100) + '권' : '아직 지은 집이 없어요';
+      body.innerHTML = list.length ? list.map(houseTileHTML).join('') : worldEmpty('100권을 읽으면 첫 집이 이 마을에 세워져요 🧱');
+    } else if (t === 'balloon'){
+      if (sum) sum.textContent = list.length ? '지금까지 ' + list.length + '대 · ' + fmt(list.length * 100) + '권' : '아직 띄운 열기구가 없어요';
+      body.innerHTML = list.length ? list.map(balloonTileHTML).join('') : worldEmpty('100권을 읽으면 첫 열기구가 하늘로 떠올라요 🎈');
+    } else {
+      if (sum) sum.textContent = list.length ? '완성 ' + list.length + '점 · 한글 ' + ko.done + ' · 영어 ' + en.done : '아직 완성한 그림이 없어요';
+      body.innerHTML = list.length ? list.map(function (x, i){ return artFrameHTML(x, true); }).join('') : worldEmpty('100칸을 다 칠하면 첫 그림이 미술관에 걸려요 🎨');
+    }
+    markGardenOverflow();
+  }
+
+  var HOUSE_TINTS = [
+    { roof: '#E2795C', wall: '#F6E2BE', door: '#C0803F', win: '#C6E4F2', tree: '#8FB27A' },
+    { roof: '#8FB0CB', wall: '#FBEFD9', door: '#B9793F', win: '#CDE8F3', tree: '#A9C68F' },
+    { roof: '#C98AA6', wall: '#F9E6D2', door: '#A9713C', win: '#CBE3F0', tree: '#94B489' },
+    { roof: '#7FA176', wall: '#F7E4C6', door: '#C08A4E', win: '#C3E0EE', tree: '#86A96F' },
+    { roof: '#E5C767', wall: '#FCEFD6', door: '#B37A44', win: '#D0E6F1', tree: '#9BBD86' }
+  ];
+  var VILLAGE_ANIMALS = ['🐿️', '🐰', '🦔', '🐱', '🐶', '🐻', '🦊', '🐣'];
+  function houseMiniSVG(tint){
+    var out = [];
+    var wallLine = mixHex(tint.wall, '#C9A26F', .34);
+    out.push('<ellipse cx="60" cy="101" rx="48" ry="6" fill="#D9CBA9" opacity=".4"/>');
+    out.push('<rect x="24" y="54" width="72" height="45" rx="3" fill="' + tint.wall + '"/>');
+    for (var r = 0; r < 4; r++){
+      var yy = 65 + r * 11;
+      out.push('<line x1="24" y1="' + yy + '" x2="96" y2="' + yy + '" stroke="' + wallLine + '" stroke-width="1.4"/>');
+    }
+    for (var r2 = 0; r2 < 4; r2++){
+      var yy2 = 54.5 + r2 * 11;
+      for (var c = 0; c < 4; c++){
+        var xx = 24 + ((r2 % 2) ? 9 : 18) + c * 18;
+        if (xx < 94) out.push('<line x1="' + xx + '" y1="' + yy2 + '" x2="' + xx + '" y2="' + (yy2 + 11) + '" stroke="' + mixHex(tint.wall, '#C9A26F', .24) + '" stroke-width="1.1"/>');
+      }
+    }
+    out.push('<rect x="82" y="28" width="11" height="24" fill="' + mixHex(tint.roof, '#000000', .16) + '"/>');
+    out.push('<path d="M14 57 L60 19 L106 57 Z" fill="' + tint.roof + '"/>');
+    for (var i = 1; i < 4; i++){
+      var yy3 = 57 - i * 9.2;
+      var half = 46 - i * 11;
+      out.push('<line x1="' + (60 - half) + '" y1="' + yy3 + '" x2="' + (60 + half) + '" y2="' + yy3 + '" stroke="rgba(255,255,255,.34)" stroke-width="1.7"/>');
+    }
+    out.push('<path d="M14 57 L60 19 L106 57" fill="none" stroke="' + mixHex(tint.roof, '#000000', .12) + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>');
+    out.push('<rect x="54" y="76" width="14" height="23" rx="2" fill="' + tint.door + '"/>');
+    out.push('<circle cx="65" cy="88" r="1.6" fill="#FBE7C8"/>');
+    out.push('<rect x="32" y="62" width="12.5" height="12.5" rx="1.8" fill="' + tint.win + '" stroke="#FFFDF8" stroke-width="2"/>');
+    out.push('<rect x="75" y="62" width="12.5" height="12.5" rx="1.8" fill="' + tint.win + '" stroke="#FFFDF8" stroke-width="2"/>');
+    return '<svg viewBox="0 0 120 110" preserveAspectRatio="xMidYMax meet" role="img" aria-label="완성한 책 집">' + out.join('') + '</svg>';
+  }
+
+  function houseTileHTML(t, i){
+    var tint = HOUSE_TINTS[(t.n - 1 + (t.lang === 'en' ? 2 : 0)) % HOUSE_TINTS.length];
+    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    var label = (t.lang === 'ko' ? '한글' : '영어') + ' ' + t.n + '호';
+    var animal = VILLAGE_ANIMALS[i % VILLAGE_ANIMALS.length];
+    return '<div class="k-htile" data-tdate="' + esc(t.date) + '">' +
+        '<div class="k-hsky"><span class="k-hsun"></span>' +
+          '<span class="k-hill"></span>' +
+          '<span class="k-htree" style="--tc:' + tint.tree + '"></span>' +
+          '<span class="k-hanimal">' + animal + '</span>' +
+          '<span class="k-hlamp"></span>' +
+          houseMiniSVG(tint) +
+        '</div>' +
+        '<span class="plq">' + label + '<em>' + d + '</em></span>' +
+      '</div>';
+  }
+  function balloonMiniSVG(lang, uid){
+    return balloonSVG(100, lang, uid);
+  }
+  function balloonTileHTML(t, i){
+    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    var label = (t.lang === 'ko' ? '한글' : '영어') + ' ' + t.n + '호';
+    var animal = VILLAGE_ANIMALS[(i + 2) % VILLAGE_ANIMALS.length];
+    var lift = [10, 20, 4, 16, 26, 8][i % 6];
+    return '<div class="k-btile" data-tdate="' + esc(t.date) + '" style="--lift:' + lift + 'px;--bob:' + (i % 5) * .4 + 's">' +
+        '<span class="k-bcloud"></span>' +
+        '<div class="k-bwrap">' + balloonMiniSVG(t.lang, 'sky' + i) +
+          '<span class="k-banimal">' + animal + '</span>' +
+        '</div>' +
+        '<span class="plq">' + label + '<em>' + d + '</em></span>' +
+      '</div>';
+  }
+
+  /* ---------- 컨셉 고르기 ---------- */
+  function openThemePicker(){
+    paintThemePicker();
+    openModal($('#kThemeModal'));
+  }
+  function themePreview(id){
+    if (id === 'tree') return treeSVG(52, 'ko');
+    if (id === 'house') return houseSVG(52);
+    if (id === 'balloon') return balloonSVG(56, 'ko', 'pick');
+    return '<div class="k-pxthumb k-pxcanvas">' + pixelCellsHTML('ko', 1, 48) + '</div>';
+  }
+  function paintThemePicker(){
+    var grid = $('#kThemeGrid');
+    if (!grid) return;
+    var ko = unitInfo('ko'), en = unitInfo('en');
+    var done = ko.done + en.done;
+    grid.innerHTML = THEME_ORDER.map(function (id){
+      var m = THEMES[id], on = id === state.theme;
+      var stat = m.statName + ' ' + done + m.statUnit;
+      if (id === 'pixel') stat = '완성한 그림 ' + done + '점 · 지금 ' + ko.p + '칸째';
+      else stat = '완성 ' + done + m.statUnit + ' · 지금 ' + ko.p + '/100' + m.suffix;
+      return '<button type="button" class="k-thcard' + (on ? ' on' : '') + '" data-ktheme="' + id + '" aria-pressed="' + on + '">' +
+          '<span class="k-thpick">' + (on ? '✓ 지금 이 모습' : '이 모습으로') + '</span>' +
+          '<span class="k-thprev">' + themePreview(id) + '</span>' +
+          '<span class="k-thname">' + m.emoji + ' ' + m.name + '</span>' +
+          '<span class="k-thdesc">' + m.desc + '</span>' +
+          '<span class="k-thstat">' + stat + '</span>' +
+        '</button>';
+    }).join('');
+  }
+  function demoBuild(){
+    var card = $('.k-tcard[data-lang="ko"]');
+    if (!card) return;
+    card.classList.remove('building');
+    void card.offsetWidth;
+    card.classList.add('building');
+    setTimeout(function (){ card.classList.remove('building'); }, 1300);
+    toast('🧱 벽돌을 한 칸 놓았어요 — 100권이면 집 한 채!');
+  }
+  function demoFlame(){
+    var card = $('.k-tcard[data-lang="ko"]');
+    if (!card) return;
+    card.classList.remove('firing');
+    void card.offsetWidth;
+    card.classList.add('firing');
+    setTimeout(function (){ card.classList.remove('firing'); }, 1400);
+    toast('🎈 풍선이 하나 붙었어요 — 100권이면 하늘로!');
+  }
+
+  /* ============================================================
+     책장 꾸미기
+     ============================================================ */
+  function pickerList(){
+    var seen = {}, out = [];
+    books().slice().sort(byNewest).forEach(function(b){
+      var k = titleKey(b.title);
+      if (!k || seen[k]) return;
+      if (!coverOf(b)) return;
+      seen[k] = 1;
+      out.push(b);
+    });
+    return out.slice(0, 30);
+  }
+
+  function openPicker(){
+    state.picker = pickerList();
+    paintPicker();
+    openModal($('#kPickModal'));
+  }
+  function paintPicker(){
+    var st = shelfState();
+    var grid = $('#kPickGrid');
+    if (!state.picker.length){
+      grid.innerHTML = '<p class="k-hintline" style="grid-column:1/-1;padding:24px 4px">아직 표지가 있는 책이 없어요. 보호자 모드에서 책을 기록하면 표지가 붙어요.</p>';
+    } else {
+      grid.innerHTML = state.picker.map(function(b){
+        var on = !isHidden(b.title, st);
+        return '<button type="button" class="k-pick ' + (on ? 'on' : 'off') + '" data-key="' + esc(titleKey(b.title)) + '" aria-pressed="' + on + '">' +
+          '<img src="' + esc(coverOf(b)) + '" alt="' + esc(b.title) + '">' +
+          '<span class="st">' + (on ? '✓' : '–') + '</span>' +
+          '<span class="tt">' + esc(b.title) + '</span></button>';
+      }).join('');
+    }
+    var shown = Math.min(12, shelfBooks().length);
+    $('#kPickCount').innerHTML = '책장에 꽂힌 책 <b>' + shown + '</b>권';
+  }
+  function togglePick(key){
+    var st = shelfState();
+    var i = st.hidden.indexOf(key);
+    if (i >= 0) st.hidden.splice(i, 1);
+    else st.hidden.push(key);
+    setShelfState(st);
+    paintPicker();
+    paintShelf();
+  }
+
+  /* ============================================================
+     기록 넣기 (바코드 · 직접 입력)
+     ============================================================ */
+  function addRecord(o){
+    var rec = {
+      date: todayStr(),
+      title: String(o.title || '').trim(),
+      author: String(o.author || '').trim(),
+      lang: o.lang === 'en' ? 'en' : 'ko',
+      cover: o.cover || '',
+      coverData: '',
+      isbn: String(o.isbn || '').replace(/[^0-9Xx]/g, ''),
+      pages: o.pages || null,
+      publisher: o.publisher || '',
+      childIds: (B() && B().kidIds) ? B().kidIds() : [],
+      shelfId: '',
+      jlevel: o.jlevel || '',
+      memo: '',
+      best: false,
+      createdAt: Date.now()
+    };
+    if (!rec.title) return null;
+    var br = B();
+    var clean = br ? br.sanitize(rec) : rec;
+    if (!clean) return null;
+    var before = { ko: langCount('ko'), en: langCount('en') };
+    books().unshift(clean);
+    try{ if (br) br.save(); }catch(e){}
+    try{ if (br) br.render(); }catch(e){}
+    var after = { ko: langCount('ko'), en: langCount('en') };
+    var lang = clean.lang;
+    renderKid();
+    if (state.tab !== 'tree') setTab('home');
+    pour(lang, 1);
+    var crossed = Math.floor(after[lang] / 100) > Math.floor(before[lang] / 100);
+    if (crossed) celebrate(lang);
+    else toast('🌿 ' + (lang === 'ko' ? '한글' : '영어') + ' 나무에 물을 줬어요 · 오늘 기록에 담았어요');
+    return clean;
+  }
+
+  function celebrate(lang){
+    var c = $('#kConfetti');
+    var em = ['🌳', '🍎', '🌿', '✨', '🦉', '🐿️'];
+    c.innerHTML = '';
+    for (var i = 0; i < 22; i++){
+      var s = document.createElement('i');
+      s.textContent = em[i % em.length];
+      s.style.left = (4 + Math.random() * 92) + '%';
+      s.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+      s.style.animationDelay = (Math.random() * .7) + 's';
+      c.appendChild(s);
+    }
+    setTimeout(function(){ c.innerHTML = ''; }, 4200);
+    toast('🎉 ' + (lang === 'ko' ? '한글' : '영어') + ' 나무가 다 자랐어요! 우리 책의 숲에 심었어요');
+  }
+
+  /* 직접 입력 */
+  function openManual(){
+    state.lang = 'ko';
+    $('#kMTitle').value = '';
+    $('#kMAuthor').value = '';
+    paintLangSeg();
+    $('#kManualCnt').textContent = '오늘 ' + stats().today + '권 기록됨';
+    openModal($('#kManualModal'));
+    setTimeout(function(){ $('#kMTitle').focus(); }, 60);
+  }
+  function paintLangSeg(){
+    $$('#kLangSeg [data-klang]').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-klang') === state.lang);
+    });
+  }
+  function saveManual(){
+    var title = $('#kMTitle').value.trim();
+    if (!title){ toast('책 제목을 적어 주세요'); $('#kMTitle').focus(); return; }
+    var lang = state.lang;
+    if (lang === 'ko' && !/[가-힣]/.test(title) && /[A-Za-z]/.test(title)) lang = 'en';
+    addRecord({ title: title, author: $('#kMAuthor').value.trim(), lang: lang });
+    closeModal($('#kManualModal'));
+  }
+
+  /* 바코드 */
+  /* 바코드 — 앱에 이미 있는 하이브리드 스캐너(BarcodeDetector + zxing-wasm)로 넘긴다.
+     아이패드 사파리처럼 BarcodeDetector 가 없는 기기에서도 카메라로 ISBN을 읽는다. */
+  function openScan(){
+    state.found = null;
+    $('#kFoundBox').innerHTML = '';
+    $('#kIsbn').value = '';
+    $('#kScanTx').textContent = '카메라를 준비하는 중…';
+    var br = B();
+    if (br && typeof br.scanBook === 'function'){ br.scanBook(); return; }
+    openModal($('#kScanModal'));
+    startCamera();
+  }
+  /* 앱 스캐너가 ISBN을 읽으면 여기로 온다 */
+  function onScanned(raw){
+    var isbn = String(raw || '').replace(/[^0-9Xx]/g, '');
+    openModal($('#kScanModal'));
+    stopCamera();
+    $('#kScanTx').textContent = '바코드를 읽었어요';
+    $('#kIsbn').value = isbn;
+    if (isbn.length >= 10) lookupIsbn(isbn);
+  }
+  function startCamera(){
+    var v = $('#kScanVideo');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      $('#kScanTx').textContent = '이 브라우저에서는 카메라를 켤 수 없어요 — ISBN을 넣어 주세요';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      .then(function(stream){
+        state.scanning = stream;
+        v.srcObject = stream;
+        v.play().catch(function(){});
+        if (typeof window.BarcodeDetector !== 'function'){
+          $('#kScanTx').textContent = '이 기기에서는 ISBN을 직접 넣어 주세요';
+          return;
+        }
+        $('#kScanTx').textContent = '바코드를 비춰 주세요';
+        var det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8'] });
+        var tick = function(){
+          if (!state.scanning) return;
+          det.detect(v).then(function(codes){
+            if (codes && codes.length && codes[0].rawValue){
+              stopCamera();
+              $('#kIsbn').value = codes[0].rawValue;
+              lookupIsbn(codes[0].rawValue);
+              return;
+            }
+            setTimeout(tick, 320);
+          }).catch(function(){ setTimeout(tick, 600); });
+        };
+        tick();
+      })
+      .catch(function(){
+        $('#kScanTx').textContent = '카메라를 켤 수 없어요 — ISBN을 넣어 주세요';
+      });
+  }
+  function stopCamera(){
+    if (state.scanning){ try{ state.scanning.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} }
+    state.scanning = null;
+  }
+  function lookupIsbn(raw){
+    var isbn = String(raw || '').replace(/[^0-9Xx]/g, '');
+    if (isbn.length < 10){ toast('ISBN 숫자 13자리를 넣어 주세요'); return; }
+    var box = $('#kFoundBox');
+    box.innerHTML = '<p class="k-hintline">책을 찾는 중…</p>';
+    var br = B();
+    if (!br || typeof br.isbnLookup !== 'function'){
+      box.innerHTML = '<p class="k-hintline">이 화면에서는 ISBN 조회를 쓸 수 없어요.</p>';
+      return;
+    }
+    br.isbnLookup(isbn).then(function(list){
+      var r = (list && list[0]) || null;
+      if (!r){
+        box.innerHTML = '<p class="k-hintline">찾지 못했어요. 제목으로 <b>직접 입력</b>해 주세요.</p>';
+        return;
+      }
+      var lang = /[가-힣]/.test(r.title || '') ? 'ko' : (/^97[89]/.test(isbn) && /^(97889|97911)/.test(isbn) ? 'ko' : 'en');
+      state.found = { title: r.title, author: r.author || '', cover: r.cover || '', isbn: isbn, lang: lang, publisher: r.publisher || '', pages: r.pages || null };
+      box.innerHTML = '<div class="k-found">' +
+        (r.cover ? '<img src="' + esc(r.cover) + '" alt="">' : '<img alt="">') +
+        '<div style="flex:1"><div class="tt">' + esc(r.title) + '</div>' +
+        '<div class="au">' + esc(r.author || '지은이 미상') + '</div>' +
+        '<button type="button" class="k-done" id="kFoundSave" style="margin-top:10px;padding:9px 16px">✓ 이 책 읽었어요</button></div></div>';
+    }).catch(function(){
+      box.innerHTML = '<p class="k-hintline">찾지 못했어요. 제목으로 <b>직접 입력</b>해 주세요.</p>';
+    });
+  }
+  function saveFound(){
+    if (!state.found) return;
+    addRecord(state.found);
+    state.found = null;
+    closeModal($('#kScanModal'));
+  }
+
+  /* ============================================================
+     모달 · 토스트
+     ============================================================ */
+  function openModal(m){
+    if (!m) return;
+    m.classList.add('open');
+  }
+  function closeModal(m){
+    if (!m) return;
+    if (m.id === 'kScanModal') stopCamera();
+    m.classList.remove('open');
+  }
+  function closeAllModals(){ $$('.k-modal.open', root).forEach(closeModal); }
+  var toastTimer = 0;
+  function toast(msg){
+    var el = $('#kToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ============================================================
+     시작
+     ============================================================ */
+  function boot(){
+    state.theme = savedTheme();
+    build();
+    paintTabLabel();
+    mountParentThemeRow();
+    try{ state.tab = localStorage.getItem(TAB_KEY) === 'tree' ? 'tree' : 'home'; }catch(e){}
+    applyMode();
+    setTab(state.tab);
+    /* 보호자 모드 설정 블록의 지금 상태 */
+    syncModeButtons();
+  }
+  window.__rcKid = {
+    boot: boot,
+    setMode: setMode,
+    isKid: isKid,
+    render: renderKid,
+    stats: stats,
+    trees: completionList,
+    theme: function(){ return state.theme; },
+    counts: function(){ var k = unitInfo('ko'), e = unitInfo('en'); return { ko: k.total, en: e.total, books: books().length, koDone: k.done, enDone: e.done, koP: k.p, enP: e.p }; },
+    svg: { tree: treeSVG, house: houseSVG, balloon: balloonSVG },
+    preset: pixelPreset,
+    balloonCount: function(){ return BAL_ROWS.reduce(function(a, b){ return a + b; }, 0); },
+    pixelCells: pixelCellsHTML,
+    setTheme: setTheme,
+    gallery: galleryList,
+    openBook: openBook,
+    toggleBest: toggleBest,
+    titleBest: isBestTitle,
+    titleCount: function(t, l){ return titleRecs(t, l).length; },
+    openThemePicker: openThemePicker,
+    paintOrder: paintOrder,
+    addRecord: addRecord,
+    onScanned: onScanned,
+    seedShelfHidden: function(arr){ setShelfState({ hidden: arr || [] }); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<script>
+/* ============================================================
+   v2.8.22 — 보호자 모드 상단 ★ 옆 「도서관 대출증」
+   · 대출증은 이 기기의 localStorage('readingCalendar.loanCards.v1')에만 저장한다.
+     기록(db)에 넣지 않으므로 클라우드 백업·JSON 내보내기에 담기지 않는다.
+   · 바코드(Code128)는 외부 요청 없이 이 스크립트가 SVG로 직접 그린다.
+   · 카메라·사진 인식은 앱에 이미 있는 엔진(BarcodeDetector + zxing-wasm)을 그대로 쓴다.
+   ============================================================ */
+(function(){
+  'use strict';
+  if (window.__rcLoan) return;
+
+  var KEY = 'readingCalendar.loanCards.v1';
+
+  /* ---------- Code128 (B) — 표준 폭 표 ---------- */
+  var C128 = [
+    '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+    '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+    '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+    '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+    '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+    '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+    '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+    '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+    '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+    '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+    '114131','311141','411131','211412','211214','211232','2331112'
+  ];
+  function c128Bits(text){
+    var t = String(text || '');
+    if (!t) return '';
+    var vals = [104];                       /* Start B */
+    for (var i = 0; i < t.length; i++){
+      var c = t.charCodeAt(i);
+      if (c < 32 || c > 126) c = 63;        /* '?' */
+      vals.push(c - 32);
+    }
+    var sum = 104;
+    for (var j = 1; j < vals.length; j++) sum += vals[j] * j;
+    vals.push(sum % 103);
+    vals.push(106);                         /* Stop */
+    var bits = '';
+    for (var k = 0; k < vals.length; k++){
+      var pat = C128[vals[k]] || C128[0];
+      for (var b = 0; b < pat.length; b++){
+        var n = Number(pat.charAt(b));
+        for (var r = 0; r < n; r++) bits += (b % 2 === 0 ? '1' : '0');
+      }
+    }
+    return bits;
+  }
+  /* 바코드 무늬 — 외부 서버 없이 SVG 막대로 그린다 */
+  function c128SVG(text, h){
+    var bits = c128Bits(text);
+    if (!bits) return '';
+    var quiet = 10, W = bits.length + quiet * 2, H = 100;
+    var bars = '', i = 0;
+    while (i < bits.length){
+      if (bits.charAt(i) === '1'){
+        var j = i;
+        while (j < bits.length && bits.charAt(j) === '1') j++;
+        bars += '<rect x="' + (quiet + i) + '" y="0" width="' + (j - i) + '" height="' + H + '"/>';
+        i = j;
+      } else i++;
+    }
+    return '<svg class="lc-bar" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" ' +
+      'aria-label="대출증 바코드 ' + esc(text) + '" style="height:' + (h || 64) + 'px">' + bars + '</svg>';
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function br(){ return window.__rcBridge || null; }
+  function toast(msg){
+    var b = br();
+    if (b && typeof b.toast === 'function'){ try{ b.toast(msg); return; }catch(e){} }
+    var el = $('#lcToast');
+    if (!el){ el = document.createElement('div'); el.id = 'lcToast'; el.className = 'lc-toast'; document.body.appendChild(el); }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------- 저장 (이 기기에만) ---------- */
+  function load(){
+    try{
+      var a = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (!Array.isArray(a)) return [];
+      return a.filter(function(x){ return x && typeof x.code === 'string' && x.code; }).map(function(x){
+        return { id: String(x.id || ('lc' + Math.random().toString(36).slice(2, 8))), name: String(x.name || ''), code: String(x.code), at: Number(x.at) || 0 };
+      });
+    }catch(e){ return []; }
+  }
+  function save(list){
+    try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){ toast('이 기기에 대출증을 저장하지 못했어요'); }
+  }
+
+  var st = { list: [], idx: 0, view: 'cards', camera: null, busy: false, delArm: false, pendingName: '' };
+
+  /* ---------- 화면 ---------- */
+  var wrap = null;
+  function build(){
+    if (wrap) return;
+    wrap = document.createElement('div');
+    wrap.id = 'lcWrap';
+    wrap.className = 'lc-wrap';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML =
+      '<div class="lc-back" data-lc-close></div>' +
+      '<div class="lc-sheet" role="dialog" aria-modal="true" aria-labelledby="lcTitle">' +
+        '<div class="lc-head"><div><h2 id="lcTitle">🏛️ 도서관 대출증</h2><p id="lcSub"></p></div>' +
+          '<button type="button" class="lc-x" data-lc-close aria-label="닫기">✕</button></div>' +
+        '<div class="lc-body" id="lcBody"></div>' +
+        '<div class="lc-foot" id="lcFoot"></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', onClick);
+    document.addEventListener('keydown', function(e){
+      if (!isOpen()) return;
+      if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+      if (st.view === 'cards' && st.list.length > 1){
+        if (e.key === 'ArrowLeft'){ e.preventDefault(); nav(-1); }
+        if (e.key === 'ArrowRight'){ e.preventDefault(); nav(1); }
+      }
+    }, true);
+  }
+  function isOpen(){ return !!(wrap && wrap.classList.contains('open')); }
+
+  function open(){
+    build();
+    st.list = load();
+    st.idx = 0;
+    st.view = 'cards';
+    st.delArm = false;
+    paint();
+    wrap.classList.add('open');
+    wrap.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){ var b = $('#lcAddManual'); if (b) b.focus(); }, 220);
+  }
+  function close(){
+    if (!wrap) return;
+    stopCamera();
+    wrap.classList.remove('open');
+    wrap.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = $('.sheet-wrap.open') ? 'hidden' : '';
+    st.view = 'cards';
+  }
+  function nav(d){
+    if (!st.list.length) return;
+    st.idx = (st.idx + d + st.list.length) % st.list.length;
+    st.delArm = false;
+    paint();
+  }
+
+  function paint(){
+    if (!wrap) return;
+    var body = $('#lcBody'), foot = $('#lcFoot'), sub = $('#lcSub');
+    if (!body) return;
+    var n = st.list.length;
+    if (sub) sub.textContent = n ? '대출증 ' + n + '장 · 옆으로 넘겨 볼 수 있어요' : '도서관에서 받은 대출증 바코드를 담아 두면 바로 보여 줄 수 있어요';
+
+    if (st.view === 'manual'){
+      body.innerHTML =
+        '<div class="lc-form">' +
+          '<label for="lcName">누구 대출증인가요?</label>' +
+          '<input id="lcName" class="lc-in" autocomplete="off" maxlength="20" placeholder="예) 박서연">' +
+          '<label for="lcCode">바코드 숫자</label>' +
+          '<input id="lcCode" class="lc-in" autocomplete="off" inputmode="numeric" maxlength="24" placeholder="예) 1234567890123">' +
+          '<p class="lc-hint">대출증 앞면 바코드 아래 숫자를 그대로 적으면, 앱이 <b>Code128 무늬</b>를 직접 그려 보여 줘요.</p>' +
+        '</div>';
+      foot.innerHTML = '<button type="button" class="lc-btn ghost" data-lc-cancel>취소</button>' +
+        '<button type="button" class="lc-btn primary" data-lc-save>저장</button>';
+      var cn = $('#lcName'), cc = $('#lcCode');
+      if (cn && st.pendingName) cn.value = st.pendingName;
+      setTimeout(function(){ (st.pendingCode ? cc : cn) && (st.pendingCode ? cc : cn).focus(); }, 60);
+      return;
+    }
+
+    if (st.view === 'camera'){
+      body.innerHTML =
+        '<div class="lc-camwrap">' +
+          '<video id="lcVideo" playsinline muted></video><div class="lc-camframe"></div>' +
+          '<div class="lc-camtx" id="lcCamTx">카메라를 준비하는 중…</div>' +
+        '</div>' +
+        '<p class="lc-hint">대출증 바코드를 네모 안에 맞춰 주세요. 잘 안 되면 <b>사진에서 읽기</b>나 <b>직접 입력</b>을 써 주세요.</p>';
+      foot.innerHTML = '<button type="button" class="lc-btn ghost" data-lc-cancel>취소</button>' +
+        '<button type="button" class="lc-btn" data-lc-photo>🖼️ 사진에서 읽기</button>';
+      startCamera();
+      return;
+    }
+
+    /* 카드 보기 */
+    if (!n){
+      body.innerHTML =
+        '<div class="lc-empty"><div class="lc-emptyic">🎫</div>' +
+        '<p><b>아직 담아 둔 대출증이 없어요</b></p>' +
+        '<p class="lc-hint">아래 세 가지 방법 중 편한 것으로 한 장 담아 보세요.</p></div>';
+      foot.innerHTML =
+        '<button type="button" class="lc-btn primary" id="lcAddManual" data-lc-add="manual">✏️ 직접 입력</button>' +
+        '<button type="button" class="lc-btn" data-lc-add="camera">📷 카메라 스캔</button>' +
+        '<button type="button" class="lc-btn" data-lc-add="photo">🖼️ 사진에서 읽기</button>';
+      return;
+    }
+    var c = st.list[Math.min(st.idx, n - 1)] || st.list[0];
+    var many = n > 1;
+    var codeView = c.code.replace(/(.{4})/g, '$1 ').trim();
+    body.innerHTML =
+      '<div class="lc-stage" id="lcStage">' +
+        (many ? '<button type="button" class="lc-nav prev" data-lc-nav="-1" aria-label="이전 대출증">❮</button>' : '') +
+        '<div class="lc-card">' +
+          '<div class="lc-cardtop"><span class="lc-lib">🏛️ 도서관 대출증</span><span class="lc-owner">' + esc(c.name || '이름 없음') + '</span></div>' +
+          c128SVG(c.code, 68) +
+          '<div class="lc-num">' + esc(codeView) + '</div>' +
+        '</div>' +
+        (many ? '<button type="button" class="lc-nav next" data-lc-nav="1" aria-label="다음 대출증">❯</button>' : '') +
+      '</div>' +
+      (many ? '<div class="lc-dots">' + st.list.map(function(_, i){
+          return '<span class="lc-dot' + (i === st.idx ? ' on' : '') + '"></span>';
+        }).join('') + '</div>' : '') +
+      '<p class="lc-note">이 대출증은 <b>이 기기에만</b> 저장돼요 — 클라우드 백업·파일 내보내기에는 담기지 않아요.</p>';
+    foot.innerHTML =
+      '<button type="button" class="lc-btn" data-lc-add="manual">✏️ 추가</button>' +
+      '<button type="button" class="lc-btn" data-lc-add="camera">📷 스캔</button>' +
+      '<button type="button" class="lc-btn" data-lc-add="photo">🖼️ 사진</button>' +
+      '<button type="button" class="lc-btn danger" data-lc-del>' + (st.delArm ? '정말 지울까요?' : '🗑️ 지우기') + '</button>';
+    bindSwipe();
+  }
+
+  function bindSwipe(){
+    var stage = $('#lcStage');
+    if (!stage) return;
+    var x0 = null, y0 = null;
+    stage.addEventListener('touchstart', function(e){
+      if (!e.touches || !e.touches.length) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    stage.addEventListener('touchend', function(e){
+      if (x0 == null || !e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      var dy = e.changedTouches[0].clientY - y0;
+      x0 = null; y0 = null;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    /* 마우스로도 끌어 넘길 수 있게 */
+    var mx = null;
+    stage.addEventListener('pointerdown', function(e){ if (e.pointerType === 'mouse') mx = e.clientX; });
+    stage.addEventListener('pointerup', function(e){
+      if (mx == null) return;
+      var dx = e.clientX - mx; mx = null;
+      if (Math.abs(dx) > 48) nav(dx < 0 ? 1 : -1);
+    });
+  }
+
+  function onClick(e){
+    var t = e.target;
+    if (t.closest('[data-lc-close]')){ close(); return; }
+    var nv = t.closest('[data-lc-nav]');
+    if (nv){ nav(Number(nv.getAttribute('data-lc-nav')) || 1); return; }
+    var ad = t.closest('[data-lc-add]');
+    if (ad){ addMode(ad.getAttribute('data-lc-add')); return; }
+    if (t.closest('[data-lc-cancel]')){
+      stopCamera();
+      st.view = 'cards'; st.pendingName = ''; st.pendingCode = '';
+      paint();
+      return;
+    }
+    if (t.closest('[data-lc-save]')){ saveForm(); return; }
+    if (t.closest('[data-lc-photo]')){ pickPhoto(); return; }
+    if (t.closest('[data-lc-del]')){ delCard(); return; }
+  }
+
+  function addMode(kind){
+    st.delArm = false;
+    if (kind === 'camera'){
+      st.view = 'camera';
+      paint();
+      return;
+    }
+    if (kind === 'photo'){ pickPhoto(); return; }
+    st.view = 'manual';
+    st.pendingName = '';
+    st.pendingCode = '';
+    paint();
+  }
+
+  function saveForm(){
+    var name = ($('#lcName') && $('#lcName').value || '').trim();
+    var code = ($('#lcCode') && $('#lcCode').value || '').replace(/[^0-9A-Za-z\-]/g, '');
+    if (code.length < 4){ toast('바코드 숫자를 4자리 이상 적어 주세요'); var cc = $('#lcCode'); if (cc) cc.focus(); return; }
+    st.list.push({ id: 'lc' + Date.now().toString(36), name: name, code: code, at: Date.now() });
+    st.idx = st.list.length - 1;
+    save(st.list);
+    st.view = 'cards';
+    st.pendingName = ''; st.pendingCode = '';
+    paint();
+    toast('대출증을 담았어요 · 이 기기에만 저장돼요');
+  }
+
+  function delCard(){
+    if (!st.list.length) return;
+    if (!st.delArm){ st.delArm = true; paint(); return; }
+    st.list.splice(st.idx, 1);
+    if (st.idx >= st.list.length) st.idx = Math.max(0, st.list.length - 1);
+    st.delArm = false;
+    save(st.list);
+    paint();
+    toast('대출증을 지웠어요');
+  }
+
+  /* ---------- 카메라 ---------- */
+  function startCamera(){
+    var v = $('#lcVideo');
+    if (!v) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setCam('이 브라우저에서는 카메라를 켤 수 없어요 — 직접 입력해 주세요'); return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })
+      .then(function(stream){
+        st.camera = stream;
+        v.srcObject = stream;
+        v.play().catch(function(){});
+        setCam('바코드를 비춰 주세요');
+        tick();
+      })
+      .catch(function(){ setCam('카메라를 켤 수 없어요 — 사진에서 읽기나 직접 입력을 써 주세요'); });
+  }
+  function stopCamera(){
+    if (st.camera){ try{ st.camera.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} }
+    st.camera = null;
+    st.busy = false;
+  }
+  function setCam(msg){
+    var el = $('#lcCamTx');
+    if (el) el.textContent = msg;
+  }
+  function tick(){
+    if (st.view !== 'camera' || !st.camera) return;
+    if (st.busy){ setTimeout(tick, 320); return; }
+    var v = $('#lcVideo');
+    if (!v || v.readyState < 2 || !v.videoWidth){ setTimeout(tick, 320); return; }
+    st.busy = true;
+    decodeFrom(v)
+      .then(function(code){
+        st.busy = false;
+        if (st.view !== 'camera') return;
+        if (code){
+          stopCamera();
+          st.view = 'manual';
+          st.pendingName = '';
+          st.pendingCode = code;
+          paint();
+          toast('바코드를 읽었어요 · 이름을 적고 저장해 주세요');
+          return;
+        }
+        setTimeout(tick, 320);
+      })
+      .catch(function(){ st.busy = false; setTimeout(tick, 360); });
+  }
+  function canvasFrom(src, maxW){
+    var w = src.videoWidth || src.naturalWidth || src.width;
+    var h = src.videoHeight || src.naturalHeight || src.height;
+    if (!w || !h) return null;
+    var c = document.createElement('canvas');
+    if (w > (maxW || 1200)){ var k = (maxW || 1200) / w; w = Math.round(w * k); h = Math.round(h * k); }
+    c.width = w; c.height = h;
+    try{
+      var ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(src, 0, 0, w, h);
+    }catch(e){ return null; }
+    return c;
+  }
+  var LC_FORMATS = ['code_128', 'code_39', 'codabar', 'itf', 'ean_13'];
+  var LC_ZX = ['Code128', 'Code39', 'Codabar', 'ITF', 'EAN-13'];
+  function decodeFrom(src){
+    var c = canvasFrom(src, 1200);
+    if (!c) return Promise.resolve('');
+    return decodeCanvas(c);
+  }
+  function decodeCanvas(c){
+    var native = Promise.resolve('');
+    if (typeof window.BarcodeDetector === 'function'){
+      native = (function(){
+        var fmts = LC_FORMATS.slice();
+        try{
+          if (typeof window.BarcodeDetector.getSupportedFormats === 'function'){
+            var sup = window.BarcodeDetector.getSupportedFormats();
+            return Promise.resolve(sup).then(function(list){
+              var use = fmts.filter(function(f){ return list.indexOf(f) >= 0; });
+              if (!use.length) return '';
+              var det = new window.BarcodeDetector({ formats: use });
+              return det.detect(c).then(function(res){
+                for (var i = 0; i < (res || []).length; i++){
+                  if (res[i] && res[i].rawValue) return String(res[i].rawValue);
+                }
+                return '';
+              }).catch(function(){ return ''; });
+            }).catch(function(){ return ''; });
+          }
+        }catch(e){}
+        return Promise.resolve('');
+      })();
+    }
+    return native.then(function(v){
+      if (v) return v;
+      var b = br();
+      if (!b || typeof b.zx !== 'function') return '';
+      return b.zx().then(function(mod){
+        if (!mod || typeof mod.readBarcodes !== 'function') return '';
+        var ctx = c.getContext('2d', { willReadFrequently: true });
+        var data = ctx.getImageData(0, 0, c.width, c.height);
+        return mod.readBarcodes(data, { formats: LC_ZX, tryHarder: true, tryRotate: true, tryInvert: true })
+          .then(function(res){
+            for (var i = 0; i < (res || []).length; i++){
+              if (res[i] && res[i].text && res[i].isValid !== false) return String(res[i].text);
+            }
+            return '';
+          }).catch(function(){ return ''; });
+      }).catch(function(){ return ''; });
+    });
+  }
+
+  /* ---------- 사진에서 읽기 ---------- */
+  function pickPhoto(){
+    var inp = $('#lcPhotoInput');
+    if (!inp){
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.id = 'lcPhotoInput';
+      inp.accept = 'image/*';
+      inp.className = 'lc-file';
+      document.body.appendChild(inp);
+      inp.addEventListener('change', function(){
+        var f = (inp.files && inp.files[0]) || null;
+        try{ inp.value = ''; }catch(e){}
+        if (f) readPhoto(f);
+      });
+    }
+    inp.click();
+  }
+  function readPhoto(file){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var c = canvasFrom(img, 1600);
+      URL.revokeObjectURL(url);
+      if (!c){ toast('사진을 읽지 못했어요'); return; }
+      var cur = st.view;
+      st.view = 'cards';
+      decodeCanvas(c).then(function(code){
+        st.view = cur === 'camera' ? 'camera' : 'cards';
+        if (code){
+          st.pendingName = '';
+          st.pendingCode = String(code);
+          st.view = 'manual';
+          paint();
+          toast('사진에서 바코드를 읽었어요 · 이름을 적고 저장해 주세요');
+        }else{
+          paint();
+          toast('사진에서 바코드를 못 찾았어요 — 바코드가 크게 보이는 사진으로 다시 시도해 주세요');
+        }
+      });
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); toast('사진을 열지 못했어요'); };
+    img.src = url;
+  }
+
+  /* ---------- 버튼 연결 ---------- */
+  function bindBtn(){
+    var btn = document.getElementById('btnLoan');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){ e.preventDefault(); open(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindBtn);
+  else bindBtn();
+
+  window.__rcLoan = {
+    open: open,
+    close: close,
+    list: function(){ return load(); },
+    key: KEY,
+    encode: c128Bits,
+    svg: c128SVG,
+    add: function(name, code){
+      var l = load();
+      l.push({ id: 'lc' + Date.now().toString(36), name: String(name || ''), code: String(code || ''), at: Date.now() });
+      save(l); st.list = l; st.idx = l.length - 1; st.view = 'cards'; if (isOpen()) paint();
+      return l.length;
+    },
+    clear: function(){ save([]); st.list = []; if (isOpen()) paint(); }
+  };
+})();
+
 </script>
 </body>
 </html>
