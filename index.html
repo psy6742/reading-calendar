@@ -23821,7 +23821,8 @@ function addKidDirect(name, emoji, color, birth){
         '<button type="button" class="lc-btn primary" data-lc-save>저장</button>';
       var cn = $('#lcName'), cc = $('#lcCode');
       if (cn && st.pendingName) cn.value = st.pendingName;
-      setTimeout(function(){ (st.pendingCode ? cc : cn) && (st.pendingCode ? cc : cn).focus(); }, 60);
+      if (cc && st.pendingCode) cc.value = String(st.pendingCode).replace(/[^0-9A-Za-z\-]/g, '');
+      setTimeout(function(){ var f = st.pendingCode ? cc : cn; if (f) f.focus(); }, 60);
       return;
     }
 
