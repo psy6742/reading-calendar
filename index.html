@@ -2054,54 +2054,74 @@ body:not(.kid-mode) #kidRoot{display:none}
     linear-gradient(180deg,#F4E2C6 0%,#EFD8B6 55%,#E8CDA4 100%);
   box-shadow:inset 0 2px 0 #FFF6E6, inset 0 -8px 18px rgba(170,125,70,.14), 0 4px 14px rgba(170,125,70,.10);
   display:flex;flex-direction:column;position:relative;z-index:1}
-.k-row{flex:1;min-height:0;display:flex;align-items:flex-end;gap:9px;padding:0 4px}
+.k-row{flex:1;min-height:0;display:flex;align-items:flex-end;gap:0;padding:0 6px}
 .k-row.land{justify-content:flex-start}
+/* v2.8.24: 책끼리 살짝 겹치고, 책등 묶음과 표지 묶음 사이는 조금 띄운다 */
+.k-row .k-book{margin-left:2px}
+.k-row .k-book:first-child{margin-left:0}
+.k-row .k-spine + .k-book,
+.k-row .k-book + .k-spine{margin-left:26px}
+.k-row .k-spine + .k-spine{margin-left:-1px}
+.k-row .k-spine.lean{margin-left:1px;margin-right:0}
 .k-board{height:15px;margin:0 -4px;border-radius:6px;
   background:linear-gradient(180deg,#FBF0DC 0%,#E7CFA9 40%,#D3AF7F 100%);
   box-shadow:0 10px 14px -6px rgba(150,110,60,.45), inset 0 1px 0 #FFF9EC}
 .k-board+.k-row{margin-top:6px}
 .k-row:first-child{padding-top:2px}
 
-/* 책 (표지) */
-.k-book{position:relative;flex:0 0 auto;border-radius:3px 6px 6px 3px;overflow:hidden;
+/* ---------- 책 (표지) v2.8.24 — 책마다 키와 기울기가 조금씩 다르다 ---------- */
+.k-book{position:relative;flex:0 0 auto;border-radius:3px 6px 6px 3px;overflow:hidden;z-index:2;
   background:#F4EADA;box-shadow:0 7px 12px rgba(120,86,45,.20), inset 0 0 0 1px rgba(255,255,255,.5);
-  transform-origin:bottom center;transition:transform .18s}
+  transform-origin:bottom center;transform:rotate(var(--tilt,0deg));transition:transform .18s}
 .k-book img{width:100%;height:100%;object-fit:cover;display:block}
 .k-book::after{content:"";position:absolute;top:0;right:0;bottom:0;width:5px;
   background:linear-gradient(90deg,rgba(0,0,0,0),rgba(255,255,255,.55));opacity:.55}
 .k-book::before{content:"";position:absolute;top:0;left:0;bottom:0;width:7px;
   background:linear-gradient(90deg,rgba(90,60,30,.28),rgba(90,60,30,0));z-index:1}
-.k-book.c1{width:104px;height:150px}
-.k-book.c2{width:100px;height:142px}
-.k-book.c3{width:108px;height:156px}
-.k-book.c4{width:96px;height:136px}
-.k-book:hover{transform:translateY(-3px) rotate(-.6deg)}
+.k-book.c1{width:110px;height:152px}
+.k-book.c2{width:118px;height:156px}
+.k-book.c3{width:104px;height:144px}
+.k-book.c4{width:114px;height:154px}
+.k-book.c5{width:98px;height:138px}
+.k-book:hover{transform:rotate(var(--tilt,0deg)) translateY(-4px);box-shadow:0 12px 20px rgba(120,86,45,.26), inset 0 0 0 1px rgba(255,255,255,.5)}
 
-/* 책등 */
-.k-spine{position:relative;flex:0 0 auto;border-radius:7px 7px 3px 3px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;padding:14px 0 12px;
-  box-shadow:0 7px 12px rgba(120,86,45,.20), inset -7px 0 9px -7px rgba(0,0,0,.30), inset 4px 0 6px -4px rgba(255,255,255,.55), inset 1px 0 0 rgba(255,255,255,.35)}
-.k-spine .t{display:flex;flex-direction:column;align-items:center;gap:0;font-size:13.5px;font-weight:800;
-  line-height:1.1;max-height:100%;overflow:hidden;font-family:"Jua","Apple SD Gothic Neo",sans-serif}
-.k-spine .t i{font-style:normal;display:block;line-height:1.1}
+/* 책등 — 파스텔 톤 · 높이와 두께가 조금씩 다르다 */
+.k-spine{position:relative;flex:0 0 auto;border-radius:6px 6px 3px 3px;overflow:hidden;z-index:2;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:15px 0 13px;
+  transform-origin:bottom center;transform:rotate(var(--tilt,0deg));transition:transform .18s;
+  box-shadow:0 7px 12px rgba(120,86,45,.22), inset -7px 0 9px -7px rgba(0,0,0,.30), inset 4px 0 6px -4px rgba(255,255,255,.55), inset 1px 0 0 rgba(255,255,255,.35)}
+.k-spine .t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:13.5px;font-weight:800;
+  line-height:1.08;max-height:100%;overflow:hidden;font-family:"Jua","Apple SD Gothic Neo",sans-serif;z-index:2}
+.k-spine .t i{font-style:normal;display:block;line-height:1.08}
 .k-spine .t.lat{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.2px;white-space:nowrap;display:block}
-.k-spine::after{content:"";position:absolute;left:5px;right:5px;top:8px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.55)}
-.k-spine::before{content:"";position:absolute;left:5px;right:5px;bottom:8px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.45)}
-.k-spine.s1{width:30px;height:152px}
-.k-spine.s2{width:27px;height:140px}
-.k-spine.s3{width:33px;height:158px}
-.k-spine.s4{width:28px;height:146px}
+.k-spine::after{content:"";position:absolute;left:6px;right:6px;top:6px;height:2px;border-radius:2px;background:rgba(255,255,255,.30)}
+.k-spine::before{content:"";position:absolute;left:6px;right:6px;bottom:6px;height:2px;border-radius:2px;background:rgba(255,255,255,.24)}
+.k-spine.s1{width:36px;height:152px}
+.k-spine.s2{width:30px;height:138px}
+.k-spine.s3{width:41px;height:156px}
+.k-spine.s4{width:33px;height:146px}
+.k-spine:hover{transform:rotate(var(--tilt,0deg)) translateY(-4px)}
+/* 기대어 선 책등 — 한 줄에 하나, 살짝 옆으로 기울어진다 */
+.k-spine.lean{--tilt:2.8deg;transform-origin:bottom left;margin-left:1px;margin-right:0}
+.k-spine .k-crown{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:3;font-size:10px;line-height:1;
+  background:rgba(255,251,240,.9);border-radius:6px;padding:1px 2px;box-shadow:0 1px 3px rgba(80,50,10,.22)}
+.k-spine .k-mult{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;
+  font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:9px;line-height:1;color:#7A4A16;
+  background:rgba(255,247,225,.95);border-radius:5px;padding:1px 3px;box-shadow:0 1px 2px rgba(120,85,35,.18)}
 
 /* 책장 위 소품 */
-.k-prop{position:relative;flex:0 0 auto;display:flex;align-items:flex-end;gap:6px;margin-left:auto;padding-left:14px}
-.k-plant{width:46px;display:flex;flex-direction:column;align-items:center}
-.k-plant .pot{width:34px;height:26px;border-radius:4px 4px 10px 10px;background:linear-gradient(180deg,#EFC9AE,#DCA98A)}
-.k-plant .leaf{font-size:24px;line-height:1;margin-bottom:-3px}
-.k-stack{display:flex;flex-direction:column;gap:3px;align-items:flex-end;padding-bottom:3px}
-.k-stack i{display:block;height:9px;border-radius:3px;background:#DCC7A5}
-.k-stack i:nth-child(1){width:56px;background:#D9C09A}
-.k-stack i:nth-child(2){width:48px;background:#C9D8C2}
-.k-stack i:nth-child(3){width:60px;background:#E7C3B7}
+.k-prop{position:relative;flex:0 0 auto;display:flex;align-items:flex-end;gap:10px;margin-left:0;padding-left:44px;padding-bottom:1px}
+.k-prop::after{content:"";position:absolute;left:14px;right:4px;bottom:-2px;height:10px;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(120,85,45,.20),rgba(120,85,45,0) 72%);pointer-events:none}
+.k-plant{width:70px;display:flex;flex-direction:column;align-items:center}
+.k-plant .pot{width:50px;height:38px;border-radius:4px 4px 15px 15px;background:linear-gradient(180deg,#EFC9AE,#DCA98A)}
+.k-plant .leaf{font-size:50px;line-height:1;margin-bottom:-7px}
+.k-stack{display:flex;flex-direction:column;gap:2px;align-items:flex-end;padding-bottom:4px}
+.k-stack i{display:block;height:14px;border-radius:3px 5px 5px 3px;
+  box-shadow:0 2px 3px rgba(120,85,45,.20), inset 0 1px 0 rgba(255,255,255,.50), inset -4px 0 4px -3px rgba(0,0,0,.18)}
+.k-stack i:nth-child(1){width:88px;background:#D9C09A;margin-right:2px}
+.k-stack i:nth-child(2){width:74px;background:#C9D8C2;margin-right:9px}
+.k-stack i:nth-child(3){width:94px;background:#E7C3B7;margin-right:0}
 
 /* ---------- 아래: 바코드 · 직접 입력 (가로 나란히) ---------- */
 .k-actions{display:flex;align-items:flex-end;gap:18px;padding:0 22px 2px}
@@ -2318,7 +2338,8 @@ body:not(.kid-mode) #kidRoot{display:none}
   .k-cabinet{padding:10px 12px 8px;border-radius:16px}
   .k-row{gap:5px}
   .k-book.c1,.k-book.c3{width:60px;height:88px}
-  .k-book.c2,.k-book.c4{width:57px;height:82px}
+  .k-book.c2,.k-book.c4{width:64px;height:90px}
+  .k-book.c5{width:56px;height:80px}
   .k-spine.s1,.k-spine.s3{width:22px;height:100px}
   .k-spine.s2,.k-spine.s4{width:20px;height:92px}
   .k-spine .t{font-size:10.5px!important}
@@ -2337,6 +2358,22 @@ body:not(.kid-mode) #kidRoot{display:none}
   .k-gtile .animal{right:14px;bottom:26px;font-size:15px}
   .k-pickgrid{grid-template-columns:repeat(3,1fr)}
   .k-panel{width:94vw}
+}
+
+/* ---------- v2.8.24: 아이패드가 조금 좁을 때(1180 미만) — 책·소품이 선반 밖으로 넘치지 않게 ---------- */
+@media (max-width:1150px){
+  .k-book.c1{width:104px;height:144px}
+  .k-book.c2{width:110px;height:148px}
+  .k-book.c3{width:98px;height:136px}
+  .k-book.c4{width:106px;height:146px}
+  .k-book.c5{width:92px;height:130px}
+  .k-spine.s1{width:34px;height:144px}
+  .k-spine.s2{width:28px;height:130px}
+  .k-spine.s3{width:38px;height:148px}
+  .k-spine.s4{width:31px;height:138px}
+  .k-prop{padding-left:26px}
+  .k-row .k-stack{display:none}
+  .k-row .k-book{margin-left:6px}
 }
 
 /* ============================================================
@@ -2489,6 +2526,32 @@ body:not(.kid-mode) #kidRoot{display:none}
   font-size:12px;line-height:1;color:#7A4A16;background:rgba(255,247,225,.95);border:1px solid #EBD7A8;
   border-radius:8px;padding:3px 5px;box-shadow:0 1px 3px rgba(120,85,35,.2)}
 
+/* ============================================================
+   v2.8.24 (C) — 표지 왼쪽 위 「👑 최고」 원탭 버튼
+   · 꺼짐: 반투명 회색 음영(흑백) → 누르면 책 자세히 없이 바로 켜진다
+   · 켜짐: 컬러 왕관 + 노란 빛나는 배지
+   ============================================================ */
+.k-book .k-crownbtn{position:absolute;left:3px;top:3px;z-index:5;width:31px;height:31px;padding:0;border:0;
+  display:grid;place-items:center;cursor:pointer;border-radius:10px;
+  background:rgba(248,246,242,.72);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.65), 0 1px 5px rgba(70,55,35,.24);
+  -webkit-tap-highlight-color:transparent;
+  transition:background .16s,box-shadow .16s,transform .12s}
+.k-book .k-crownbtn .em{display:block;font-size:18px;line-height:1;
+  filter:grayscale(1) contrast(.82) brightness(.96);opacity:.8;transition:filter .16s,opacity .16s}
+.k-book .k-crownbtn:hover{background:rgba(250,248,244,.86)}
+.k-book .k-crownbtn:hover .em{opacity:.8}
+.k-book .k-crownbtn:active{transform:scale(.9)}
+.k-book .k-crownbtn:focus-visible{outline:2px solid #E8B76A;outline-offset:2px}
+.k-book .k-crownbtn.on{background:linear-gradient(180deg,#FFF9E6,#FFE4A0);
+  box-shadow:inset 0 0 0 1px #F5CE66, 0 0 0 2px rgba(255,250,235,.92),
+    0 2px 8px rgba(214,158,40,.45), 0 0 15px 2px rgba(255,199,71,.6);
+  animation:kcrownPop .5s cubic-bezier(.2,.9,.25,1.25)}
+.k-book .k-crownbtn.on .em{filter:drop-shadow(0 1px 1px rgba(140,96,10,.32));opacity:1}
+.k-book .k-crownbtn.on::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle,#FFFDF2 0 26%,rgba(255,236,170,.95) 46%,rgba(255,210,90,0) 78%)}
+@keyframes kcrownPop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+
 /* ---------- 책 자세히 ---------- */
 .k-bdet{display:flex;gap:16px;align-items:flex-start}
 .k-bcov{position:relative;width:112px;height:158px;flex:0 0 auto;border-radius:4px 8px 8px 4px;overflow:hidden;
@@ -2518,6 +2581,8 @@ body:not(.kid-mode) #kidRoot{display:none}
 /* 휴대폰 폭에서 배지는 조금 작게 */
 @media (max-width:900px){
   .k-book .k-crown{font-size:12px;padding:1px 2px}
+  .k-book .k-crownbtn{width:24px;height:24px;border-radius:8px}
+  .k-book .k-crownbtn .em{font-size:14px}
   .k-book .k-mult{font-size:10px;padding:2px 4px;right:3px;top:3px}
   .k-bcov{width:88px;height:124px}
   .k-bdet{gap:12px}
@@ -2819,10 +2884,8 @@ body:not(.kid-mode) #kidRoot{display:none}
           <span class="badge" id="elBadge">0권</span>
         </div>
       </div>
-      <div class="el-src">
-        <div class="el-src-tx" id="elSrcTx">아직 표를 불러오지 않았어요</div>
-        <button class="el-imp" id="elImp" type="button">📂 엑셀 불러오기</button>
-      </div>
+      <!-- v2.8.24: 엑셀 불러오기 UI 는 ⋮ 설정 → 「도서관 목록 관리」로 옮겼다 —
+           이 탭에는 검색·필터·카드 목록만 둔다. -->
       <div class="jam-search el-f" id="elSearchRow">
         <input class="input" id="elQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="도서명 · 저자 · 출판사 · ISBN">
         <button type="button" id="elQc" aria-label="검색어 지우기">✕</button>
@@ -2835,6 +2898,8 @@ body:not(.kid-mode) #kidRoot{display:none}
         <div class="el-chips" id="elLibRow"></div>
         <div class="el-f" id="elFiltPop"><div class="el-chips" id="elPopRow"></div></div>
       </div>
+      <!-- v2.8.24: 안 읽은 책만 모아 보는 필터 (전체 / 안 읽음 / 읽음) -->
+      <div class="el-f" id="elFiltRead"><span class="el-f-lb">읽음</span><div class="el-chips" id="elReadRow"></div></div>
       <div class="el-f" id="elFiltStage"><span class="el-f-lb">단계</span><div class="el-chips" id="elStageRow"></div></div>
       <div class="el-f" id="elFiltKind"><span class="el-f-lb">종류</span><div class="el-chips" id="elKindRow"></div></div>
       <div class="el-sum" id="elSum"></div>
@@ -3778,6 +3843,13 @@ body:not(.kid-mode) #kidRoot{display:none}
       </div>
       <p class="lib-prev" id="libPreview"></p>
     </div>
+    <!-- v2.8.24: 도서관 탭에서 옮겨 온 「도서관 목록 관리」 — 엑셀 파일 추가·교체는 여기서 -->
+    <div class="lib-menu el-setmenu">
+      <h3>🏛️ 도서관 목록 관리</h3>
+      <p id="elSetSrc" class="el-src-tx">아직 도서관 목록을 불러오지 않았어요</p>
+      <button class="el-imp" id="elSetImp" type="button" style="margin-top:10px;width:100%">📂 도서관 엑셀 불러오기</button>
+      <div class="hint" style="margin-top:8px">용두·답십리 장서 표(.xlsx)를 고르고 <b>기존 목록에 추가(누적)</b> 또는 <b>이 도서관 목록만 교체</b>로 담아요. 파일은 <b>이 기기 안에서만</b> 읽고 어디로도 보내지 않아요.</div>
+    </div>
     <div class="jam-menu">
       <h3>잠수네 자료</h3>
       <p id="menuJamSt">아직 불러오지 않았어요</p>
@@ -4142,6 +4214,8 @@ function load(){
 function save(){
   /* v2.6.26: 기록·책장이 바뀌면 읽은 책 색인을 비워 새 기록이 바로 반영되게 한다 */
   jamIdx = null;
+  /* v2.8.24: 도서관 ✓ 읽음 판정 색인도 다시 만든다 */
+  elReadStamp = (Number(elReadStamp) || 0) + 1;
   /* v2.6.27: 읽음 판정·책장 색인도 함께 비운다 */
   jamReadMemo = null;
   jamWarmKick();
@@ -4156,6 +4230,17 @@ function save(){
   }
   /* v2.8.12: 내용이 실제로 바뀐 저장만 8초 뒤 클라우드로 (같은 내용이면 보내지 않는다) */
   if(text) cloudTouch(text);
+  /* v2.8.24: 저장이 끝나면 아이 모드 화면도 최신 db.books 로 다시 그린다
+     (아이 모드가 열려 있지 않으면 renderKid 가 스스로 아무 일도 하지 않는다) */
+  kidRefresh();
+}
+/* v2.8.24: 아이 모드 즉시 갱신 — 저장·백업 가져오기 뒤에 항상 최신 기록을 보여 준다 */
+function kidRefresh(){
+  try{
+    if(!window.__rcKid || typeof window.__rcKid.render !== 'function') return;
+    if(!document.getElementById('kRow1')) return;   /* 아이 모드 화면이 아직 만들어지지 않았으면 건드리지 않는다 */
+    window.__rcKid.render();
+  }catch(e){ /* 아이 모드 갱신 실패가 저장을 막지 않게 */ }
 }
 function uid(){
   return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14988,7 +15073,14 @@ function importJson(text){
     // 구버전 백업(아이 정보 없음)이면 첫 번째 아이 기록으로
     b.childIds = b.childIds.map(id => idMap[id] || id).filter(id => kidById(id));
     if(!b.childIds.length && fallbackKid) b.childIds = [fallbackKid];
-    if(ids.has(b.id) || keys.has(keyOf(b))){ dup++; return; }
+    /* v2.8.24: 같은 날 재독한 기록을 잃지 않게 — 고유 id 가 있는 정상 기록은 id 로만 중복을 본다.
+       (예전에는 날짜·제목·언어·아이 키까지 같이 보아서, 같은 날 같은 책을 다시 읽은 기록이
+        중복으로 잘못 걸러졌다 — 2,044 → 2,027 처럼 17권이 사라졌다)
+       id 가 없는 구버전 레코드만 제목·날짜 키로 본다. */
+    const hadId = !!(raw && raw.id);
+    if(hadId){
+      if(ids.has(b.id)){ dup++; return; }
+    }else if(keys.has(keyOf(b))){ dup++; return; }
     db.books.push(b);
     ids.add(b.id);
     keys.add(keyOf(b));
@@ -14996,6 +15088,8 @@ function importJson(text){
   });
   save();
   render();
+  /* v2.8.24: 백업을 가져온 뒤 아이 모드가 열려 있으면 그 화면도 바로 최신 기록으로 */
+  kidRefresh();
   const kidNote = kidsAdded ? ' · 아이 ' + kidsAdded + '명 추가' : '';
   const shelfNote = shelfAdded ? ' · 책장 ' + shelfAdded + '종 추가' : '';
   const wishNote = wishAdded ? ' · 읽을 목록 ' + wishAdded + '권 추가' : '';
@@ -15194,6 +15288,8 @@ function openMenu(){
   syncCloudUI();
   jamSyncImp();
   if(!jam.ready) jamInit();
+  /* v2.8.24: 설정의 「도서관 목록 관리」 상태(담은 권수)도 지금 값으로 */
+  try{ elSyncHead(); }catch(e){}
   openSheet('menuSheet');
 }
 function syncNlKeyState(){
@@ -18760,7 +18856,15 @@ const LIB_CACHE_MS = 10 * 60 * 1000;      /* 같은 책을 10분 안에 다시 �
 const libCache = new Map();
 let libPopSeq = 0, libPopBook = null;
 
-function libNormKey(t){ return jamNorm(t).replace(/ /g, ''); }
+function libNormKey(t){
+  /* v2.8.24: 제목 끝의 `/` 와 끝에 붙은 괄호 관사 `(The)`·`(A)`·`(An)` 먼저 정리
+     — `Goodnight Moon /` = `Goodnight Moon`, `Museum Trip (The)` = `Museum Trip` */
+  let s = String(t == null ? '' : t);
+  s = s.replace(/\s*\/\s*$/, '');
+  s = s.replace(/\s*[\(\[]\s*(?:the|a|an)\s*[\)\]]\s*$/i, '');
+  s = s.replace(/\s*\/\s*$/, '');
+  return jamNorm(s).replace(/ /g, '');
+}
 function libEl(tag, cls, txt){
   const e = document.createElement(tag);
   if(cls) e.className = cls;
@@ -19350,6 +19454,8 @@ const elS = {
   items: [], hay: [], popCount: 0,
   files: [], rows: 0, skipped: 0,
   q: '', stage: '', kind: '', pop: false,
+  /* v2.8.24: read = 읽음 필터('' 전체 · 'no' 안 읽음만 · 'yes' 읽음만) */
+  read: '',
   /* v2.8.21 시안: lib = 도서관 필터('' 전체 · 'yelc' 용두 · 'dsn' 답십리)
      pickLib = 엑셀 시트에서 지금 고른 도서관, mode 기본은 누적(append) */
   lib: '', pickLib: 'yelc',
@@ -19493,7 +19599,14 @@ function elAutoTitleOf(it){
     return (a && a.t) ? String(a.t) : '';
   }catch(e){ return ''; }
 }
-function elTitleOf(it){ const e = elEditOf(it); return (e && e.t) ? e.t : (elAutoTitleOf(it) || String((it && it[0]) || '')); }
+/* v2.8.24: 화면에 보이는 제목 — 표 제목 끝의 `/` 와 겹친 공백을 다듬는다 (Goodnight Moon / → Goodnight Moon) */
+function elTitleShow(t){
+  return String(t == null ? '' : t)
+    .replace(/\s*\/\s*$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+function elTitleOf(it){ const e = elEditOf(it); return elTitleShow((e && e.t) ? e.t : (elAutoTitleOf(it) || String((it && it[0]) || ''))); }
 function elAuthorOf(it){ const e = elEditOf(it); return (e && e.a) ? e.a : String((it && it[1]) || ''); }
 function elLevelOf(it){ const e = elEditOf(it); return (e && e.lv) ? e.lv : String((it && it[4]) || ''); }
 function elKindOf(it){ const e = elEditOf(it); return (e && e.kd) ? e.kd : String((it && it[5]) || ''); }
@@ -19599,20 +19712,23 @@ function elSyncHead(){
   const n = elS.items.length;
   const badge = $('#elBadge');
   if(badge) badge.textContent = fmtNum(n) + '권';
-  const tx = $('#elSrcTx');
-  if(!tx) return;
+  const tx = $('#elSrcTx');      /* v2.8.24: 도서관 탭에서는 없앴지만 예전 화면과 호환 */
+  const st = $('#elSetSrc');     /* ⋮ 설정 → 도서관 목록 관리 */
+  if(!tx && !st) return;
   if(!n){
-    tx.textContent = '아직 표를 불러오지 않았어요';
+    if(tx) tx.textContent = '아직 표를 불러오지 않았어요';
+    if(st) st.innerHTML = '아직 도서관 목록을 불러오지 않았어요 — 아래 버튼으로 용두·답십리 엑셀 표를 담아 주세요';
     return;
   }
-  /* v2.8.21 시안: 어느 도서관 장서가 얼마나 담겨 있는지 머리말에 함께 */
+  /* v2.8.21 시안: 어느 도서관 장서가 얼마나 담겨 있는지 함께 */
   const c = elLibCounts();
   let h = '<span class="u"><b>단계 입력된 ' + fmtNum(n) + '권</b><span class="sep">·</span></span>';
   if(c.yelc) h += '<span class="libc y">용두 ' + fmtNum(c.yelc) + '</span>';
   if(c.yelc && c.dsn) h += '<span class="sep">·</span>';
   if(c.dsn) h += '<span class="libc d">답십리 ' + fmtNum(c.dsn) + '</span>';
   h += '<wbr><span class="pop">⭐ 추천 ' + fmtNum(elS.popCount) + '권</span>';
-  tx.innerHTML = h;
+  if(tx) tx.innerHTML = h;
+  if(st) st.innerHTML = h;
 }
 function elSyncFades(){
   const card = $('#engLibCard');
@@ -19626,7 +19742,7 @@ function elSyncFades(){
   }
 }
 function elChipsBuild(){
-  const keep = ['#elLibRow', '#elPopRow', '#elStageRow', '#elKindRow'].map(sel => {
+  const keep = ['#elLibRow', '#elPopRow', '#elReadRow', '#elStageRow', '#elKindRow'].map(sel => {
     const el = $(sel);
     return el ? el.scrollLeft : 0;
   });
@@ -19643,6 +19759,13 @@ function elChipsBuild(){
   const popRow = $('#elPopRow');
   if(popRow){
     popRow.innerHTML = '<button type="button" class="el-chip pop' + (elS.pop ? ' on' : '') + '" data-elpop="1" aria-pressed="' + (elS.pop ? 'true' : 'false') + '">⭐ 추천만</button>';
+  }
+  /* v2.8.24: 읽음 필터 — 전체 / 안 읽음만 / 읽음만 */
+  const rdRow = $('#elReadRow');
+  if(rdRow){
+    const one = (code, label) => '<button type="button" class="el-chip' + (elS.read === code ? ' on' : '') +
+      '" data-elread="' + code + '" aria-pressed="' + (elS.read === code ? 'true' : 'false') + '">' + label + '</button>';
+    rdRow.innerHTML = one('', '전체') + one('no', '안 읽음만') + one('yes', '읽음만');
   }
   const stRow = $('#elStageRow');
   if(stRow){
@@ -19663,7 +19786,7 @@ function elChipsBuild(){
     });
     kRow.innerHTML = h;
   }
-  ['#elLibRow', '#elPopRow', '#elStageRow', '#elKindRow'].forEach((sel, i) => {
+  ['#elLibRow', '#elPopRow', '#elReadRow', '#elStageRow', '#elKindRow'].forEach((sel, i) => {
     const el = $(sel);
     if(el) el.scrollLeft = keep[i];
   });
@@ -19675,12 +19798,18 @@ function elFiltered(){
   const q = elS.q.trim().toLowerCase();
   const qd = q.replace(/[^0-9x]/g, '');
   const out = [];
+  /* v2.8.24: 읽음 필터를 쓸 때만 기록 색인을 한 번 만들어 모든 줄에 함께 쓴다 */
+  const rdIdx = elS.read ? elReadIndex() : null;
   for(let i = 0; i < items.length; i++){
     const it = items[i];
     if(elS.lib && elLibOf(it) !== elS.lib) continue;   /* v2.8.21 시안: 도서관 필터 */
     if(elS.stage && elLevelOf(it) !== elS.stage) continue;
     if(elS.kind && elKindOf(it) !== elS.kind) continue;
     if(elS.pop && !it[6]) continue;
+    if(elS.read){
+      const rd = elReadOf(it, rdIdx);
+      if(elS.read === 'no' ? rd : !rd) continue;       /* 안 읽음만 / 읽음만 */
+    }
     if(q){
       let hit = hay[i].indexOf(q) >= 0;
       if(!hit && qd && String(it[3] || '').replace(/[^0-9x]/g, '').indexOf(qd) >= 0) hit = true;
@@ -20077,12 +20206,63 @@ function elRecordsFor(it){
   const ke = libNormKey(elTitleOf(it));
   return (ke && ke !== k && m.byTitle.has(ke)) ? m.byTitle.get(ke) : [];
 }
+
+/* ---------- v2.8.24: 도서관 ✓ 읽음 판정 강화 ----------
+   ① ISBN 우선 — 도서관 항목 ISBN(it[3])이 달력 기록 b.isbn 과 같으면 지은이·제목 표기가 달라도 읽음
+   ② 제목 정규화 + 한·영 지은이 혼합 예외 — 제목이 같고 한쪽 지은이는 한글, 다른 쪽은 영문이면
+      같은 책으로 본다 (예: 바바라 리먼 ↔ Barbara Lehman) */
+var elReadStamp = 0;                        /* save() 때마다 하나씩 늘어 색인을 다시 만든다 */
+var elReadIdx = { sig: '', isbn: null, byTitle: null };
+function elReadIndex(){
+  const sig = String(elReadStamp) + '|' + String(db.books ? db.books.length : 0);
+  if(elReadIdx.sig === sig && elReadIdx.isbn) return elReadIdx;
+  const isbn = new Set(), byTitle = new Map();
+  (db.books || []).forEach(b => {
+    if(!b) return;
+    const code = String(b.isbn || '').replace(/[^0-9Xx]/g, '');
+    if(code) isbn.add(code);
+    const t = libNormKey(b.title);
+    if(!t) return;
+    const a = String(b.author || '').trim();
+    const list = byTitle.get(t);
+    if(list) list.push(a); else byTitle.set(t, [a]);
+  });
+  elReadIdx = { sig: sig, isbn: isbn, byTitle: byTitle };
+  return elReadIdx;
+}
+function elIsLatinName(s){ return /[A-Za-z]/.test(s) && !/[가-힣]/.test(s); }
+function elIsHangulName(s){ return /[가-힣]/.test(s); }
+function elReadOf(it, idx){
+  if(!it) return false;
+  const ix = idx || elReadIndex();
+  /* ① ISBN 이 같으면 바로 읽음 */
+  const code = String((it && it[3]) || '').replace(/[^0-9Xx]/g, '');
+  if(code && ix.isbn && ix.isbn.has(code)) return true;
+  const title = elTitleOf(it), author = elAuthorOf(it);
+  /* ② 제목·지은이 매칭(잠수네·읽을목록과 같은 기준) */
+  if(isBookRead(title, author)) return true;
+  /* ③ 제목이 정확히 같고 지은이가 한글↔영문으로 갈릴 때 */
+  const k = libNormKey(title);
+  if(!k || !ix.byTitle) return false;
+  const list = ix.byTitle.get(k);
+  if(!list || !list.length) return false;
+  const mine = String(author || '').trim();
+  if(!mine) return false;
+  const mineKo = elIsHangulName(mine), mineEn = elIsLatinName(mine);
+  if(!mineKo && !mineEn) return false;
+  const myKey = jamNormAuthor(mine);
+  return list.some(function(a){
+    if(!a) return false;
+    if(jamNormAuthor(a) === myKey) return true;
+    return mineKo ? elIsLatinName(a) : elIsHangulName(a);
+  });
+}
 function elCardHtml(idx){
   const it = elS.items[idx];
   /* v2.8.17: 화면에는 수정값(있을 때)을 쓰고, 원본은 청구기호·소장 찾기와 검색에 그대로 남긴다 */
   const title = elTitleOf(it), author = elAuthorOf(it), pub = it[2], lv = elLevelOf(it), kind = elKindOf(it), pop = it[6] ? 1 : 0;
   const edited = elIsEdited(it);
-  const rd = isBookRead(title, author);
+  const rd = elReadOf(it);
   const recs = elRecordsFor(it);
   const bs = recs.some(r => r.best);
   const ws = !!wishFind({ title: title, lang: 'en' });
@@ -20120,15 +20300,15 @@ function elRenderList(){
   const sum = $('#elSum'), more = $('#elMore'), note = $('#elNote');
   const total = elS.items.length;
   /* 표가 없을 때는 검색·필터 줄을 감춘다(빈 화면에 고를 것이 없으므로) */
-  ['#elSearchRow', '#elFiltLib', '#elFiltPop', '#elFiltStage', '#elFiltKind'].forEach(sel => {
+  ['#elSearchRow', '#elFiltLib', '#elFiltPop', '#elFiltRead', '#elFiltStage', '#elFiltKind'].forEach(sel => {
     const el = $(sel);
     if(el) el.classList.toggle('hidden', !total);
   });
   if(!total){
     list.innerHTML = '<div class="rec-empty"><div class="em">📂</div>' +
-      '<p><b>아직 표를 불러오지 않았어요.</b></p>' +
-      '<p>용두·답십리 장서 표(.xlsx)를 불러오면<br>여기서 도서관·단계·종류로 골라 볼 수 있어요.</p>' +
-      '<div class="row"><button type="button" class="pill dark" id="elEmptyImp">📂 엑셀 불러오기</button></div></div>';
+      '<p><b>아직 도서관 목록을 불러오지 않았어요.</b></p>' +
+      '<p>용두·답십리 장서 표(.xlsx)는 <b>⋮ 설정 → 도서관 목록 관리</b>에서 불러와요.<br>불러오면 여기서 도서관·단계·종류로 골라 볼 수 있어요.</p>' +
+      '<div class="row"><button type="button" class="pill dark" id="elEmptyImp">⋮ 설정에서 불러오기</button></div></div>';
     if(sum) sum.innerHTML = '';
     if(more) more.classList.add('hidden');
     if(note) note.classList.add('hidden');
@@ -20153,6 +20333,7 @@ function elRenderList(){
   const parts = [];
   if(elS.lib) parts.push(elLibName(elS.lib) + ' 도서관');   /* v2.8.21 시안 */
   if(elS.pop) parts.push('⭐ 추천');
+  if(elS.read) parts.push(elS.read === 'no' ? '안 읽음만' : '읽음만');   /* v2.8.24 */
   if(elS.stage) parts.push(elS.stage);
   if(elS.kind) parts.push(elS.kind);
   if(elS.q.trim()) parts.push("'" + elS.q.trim() + "'");
@@ -20388,9 +20569,15 @@ if($('#engLibCard')){
       if(i0 >= 0 && elS.items[i0]) elEditOpen(i0);
       return;
     }
-    if(b.id === 'elEmptyImp'){ elSheetOpen(); return; }
+    if(b.id === 'elEmptyImp'){
+      /* v2.8.24: 표가 없을 때는 설정의 「도서관 목록 관리」로 안내 — 바로 그 자리를 보이게 */
+      openMenu();
+      setTimeout(function(){ var s = $('#elSetSrc'); if(!s) return; try{ s.scrollIntoView({ block: 'center' }); }catch(e){} }, 260);
+      return;
+    }
     if(b.dataset.ellib !== undefined){ elS.lib = String(b.dataset.ellib || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
     if(b.dataset.elpop !== undefined){ elS.pop = !elS.pop; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
+    if(b.dataset.elread !== undefined){ elS.read = String(b.dataset.elread || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
     if(b.dataset.elstage !== undefined){ elS.stage = b.dataset.elstage; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
     if(b.dataset.elkind !== undefined){ elS.kind = b.dataset.elkind; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
     const act = b.dataset.elact;
@@ -20456,7 +20643,8 @@ if($('#elEditSheet')){
     if(el) el.addEventListener('input', () => elEdPaint());
   });
 }
-if($('#elImp')) $('#elImp').addEventListener('click', elSheetOpen);
+/* v2.8.24: 엑셀 불러오기 단추는 ⋮ 설정 → 「도서관 목록 관리」에 있다 */
+if($('#elSetImp')) $('#elSetImp').addEventListener('click', elSheetOpen);
 if($('#elDrop')) $('#elDrop').addEventListener('click', () => {
   const f = $('#elFileInput');
   if(!f){ toast('이 브라우저에서는 파일을 고를 수 없어요'); return; }
@@ -20508,6 +20696,8 @@ function elExposeHooks(){
       q: elS.q, stage: elS.stage, kind: elS.kind, popOnly: elS.pop,
       /* v2.8.21 시안 */
       lib: elS.lib, libs: elLibCounts(), mode: elS.mode, pickLib: elS.pickLib,
+      /* v2.8.24: 읽음 필터 */
+      read: elS.read,
       badges: (function(){ const l = $('#elList'); return l ? l.querySelectorAll('.el-libb').length : 0; })(),
       shown: elS.shown, filtered: elFiltered().length,
       edits: Object.keys(db.engLibEdits || {}).length,
@@ -20552,6 +20742,9 @@ function elExposeHooks(){
     levelFor: (title, author, isbn) => jlSources(title, author, isbn, ''),
     scanIsbn: elScanIsbn,
     titleOf: i => (elS.items[i] ? elTitleOf(elS.items[i]) : ''),
+    /* v2.8.24: 도서관 ✓ 읽음 판정 시험용 */
+    readOf: i => (elS.items[i] ? elReadOf(elS.items[i]) : false),
+    setRead: v => { elS.read = String(v || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return elS.read; },
     edited: i => (elS.items[i] ? elIsEdited(elS.items[i]) : false),
     setQ: v => { const q = $('#elQ'); elS.q = String(v || ''); if(q) q.value = elS.q; elS.shown = EL_PAGE; elResetList(); return elS.filtered ? elS.filtered.length : 0; },
     setStage: v => { elS.stage = String(v || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return elFiltered().length; },
@@ -21144,7 +21337,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.23',
+  version: '2.8.24',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -22446,7 +22639,7 @@ function addKidDirect(name, emoji, color, birth){
         '<div class="k-pfoot"><span class="cnt">고른 모습은 이 기기에 기억해 둬요</span><button type="button" class="k-done" data-kclose>좋아요</button></div>' +
       '</div></div>' +
       '<div class="k-modal" id="kBookModal"><div class="k-back" data-kclose></div><div class="k-panel small" role="dialog" aria-modal="true" aria-label="책 자세히">' +
-        '<div class="k-phead"><div><h2 class="jua">📖 책 자세히</h2><p>👑 최고는 보호자 모드의 ★ 최고와 같은 표시예요</p></div>' +
+        '<div class="k-phead"><div><h2 class="jua">📖 책 자세히</h2></div>' +
           '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
         '<div class="k-pbody" id="kBookBody"></div>' +
         '<div class="k-pfoot"><span class="cnt" id="kBookFoot"></span><button type="button" class="k-done" data-kclose>닫기</button></div>' +
@@ -22459,6 +22652,7 @@ function addKidDirect(name, emoji, color, birth){
     root.addEventListener('click', onRootClick);
     root.addEventListener('keydown', function(e){
       if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest && e.target.closest('[data-kbest]')) return;   /* v2.8.24: 👑 버튼은 제 일만 하게 */
       var bk = e.target.closest && e.target.closest('[data-kbook]');
       if (!bk) return;
       e.preventDefault();
@@ -22482,6 +22676,8 @@ function addKidDirect(name, emoji, color, birth){
     if (t.closest('#kThemeBtn')){ openThemePicker(); return; }
     var thc = t.closest('[data-ktheme]');
     if (thc){ setTheme(thc.getAttribute('data-ktheme')); closeModal($('#kThemeModal')); return; }
+    var cbt = t.closest('[data-kbest]');
+    if (cbt){ toggleBestAt(cbt); return; }            /* v2.8.24: 👑 원탭 — 책 자세히는 열지 않는다 */
     var bk = t.closest('[data-kbook]');
     if (bk){ openBook(bk.getAttribute('data-kbook'), bk.getAttribute('data-kblang')); return; }
     if (t.closest('#kBestToggle')){ toggleBest(); return; }
@@ -22626,16 +22822,37 @@ function addKidDirect(name, emoji, color, birth){
     ['#EDB797', '#7A3F22'], ['#BCB2DC', '#403667'], ['#E7CBA0', '#6A4A22'],
     ['#B9D3B2', '#375228']
   ];
-  function spineHTML(b, i){
-    var c = SPINE_COLORS[hashStr(b.title) % SPINE_COLORS.length];
+  function spineHTML(b, i, lean){
+    var c = SPINE_COLORS[(hashStr(b.title) + i * 3) % SPINE_COLORS.length];
     var sz = 's' + (1 + (i % 4));
     var ko = /[가-힣]/.test(b.title);
     var chars = String(b.title).replace(/\s+/g, ' ').trim().split('');
-    var fs = chars.length <= 5 ? 14 : chars.length <= 7 ? 12.5 : chars.length <= 9 ? 11.5 : 10.5;
-    var inner = ko
-      ? '<span class="t" style="font-size:' + fs + 'px">' + chars.map(function(ch){ return '<i>' + esc(ch) + '</i>'; }).join('') + '</span>'
-      : '<span class="t lat">' + esc(b.title) + '</span>';
-    return '<div class="k-spine ' + sz + '" style="background:' + c[0] + ';color:' + c[1] + '" title="' + esc(b.title) + '">' + inner + '</div>';
+    var SH = [152, 138, 156, 146];
+    var inner;
+    if (ko){
+      /* 책등 높이에 맞춰 글자 크기를 계산 — 제목이 잘리지 않게 */
+      var avail = SH[i % 4] - 30;
+      var fs = Math.max(9, Math.min(15, Math.floor(avail / (chars.length * 1.14) * 10) / 10));
+      inner = '<span class="t" style="font-size:' + fs + 'px">' +
+        chars.map(function(ch){ return '<i>' + esc(ch) + '</i>'; }).join('') + '</span>';
+    } else {
+      var room = SH[i % 4] - 24;
+      var roomChars = Math.floor(room / 7.2);
+      var t = String(b.title).trim();
+      if (t.length > roomChars) t = t.slice(0, Math.max(3, roomChars - 1)).trim() + '…';
+      inner = '<span class="t lat">' + esc(t) + '</span>';
+    }
+    var recs = titleRecs(b.title, b.lang);
+    var best = recs.some(function(x){ return x.best === true; });
+    var bg = 'linear-gradient(90deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 22%),' +
+             'linear-gradient(90deg,rgba(0,0,0,0) 72%,rgba(80,50,20,.10) 100%),' + c[0];
+    return '<div class="k-spine ' + sz + (lean ? ' lean' : '') + '" style="background:' + bg + ';color:' + c[1] + '"' +
+      ' title="' + esc(b.title) + '" data-kbook="' + esc(b.title) + '" data-kblang="' + esc(b.lang || 'ko') + '"' +
+      ' role="button" tabindex="0" aria-label="' + esc(b.title) + ' 자세히">' +
+      (best ? '<span class="k-crown" title="최고로 표시한 책" aria-label="최고">👑</span>' : '') +
+      inner +
+      (recs.length >= 2 ? '<span class="k-mult" title="' + recs.length + '번 읽었어요">×' + (recs.length > 99 ? '99+' : recs.length) + '</span>' : '') +
+      '</div>';
   }
   /* 같은 책(제목+언어)의 기록 전부 — 최고(★·👑)와 다독 횟수를 여기서 센다 */
   function titleRecs(title, lang){
@@ -22647,38 +22864,86 @@ function addKidDirect(name, emoji, color, birth){
   function isBestTitle(title, lang){
     return titleRecs(title, lang).some(function(x){ return x.best === true; });
   }
+  /* v2.8.24: 표지는 책마다 키·기울기를 다르게 — 반듯한 일자로 서지 않게 */
+  var COVER_SIZE = ['c1', 'c2', 'c3', 'c4', 'c2', 'c1', 'c3', 'c4'];
+  var COVER_TILT = [-2.2, 1.4, -1.1, 2.4, -2.4, 0.9, -1.6, 1.9];
+  /* 표지 왼쪽 위 「👑 최고」 버튼 — 표지 책에는 늘 붙어 있고, 꺼짐은 회색 음영 */
+  function crownBtnHTML(b, best){
+    return '<button type="button" class="k-crownbtn' + (best ? ' on' : '') + '"' +
+      ' data-kbest="' + esc(b.title) + '" data-kbestlang="' + esc(b.lang || 'ko') + '"' +
+      ' aria-pressed="' + (best ? 'true' : 'false') + '"' +
+      ' title="' + (best ? '최고 표시를 풀어요' : '최고로 표시하기') + '"' +
+      ' aria-label="' + esc(b.title) + (best ? ' 최고 표시 해제' : ' 최고로 표시') + '">' +
+      '<span class="em" aria-hidden="true">👑</span></button>';
+  }
   function bookHTML(b, i){
-    var sz = 'c' + (1 + (i % 4));
+    var sz = COVER_SIZE[i % COVER_SIZE.length];
+    var tilt = COVER_TILT[i % COVER_TILT.length];
     var src = coverOf(b);
     var recs = titleRecs(b.title, b.lang);
     var best = recs.some(function(x){ return x.best === true; });
     var cnt = recs.length;
-    return '<div class="k-book ' + sz + '" title="' + esc(b.title) + '" data-kbook="' + esc(b.title) +
+    return '<div class="k-book ' + sz + '" style="--tilt:' + tilt + 'deg" title="' + esc(b.title) + '" data-kbook="' + esc(b.title) +
       '" data-kblang="' + esc(b.lang || 'ko') + '" role="button" tabindex="0" aria-label="' + esc(b.title) + ' 자세히">' +
       '<img src="' + esc(src) + '" alt="' + esc(b.title) + '" loading="eager">' +
-      (best ? '<span class="k-crown" title="최고로 표시한 책" aria-label="최고">👑</span>' : '') +
+      crownBtnHTML(b, best) +
       (cnt >= 2 ? '<span class="k-mult" title="' + cnt + '번 읽었어요">×' + (cnt > 99 ? '99+' : cnt) + '</span>' : '') +
       '</div>';
   }
   var PLANT = '<div class="k-prop"><div class="k-plant"><span class="leaf">🌿</span><div class="pot"></div></div>' +
     '<div class="k-stack"><i></i><i></i><i></i></div></div>';
-  var PENCIL = '<div class="k-prop"><div class="k-stack"><i></i><i></i></div><div class="k-plant"><span class="leaf">🖍️</span><div class="pot"></div></div></div>';
+  /* v2.8.24: 아랫줄 끝 소품은 화분·쌓인 책(PLANT)만 — 빨간 색연필(연필꽂이)은 없앴다 */
+
+  /* 이 책을 책등으로 꽂을까, 표지로 세울까 — 제목으로 정해져서 다시 그려도 그대로다 */
+  function poseOf(b){
+    if (!coverOf(b)) return 'spine';                    /* 표지가 없으면 무조건 책등 */
+    if (isBestTitle(b.title, b.lang)) return 'cover';    /* 👑 최고는 표지로 보여 준다 */
+    return (hashStr(titleKey(b.title) + '|' + (b.lang || 'ko')) % 100) < 42 ? 'spine' : 'cover';
+  }
+  /* 한 줄: 책등 묶음과 표지 묶음을 섞어서 — 1줄은 책등이 가운데, 2줄은 책등이 오른쪽(맨 끝은 기대어 서고) */
+  function rowHTML(arr, decor, rowIdx){
+    var poses = arr.map(function(b){ return { b: b, pose: poseOf(b) }; });
+    var covers = poses.filter(function(x){ return x.pose === 'cover'; }).length;
+    /* 한 줄에 표지가 3권은 보이게 — 책등이 너무 많으면 표지로 되돌린다 */
+    var want = Math.max(3, Math.round(arr.length * 0.55));   /* 6권이면 3권, 8권이면 4권은 표지로 */
+    if (covers < want){
+      poses.forEach(function(x){ if (covers < want && x.pose === 'spine' && coverOf(x.b)){ x.pose = 'cover'; covers++; } });
+    }
+    var spines = poses.filter(function(x){ return x.pose === 'spine'; });
+    var fronts = poses.filter(function(x){ return x.pose === 'cover'; });
+    var seq;
+    if (rowIdx % 2 === 0 && fronts.length >= 2 && spines.length){
+      /* 1줄 — 표지 · 책등 묶음 · 표지 로 나눠 한 줄을 고르게 쓴다 */
+      var cut = Math.ceil(fronts.length / 2);
+      seq = fronts.slice(0, cut).concat(spines, fronts.slice(cut));
+    } else {
+      /* 2줄 — 표지를 먼저, 책등 묶음은 오른쪽 끝(맨 끝 책은 기대어 선다) */
+      seq = fronts.concat(spines);
+    }
+    var si = 0, ci = 0, out = '';
+    seq.forEach(function(x){
+      if (x.pose === 'spine'){
+        var lean = (rowIdx % 2 === 1) && (si === spines.length - 1);
+        out += spineHTML(x.b, si++, lean);
+      } else {
+        out += bookHTML(x.b, ci++);
+      }
+    });
+    return out + decor;
+  }
 
   function paintShelf(){
     var list = shelfBooks();
-    var row1 = list.slice(0, 6), row2 = list.slice(6, 12);
-    var h = function(arr, decor){
-      /* 책등을 왼쪽에 모아 세우고 표지를 오른쪽에 — 진짜 책장처럼 */
-      var spines = arr.filter(function(b){ return !coverOf(b); });
-      var covers = arr.filter(function(b){ return coverOf(b); });
-      var out = spines.concat(covers).map(function(b, i){ return coverOf(b) ? bookHTML(b, i) : spineHTML(b, i); }).join('');
-      return out + decor;
-    };
-    $('#kRow1').innerHTML = h(row1, PLANT);
-    $('#kRow2').innerHTML = h(row2, PENCIL);
-    var n = Math.min(12, list.length);
-    $('#kShelfN').textContent = n ? '최근 ' + n + '권' : '';
-    $('#kDeco').innerHTML = decoArt();
+    var row1 = list.slice(0, 8), row2 = list.slice(8, 16);
+    var r1 = $('#kRow1'), r2 = $('#kRow2');
+    if (!r1 || !r2) return;
+    r1.innerHTML = rowHTML(row1, PLANT, 0);
+    r2.innerHTML = rowHTML(row2, PLANT, 1);
+    var n = Math.min(16, list.length);
+    var sn = $('#kShelfN');
+    if (sn) sn.textContent = n ? '최근 ' + n + '권' : '';
+    var dc = $('#kDeco');
+    if (dc) dc.innerHTML = decoArt();
   }
 
   /* ---------- 책 자세히 — 표지를 누르면 열리고, 여기서 👑 최고를 토글한다 ----------
@@ -22717,8 +22982,17 @@ function addKidDirect(name, emoji, color, birth){
   function toggleBest(){
     var sb = state.book;
     if (!sb) return;
-    var recs = titleRecs(sb.title, sb.lang);
-    var on = !recs.some(function(x){ return x.best === true; });
+    var on = !isBestTitle(sb.title, sb.lang);
+    if (!setBestOn(sb.title, sb.lang, on)) return;
+    syncCrownBtns(sb.title, on);
+    openBook(sb.title, sb.lang);
+    toast(on ? '👑 최고로 표시했어요 · 보호자 모드 ★에도 보여요' : '👑 최고 표시를 풀었어요');
+  }
+
+  /* ---------- v2.8.24: 표지의 👑 원탭 — 책 자세히를 열지 않고 바로 켜고 끈다 ---------- */
+  function setBestOn(title, lang, on){
+    var recs = titleRecs(title, lang);
+    if (!recs.length) return false;
     if (on){
       /* 켤 때는 가장 최근에 읽은 기록 하나에 붙인다 — 보호자 모드 ★ 모아보기가 날짜별로 깔끔하게 */
       recs.slice().sort(byNewest)[0].best = true;
@@ -22729,8 +23003,22 @@ function addKidDirect(name, emoji, color, birth){
     var br = B();
     try{ if (br) br.save(); }catch(e){}
     try{ if (br) br.render(); }catch(e){}
-    paintShelf();
-    openBook(sb.title, sb.lang);
+    return true;
+  }
+  function syncCrownBtns(title, on){
+    $$('.k-book .k-crownbtn').forEach(function(el){
+      if (titleKey(el.getAttribute('data-kbest')) !== titleKey(title)) return;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      el.title = on ? '최고 표시를 풀어요' : '최고로 표시하기';
+      el.setAttribute('aria-label', el.getAttribute('data-kbest') + (on ? ' 최고 표시 해제' : ' 최고로 표시'));
+    });
+  }
+  function toggleBestAt(btn){
+    var title = btn.getAttribute('data-kbest'), lang = btn.getAttribute('data-kbestlang') || 'ko';
+    var on = !isBestTitle(title, lang);
+    if (!setBestOn(title, lang, on)) return;
+    syncCrownBtns(title, on);            /* 책장 전체를 다시 그리지 않는다 — 그 자리에서 바로 */
     toast(on ? '👑 최고로 표시했어요 · 보호자 모드 ★에도 보여요' : '👑 최고 표시를 풀었어요');
   }
 
