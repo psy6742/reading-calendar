@@ -8,7 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F3EA'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<!-- v2.8.23: 아이패드 홈 화면 아이콘 — 🎈 2D 책과 풍선 열기구 (180 · 512 · 32 PNG) -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <style>
 :root{
   --bg:#F6F3EA;
@@ -45,16 +48,26 @@ img{display:block}
 
 /* ---------- header ---------- */
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:0 2px}
-.head-acts{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+/* v2.8.23: 폰(360px)에서도 「📚 독서 캘린더」가 두 줄로 꺾이지 않도록 간격·버튼을 살짝 줄인다 */
+.head-acts{display:flex;align-items:center;gap:5px;flex:0 0 auto}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand-mark{font-size:22px;line-height:1}
-h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
+h1{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 .icon-btn{
-  width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);
   display:grid;place-items:center;box-shadow:var(--shadow);flex:0 0 auto;
 }
 .icon-btn:active{transform:scale(.96)}
-.icon-btn svg{width:20px;height:20px}
+.icon-btn svg{width:19px;height:19px}
+/* v2.8.23: 좁은 폰에서는 제목을 19~18px로 조금 줄여 한 줄을 지킨다 */
+@media(max-width:420px){
+  .brand{gap:7px}
+  .brand-mark{font-size:20px}
+  h1{font-size:19px;letter-spacing:-.5px}
+}
+@media(max-width:360px){
+  h1{font-size:18px}
+}
 
 .seg{display:flex;gap:4px;background:#EDE9DD;border-radius:999px;padding:4px;margin:0 2px}
 .seg button{
@@ -238,6 +251,13 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
   box-shadow:0 8px 22px rgba(30,41,59,.24);
 }
 .cta:active{transform:translateY(1px)}
+/* v2.8.23: 월간 하단 두 버튼 (📷 바코드 찍기 · ✏️ 직접 입력) — 가로 나란히 */
+.cta-duo{display:flex;gap:9px;max-width:528px;margin:0 auto;pointer-events:none}
+.cta-duo .cta{pointer-events:auto;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:15px 8px;font-size:15px;letter-spacing:-.2px}
+.cta-duo .cta .ic{font-size:17px;line-height:1}
+.cta.ghost{background:#fff;color:var(--ink);border:1.5px solid #E4DFD2;box-shadow:0 8px 22px rgba(30,41,59,.12)}
+.cta.ghost:active{background:#FBFAF6}
 
 /* ---------- sheets ---------- */
 .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
@@ -324,6 +344,9 @@ textarea.input{resize:vertical;min-height:60px}
 }
 .btn.dark{background:var(--ink);color:#fff}
 .btn.line{background:#fff;border:1.5px solid #E8E3D7}
+/* v2.8.23: 검색 중에는 회색 … 대신 ✕ 취소 버튼 */
+.btn.cancel{background:#FBEEEB;border:1.5px solid #F0D6CD;color:#B4574A;min-width:56px}
+.btn.cancel:active{background:#F6E1DA}
 /* v2.6.32: 읽을 책 직접 추가 창의 상호대차 토글 */
 .btn.ill-toggle{background:#FBFAF6;border:1.5px dashed #DCD5C4;color:#7B7567;font-weight:800;letter-spacing:-.3px}
 .btn.ill-toggle.on{background:#EFF6E9;border:1.5px solid #C9DCC0;color:#4F6B3B}
@@ -1953,6 +1976,8 @@ button.el-libb{font-family:inherit;cursor:pointer}
 body.kid-mode{background:var(--k-bg);overflow:hidden}
 body.kid-mode #app,
 body.kid-mode .cta-wrap{display:none !important}
+/* v2.8.23: 아이 모드에서 ⚙️ 로 연 설정 시트는 아이 모드 층(#kidRoot z-index 60) 위에 뜨다 */
+body.kid-mode #menuSheet{z-index:70}
 
 #kidRoot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
   background:
@@ -2821,7 +2846,11 @@ body:not(.kid-mode) #kidRoot{display:none}
 </div>
 
 <div class="cta-wrap">
-  <button class="cta" id="btnAdd">+ 책 기록하기</button>
+  <!-- v2.8.23: 월간 하단을 아이 모드와 같은 두 버튼으로 — 📷은 바로 스캔, ✏️는 기록 입력 시트로 -->
+  <div class="cta-duo">
+    <button class="cta" id="btnAdd" type="button"><span class="ic" aria-hidden="true">📷</span>바코드 찍기</button>
+    <button class="cta ghost" id="btnAddManual" type="button"><span class="ic" aria-hidden="true">✏️</span>직접 입력</button>
+  </div>
 </div>
 
 <!-- ===== 책 입력/수정 시트 ===== -->
@@ -3690,7 +3719,7 @@ body:not(.kid-mode) #kidRoot{display:none}
         <button type="button" data-mode="parent" class="on" role="tab" aria-selected="true">🧑‍💻 보호자 모드</button>
         <button type="button" data-mode="kid" role="tab" aria-selected="false">🧸 아이 모드</button>
       </div>
-      <p class="mode-switch-hint">아이 모드에서 돌아올 때는 오른쪽 위 <b>⚙️</b>를 눌러요.</p>
+      <p class="mode-switch-hint">아이 모드 오른쪽 위 <b>⚙️</b>를 눌러도 이 설정이 바로 열려요.</p>
     </div>
     <div class="menu-list">
       <button class="menu-item" id="menuExport">
@@ -4372,7 +4401,7 @@ function sanitize(b){
   if(!title) return null;
   let date = String(b.date || '').slice(0, 10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(parseISO(date).getTime())) date = todayISO;
-  return {
+  const out = {
     id: b.id ? String(b.id) : uid(),
     date: date,
     title: title,
@@ -4399,6 +4428,11 @@ function sanitize(b){
     jlevel: jlevelNorm(b.jlevel),
     createdAt: Number(b.createdAt) || Date.now()
   };
+  /* v2.8.23: 같은 날 재독 횟수(`count`)가 실린 기록은 저장·복원에서도 잃지 않는다.
+     아이 모드 통계가 보호자 모드와 같은 기준으로 이 값을 합산한다(없으면 필드도 없다). */
+  const cnt = Math.floor(Number(b.count));
+  if(Number.isFinite(cnt) && cnt > 1) out.count = Math.min(99, cnt);
+  return out;
 }
 
 /* ---------- 내 책장(전집·자주 읽는 책) ---------- */
@@ -10751,6 +10785,8 @@ let waPickKey = '';
 let waJlTouched = false;   /* 사용자가 칩을 직접 눌렀는지 */
 let waJlSel = '';          /* 고른 칩 값 ('' = 미정) */
 let waBusy = false, waSeq = 0;
+/* v2.8.23: 담기 시트의 검색도 ✕ 로 바로 끊는다 */
+let waCtrl = null;
 /* v2.7.9: 검색 결과 한 줄에 잠수네 단계·AR 배지를 붙인다 */
 function resBadgeCls(cls, text, label){
   const b = document.createElement('span');
@@ -11062,8 +11098,23 @@ function waPick(r){
 function waBusyUI(on){
   const b = $('#btnWaSearch');
   if(!b) return;
-  b.disabled = !!on;
-  b.textContent = on ? '\u2026' : '검색';
+  /* v2.8.23: 회색 … 대신 ✕ 취소 버튼 */
+  b.disabled = false;
+  b.textContent = on ? '\u2715' : '검색';
+  b.classList.toggle('cancel', !!on);
+  b.setAttribute('aria-label', on ? '검색 취소' : '검색');
+  b.title = on ? '검색 취소' : '';
+}
+function cancelWaSearch(){
+  if(waCtrl){ try{ waCtrl.abort(); }catch(e){} waCtrl = null; }
+  waSeq += 1;                 /* 늦게 도착하는 결과는 버린다 */
+  waBusy = false;
+  waBusyUI(false);
+  const box = $('#waResults');
+  if(box){ box.innerHTML = ''; box.classList.add('hidden'); }
+  const back = $('#waSearch');
+  if(back){ try{ back.focus(); }catch(e){} }
+  toast('검색을 멈췄어요');
 }
 /* 읽을 목록에서도 기록 시트와 같은 서가(내 책장·지난 기록 · 카카오 · Google · Open Library · Apple)를 뒤진다 */
 async function doWaSearch(){
@@ -11072,6 +11123,9 @@ async function doWaSearch(){
   if(waBusy) return [];
   waBusy = true;
   const seq = ++waSeq;
+  const ctrl = new AbortController();
+  waCtrl = ctrl;
+  const sig = ctrl.signal;
   waBusyUI(true);
   const box = $('#waResults');
   box.innerHTML = '';
@@ -11087,24 +11141,25 @@ async function doWaSearch(){
   let list = [];
   try{
     if(asIsbn){
-      list = await isbnLookupList(asIsbn);
+      list = await isbnLookupList(asIsbn, sig);
     }else{
       const parts = await Promise.all([
-        kakaoSearch(q).catch(() => []),
-        googleSearch(q, waLang).catch(() => []),
-        openLibrarySearch(q).catch(() => [])
+        kakaoSearch(q, sig).catch(() => []),
+        googleSearch(q, waLang, sig).catch(() => []),
+        openLibrarySearch(q, sig).catch(() => [])
       ]);
       let all = [].concat(parts[0] || [], parts[1] || [], parts[2] || []);
       if(all.length < 6){ try{ all = all.concat(await gdataSearch(q)); }catch(e){} }
       if(waLang === 'en' || !/[\uAC00-\uD7A3]/.test(q)){
-        try{ all = all.concat(await appleBooksSearch(q, 'en')); }catch(e){}
+        try{ all = all.concat(await appleBooksSearch(q, 'en', sig)); }catch(e){}
       }
       const localTitles = new Set(local.shelf.concat(local.past).map(r => normText(r.title)));
       list = dedupeRank(all, q, waLang).filter(r => !localTitles.has(normText(r.title)));
     }
   }catch(e){ list = []; }
-  if(seq !== waSeq){ waBusy = false; waBusyUI(false); return []; }
+  if(seq !== waSeq){ waBusy = false; waBusyUI(false); if(waCtrl === ctrl) waCtrl = null; return []; }
   waBusy = false;
+  if(waCtrl === ctrl) waCtrl = null;
   waBusyUI(false);
 
   box.innerHTML = '';
@@ -11183,7 +11238,11 @@ $('#waLang').addEventListener('click', e => {
   waLang = b.dataset.lang === 'en' ? 'en' : 'ko';
   renderWishAddLang();
 });
-$('#btnWaSearch').onclick = () => { doWaSearch(); };
+$('#btnWaSearch').onclick = () => {
+  /* v2.8.23: 검색 중이면 ✕ 가 곧 취소 */
+  if(waBusy){ cancelWaSearch(); return; }
+  doWaSearch();
+};
 $('#waSearch').addEventListener('keydown', e => {
   if(e.key === 'Enter'){ e.preventDefault(); doWaSearch(); }
 });
@@ -11568,10 +11627,10 @@ function openForm(dateStr, book, opts){
   showScanNotice('');
   /* 앞선 검색이 늦게 도착해 새 시트를 덮지 않도록 무효화한다 */
   searchSeq += 1;
+  if(searchCtrl){ try{ searchCtrl.abort(); }catch(e){} searchCtrl = null; }
   searching = false;
   clearTimeout(localTimer);
-  $('#btnSearch').disabled = false;
-  $('#btnSearch').textContent = '검색';
+  setSearchBusy(false);
   $('#fSearch').value = '';
   $('#searchResults').innerHTML = '';
   $('#searchResults').classList.add('hidden');
@@ -11592,6 +11651,8 @@ function startRecordScan(){
   openScan('record');
 }
 $('#btnAdd').onclick = () => startRecordScan();
+/* v2.8.23: ✏️ 직접 입력 — 바코드 창을 거치지 않고 바로 책 기록 입력 시트를 연다 */
+$('#btnAddManual').onclick = () => openForm(view.sel);
 $('#btnDayAdd').onclick = () => openForm(view.sel);
 
 $('#btnSave').onclick = () => {
@@ -11751,9 +11812,15 @@ function gbUrl(params){
   if(db.settings.gbKey) p.set('key', db.settings.gbKey);
   return 'https://www.googleapis.com/books/v1/volumes?' + p.toString();
 }
-async function fetchJson(url, ms){
+async function fetchJson(url, ms, signal){
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms || 9000);
+  /* v2.8.23: 검색 창의 ✕ — 바깥에서 준 신호가 끊기면 이 요청도 바로 끊는다 */
+  const relay = () => { try{ ctrl.abort(); }catch(e){} };
+  if(signal){
+    if(signal.aborted) relay();
+    else signal.addEventListener('abort', relay, { once: true });
+  }
   try{
     const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
     if(!res.ok){
@@ -11762,7 +11829,10 @@ async function fetchJson(url, ms){
       throw err;
     }
     return await res.json();
-  }finally{ clearTimeout(t); }
+  }finally{
+    clearTimeout(t);
+    if(signal) signal.removeEventListener('abort', relay);
+  }
 }
 
 function fromGB(item){
@@ -11804,7 +11874,7 @@ function fromOL(doc){
   };
 }
 
-async function googleSearch(q, lang){
+async function googleSearch(q, lang, signal){
   // 방금 429를 받았으면 잠시 건너뛰고 GData/다른 서점으로 바로 간다 (쓴데없는 재시도·콘솔 오류 방지)
   if(Date.now() < sourceState.gbCooldown){
     sourceState.gbQuota = true;
@@ -11819,7 +11889,7 @@ async function googleSearch(q, lang){
   const out = [];
   for(const params of tries){
     try{
-      const data = await fetchJson(gbUrl(params));
+      const data = await fetchJson(gbUrl(params), undefined, signal);
       (data.items || []).forEach(it => { const r = fromGB(it); if(r) out.push(r); });
       if(out.length >= 8) break;
     }catch(err){
@@ -11834,7 +11904,7 @@ async function googleSearch(q, lang){
   }
   return out;
 }
-async function openLibrarySearch(q){
+async function openLibrarySearch(q, signal){
   /* v2.4: 쪽수(number_of_pages_median)를 함께 받으려면 fields를 지정해야 한다 */
   const FIELDS = 'fields=title,author_name,language,isbn,cover_i,edition_count,publisher,number_of_pages_median,number_of_pages';
   // title= 파라미터를 먼저 — 무관한 책을 걸러내는 가장 확실한 방법
@@ -11845,12 +11915,13 @@ async function openLibrarySearch(q){
   let lastErr = null;
   for(let i = 0; i < urls.length; i++){
     try{
-      const data = await fetchJson(urls[i], 10000);
+      const data = await fetchJson(urls[i], 10000, signal);
       const list = (data.docs || []).map(fromOL).filter(Boolean);
       if(list.length) return list;
       if(i === urls.length - 1) return list;
     }catch(err){
       lastErr = err;
+      if(signal && signal.aborted) break;      /* ✕ 로 끊었으면 다음 주소로 가지 않는다 */
     }
   }
   if(lastErr) throw lastErr;
@@ -11891,12 +11962,17 @@ function fromKakao(doc){
     srcKey: 'kakao'
   };
 }
-async function kakaoSearch(q){
+async function kakaoSearch(q, signal){
   const key = kakaoKey();
   if(!key) return [];
   const call = async params => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4500);   /* 4~5초 안에 답이 없으면 포기 */
+    const relay = () => { try{ ctrl.abort(); }catch(e){} };
+    if(signal){
+      if(signal.aborted) relay();
+      else signal.addEventListener('abort', relay, { once: true });
+    }
     try{
       const res = await fetch('https://dapi.kakao.com/v3/search/book?' + new URLSearchParams(params).toString(), {
         headers: { Authorization: 'KakaoAK ' + key },
@@ -11919,7 +11995,10 @@ async function kakaoSearch(q){
         throw err;
       }
       return await res.json();
-    }finally{ clearTimeout(t); }
+    }finally{
+      clearTimeout(t);
+      if(signal) signal.removeEventListener('abort', relay);
+    }
   };
   const out = [];
   try{
@@ -12052,11 +12131,11 @@ function fromApple(r){
     srcKey: 'apple'
   };
 }
-async function appleBooksSearch(q, lang){
+async function appleBooksSearch(q, lang, signal){
   const country = lang === 'ko' ? 'kr' : 'us';
   const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(q) +
     '&entity=ebook&limit=20&country=' + country;
-  const data = await fetchJson(url, 9000);
+  const data = await fetchJson(url, 9000, signal);
   return (data.results || []).map(fromApple).filter(Boolean);
 }
 
@@ -12382,12 +12461,37 @@ function renderFindJamVols(box, q){
 let searching = false;
 let searchSeq = 0;
 let localTimer = 0;
+/* v2.8.23: 검색 중 ✕ 를 누르면 이 신호를 끊어 진행 중인 요청을 바로 중단한다 */
+let searchCtrl = null;
 
 function setSearchBusy(on){
   const btn = $('#btnSearch');
   if(!btn) return;
-  btn.disabled = !!on;
-  btn.textContent = on ? '\u2026' : '검색';
+  /* 회색 … 으로 잠그는 대신 ✕ 취소 버튼 — 누르면 바로 멈춘다 */
+  btn.disabled = false;
+  btn.textContent = on ? '\u2715' : '검색';
+  btn.classList.toggle('cancel', !!on);
+  btn.setAttribute('aria-label', on ? '검색 취소' : '검색');
+  btn.title = on ? '검색 취소' : '';
+}
+/* 진행 중인 검색(제목·ISBN)을 끊고 다시 입력·검색할 수 있게 한다 */
+function cancelSearchUI(which){
+  if(searchCtrl){ try{ searchCtrl.abort(); }catch(e){} searchCtrl = null; }
+  searchSeq += 1;               /* 늦게 도착하는 결과는 그리지 않는다 */
+  searching = false;
+  if(typeof isbnBusy !== 'undefined') isbnBusy = false;
+  setSearchBusy(false);
+  const box = $('#searchResults');
+  if(box){
+    const online = box.querySelector('.res-online');
+    if(online) online.remove();
+    const load = box.querySelector('.hint');
+    if(load && !box.children.length) load.remove();
+    if(!box.children.length) box.classList.add('hidden');
+  }
+  const back = which === 'wa' ? $('#waSearch') : $('#fSearch');
+  if(back && !back.disabled){ try{ back.focus(); }catch(e){} }
+  toast('검색을 멈췄어요');
 }
 
 /* 입력하는 동안 내 책장·지난 기록(·잠수네 낱권) 일치 항목을 바로 보여 준다 */
@@ -12422,6 +12526,10 @@ async function doSearch(){
   searching = true;
   const seq = ++searchSeq;
   clearTimeout(localTimer);
+  /* v2.8.23: 이번 검색의 취소 신호 — ✕ 를 누르면 여기에 걸린 요청이 바로 끊긴다 */
+  const ctrl = new AbortController();
+  searchCtrl = ctrl;
+  const sig = ctrl.signal;
   setSearchBusy(true);
   sourceState.gbQuota = false;
   sourceState.kakaoLimited = false;
@@ -12448,6 +12556,7 @@ async function doSearch(){
 
   const finish = () => {
     if(seq === searchSeq) searching = false;
+    if(searchCtrl === ctrl) searchCtrl = null;
     setSearchBusy(false);
   };
 
@@ -12456,7 +12565,7 @@ async function doSearch(){
   let kakaoKeyError = false;
 
   /* 국내 도서(카카오 책 검색)는 다른 서점과 동시에 보낸다 — 국내·아동책이 위로 올라온다 */
-  const kakaoTask = kakaoSearch(q).then(
+  const kakaoTask = kakaoSearch(q, sig).then(
     list => list,
     err => {
       if(err && err.keyError){ kakaoKeyError = true; sourceState.kakaoKeyBad = true; }
@@ -12465,7 +12574,7 @@ async function doSearch(){
   );
 
   try{
-    const g = await googleSearch(q, draft && draft.lang);
+    const g = await googleSearch(q, draft && draft.lang, sig);
     all = all.concat(g);
   }catch(e){ /* 무시 */ }
 
@@ -12480,7 +12589,7 @@ async function doSearch(){
   }
 
   try{
-    const o = await openLibrarySearch(q);
+    const o = await openLibrarySearch(q, sig);
     all = all.concat(o);
   }catch(e){
     notes.push('Open Library에 연결하지 못했어요');
@@ -12490,7 +12599,7 @@ async function doSearch(){
   const wantApple = (draft && draft.lang === 'en') || (!(draft && draft.lang) && !/[가-힣]/.test(q));
   if(wantApple){
     try{
-      const ap = await appleBooksSearch(q, 'en');
+      const ap = await appleBooksSearch(q, 'en', sig);
       all = all.concat(ap);
     }catch(e){ /* 무시 */ }
   }
@@ -12583,7 +12692,11 @@ async function doSearch(){
   }
   finish();
 }
-$('#btnSearch').onclick = doSearch;
+$('#btnSearch').onclick = () => {
+  /* v2.8.23: 검색 중이면 ✕ 가 곧 취소 — 다시 입력·검색할 수 있다 */
+  if(searching){ cancelSearchUI('f'); return; }
+  doSearch();
+};
 $('#fSearch').addEventListener('keydown', e => {
   if(e.key === 'Enter'){ e.preventDefault(); doSearch(); }
 });
@@ -12625,11 +12738,16 @@ function isbnMatchesResult(r, cands){
 }
 
 /* 카카오 책 검색을 ISBN으로 직접 조회 (target=isbn) */
-async function kakaoIsbnSearch(isbn){
+async function kakaoIsbnSearch(isbn, signal){
   const key = kakaoKey();
   if(!key) return [];
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 5000);
+  const relay = () => { try{ ctrl.abort(); }catch(e){} };
+  if(signal){
+    if(signal.aborted) relay();
+    else signal.addEventListener('abort', relay, { once: true });
+  }
   try{
     const res = await fetch('https://dapi.kakao.com/v3/search/book?' + new URLSearchParams({ query: isbn, target: 'isbn', size: '5' }).toString(), {
       headers: { Authorization: 'KakaoAK ' + key },
@@ -12643,14 +12761,17 @@ async function kakaoIsbnSearch(isbn){
     return (d.documents || []).map(fromKakao).filter(Boolean);
   }catch(e){
     return [];      /* 시간 초과·네트워크 오류: 다른 서점 결과만 쓴다 */
-  }finally{ clearTimeout(t); }
+  }finally{
+    clearTimeout(t);
+    if(signal) signal.removeEventListener('abort', relay);
+  }
 }
-async function googleIsbnSearch(cands){
+async function googleIsbnSearch(cands, signal){
   if(Date.now() < sourceState.gbCooldown){ sourceState.gbQuota = true; return []; }
   const out = [];
   for(const isbn of cands){
     try{
-      const data = await fetchJson(gbUrl({ q: 'isbn:' + isbn, maxResults: '5' }), 8000);
+      const data = await fetchJson(gbUrl({ q: 'isbn:' + isbn, maxResults: '5' }), 8000, signal);
       (data.items || []).forEach(it => { const r = fromGB(it); if(r) out.push(r); });
       if(out.length) break;
     }catch(err){
@@ -12675,11 +12796,11 @@ async function gdataIsbnSearch(cands){
   }
   return [];
 }
-async function openLibraryIsbn(cands){
+async function openLibraryIsbn(cands, signal){
   for(const isbn of cands){
     try{
       const data = await fetchJson('https://openlibrary.org/search.json?q=isbn:' + isbn +
-        '&limit=5&fields=title,author_name,language,isbn,cover_i,number_of_pages_median,number_of_pages', 9000);
+        '&limit=5&fields=title,author_name,language,isbn,cover_i,number_of_pages_median,number_of_pages', 9000, signal);
       const list = [];
       (data.docs || []).forEach(doc => {
         const r = fromOL(doc);
@@ -12693,7 +12814,7 @@ async function openLibraryIsbn(cands){
       if(list.length) return list;
     }catch(e){ /* 다음 경로 */ }
     try{
-      const ed = await fetchJson('https://openlibrary.org/isbn/' + isbn + '.json', 9000);
+      const ed = await fetchJson('https://openlibrary.org/isbn/' + isbn + '.json', 9000, signal);
       if(ed && ed.title){
         const coverId = (ed.covers || []).find(n => n > 0);
         return [{
@@ -12906,14 +13027,14 @@ function rankIsbnResults(parts){
   });
   return order.map(k => seen.get(k)).slice(0, 10);
 }
-async function isbnLookupList(raw){
+async function isbnLookupList(raw, signal){
   const cands = isbnCandidates(raw);
   if(!cands.length) return [];
   const parts = await Promise.all([
-    kakaoIsbnSearch(cands[0]).catch(() => []),
-    googleIsbnSearch(cands).catch(() => []),
+    kakaoIsbnSearch(cands[0], signal).catch(() => []),
+    googleIsbnSearch(cands, signal).catch(() => []),
     gdataIsbnSearch(cands).catch(() => []),
-    openLibraryIsbn(cands).catch(() => [])
+    openLibraryIsbn(cands, signal).catch(() => [])
   ]);
   return rankIsbnResults(parts);
 }
@@ -12968,6 +13089,9 @@ async function runIsbnLookup(raw){
   isbnLast = clean;
   const box = $('#searchResults');
   clearTimeout(localTimer);
+  const ctrl = new AbortController();
+  searchCtrl = ctrl;
+  const sig = ctrl.signal;
   setSearchBusy(true);
   box.innerHTML = '';
   box.classList.remove('hidden');
@@ -12983,10 +13107,10 @@ async function runIsbnLookup(raw){
        느린 서점 때문에 빈 화면에서 오래 기다리지 않게 한다. */
     const parts = [[], [], [], []];
     const tasks = [
-      kakaoIsbnSearch(cands[0]).catch(() => []),
-      googleIsbnSearch(cands).catch(() => []),
+      kakaoIsbnSearch(cands[0], sig).catch(() => []),
+      googleIsbnSearch(cands, sig).catch(() => []),
       gdataIsbnSearch(cands).catch(() => []),
-      openLibraryIsbn(cands).catch(() => [])
+      openLibraryIsbn(cands, sig).catch(() => [])
     ];
     tasks.forEach((t, i) => { t.then(part => { parts[i] = part || []; }); });
     const all = Promise.all(tasks);
@@ -13000,8 +13124,8 @@ async function runIsbnLookup(raw){
 
   const stale = (seq !== searchSeq);
   isbnBusy = false;
-  searching = false;
-  setSearchBusy(false);
+  if(!stale){ searching = false; setSearchBusy(false); }
+  if(searchCtrl === ctrl) searchCtrl = null;
   if(stale) return list;
 
   box.innerHTML = '';
@@ -18949,9 +19073,10 @@ function libPaintResult(book, data){
   libHomeLink(book, site);
 }
 
-/* v2.8.22 (A): `우리는 친구 (웅진 세계그림책 #125)`처럼 괄호와 그 뒷말이 붙은 제목은
-   원본 제목 그대로 물으면 도서관에서 0건이 나온다. 원본 → 괄호를 뗀 순수 제목 순서로 물어보고
-   **0건일 때만** 다음 후보로 자동 재조회한다. (괄호가 없는 제목은 한 번만 묻는다) */
+/* v2.8.23: `우리는 친구 (웅진 세계그림책 #125)`처럼 괄호와 그 뒷말이 붙은 제목은
+   **괄호를 뗀 순수 제목을 1차로** 묻고, 0건일 때만 **원본 제목(괄호 포함)을 2차로** 재조회한다.
+   (원래 괄호가 없는 책은 두 후보가 같으므로 한 번만 묻는다)
+   v2.8.22는 원본 → 괄호 뗀 제목 순서라, 괄호 설명이 붙은 책이 0건일 때만 찾혔다. */
 function libTitleCandidates(book){
   const raw = String(book.fullTitle || book.title || '').trim();
   const out = [];
@@ -18960,8 +19085,8 @@ function libTitleCandidates(book){
     if(!v || out.indexOf(v) >= 0) return;
     out.push(v);
   };
-  push(raw);
-  push(libTitleForPagesPlain(raw));            /* 괄호·뒷말까지 뗀 순수 제목 */
+  push(libTitleForPagesPlain(raw));            /* ① 괄호·뒷말까지 뗀 순수 제목 */
+  push(raw);                                   /* ② 0건일 때만 원본(괄호 포함) */
   push(String(book.title || '').trim());       /* 화면 제목이 따로 있으면 */
   return out.slice(0, 4);
 }
@@ -21007,6 +21132,8 @@ window.__rcBridge = {
   sanitize: (b) => sanitize(b),
   isbnLookup: (q) => isbnLookupList(q),
   toast: (m) => toast(m),
+  /* v2.8.23: 아이 모드 ⚙️ → 보호자 설정 시트를 바로 연다 (모드는 그대로) */
+  openMenu: () => openMenu(),
   closeSheets: () => { $$('.sheet-wrap.open').forEach(s => s.classList.remove('open')); document.body.style.overflow = ''; },
   /* 아이 모드에서 새로 남기는 기록은 지금 보고 있는 아이(없으면 외동)에게 붙인다 */
   kidIds: () => (view.child !== 'all' ? [view.child] : (db.children.length === 1 ? [db.children[0].id] : [])),
@@ -21017,7 +21144,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.22',
+  version: '2.8.23',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -22193,9 +22320,16 @@ function addKidDirect(name, emoji, color, birth){
   function isHidden(title, st){ return (st || shelfState()).hidden.indexOf(titleKey(title)) >= 0; }
 
   /* ---------- 통계 ---------- */
-  function countOn(dateStr){ return books().filter(function(b){ return b.date === dateStr; }).length; }
+  /* v2.8.23: 같은 기록에 재독 횟수(count)가 실려 있으면 그만큼도 함께 센다 —
+     보호자 모드와 같은 기준(Math.max(1, Number(b.count || 1)))으로 합산한다. */
+  function bookN(b){ return Math.max(1, Number((b && b.count) || 1)); }
+  function countOn(dateStr){
+    return books().filter(function(b){ return b.date === dateStr; })
+      .reduce(function(n, b){ return n + bookN(b); }, 0);
+  }
   function countRange(a, b){
-    return books().filter(function(x){ return x.date >= a && x.date <= b; }).length;
+    return books().filter(function(x){ return x.date >= a && x.date <= b; })
+      .reduce(function(n, x){ return n + bookN(x); }, 0);
   }
   function weekStartStr(){
     var d = new Date();
@@ -22214,7 +22348,11 @@ function addKidDirect(name, emoji, color, birth){
       year: countRange(y + '-01-01', y + '-12-31')
     };
   }
-  function langCount(lang){ return books().filter(function(b){ return b.lang === lang; }).length; }
+  function langCount(lang){
+    /* v2.8.23: 책나무·책 집·열기구·미술관의 권수도 재독 횟수를 합산한다 */
+    return books().filter(function(b){ return b.lang === lang; })
+      .reduce(function(n, b){ return n + bookN(b); }, 0);
+  }
 
   /* ============================================================
      화면 뼈대
@@ -22241,7 +22379,7 @@ function addKidDirect(name, emoji, color, birth){
           '<div class="k-tabacts">' +
             '<button type="button" class="k-ghost" id="kPickBtn">🖼️ 책장 꾸미기</button>' +
             '<button type="button" class="k-ghost" id="kThemeBtn">🎨 컨셉 바꾸기</button>' +
-            '<button type="button" class="k-gear" id="kExitBtn" aria-label="보호자 모드로 돌아가기" title="보호자 모드로 돌아가기"><span aria-hidden="true">⚙️</span></button>' +
+            '<button type="button" class="k-gear" id="kExitBtn" aria-label="보호자 설정 열기" title="보호자 설정 열기"><span aria-hidden="true">⚙️</span></button>' +
           '</div>' +
         '</div>' +
         '<main class="k-main">' +
@@ -22339,7 +22477,7 @@ function addKidDirect(name, emoji, color, birth){
     var tab = t.closest('[data-ktab]');
     if (tab){ setTab(tab.getAttribute('data-ktab')); return; }
     if (t.closest('[data-kclose]')){ closeModal(t.closest('.k-modal')); return; }
-    if (t.closest('#kExitBtn')){ setMode('0'); return; }
+    if (t.closest('#kExitBtn')){ openParentMenu(); return; }
     if (t.closest('#kPickBtn')){ openPicker(); return; }
     if (t.closest('#kThemeBtn')){ openThemePicker(); return; }
     var thc = t.closest('[data-ktheme]');
@@ -22360,6 +22498,16 @@ function addKidDirect(name, emoji, color, birth){
     if (t.closest('#kFoundSave')){ saveFound(); return; }
     var wb = t.closest('[data-kwater]');
     if (wb){ pour(wb.getAttribute('data-kwater'), 0); return; }
+  }
+
+  /* v2.8.23: 아이 모드 ⚙️ — 보호자 모드로 나가지 않고 보호자 설정창을 바로 연다
+     (설정창 맨 위에 이미 보호자/아이 모드 전환이 있다) */
+  function openParentMenu(){
+    var b = B();
+    if (b && typeof b.openMenu === 'function'){
+      try{ b.openMenu(); return; }catch(e){}
+    }
+    setMode('0');    /* 다리가 없으면 예전처럼 보호자 모드로 */
   }
 
   /* ============================================================
@@ -22918,7 +23066,7 @@ function addKidDirect(name, emoji, color, birth){
       btn = '🎈 풍선 붙이는 모습 미리 보기'; btnAttr = 'data-kflame="ko"';
     } else {
       head = '🎨 그림 칠하는 방법';
-      note = '책을 <b>한 권 읽을 때마다</b> 100칸 중 <b>아직 안 칠한 칸 하나</b>가 랜덤으로 칠해져요. 다 칠해야 어떤 그림인지 알 수 있어요! 가끔은 포켓몬 그림이 나와요.';
+      note = '책을 <b>한 권 읽을 때마다</b> 100칸 중 <b>아직 안 칠한 칸 하나</b>가 랜덤으로 칠해져요. 다 칠해야 어떤 그림인지 알 수 있어요!';
       tips = '<b>한글책</b> → 한글 캔버스, <b>영어책</b> → 영어 캔버스<br>완성한 그림 <b>' + (ko.done + en.done) + '점</b>은 아래 미술관 벽에 걸려 있어요';
       btn = ''; btnAttr = '';
       cls = 'k-sim primary';
