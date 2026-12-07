@@ -728,6 +728,11 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .res .rbadge.ar{background:#E7F0F8;color:#1F4E79}
 .key-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .key-state{font-size:11px;font-weight:700;color:#9A958A}
+/* v2.8.25: ☁️ 클라우드 백업 단추 4개 — 2×2 로 놓아 390px 폰에서도 넘치지 않는다 */
+.cb-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cb-acts .btn{width:100%;padding:9px 6px;font-size:12.5px;white-space:nowrap;letter-spacing:-.3px}
+/* 덮어쓰기는 되돌릴 수 없으니 다른 단추와 색을 달리해 한 번 더 눈에 띄게 */
+.cb-acts .btn.cb-rep{background:#FBEEEB;border:1.5px solid #F0D6CD;color:#B4574A}
 .key-state.ok{color:var(--ko)}
 .key-state.bad{color:#B4574A}
 .field .hint a{color:#48627F;text-decoration:underline}
@@ -3913,13 +3918,14 @@ body:not(.kid-mode) #kidRoot{display:none}
       <label for="fCbUrl" style="margin-bottom:8px">☁️ 클라우드 자동 백업 · Cloudflare</label>
       <input class="input" id="fCbUrl" placeholder="https://cloud-backup.내아이디.workers.dev" autocomplete="off" spellcheck="false" inputmode="url">
       <input class="input" id="fCbCode" type="password" placeholder="개인 백업 코드" autocomplete="new-password" spellcheck="false" style="margin-top:8px">
-      <div class="key-row">
+      <div class="cb-acts">
         <button class="btn sm dark" id="btnCbCheck" type="button">연결 확인</button>
         <button class="btn sm line" id="btnCbNow" type="button">지금 백업</button>
-        <button class="btn sm line" id="btnCbPull" type="button">☁️ 클라우드에서 불러오기</button>
+        <button class="btn sm line" id="btnCbPull" type="button">☁️ 불러오기</button>
+        <button class="btn sm line cb-rep" id="btnCbReplace" type="button">☁️ 덮어쓰기</button>
       </div>
       <div class="key-state" id="cbState" style="display:block;margin-top:8px">아직 클라우드에 백업한 적이 없어요</div>
-      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>8초 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>잠수네 목록(IndexedDB)은 백업에 담기지 않아요</b>. 불러오기는 지금 기록을 지우지 않고 없는 것만 더해요.</div>
+      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>5분 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>잠수네 목록(IndexedDB)은 백업에 담기지 않아요</b>. <b>☁️ 불러오기</b>는 지금 기록을 지우지 않고 없는 것만 더해요. <b>☁️ 덮어쓰기</b>는 클라우드 백업 그대로 이 기기 기록을 바꾸니, 이 기기에만 있던 기록은 사라져요(대출증·API 키·도서관 장서 표는 그대로 남아요).</div>
     </div>
     <p class="sheet-note" style="margin-top:14px">기록·내 책장·읽을 목록은 이 브라우저(localStorage)에 저장되고, JSON 백업에도 함께 담겨요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 주세요.</p>
   </div>
@@ -4433,9 +4439,66 @@ function syncCloudUI(){
   const at = cloudGet().at;
   cloudShow(at ? ('☁️ 마지막 백업 ' + cloudFmt(at)) : '아직 클라우드에 백업한 적이 없어요', false);
 }
+/* ---------- v2.8.25: ☁️ 덮어쓰기 (클라우드와 완전히 같게) ----------
+   불러오기(cloudPull → importJson)가 ‘없는 것만 더하는’ 병합인 것과 달리,
+   덮어쓰기는 클라우드 백업의 기록을 그대로 이 기기에 앉힌다(합치지 않음).
+   · 기기 전용 데이터는 건드리지 않는다 — 대출증(readingCalendar.loanCards.v1),
+     API 키·설정(db.settings), 잠수네·도서관 장서(IndexedDB).
+   · 백업에 담긴 것만 교체: 아이·기록·책장·읽을 목록·폴더·음원 주소·과거 분기 통계·영어도서관 수정값
+   · 바로 방금 받은 그대로이므로 재업로드(cloudDirty)를 걸지 않는다. */
+function cloudReplaceApply(payload){
+  const p = (payload && typeof payload === 'object') ? payload : {};
+  db.children = (Array.isArray(p.children) ? p.children : []).map(sanitizeChild).filter(Boolean);
+  db.books = (Array.isArray(p.books) ? p.books : []).map(sanitize).filter(Boolean);
+  db.shelf = (Array.isArray(p.shelf) ? p.shelf : []).map(sanitizeShelf).filter(Boolean);
+  db.wishFolders = (Array.isArray(p.wishFolders) ? p.wishFolders : []).map(sanitizeWishFolder).filter(Boolean);
+  db.wishlist = (Array.isArray(p.wishlist) ? p.wishlist : []).map(sanitizeWish).filter(Boolean);
+  db.audioMap = audioMapClean(p.audioMap);
+  db.enxBase = sanitizeEnxBase(p.enxBase);
+  db.engLibEdits = sanitizeEngLibEdits(p.engLibEdits);
+  /* 아이가 없거나 아이 id가 끊긴 기록은 첫 아이로 잇는다(기록은 지우지 않음) */
+  ensureChildren();
+  /* 없는 폴더를 가리키는 책은 기본으로 돌린다(책은 지우지 않음) */
+  wishFolderPrune();
+  return db.books.length;
+}
+async function cloudReplace(){
+  cloudReadInputs();
+  if(!cloudReady()){ toast('Worker 주소와 백업 코드를 먼저 넣어 주세요'); return; }
+  if(cloudBusy){ toast('조금 전에 백업했어요 · 잠시 뒤에 다시 해 주세요'); return; }
+  cloudBusy = true;   /* 받는 사이에 자동 백업이 끼어들지 않게 */
+  try{
+    cloudShow('클라우드 백업을 확인하는 중…', false);
+    const g = await cloudFetch('/backup?app=' + CLOUD_APP);
+    if(g.status === 401){ cloudShow('백업 코드가 Worker의 BACKUP_CODE와 달라요', true); return; }
+    if(g.status === 404){ cloudShow('클라우드에 저장된 백업이 아직 없어요', true); return; }
+    if(g.status !== 200 || !g.data || !g.data.payload) throw new Error((g.data && g.data.error) || ('HTTP ' + g.status));
+    const payload = g.data.payload;
+    const n = Array.isArray(payload.books) ? payload.books.length : 0;
+    const when = cloudFmt(g.data.savedAt);
+    if(!confirm('☁️ 클라우드 백업(' + when + ' · 기록 ' + n + '권)으로 이 기기 기록을 완전히 덮어쓸까요?\n\n이 기기에만 있던 기록(삭제한 책 포함)은 사라지고, 클라우드와 100% 똑같아져요.')){
+      syncCloudUI();
+      return;
+    }
+    const got = cloudReplaceApply(payload);
+    save();
+    render();
+    kidRefresh();
+    /* 방금 받은 그대로이므로 5분 뒤 재업로드를 걸지 않는다 */
+    if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = 0; }
+    cloudDirtySet(false);
+    cloudWrite({ sig: cloudSig(JSON.stringify(db)), at: g.data.savedAt || cloudGet().at, summary: cloudSummary() });
+    cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at) + ' · 이 기기와 같아요', false);
+    toast('클라우드 기록(' + got + '권)으로 똑같이 맞췄어요');
+  }catch(e){
+    cloudShow('덮어쓰기 실패 · ' + cloudMsg(e), true);
+    toast('클라우드로 덮어쓰지 못했어요 · ' + cloudMsg(e));
+  }finally{ cloudBusy = false; }
+}
 if($('#btnCbCheck')) $('#btnCbCheck').onclick = cloudCheck;
 if($('#btnCbNow')) $('#btnCbNow').onclick = cloudNow;
 if($('#btnCbPull')) $('#btnCbPull').onclick = cloudPull;
+if($('#btnCbReplace')) $('#btnCbReplace').onclick = cloudReplace;
 ['#fCbUrl', '#fCbCode'].forEach(function(sel){
   const el = $(sel);
   if(!el) return;
@@ -4478,6 +4541,7 @@ if(typeof document !== 'undefined'){
 if(typeof window !== 'undefined') window.addEventListener('pagehide', cloudFlushOnHide);
 
 window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: cloudTouch, now: cloudNow, pull: cloudPull, check: cloudCheck,
+  replace: cloudReplace, applyReplace: cloudReplaceApply,
   dirty: cloudDirtyGet, flush: cloudFlushOnHide, resume: cloudResume, delay: () => cloudDelay, setDelay: ms => { cloudDelay = Math.max(0, Number(ms) || 0); } };
 
 function sanitize(b){
@@ -21337,7 +21401,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.24',
+  version: '2.8.25',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
