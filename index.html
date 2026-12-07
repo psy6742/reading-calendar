@@ -728,10 +728,10 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .res .rbadge.ar{background:#E7F0F8;color:#1F4E79}
 .key-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .key-state{font-size:11px;font-weight:700;color:#9A958A}
-/* v2.8.25: ☁️ 클라우드 백업 단추 4개 — 2×2 로 놓아 390px 폰에서도 넘치지 않는다 */
-.cb-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.cb-acts .btn{width:100%;padding:9px 6px;font-size:12.5px;white-space:nowrap;letter-spacing:-.3px}
-/* 덮어쓰기는 되돌릴 수 없으니 다른 단추와 색을 달리해 한 번 더 눈에 띄게 */
+/* v2.8.26: ☁️ 클라우드 백업 단추 3개 — 연결 확인 · 지금 백업 · ☁️ 불러오기 (한 줄, 390px 폰에서도 넘치지 않게) */
+.cb-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.cb-acts .btn{width:100%;padding:9px 4px;font-size:12px;white-space:nowrap;letter-spacing:-.4px}
+/* 불러오기는 이제 클라우드 그대로 덮어쓰는 동작이라 다른 단추와 색을 달리해 한 번 더 눈에 띄게 */
 .cb-acts .btn.cb-rep{background:#FBEEEB;border:1.5px solid #F0D6CD;color:#B4574A}
 .key-state.ok{color:var(--ko)}
 .key-state.bad{color:#B4574A}
@@ -2038,7 +2038,9 @@ body:not(.kid-mode) #kidRoot{display:none}
 .k-gear:active{transform:scale(.96)}
 
 /* ---------- 본문 ---------- */
-.k-main{flex:1;min-height:0;min-width:0;padding:14px 34px 26px;display:flex}
+/* v2.8.26: 아이 모드 한 화면을 화면 높이에 꽉 채운다(아래 세계가 잘리지 않게) */
+.k-shell{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
+.k-main{flex:1;min-height:0;min-width:0;padding:10px 34px 22px;display:flex}   /* v2.8.26: 위아래 여백을 조금 줄여 아래 세계가 함께 보이게 */
 .k-pane{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:14px}
 .k-pane.hidden{display:none}
 
@@ -2148,7 +2150,7 @@ body:not(.kid-mode) #kidRoot{display:none}
   padding:16px 18px 14px;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .k-tcard .k-thead{display:flex;align-items:center;justify-content:space-between}
 .k-tcard h3{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:19px;font-weight:400;display:flex;align-items:center;gap:7px}
-.k-tcard .k-lv{font-size:12.5px;font-weight:800;color:#8E7A5E;background:#F6EDDD;border-radius:999px;padding:4px 10px}
+.k-tcard .k-lv{font-size:12.5px;font-weight:800;color:#8E7A5E;background:#F6EDDD;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .k-tcard .k-treebox{flex:1;min-height:0;position:relative;padding-bottom:8px}
 .k-tcard svg.k-tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .k-tcard .k-prog{margin-top:6px}
@@ -2383,8 +2385,25 @@ body:not(.kid-mode) #kidRoot{display:none}
 
 /* ============================================================
    v2.8.23 — 성장 컨셉 4종 (책나무 · 책 집 · 열기구 · 픽셀아트 미술관)
+   v2.8.26 — 아이 모드 성장은 해마다 새로 (연도 고르기 · 날짜 월·일까지)
    ============================================================ */
-.k-growwrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:14px}
+.k-growwrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+
+/* ---------- v2.8.26: 해 골라 보기 (해마다 0부터 새로) ---------- */
+.k-yearchips{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;padding:0 1px;scrollbar-width:none}
+.k-yearchips::-webkit-scrollbar{display:none}
+.k-yearchips .k-yblab{font-size:13px;line-height:1}
+.k-ybtn{border:1px solid #E7DCC6;background:rgba(255,255,255,.82);color:#8A7A60;border-radius:999px;padding:3px 12px;
+  font-size:12.5px;font-weight:800;letter-spacing:-.2px;line-height:1.5;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.k-ybtn:hover{background:#FFFDF8}
+.k-ybtn.on{background:#7EA265;color:#FFFDF6;border-color:#7EA265;box-shadow:0 2px 7px rgba(126,162,101,.28)}
+.k-world[data-theme="house"] .k-ybtn.on{background:#7FA176;border-color:#7FA176}
+.k-world[data-theme="balloon"] .k-ybtn.on{background:#7FA6C9;border-color:#7FA6C9}
+.k-world[data-theme="pixel"] .k-ybtn.on{background:#C29367;border-color:#C29367}
+@media (max-width:860px){ .k-world .k-gsum{display:none} }
+/* 좁은 화면에서 해 고르기 단추가 머리줄을 밀지 않게 */
+.k-ghead{flex-wrap:nowrap}
+.k-ghead h2{flex:0 0 auto}
 
 /* ---------- 카드 공통 ---------- */
 .k-tcard svg.k-house,
@@ -3921,11 +3940,10 @@ body:not(.kid-mode) #kidRoot{display:none}
       <div class="cb-acts">
         <button class="btn sm dark" id="btnCbCheck" type="button">연결 확인</button>
         <button class="btn sm line" id="btnCbNow" type="button">지금 백업</button>
-        <button class="btn sm line" id="btnCbPull" type="button">☁️ 불러오기</button>
-        <button class="btn sm line cb-rep" id="btnCbReplace" type="button">☁️ 덮어쓰기</button>
+        <button class="btn sm line cb-rep" id="btnCbPull" type="button">☁️ 불러오기</button>
       </div>
       <div class="key-state" id="cbState" style="display:block;margin-top:8px">아직 클라우드에 백업한 적이 없어요</div>
-      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>5분 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>잠수네 목록(IndexedDB)은 백업에 담기지 않아요</b>. <b>☁️ 불러오기</b>는 지금 기록을 지우지 않고 없는 것만 더해요. <b>☁️ 덮어쓰기</b>는 클라우드 백업 그대로 이 기기 기록을 바꾸니, 이 기기에만 있던 기록은 사라져요(대출증·API 키·도서관 장서 표는 그대로 남아요).</div>
+      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>2분 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>잠수네 목록(IndexedDB)은 백업에 담기지 않아요</b>. 앱을 열거나 화면으로 다시 돌아오면 <b>클라우드가 더 최신일 때 알아서 받아와요</b>(이 기기에 아직 못 올린 변경이 있으면 지우지 않고 합쳐요). <b>☁️ 불러오기</b>는 클라우드 백업 그대로 이 기기 기록을 덮어쓰니, 이 기기에만 있던 기록은 사라져요(대출증·API 키·도서관 장서 표는 그대로 남아요).</div>
     </div>
     <p class="sheet-note" style="margin-top:14px">기록·내 책장·읽을 목록은 이 브라우저(localStorage)에 저장되고, JSON 백업에도 함께 담겨요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 주세요.</p>
   </div>
@@ -4252,19 +4270,21 @@ function uid(){
   return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-/* ---------- ☁️ 클라우드 자동 백업 (v2.8.12 · v2.8.14) ----------
+/* ---------- ☁️ 클라우드 자동 백업 (v2.8.12 · v2.8.14 · v2.8.26) ----------
    Cloudflare Worker(downloads/cloud-backup-worker.js)의 /backup 으로 이 브라우저의 기록을 통째로 보낸다.
    · 주소·개인 백업 코드는 db.settings가 아닌 기기 저장소의 별도 키에 둔다 — JSON 백업 파일에 코드가 섞이지 않게.
-   · v2.8.14: 데이터가 바뀌면 **마지막 변경으로부터 5분 뒤** 한 번만 보낸다(그사이 더 바뀌면 5분을 다시 센다).
-   · 5분이 지나기 전에 창을 닫거나 앱을 옮기면(pagehide·hidden) 미전송 표시가 있을 때 keepalive 로 바로 보낸다.
-   · 강제 종료·오프라인으로 못 보내고 미전송 표시가 남으면 다음 실행에서 바로 한 번 올린다. */
+   · v2.8.14: 데이터가 바뀌면 **마지막 변경으로부터 2분 뒤**(v2.8.26에서 5분→2분) 한 번만 보낸다(그사이 더 바뀌면 2분을 다시 센다).
+   · 2분이 지나기 전에 창을 닫거나 앱을 옮기면(pagehide·hidden) 미전송 표시가 있을 때 keepalive 로 바로 보낸다.
+   · 강제 종료·오프라인으로 못 보내고 미전송 표시가 남으면 다음 실행에서 바로 한 번 올린다.
+   · v2.8.26: 앱을 열거나 화면이 다시 보일 때(visibilitychange·focus, 아이 모드 포함) 클라우드 savedAt 이
+     이 기기의 마지막 동기화·백업 시각보다 새로우면 자동으로 받아와 화면을 갱신한다(cloudAutoPull). */
 const CLOUD_KEY = 'readingCalendar.cloudBackup.v1';
 /* 미전송 표시 — true 인 동안은 클라우드에 아직 올리지 못한 변경이 있다는 뜻 */
 const CLOUD_DIRTY_KEY = 'readingCalendar.cloudDirty';
 const CLOUD_APP = 'reading';
-const CLOUD_DELAY_DEFAULT = 300000;   /* 5분 */
+const CLOUD_DELAY_DEFAULT = 120000;   /* v2.8.26: 2분 */
 let cloudDelay = CLOUD_DELAY_DEFAULT;
-let cloudCfg = null, cloudTimer = 0, cloudBusy = false;
+let cloudCfg = null, cloudTimer = 0, cloudBusy = false;   /* cloudCfg: v2.8.26부터 쓰지 않는 옛 캐시 자리 */
 /* 저장이 일어날 때마다 하나씩 늘리는 번호 — 업로드 중에 또 바뀌었는지 가른다 */
 let cloudSeq = 0;
 
@@ -4282,8 +4302,8 @@ function cloudStore(){
   try{ return JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null') || {}; }catch(e){ return {}; }
 }
 function cloudGet(){
-  if(!cloudCfg) cloudCfg = cloudStore();
-  return cloudCfg;
+  /* v2.8.26: 다른 탭·창이 바꾼 값도 바로 보이게 캐시하지 않고 매번 읽는다(자동 동기화 판단에 쓴다) */
+  return cloudStore();
 }
 function cloudWrite(patch){
   cloudCfg = Object.assign({}, cloudStore(), patch || {});
@@ -4439,9 +4459,9 @@ function syncCloudUI(){
   const at = cloudGet().at;
   cloudShow(at ? ('☁️ 마지막 백업 ' + cloudFmt(at)) : '아직 클라우드에 백업한 적이 없어요', false);
 }
-/* ---------- v2.8.25: ☁️ 덮어쓰기 (클라우드와 완전히 같게) ----------
-   불러오기(cloudPull → importJson)가 ‘없는 것만 더하는’ 병합인 것과 달리,
-   덮어쓰기는 클라우드 백업의 기록을 그대로 이 기기에 앉힌다(합치지 않음).
+/* ---------- v2.8.25 · v2.8.26: ☁️ 불러오기 = 클라우드와 완전히 같게 (덮어쓰기) ----------
+   v2.8.26부터 단추는 [연결 확인] [지금 백업] [☁️ 불러오기] 3개만 두고,
+   ☁️ 불러오기가 곧 이 덮어쓰기(cloudReplace)다 — 확인 창으로 한 번 묻는다.
    · 기기 전용 데이터는 건드리지 않는다 — 대출증(readingCalendar.loanCards.v1),
      API 키·설정(db.settings), 잠수네·도서관 장서(IndexedDB).
    · 백업에 담긴 것만 교체: 아이·기록·책장·읽을 목록·폴더·음원 주소·과거 분기 통계·영어도서관 수정값
@@ -4484,7 +4504,7 @@ async function cloudReplace(){
     save();
     render();
     kidRefresh();
-    /* 방금 받은 그대로이므로 5분 뒤 재업로드를 걸지 않는다 */
+    /* 방금 받은 그대로이므로 2분 뒤 재업로드를 걸지 않는다 */
     if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = 0; }
     cloudDirtySet(false);
     cloudWrite({ sig: cloudSig(JSON.stringify(db)), at: g.data.savedAt || cloudGet().at, summary: cloudSummary() });
@@ -4497,8 +4517,8 @@ async function cloudReplace(){
 }
 if($('#btnCbCheck')) $('#btnCbCheck').onclick = cloudCheck;
 if($('#btnCbNow')) $('#btnCbNow').onclick = cloudNow;
-if($('#btnCbPull')) $('#btnCbPull').onclick = cloudPull;
-if($('#btnCbReplace')) $('#btnCbReplace').onclick = cloudReplace;
+/* v2.8.26: ☁️ 불러오기 = 클라우드 백업 그대로 덮어쓰기 (예전 ☁️ 덮어쓰기 단추를 합쳤다) */
+if($('#btnCbPull')) $('#btnCbPull').onclick = cloudReplace;
 ['#fCbUrl', '#fCbCode'].forEach(function(sel){
   const el = $(sel);
   if(!el) return;
@@ -4509,7 +4529,7 @@ if($('#btnCbReplace')) $('#btnCbReplace').onclick = cloudReplace;
 /* ---------- v2.8.14: 창을 닫거나 앱을 옮길 때 미전송 변경을 바로 보낸다 ----------
    keepalive 는 브라우저가 요청 본문을 64KB까지만 받아 준다.
    v2.8.16: 그보다 큰 백업도 **일반 fetch(keepalive 없이)로 한 번 더 시도**한다 —
-   창이 바로 닫히면 끝까지 못 갈 수 있지만, 시도해 보지도 않고 5분 뒤까지 기다리게 하지 않는다.
+   창이 바로 닫히면 끝까지 못 갈 수 있지만, 시도해 보지도 않고 2분 뒤까지 기다리게 하지 않는다.
    실패하면 미전송 표시가 그대로 남아 다음 실행에서 다시 올린다(기록은 잃지 않는다). */
 const CLOUD_KEEPALIVE_MAX = 60000;
 function cloudFlushOnHide(){
@@ -4535,13 +4555,73 @@ function cloudResume(){
   if(!cloudReady() || !cloudDirtyGet()) return;
   setTimeout(() => { if(cloudDirtyGet()) cloudAuto(); }, 1200);
 }
-if(typeof document !== 'undefined'){
-  document.addEventListener('visibilitychange', () => { if(document.hidden) cloudFlushOnHide(); });
+/* ---------- v2.8.26: 자동 불러오기(동기화) ----------
+   앱을 열거나 화면이 다시 보일 때(visibilitychange·focus — 아이 모드 포함)
+   클라우드 savedAt 이 이 기기의 마지막 동기화·백업 시각(cloudBackup.v1.at)보다 새로우면 받아온다.
+   · 기기에 미처 안 올린 변경(cloudDirty)이 없으면 → 클라우드 그대로 덮어쓰기(cloudReplaceApply)
+   · 있으면 → 합치기(importJson)로 안전하게 반영하고, 합친 결과를 곮 다시 올린다
+   · 30초 쿨다운으로 너무 잦은 조회를 막고, 아이 모드 화면도 같이 갱신(kidRefresh)한다. */
+const CLOUD_SYNC_GAP = 30000;
+let cloudSyncAt = 0, cloudSyncing = false;
+function cloudNewer(remoteIso){
+  const r = new Date(String(remoteIso || '')).getTime();
+  if(!remoteIso || isNaN(r)) return false;
+  const l = new Date(String(cloudGet().at || '')).getTime();
+  if(isNaN(l)) return true;                    /* 이 기기에 기록한 동기화 시각이 없으면 클라우드가 최신 */
+  return r > l + 1500;                         /* 기기 간 시계 오차를 감안해 1.5초 이상 새로울 때만 */
 }
-if(typeof window !== 'undefined') window.addEventListener('pagehide', cloudFlushOnHide);
+async function cloudAutoPull(force){
+  if(cloudSyncing || cloudBusy) return false;
+  if(!cloudReady()) return false;
+  if(typeof document !== 'undefined' && document.visibilityState === 'hidden') return false;
+  const now = Date.now();
+  if(!force && now - cloudSyncAt < CLOUD_SYNC_GAP) return false;
+  cloudSyncAt = now;
+  cloudSyncing = true;
+  try{
+    const g = await cloudFetch('/backup?app=' + CLOUD_APP);
+    if(g.status !== 200 || !g.data || !g.data.payload) return false;
+    if(!cloudNewer(g.data.savedAt)) return false;
+    const payload = g.data.payload;
+    const when = cloudFmt(g.data.savedAt);
+    const merge = cloudDirtyGet();              /* 아직 못 올린 변경이 있으면 지우지 않고 합친다 */
+    let got = 0;
+    if(merge){
+      importJson(JSON.stringify(payload));      /* 없는 것만 더하기 — 이 기기 기록은 그대로 */
+      got = db.books.length;
+      cloudWrite({ at: g.data.savedAt, summary: cloudSummary() });
+      /* 합친 결과는 클라우드보다 많을 수 있으니 바로 한 번 올린다 */
+      setTimeout(() => { if(cloudDirtyGet()) cloudAuto(); }, 1500);
+    }else{
+      got = cloudReplaceApply(payload);         /* 클라우드 그대로 덮어쓰기 */
+      save(); render(); kidRefresh();
+      if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = 0; }
+      cloudDirtySet(false);
+      cloudWrite({ sig: cloudSig(JSON.stringify(db)), at: g.data.savedAt, summary: cloudSummary() });
+    }
+    cloudShow('☁️ 마지막 백업 ' + when + ' · 이 기기와 같아요', false);
+    toast('☁️ 다른 기기 기록을 받아왔어요 · 기록 ' + got + '권' + (merge ? ' (합쳤어요)' : ''));
+    return true;
+  }catch(e){
+    return false;                               /* 자동 동기화 실패는 조용히 — 다음에 다시 시도 */
+  }finally{ cloudSyncing = false; }
+}
+if(typeof document !== 'undefined'){
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ cloudFlushOnHide(); return; }
+    cloudResume();                              /* 못 올린 변경이 있으면 먼자 올린다 */
+    cloudAutoPull();                            /* 클라우드가 더 최신이면 받아온다 */
+  });
+}
+if(typeof window !== 'undefined'){
+  window.addEventListener('pagehide', cloudFlushOnHide);
+  window.addEventListener('focus', () => cloudAutoPull());
+  /* 앱을 심을 때 — 첫 화면이 그려진 뒤 한 번 확인한다 */
+  setTimeout(() => cloudAutoPull(), 1800);
+}
 
 window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: cloudTouch, now: cloudNow, pull: cloudPull, check: cloudCheck,
-  replace: cloudReplace, applyReplace: cloudReplaceApply,
+  replace: cloudReplace, applyReplace: cloudReplaceApply, autoPull: cloudAutoPull, newer: cloudNewer, syncGap: () => CLOUD_SYNC_GAP,
   dirty: cloudDirtyGet, flush: cloudFlushOnHide, resume: cloudResume, delay: () => cloudDelay, setDelay: ms => { cloudDelay = Math.max(0, Number(ms) || 0); } };
 
 function sanitize(b){
@@ -19663,9 +19743,17 @@ function elAutoTitleOf(it){
     return (a && a.t) ? String(a.t) : '';
   }catch(e){ return ''; }
 }
-/* v2.8.24: 화면에 보이는 제목 — 표 제목 끝의 `/` 와 겹친 공백을 다듬는다 (Goodnight Moon / → Goodnight Moon) */
+/* v2.8.26: 도서관 엑셀 제목의 HTML 앰퍼샌드 엔티티(&amp; · &amp;amp; …)를 & 로 되돌린다.
+   낱말 속 amp(camp · example · lamp)는 건드리지 않도록 정확히 /&amp;/ 만 반복 치환한다. */
+function ampFix(t){
+  let s = String(t == null ? '' : t);
+  for(let i = 0; i < 8 && /&amp;/i.test(s); i++) s = s.replace(/&amp;/gi, '&');
+  return s;
+}
+/* v2.8.24: 화면에 보이는 제목 — 표 제목 끝의 `/` 와 겹친 공백을 다듬는다 (Goodnight Moon / → Goodnight Moon)
+   v2.8.26: 엑셀에서 온 &amp; · &amp;amp; 는 & 로 보이게 한다 */
 function elTitleShow(t){
-  return String(t == null ? '' : t)
+  return ampFix(String(t == null ? '' : t))
     .replace(/\s*\/\s*$/, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
@@ -21401,7 +21489,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.25',
+  version: '2.8.26',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -22531,7 +22619,7 @@ function addKidDirect(name, emoji, color, birth){
   var TAB_KEY = 'readingCalendar.kidTab';
 
   var root = null;
-  var state = { tab: 'home', active: false, picker: [], scanning: null, found: null, lang: 'ko', theme: 'tree' };
+  var state = { tab: 'home', active: false, picker: [], scanning: null, found: null, lang: 'ko', theme: 'tree', gyear: new Date().getFullYear() };
 
   /* ---------- 작은 도구 ---------- */
   function esc(s){
@@ -22543,7 +22631,12 @@ function addKidDirect(name, emoji, color, birth){
   function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function B(){ return window.__rcBridge || window.__kidBridge || null; }
   function books(){ var b = B(); return (b && Array.isArray(b.db().books)) ? b.db().books : []; }
-  function coverOf(b){ return (b && (b.coverData || b.cover)) || ''; }
+  function coverOf(b){
+    /* v2.8.26: 보호자 모드에서 표지를 지운 책(noCover, cover·coverData 비어 있음)은
+       아이 모드 책장에서도 전면 표지로 세우지 않는다(제목 책등으로만). */
+    if (!b || b.noCover === true) return '';
+    return (b.coverData || b.cover) || '';
+  }
   function titleKey(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function byNewest(a, b){
     return String(b.date || '').localeCompare(String(a.date || '')) || ((b.createdAt || 0) - (a.createdAt || 0));
@@ -22606,9 +22699,39 @@ function addKidDirect(name, emoji, color, birth){
     };
   }
   function langCount(lang){
-    /* v2.8.23: 책나무·책 집·열기구·미술관의 권수도 재독 횟수를 합산한다 */
+    /* v2.8.23: 책나무·책 집·열기구·미술관의 권수도 재독 횟수를 합산한다
+       v2.8.26: 연도별로 보는 권수는 langCountYear(lang, 해) — 이건 전체 합계 */
     return books().filter(function(b){ return b.lang === lang; })
       .reduce(function(n, b){ return n + bookN(b); }, 0);
+  }
+  /* ---------- v2.8.26: 성장은 해마다 새로 — 1월 1일이면 0부터 ---------- */
+  function thisYear(){ return new Date().getFullYear(); }
+  function yearOfDate(d){
+    var y = Number(String(d || '').slice(0, 4));
+    return (y >= 1900 && y <= 2200) ? y : 0;
+  }
+  function growYear(){ return state.gyear || thisYear(); }
+  function langCountYear(lang, year){
+    year = year || growYear();
+    return books().filter(function(b){ return b.lang === lang && yearOfDate(b.date) === year; })
+      .reduce(function(n, b){ return n + bookN(b); }, 0);
+  }
+  /* 연도 고르기에 놓을 해 — 기록이 있는 해 + 지금 해(기록이 없어도 새로 시작하는 해로 보인다) */
+  function dataYears(){
+    var seen = {}, out = [];
+    books().forEach(function(b){
+      var y = yearOfDate(b.date);
+      if(y && !seen[y]){ seen[y] = 1; out.push(y); }
+    });
+    if(!seen[thisYear()]) out.push(thisYear());
+    out.sort(function(a, b){ return b - a; });        /* 최근 해가 먼저 */
+    return out;
+  }
+  /* 완성한 결과물에 찍는 날 — 2026.12.7 (월·일까지, 앞자리 0 없이) */
+  function ymdLabel(d){
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+    if(!m) return String(d || '').slice(0, 7).replace('-', '.');
+    return m[1] + '.' + Number(m[2]) + '.' + Number(m[3]);
   }
 
   /* ============================================================
@@ -22698,7 +22821,7 @@ function addKidDirect(name, emoji, color, birth){
       '<div class="k-modal" id="kThemeModal"><div class="k-back" data-kclose></div><div class="k-panel theme" role="dialog" aria-modal="true" aria-label="성장 컨셉 고르기">' +
         '<div class="k-phead"><div><h2 class="jua">어떤 모습으로 자라볼까요?</h2><p>책 100권마다 한 개씩 완성돼요. 마음이 바뀌면 언제든 다시 골라도 돼요.</p></div>' +
           '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
-        '<div class="k-pnote"><span class="ic">💡</span><span>컨셉을 바꿔도 <b>지금까지 읽은 기록은 그대로</b>예요. 한글 ' + fmt(langCount('ko')) + '권 · 영어 ' + fmt(langCount('en')) + '권이 새 모습에 그대로 이어져요.</span></div>' +
+        '<div class="k-pnote"><span class="ic">💡</span><span>컨셉을 바꿔도 <b>지금까지 읽은 기록은 그대로</b>예요. 한글 ' + fmt(langCount('ko')) + '권 · 영어 ' + fmt(langCount('en')) + '권이 새 모습에 그대로 이어져요. <b>성장은 해마다 새로</b> 시작해서, 지금은 ' + growYear() + '년 ' + fmt(langCountYear('ko')) + '권으로 자라고 있어요.</span></div>' +
         '<div class="k-pbody"><div class="k-themegrid" id="kThemeGrid"></div></div>' +
         '<div class="k-pfoot"><span class="cnt">고른 모습은 이 기기에 기억해 둬요</span><button type="button" class="k-done" data-kclose>좋아요</button></div>' +
       '</div></div>' +
@@ -22740,6 +22863,8 @@ function addKidDirect(name, emoji, color, birth){
     if (t.closest('#kThemeBtn')){ openThemePicker(); return; }
     var thc = t.closest('[data-ktheme]');
     if (thc){ setTheme(thc.getAttribute('data-ktheme')); closeModal($('#kThemeModal')); return; }
+    var yb = t.closest('[data-kyear]');
+    if (yb){ setGrowYear(yb.getAttribute('data-kyear')); return; }    /* v2.8.26: 해 골라 보기 */
     var cbt = t.closest('[data-kbest]');
     if (cbt){ toggleBestAt(cbt); return; }            /* v2.8.24: 👑 원탭 — 책 자세히는 열지 않는다 */
     var bk = t.closest('[data-kbook]');
@@ -23229,9 +23354,9 @@ function addKidDirect(name, emoji, color, birth){
   }
 
   function completionList(){
-    var out = [];
+    var out = [], year = growYear();
     ['ko', 'en'].forEach(function(lang){
-      var arr = books().filter(function(b){ return b.lang === lang; }).sort(byOldest);
+      var arr = books().filter(function(b){ return b.lang === lang && yearOfDate(b.date) === year; }).sort(byOldest);
       for (var n = 100; n <= arr.length; n += 100){
         out.push({ lang: lang, n: n / 100, date: arr[n - 1].date });
       }
@@ -23243,7 +23368,7 @@ function addKidDirect(name, emoji, color, birth){
   var ANIMALS = ['🐿️', '🦉', '🐰', '🐱', '🦔', '🐦', '🦊', '🐻'];
   function gardenTreeHTML(t, i){
     var pal = GARDEN_PAL[(t.n - 1 + (t.lang === 'en' ? 2 : 0)) % GARDEN_PAL.length];
-    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    var d = ymdLabel(t.date);      /* v2.8.26: 2026.12.7 — 월·일까지 */
     var label = (t.lang === 'ko' ? '한글' : '영어') + ' ' + t.n + '호';
     return '<div class="k-gtile" data-tdate="' + esc(t.date) + '">' +
       '<span class="animal">' + ANIMALS[i % ANIMALS.length] + '</span>' +
@@ -23300,7 +23425,8 @@ function addKidDirect(name, emoji, color, birth){
   function themeMeta(id){ return THEMES[id] || THEMES.tree; }
   function clampP(p){ p = Number(p) || 0; return Math.max(0, Math.min(100, p)); }
   function unitInfo(lang){
-    var total = langCount(lang);
+    /* v2.8.26: 고른 해의 권수로 센다 — 해가 바뀌면(1월 1일) 0부터 새로 시작 */
+    var total = langCountYear(lang, growYear());
     return { total: total, p: total % 100, done: Math.floor(total / 100) };
   }
   function mixHex(a, b, t){
@@ -23354,7 +23480,24 @@ function addKidDirect(name, emoji, color, birth){
     if (b) b.textContent = themeMeta(state.theme).emoji + ' ' + themeMeta(state.theme).tab;
   }
 
-  /* ---------- 화면: 두 칸 카드 + 옆 패널 + 아래 세계 ---------- */
+  /* ---------- 화면: 해 고르기(아래 세계 머리) + 두 칸 카드 + 옆 패널 + 아래 세계 ---------- */
+  function setGrowYear(y){
+    y = Number(y) || thisYear();
+    if (y === growYear()) return;
+    state.gyear = y;
+    renderGrow();
+    toast('📅 ' + y + '년 · 한글 ' + fmt(langCountYear('ko', y)) + '권 · 영어 ' + fmt(langCountYear('en', y)) + '권');
+  }
+  /* 해 고르기 — 모아보기(아래 세계) 머리에 놓아 두 칸 카드는 그대로 보인다 */
+  function yearChipsHTML(){
+    var y = growYear(), years = dataYears();
+    return '<div class="k-yearchips" role="group" aria-label="해 골라 보기">' +
+        '<span class="k-yblab" aria-hidden="true">📅</span>' + years.map(function(v){
+        var on = (v === y);
+        return '<button type="button" class="k-ybtn' + (on ? ' on' : '') + '" data-kyear="' + v + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '">' + v + '년</button>';
+      }).join('') + '</div>';
+  }
   function renderGrow(){
     var box = $('#kGrow');
     if (!box) return;
@@ -23390,7 +23533,7 @@ function addKidDirect(name, emoji, color, birth){
     var plus = { tree: '+1 💧', house: '+1 🧱', balloon: '+1 🎈', pixel: '+1 🖌️' }[t];
     return '<div class="k-tcard k-tcard-' + t + '" data-lang="' + lang + '">' +
         '<div class="k-thead"><h3>' + m.emoji + ' ' + (isKo ? '한글' : '영어') + ' ' + m.unit + '</h3>' +
-          '<span class="k-lv">' + nth + '</span></div>' +
+          '<span class="k-lv">' + growYear() + '년 · ' + nth + '</span></div>' +
         '<div class="k-treebox ' + boxCls + '">' + draw + '<span class="k-plus">' + plus + '</span></div>' +
         '<div class="k-prog"><div class="k-progbar"><i style="width:' + u.p + '%"></i></div>' +
           '<div class="k-progtx"><b>' + u.p + '<small> / 100' + m.suffix + '</small></b><span>' + rest + '</span></div></div>' +
@@ -23403,22 +23546,22 @@ function addKidDirect(name, emoji, color, birth){
     var head, note, tips, btn, btnAttr, gallery = '', cls = 'k-sim';
     if (t === 'tree'){
       head = '💧 물 주는 방법';
-      note = '책을 <b>한 권 읽을 때마다</b> 그 책의 나무에 물이 한 방울씩 들어요. 100권이면 나무가 다 자라 <b>아래 숲에 영원히</b> 남아요.';
+      note = '책을 <b>한 권 읽을 때마다</b> 그 책의 나무에 물이 한 방울씩 들어요. 한 해에 100권이면 나무가 다 자라 <b>아래 숲에 영원히</b> 남아요. 새 해가 되면 그 해 나무는 0권부터 다시 자라요.';
       tips = '<b>한글책</b> → 한글 나무, <b>영어책</b> → 영어 나무<br>오늘 읽은 책은 <b>책장 홈</b>에서 찍거나 적어요';
       btn = '💧 물 주는 모습 미리 보기'; btnAttr = 'data-kwater="ko"';
     } else if (t === 'house'){
       head = '🧱 집 짓는 방법';
-      note = '책을 <b>한 권 읽을 때마다</b> 벽돌이 한 칸씩 쌓여요. 바닥부터 차곡차곡, 100권이면 집 한 채가 완성되어 <b>책 마을</b>에 세워져요.';
+      note = '책을 <b>한 권 읽을 때마다</b> 벽돌이 한 칸씩 쌓여요. 바닥부터 차곡차곡, 한 해에 100권이면 집 한 채가 완성되어 <b>책 마을</b>에 세워져요. 새 해에는 새 집을 지어요.';
       tips = '<b>한글책</b> → 한글 집, <b>영어책</b> → 영어 집<br>창문과 문까지 다 올라가면 이사 완료!';
       btn = '🧱 벽돌 한 칸 놓는 모습 미리 보기'; btnAttr = 'data-kbuild="ko"';
     } else if (t === 'balloon'){
       head = '🎈 열기구 채우는 방법';
-      note = '책을 <b>한 권 읽을 때마다</b> 작은 색풍선이 하나씩 붙여요. 영화 〈업〉처럼 100권이면 <b>풍선 100개</b>가 다 모여 열기구 한 대가 <b>하늘 지도</b>로 떠나요.';
+      note = '책을 <b>한 권 읽을 때마다</b> 작은 색풍선이 하나씩 붙여요. 영화 〈업〉처럼 한 해에 100권이면 <b>풍선 100개</b>가 다 모여 열기구 한 대가 <b>하늘 지도</b>로 떠나요.';
       tips = '<b>한글책</b> → 한글 열기구, <b>영어책</b> → 영어 열기구<br>완성하면 동물 친구가 같이 타요';
       btn = '🎈 풍선 붙이는 모습 미리 보기'; btnAttr = 'data-kflame="ko"';
     } else {
       head = '🎨 그림 칠하는 방법';
-      note = '책을 <b>한 권 읽을 때마다</b> 100칸 중 <b>아직 안 칠한 칸 하나</b>가 랜덤으로 칠해져요. 다 칠해야 어떤 그림인지 알 수 있어요!';
+      note = '책을 <b>한 권 읽을 때마다</b> 100칸 중 <b>아직 안 칠한 칸 하나</b>가 랜덤으로 칠해져요. 다 칠해야 어떤 그림인지 알 수 있어요! 그림은 해마다 새 캔버스로 시작해요.';
       tips = '<b>한글책</b> → 한글 캔버스, <b>영어책</b> → 영어 캔버스<br>완성한 그림 <b>' + (ko.done + en.done) + '점</b>은 아래 미술관 벽에 걸려 있어요';
       btn = ''; btnAttr = '';
       cls = 'k-sim primary';
@@ -23443,6 +23586,7 @@ function addKidDirect(name, emoji, color, birth){
     var extra = '';
     return '<div class="k-garden k-world" data-theme="' + state.theme + '">' +
         '<div class="k-ghead"><h2><span>' + m.worldEmoji + '</span>' + m.worldName + '</h2>' +
+          yearChipsHTML() +
           '<span class="k-ghint" id="kGardenHint">↔ 옆으로 넘겨 보세요</span>' +
           '<span class="k-gsum" id="kGardenSum"></span>' + extra + '</div>' +
         '<div class="k-gbody" id="kGardenBody"></div>' +
@@ -23685,9 +23829,9 @@ function addKidDirect(name, emoji, color, birth){
       '</div>';
   }
   function galleryList(){
-    var out = [];
+    var out = [], year = growYear();
     ['ko', 'en'].forEach(function (lang) {
-      var arr = books().filter(function (b){ return b.lang === lang; }).sort(byOldest);
+      var arr = books().filter(function (b){ return b.lang === lang && yearOfDate(b.date) === year; }).sort(byOldest);
       for (var n = 100; n <= arr.length; n += 100) out.push({ lang: lang, n: n / 100, date: arr[n - 1].date });
     });
     out.sort(function (a, b){ return String(a.date).localeCompare(String(b.date)) || (a.lang === 'ko' ? -1 : 1); });
@@ -23695,7 +23839,7 @@ function addKidDirect(name, emoji, color, birth){
   }
   function artFrameHTML(t, small){
     var pr = pixelPreset(t.lang, t.n);
-    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    var d = ymdLabel(t.date);      /* v2.8.26: 월·일까지 (2026.12.7) */
     return '<figure class="k-art' + (small ? ' small' : '') + '">' +
         '<div class="k-artframe"><div class="k-artmat">' +
           '<div class="k-pxmini">' + pixelCellsHTML(t.lang, t.n, 100) + '</div>' +
@@ -23711,21 +23855,21 @@ function addKidDirect(name, emoji, color, birth){
   function paintWorld(){
     var body = $('#kGardenBody');
     if (!body) return;
-    var list = galleryList();          /* 최신이 먼저 */
+    var list = galleryList();          /* 최신이 먼저 · 고른 해의 완성품만 */
     var t = state.theme, sum = $('#kGardenSum');
     var ko = unitInfo('ko'), en = unitInfo('en');
     if (t === 'tree'){
       if (sum) sum.textContent = list.length ? '지금까지 ' + list.length + '그루 · ' + fmt(list.length * 100) + '권' : '아직 심은 나무가 없어요';
-      body.innerHTML = list.length ? list.map(gardenTreeHTML).join('') : worldEmpty('100권을 읽으면 첫 나무가 이 숲에 심겨요 🌱');
+      body.innerHTML = list.length ? list.map(gardenTreeHTML).join('') : worldEmpty(growYear() + '년에는 아직 나무가 없어요 — 100권을 읽으면 첫 나무가 이 숲에 심겨요 🌱');
     } else if (t === 'house'){
       if (sum) sum.textContent = list.length ? '지금까지 ' + list.length + '채 · ' + fmt(list.length * 100) + '권' : '아직 지은 집이 없어요';
-      body.innerHTML = list.length ? list.map(houseTileHTML).join('') : worldEmpty('100권을 읽으면 첫 집이 이 마을에 세워져요 🧱');
+      body.innerHTML = list.length ? list.map(houseTileHTML).join('') : worldEmpty(growYear() + '년에는 아직 집이 없어요 — 100권을 읽으면 첫 집이 이 마을에 세워져요 🧱');
     } else if (t === 'balloon'){
       if (sum) sum.textContent = list.length ? '지금까지 ' + list.length + '대 · ' + fmt(list.length * 100) + '권' : '아직 띄운 열기구가 없어요';
-      body.innerHTML = list.length ? list.map(balloonTileHTML).join('') : worldEmpty('100권을 읽으면 첫 열기구가 하늘로 떠올라요 🎈');
+      body.innerHTML = list.length ? list.map(balloonTileHTML).join('') : worldEmpty(growYear() + '년에는 아직 열기구가 없어요 — 100권을 읽으면 첫 열기구가 하늘로 떠올라요 🎈');
     } else {
       if (sum) sum.textContent = list.length ? '완성 ' + list.length + '점 · 한글 ' + ko.done + ' · 영어 ' + en.done : '아직 완성한 그림이 없어요';
-      body.innerHTML = list.length ? list.map(function (x, i){ return artFrameHTML(x, true); }).join('') : worldEmpty('100칸을 다 칠하면 첫 그림이 미술관에 걸려요 🎨');
+      body.innerHTML = list.length ? list.map(function (x, i){ return artFrameHTML(x, true); }).join('') : worldEmpty(growYear() + '년에는 아직 그림이 없어요 — 100칸을 다 칠하면 첫 그림이 미술관에 걸려요 🎨');
     }
     markGardenOverflow();
   }
@@ -23771,7 +23915,7 @@ function addKidDirect(name, emoji, color, birth){
 
   function houseTileHTML(t, i){
     var tint = HOUSE_TINTS[(t.n - 1 + (t.lang === 'en' ? 2 : 0)) % HOUSE_TINTS.length];
-    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    var d = ymdLabel(t.date);      /* v2.8.26: 2026.12.7 */
     var label = (t.lang === 'ko' ? '한글' : '영어') + ' ' + t.n + '호';
     var animal = VILLAGE_ANIMALS[i % VILLAGE_ANIMALS.length];
     return '<div class="k-htile" data-tdate="' + esc(t.date) + '">' +
@@ -23789,7 +23933,7 @@ function addKidDirect(name, emoji, color, birth){
     return balloonSVG(100, lang, uid);
   }
   function balloonTileHTML(t, i){
-    var d = String(t.date || '').slice(0, 7).replace('-', '.');
+    var d = ymdLabel(t.date);      /* v2.8.26: 2026.12.7 */
     var label = (t.lang === 'ko' ? '한글' : '영어') + ' ' + t.n + '호';
     var animal = VILLAGE_ANIMALS[(i + 2) % VILLAGE_ANIMALS.length];
     var lift = [10, 20, 4, 16, 26, 8][i % 6];
@@ -23923,11 +24067,13 @@ function addKidDirect(name, emoji, color, birth){
     var br = B();
     var clean = br ? br.sanitize(rec) : rec;
     if (!clean) return null;
-    var before = { ko: langCount('ko'), en: langCount('en') };
+    /* v2.8.26: 기록은 오늘 날짜로 들어가니, 보고 있던 해를 지금 해로 돌려놓고 센다 */
+    state.gyear = yearOfDate(clean.date) || thisYear();
+    var before = { ko: langCountYear('ko'), en: langCountYear('en') };
     books().unshift(clean);
     try{ if (br) br.save(); }catch(e){}
     try{ if (br) br.render(); }catch(e){}
-    var after = { ko: langCount('ko'), en: langCount('en') };
+    var after = { ko: langCountYear('ko'), en: langCountYear('en') };
     var lang = clean.lang;
     renderKid();
     if (state.tab !== 'tree') setTab('home');
@@ -24119,6 +24265,11 @@ function addKidDirect(name, emoji, color, birth){
     trees: completionList,
     theme: function(){ return state.theme; },
     counts: function(){ var k = unitInfo('ko'), e = unitInfo('en'); return { ko: k.total, en: e.total, books: books().length, koDone: k.done, enDone: e.done, koP: k.p, enP: e.p }; },
+    /* v2.8.26: 해 고르기 시험용 */
+    year: function(){ return growYear(); },
+    years: dataYears,
+    setYear: setGrowYear,
+    countsIn: function(y){ y = Number(y) || growYear(); return { year: y, ko: langCountYear('ko', y), en: langCountYear('en', y) }; },
     svg: { tree: treeSVG, house: houseSVG, balloon: balloonSVG },
     preset: pixelPreset,
     balloonCount: function(){ return BAL_ROWS.reduce(function(a, b){ return a + b; }, 0); },
