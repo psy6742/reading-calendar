@@ -4559,7 +4559,8 @@ function cloudResume(){
    앱을 열거나 화면이 다시 보일 때(visibilitychange·focus — 아이 모드 포함)
    클라우드 savedAt 이 이 기기의 마지막 동기화·백업 시각(cloudBackup.v1.at)보다 새로우면 받아온다.
    · 기기에 미처 안 올린 변경(cloudDirty)이 없으면 → 클라우드 그대로 덮어쓰기(cloudReplaceApply)
-   · 있으면 → 합치기(importJson)로 안전하게 반영하고, 합친 결과를 곮 다시 올린다
+   · 있으면 → 합치기(importJson)로 안전하게 반영하고, 합친 결과를 곧 다시 올린다
+   · 이 기기가 아직 한 번도 동기화한 적이 없으면(at 없음 — 클라우드를 막 넣은 기기) 기록을 지우지 않고 합친다
    · 30초 쿨다운으로 너무 잦은 조회를 막고, 아이 모드 화면도 같이 갱신(kidRefresh)한다. */
 const CLOUD_SYNC_GAP = 30000;
 let cloudSyncAt = 0, cloudSyncing = false;
@@ -4584,7 +4585,7 @@ async function cloudAutoPull(force){
     if(!cloudNewer(g.data.savedAt)) return false;
     const payload = g.data.payload;
     const when = cloudFmt(g.data.savedAt);
-    const merge = cloudDirtyGet();              /* 아직 못 올린 변경이 있으면 지우지 않고 합친다 */
+    const merge = cloudDirtyGet() || !cloudGet().at;   /* 미전송 변경이 있거나, 이 기기가 아직 한 번도 동기화한 적이 없으면 지우지 않고 합친다 */
     let got = 0;
     if(merge){
       importJson(JSON.stringify(payload));      /* 없는 것만 더하기 — 이 기기 기록은 그대로 */
