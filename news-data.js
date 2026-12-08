@@ -18,7 +18,7 @@
 
 const FIELDS = {
   sci:   { key: 'sci',   label: '과학·우주', emoji: '🚀', color: '#2F5D8A' },
-  eco:   { key: 'eco',   label: '생활·경제', emoji: '🪙', color: '#B07A23' },
+  eco:   { key: 'eco',   label: '생활·경제', emoji: '💰', color: '#B07A23' },
   world: { key: 'world', label: '세상·문화', emoji: '🌍', color: '#6B4A72' },
   sport: { key: 'sport', label: '스포츠',   emoji: '⚽', color: '#3C6B4E' },
   think: { key: 'think', label: '생각거리', emoji: '💭', color: '#A83B24' }

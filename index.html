@@ -3390,6 +3390,120 @@ body:not(.kid-mode) #kidRoot{display:none}
   #kNews .kn-clues{max-height:none}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.29: 6살이 읽기 편한 큰 글씨 · 큰 「← 책장으로」
+   · 뒤로 버튼 — 높이 40px · 글자 16.5px (아이가 꾹 누르기 편하게)
+   · 기사 본문 20px / 줄간격 1.78 · 제목 26px · 부제 16px
+   · 곁다리(왜 그럴까? · 낱말 풀이 · 1분 퀴즈 · 사진 설명)도 같이 키운다
+   · 키운 글씨가 넘치면 오른쪽 상세 영역이 스스로 세로로 스크롤한다
+   ══════════════════════════════════════════════════════════════════ */
+/* ── 1. 맨 위 줄 — 큰 뒤로 버튼 ── */
+#kNews .kn-topline{height:auto;min-height:48px;font-size:12.5px}
+#kNews .kn-back{height:40px;padding:0 20px 0 15px;gap:9px;font-size:16.5px;font-weight:800;letter-spacing:-.01em;
+  border:1.5px solid #C0AB84;border-radius:999px;background:#FFFDF8;color:#3A2F1E;
+  box-shadow:0 3px 10px rgba(120,95,55,.20),inset 0 1px 0 #fff}
+#kNews .kn-back .ar{font-size:21px;line-height:1;color:#9A5F26}
+#kNews .kn-back:hover{background:#FFF6E4;border-color:#A98F62}
+#kNews .kn-back:active{transform:translateY(1px)}
+#kNews .kn-brand{font-size:12.5px}
+
+/* ── 2. 기사 상세 — 제목·부제·본문 ── */
+#kNews .kn-dtop{padding:10px 20px 8px}
+#kNews .kn-dkick{font-size:11.5px;gap:6px}
+#kNews .kn-ftag{height:22px;padding:0 8px;font-size:11px;border-radius:5px}
+#kNews .kn-unread,#kNews .kn-readpill{height:26px;padding:0 12px;font-size:12.5px}
+#kNews .kn-dtitle{font-size:26px;line-height:1.32;letter-spacing:-.02em;margin-top:6px}
+#kNews .kn-ddek{font-size:16px;line-height:1.55;-webkit-line-clamp:2;margin-top:5px}
+#kNews .kn-dmeta{font-size:12.5px;margin-top:6px}
+#kNews .kn-dbody{grid-template-columns:minmax(0,1fr) 262px;gap:16px;padding:8px 20px 6px;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  /* 아래에 글이 더 있다는 것을 알 수 있게 위·아래 가장자리에 옅은 그늘 */
+  background:
+    linear-gradient(#FFFDF8 40%,rgba(255,253,248,0)) top/100% 20px no-repeat local,
+    linear-gradient(rgba(255,253,248,0),#FFFDF8 60%) bottom/100% 20px no-repeat local,
+    radial-gradient(farthest-side at 50% 0,rgba(120,95,55,.16),rgba(120,95,55,0)) top/100% 9px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%,rgba(120,95,55,.16),rgba(120,95,55,0)) bottom/100% 9px no-repeat scroll}
+#kNews .kn-prose{font-size:20px;line-height:1.78;letter-spacing:-.02em;overflow:visible}
+#kNews .kn-prose p{margin:0 0 12px}
+#kNews .kn-dside{gap:10px;overflow:visible}
+
+/* 곁다리 카드 — 낱말 풀이 · 왜 그럴까? · 1분 퀴즈 · 사진 설명 */
+#kNews .kn-figure{border-radius:10px}
+#kNews .kn-figure img,#kNews .kn-figure .ph{height:138px}
+#kNews .kn-figure figcaption{font-size:12.5px;line-height:1.45;padding:6px 9px}
+#kNews .kn-sidebox{padding:9px 11px 11px;border-radius:10px}
+#kNews .kn-st{font-size:15px;gap:5px}
+#kNews .kn-side-text{font-size:15.5px;line-height:1.6;margin-top:6px;-webkit-line-clamp:8}
+#kNews .kn-qnum{font-size:11.5px;padding:2px 8px}
+#kNews .kn-words{gap:6px;margin-top:7px}
+#kNews .kn-wchip{font-size:13.5px;padding:4px 10px 3px}
+#kNews .kn-quizgo{margin-top:9px;height:38px;border-radius:9px;font-size:14.5px}
+
+/* ── 3. 아래 줄 — 스크랩·다 읽었어요 ── */
+#kNews .kn-dfoot{padding:8px 20px 9px;gap:10px}
+#kNews .kn-dfoot .after{font-size:12.5px}
+#kNews .kn-scrapbtn{height:36px;padding:0 15px;font-size:13.5px;border-radius:9px}
+#kNews .kn-readbtn{height:38px;padding:0 20px;font-size:14.5px;border-radius:9px}
+#kNews .kn-readbtn .ck{font-size:14px}
+
+/* ── 4. 왼쪽 7편 목록 — 제목을 읽기 좋게 ── */
+#kNews .kn-listhead{font-size:11px;padding:0 3px 5px}
+#kNews .kn-listhead b{font-size:13.5px}
+#kNews .kn-rows{overflow-y:auto;overflow-x:hidden;gap:5px;scrollbar-width:thin}
+#kNews .kn-row{grid-template-columns:20px 58px minmax(0,1fr);gap:9px;padding:5px 9px;border-radius:11px;
+  flex:1 1 auto;min-height:62px}
+#kNews .kn-row .no{font-size:13.5px}
+#kNews .kn-row .thumb{width:58px;height:54px;border-radius:7px}
+#kNews .kn-rtop{font-size:10px}
+#kNews .kn-row .t{font-size:15px;line-height:1.34}
+#kNews .kn-row.read .txt{padding-right:46px}
+
+/* ── 5. 작은 화면에서도 읽기 좋은 크기를 지킨다 ── */
+@media (max-height:800px), (max-width:1100px){
+  #kNews .kn-topline{min-height:44px}
+  #kNews .kn-back{height:38px;padding:0 17px 0 13px;font-size:15.5px}
+  #kNews .kn-back .ar{font-size:19px}
+  #kNews .kn-masthead{padding:10px 0 9px}
+  #kNews .kn-masthead h1{font-size:40px}
+  #kNews .kn-main{grid-template-columns:286px minmax(0,1fr);gap:12px}
+  #kNews .kn-dbody{grid-template-columns:minmax(0,1fr) 232px;gap:12px;padding:8px 14px 6px}
+  #kNews .kn-prose{font-size:18.5px;line-height:1.74}
+  #kNews .kn-dtitle{font-size:24px}
+  #kNews .kn-ddek{font-size:15px}
+  #kNews .kn-st{font-size:14px}
+  #kNews .kn-side-text{font-size:14px;line-height:1.55;-webkit-line-clamp:7}
+  #kNews .kn-wchip{font-size:12.5px;padding:3px 9px 2px}
+  #kNews .kn-quizgo{height:34px;font-size:13.5px}
+  #kNews .kn-figure img,#kNews .kn-figure .ph{height:110px}
+  #kNews .kn-figure figcaption{font-size:11.5px}
+  #kNews .kn-row .t{font-size:14px}
+  #kNews .kn-dfoot{padding:7px 14px 8px}
+  #kNews .kn-dfoot .after{font-size:11.5px}
+  #kNews .kn-scrapbtn{height:32px;font-size:12.5px}
+  #kNews .kn-readbtn{height:34px;font-size:13.5px}
+}
+
+@media (max-width:900px){
+  #kNews .kn-back{height:40px;font-size:16px;padding:0 18px 0 14px}
+  #kNews .kn-back .ar{font-size:20px}
+  #kNews .kn-dbody{display:block;overflow:visible;padding:8px 12px 4px}
+  #kNews .kn-prose{font-size:18px;line-height:1.72}
+  #kNews .kn-dtitle{font-size:22px;line-height:1.32}
+  #kNews .kn-ddek{font-size:14.5px}
+  #kNews .kn-dkick{flex-wrap:wrap;white-space:normal;row-gap:5px}
+  #kNews .kn-dkick .grow{display:none}
+  #kNews .kn-unread,#kNews .kn-readpill{height:24px;font-size:12px;padding:0 10px}
+  #kNews .kn-dside{overflow:visible;gap:8px}
+  #kNews .kn-st{font-size:14.5px}
+  #kNews .kn-side-text{font-size:14px;line-height:1.58;-webkit-line-clamp:9}
+  #kNews .kn-wchip{font-size:13px}
+  #kNews .kn-quizgo{height:38px;font-size:14px}
+  #kNews .kn-figure figcaption{font-size:12px}
+  #kNews .kn-rows{overflow:visible}
+  #kNews .kn-row .t{font-size:14.5px}
+  #kNews .kn-dfoot .after{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -22600,7 +22714,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.28',
+  version: '2.8.29',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -23949,7 +24063,6 @@ function addKidDirect(name, emoji, color, birth){
           '<nav class="k-tabs" role="tablist" aria-label="아이 모드 화면">' +
             '<button type="button" data-ktab="home" class="on" role="tab" aria-selected="true">🏠 책장 홈</button>' +
             '<button type="button" data-ktab="tree" role="tab" aria-selected="false" id="kGrowTab">🌳 책나무</button>' +
-            '<button type="button" data-ktab="news" role="tab" aria-selected="false" id="kNewsTab">📰 오늘의 신문</button>' +
           '</nav>' +
           '<div class="k-tabacts">' +
             '<button type="button" class="k-ghost" id="kPickBtn">🖼️ 책장 꾸미기</button>' +
@@ -26381,7 +26494,13 @@ function addKidDirect(name, emoji, color, birth){
     if (window.__KIDS_NEWS && Array.isArray(window.__KIDS_NEWS.ISSUES)) cache = window.__KIDS_NEWS;
     return cache;
   }
-  function FIELDS(){ var d = D(); return (d && d.FIELDS) || {}; }
+  function FIELDS(){
+    /* v2.8.29: 「생활·경제」의 동전 이모지는 아이패드에서 회색 지구처럼 보여 💰(돈주머니)로 바꾼다 —
+       news-data.js 뿐 아니라 같은 사이트의 /kids-newspaper/data.js 를 받아 와도 그대로 */
+    var d = D(), f = (d && d.FIELDS) || {};
+    if (f.eco && f.eco.emoji !== '💰') f.eco.emoji = '💰';
+    return f;
+  }
   function WORD_DEFS(){ var d = D(); return (d && d.WORD_DEFS) || {}; }
   function allIssues(){
     var d = D();
