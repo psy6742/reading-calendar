@@ -26895,11 +26895,17 @@ function addKidDirect(name, emoji, color, birth){
   /* 주간 표기 — 2026년 12월 둘째 주 (12.8~12.14) · 제 2026-50호 */
   var WEEK_NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
   function weekLabel(iso){
-    var d = parseISO(iso), e = parseISO(addDays(iso, 6));
-    var nth = Math.min(5, Math.floor((d.getDate() - 1) / 7) + 1);
-    var y = d.getFullYear();
-    var range = (d.getMonth() + 1) + '.' + d.getDate() + '~' + (e.getMonth() + 1) + '.' + e.getDate();
-    return y + '년 ' + (d.getMonth() + 1) + '월 ' + WEEK_NTH[nth - 1] + ' 주 (' + range + ')';
+    /* v2.8.30: 날짜 범위는 그 주의 월~일(ISO 주) — 제호 아래 「제 2026-50호 (12.7~12.13)」 와 같게.
+       한 주에 든 호(12/7·12/8)는 같은 주 이름이 되도록 ISO 주의 목요일을 기준으로 월·주차를 센다. */
+    var d = parseISO(iso);
+    var dow = (d.getDay() + 6) % 7;                 /* 0=월 … 6=일 */
+    var mon = addDays(iso, -dow);
+    var thu = parseISO(addDays(mon, 3));
+    var e = parseISO(addDays(mon, 6));
+    var nth = Math.min(5, Math.floor((thu.getDate() - 1) / 7) + 1);
+    var y = thu.getFullYear();
+    var range = mdLabel(mon) + '~' + (e.getMonth() + 1) + '.' + e.getDate();
+    return y + '년 ' + (thu.getMonth() + 1) + '월 ' + WEEK_NTH[nth - 1] + ' 주 (' + range + ')';
   }
   function isoWeekNo(iso){
     var d = parseISO(iso);
@@ -27219,7 +27225,7 @@ function addKidDirect(name, emoji, color, birth){
       var future = String(it.iso) > t;
       return '<button type="button" class="kn-issue' + (on ? ' on' : '') + '" data-issue="' + esc(it.iso) + '">' +
         '<span><span class="d">' + esc(weekLabel(it.iso)) + '</span><br>' +
-        '<span class="s">' + esc(issueNo(it.iso)) + ' · 기사 ' + (it.articles || []).length + '편' + (future ? ' · 아직 배포 전' : '') + '</span></span>' +
+        '<span class="s">' + (it.date ? esc(it.date) + ' · ' : '') + esc(issueNo(it.iso)) + ' · 기사 ' + (it.articles || []).length + '편' + (future ? ' · 아직 배포 전' : '') + '</span></span>' +
         '<span class="go">' + (on ? '지금 보는 중' : '펼쳐 보기 →') + '</span></button>';
     }).join('');
     return sheetHead('🗞 이전 호 보기', list.length + '호') + '<div class="kn-pbody"><div class="kn-issues">' + (body || '<p class="kn-empty">아직 지난 호가 없어요.</p>') + '</div></div>';
