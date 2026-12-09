@@ -3943,6 +3943,9 @@ body:not(.kid-mode) #kidRoot{display:none}
 #kNews .kn-prose::-webkit-scrollbar-track{background:transparent}
 #kNews .kn-prose::-webkit-scrollbar-thumb{background:#DCD0B8;border-radius:99px;border:2px solid #FFFDF8}
 #kNews .kn-prose::-webkit-scrollbar-thumb:hover{background:#C8B893}
+/* 본문이 넘칠 때만 위·아래 가장자리를 부드럽게 지운다 — 더 있다는 것을 자연스럽게 */
+#kNews .kn-prose.more{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 13px,#000 calc(100% - 13px),transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 13px,#000 calc(100% - 13px),transparent 100%)}
 @media (max-width:900px){
   /* 폰은 한 줄로 길게 이어지므로 본문 칸 스크롤을 풀고 화면 스크롤을 그대로 쓴다 */
   #kNews .kn-dcol{overflow:visible}
@@ -27497,10 +27500,13 @@ function addKidDirect(name, emoji, color, birth){
   /* v2.8.31: 곁다리 「왜 그럴까?」가 잘렸을 때만 「더 보기 ›」를 보여 준다 */
   function markWhyClamp(){
     var el = document.querySelector('#kNews .kn-sidebox.why');
-    if (!el) return;
-    var p = el.querySelector('.kn-side-text');
-    if (!p) return;
-    el.classList.toggle('clamp', p.scrollHeight - p.clientHeight > 1);
+    if (el){
+      var p = el.querySelector('.kn-side-text');
+      if (p) el.classList.toggle('clamp', p.scrollHeight - p.clientHeight > 1);
+    }
+    /* 본문이 한 화면보다 길 때만 가장자리를 부드럽게 */
+    var pr = document.querySelector('#kNews .kn-prose');
+    if (pr) pr.classList.toggle('more', pr.scrollHeight - pr.clientHeight > 1);
   }
   function sheetHead(title, sub){
     return '<div class="kn-phead"><h2>' + title + '</h2>' + (sub ? '<span class="sub">' + sub + '</span>' : '') +
