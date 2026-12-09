@@ -3935,6 +3935,8 @@ body:not(.kid-mode) #kidRoot{display:none}
 /* ── ④ 한 화면에 다 들어오면 그대로, 더 긴 기사는 본문 칸만 스크롤 ──
    제목·소제목·밑줄과 오른쪽 곁다리(사진·왜 그럴까?·낱말·퀴즈)는 제자리에 둔다 */
 #kNews .kn-dcol{min-height:0;overflow:hidden}
+/* 제목·소제목은 줄어들지 않는다 — 본문이 길어져도 두 줄 제목이 잘리지 않게 */
+#kNews .kn-dcol > .kn-dtitle,#kNews .kn-dcol > .kn-ddek{flex:0 0 auto}
 #kNews .kn-prose{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   scrollbar-width:thin;scrollbar-color:#D8C9AB transparent;padding-right:3px}
 #kNews .kn-prose::-webkit-scrollbar{width:7px}
