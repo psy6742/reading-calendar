@@ -3706,6 +3706,286 @@ body:not(.kid-mode) #kidRoot{display:none}
   #kNews .kw-ok{margin-left:0;width:100%;justify-content:center}
 }
 </style>
+
+<style id="newsV2831Style">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.31 — ① 기사 사진이 잘리지 않게 · ② 통계 창 3열 대시보드 · ③ 제목 옆에 사진
+   (+ ④ 본문만 스크롤 · ⑤ 왜 그럴까? 팝업 · ⑥ 낱말 ‹ › 넘기기 — 아래쪽에 덧붙임)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 곁다리 사진: object-fit:cover + 고정 높이를 풀어 비율 그대로 ── */
+#kNews .kn-figure{flex:0 0 auto}
+#kNews .kn-figure img{display:block;width:auto;max-width:100%;height:auto;max-height:176px;margin:0 auto;
+  object-fit:contain;background:#F4EEDF}
+#kNews .kn-figure figcaption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ── ① 제목은 지면 폭 그대로, 사진은 부제 줄부터 — 곁다리가 제목만큼 올라간다 ── */
+/* 글자 수·낱말·퀴즈·원문 보기는 제목 위 기사 정보 줄로 올렸다 (본문이 한 줄 더 들어간다) */
+#kNews .kn-dmeta-in{margin-left:2px;color:#8A8271;letter-spacing:-.01em;white-space:nowrap}
+#kNews .kn-dmeta-in::before{content:"·";color:#CFC5B2;margin:0 5px}
+#kNews .kn-dmeta-in a{color:#8A6A3A;text-decoration:none;font-weight:700;margin-left:6px}
+#kNews .kn-prose .kn-ddek{margin:0 0 6px}
+#kNews .kn-paras p:last-child{margin-bottom:0}
+/* 곁다리 카드 사이·버튼을 조금 조여 사진이 들어갈 자리를 만든다 */
+#kNews .kn-dside{gap:5px}
+#kNews .kn-quizgo{height:28px}
+
+/* ── ② 통계 창 — 3열 대시보드 (참고 시안 그대로) ── */
+#kNews .kn-panel.stats{width:min(1130px,100%);max-width:none;height:min(646px,96%);max-height:none;padding:0;
+  background:#FBF6EA;border:1px solid #DCD3C2}
+#kNews .kn-sthead{flex:none;display:flex;align-items:center;gap:12px;height:56px;padding:0 22px;
+  border-bottom:1px solid #DCD3C2;background:#FBF7ED;border-radius:18px 18px 0 0}
+#kNews .kn-sttitle{min-width:0}
+#kNews .kn-sthead .eb{font-size:8.5px;letter-spacing:.18em;color:#9A9282;font-weight:600;line-height:1.2}
+#kNews .kn-sthead h2{margin:1px 0 0;font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;font-weight:700;
+  font-size:22px;letter-spacing:-.03em;color:#1B1A15;display:flex;align-items:center;gap:7px;line-height:1.1}
+#kNews .kn-sthead h2 .em{font-size:16px}
+#kNews .kn-stbasis{margin-left:auto;font-size:10.5px;color:#7C7464}
+#kNews .kn-stx{width:32px;height:32px;margin-left:8px;border-radius:50%;border:1px solid #DCD3C2;background:#FFFDF8;
+  font-size:13px;color:#4C4739;display:grid;place-items:center}
+#kNews .kn-stx:hover{background:#F3ECE0}
+#kNews .kn-stbody{flex:1;min-height:0;display:grid;grid-template-columns:292px minmax(0,1fr) 330px;gap:13px;
+  padding:12px 22px 14px}
+#kNews .kn-stcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+#kNews .kn-dpanel{background:#FFFDF8;border:1px solid #E6DBC5;border-radius:11px;padding:10px 14px 11px;
+  display:flex;flex-direction:column;min-height:0;box-shadow:0 3px 10px rgba(92,72,40,.035)}
+#kNews .kn-dhead{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#2E2A21;letter-spacing:-.01em}
+#kNews .kn-dhead .em{font-size:12.5px}
+#kNews .kn-dright{margin-left:auto;font-size:10.5px;color:#9A9282;font-weight:600;display:flex;align-items:center;gap:5px}
+#kNews .kn-dright b{font-weight:800;color:#8A5A32}
+/* 왼쪽 — 도넛 */
+#kNews .kn-dpanel.donut{flex:1 1 auto}
+#kNews .kn-donutwrap{position:relative;display:grid;place-items:center;margin:4px 0 0}
+#kNews .kn-donutwrap svg{display:block}
+#kNews .kn-donutc{position:absolute;text-align:center;line-height:1}
+#kNews .kn-donutc .n{font-family:"Noto Serif KR",Batang,serif;font-size:30px;font-weight:700;color:#26231B;letter-spacing:-.03em}
+#kNews .kn-donutc .n small{font-size:13px;font-weight:600;margin-left:1px}
+#kNews .kn-donutc .l{font-size:10.5px;color:#7C7464;margin-top:5px}
+#kNews .kn-dlegend{margin-top:6px;display:flex;flex-direction:column;gap:1px}
+#kNews .kn-dleg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#46412F;padding:3.2px 0}
+#kNews .kn-dleg .sw{width:7px;height:7px;border-radius:2px;flex:none}
+#kNews .kn-dleg .nm{flex:1;letter-spacing:-.01em}
+#kNews .kn-dleg .ct{font-size:11px;color:#7C7464;font-variant-numeric:tabular-nums}
+#kNews .kn-dleg.zero{color:#8C8472}
+#kNews .kn-dleg.zero .sw{opacity:.32}
+#kNews .kn-dnotebox{margin-top:8px;background:#F8F2E4;border:1px solid #E6DAC4;border-radius:8px;padding:8px 10px;
+  font-size:10.8px;line-height:1.6;color:#5B5443;letter-spacing:-.015em;word-break:keep-all}
+#kNews .kn-dnotebox b{color:#8E3019;font-weight:800;display:block;margin-bottom:2px;font-size:10.5px}
+#kNews .kn-dnext{margin-top:auto;padding-top:9px;border-top:1px dashed #E4DAC6;font-size:10.5px;color:#6B6352;
+  display:flex;align-items:center;gap:5px;letter-spacing:-.01em}
+#kNews .kn-dnext b{color:#8E3019;font-weight:800}
+/* 왼쪽 — 이달의 기록 */
+#kNews .kn-dpanel.mini{flex:0 0 auto;padding:9px 14px 11px}
+#kNews .kn-dmini-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+#kNews .kn-dmini-row > div{background:#F9F3E5;border:1px solid #EDE3D0;border-radius:8px;padding:7px 3px 6px;text-align:center}
+#kNews .kn-dmini-row b{display:block;font-family:"Noto Serif KR",Batang,serif;font-size:20px;font-weight:700;
+  letter-spacing:-.02em;color:#2A261D;line-height:1.1}
+#kNews .kn-dmini-row span{display:block;font-size:9.5px;color:#7C7464;margin-top:2px}
+/* 가운데 — 읽기 흐름 */
+#kNews .kn-dpanel.flow{flex:1.1 1 0}
+#kNews .kn-seg{display:inline-flex;background:#F1EADC;border:1px solid #DCD3C2;border-radius:999px;padding:2px;gap:2px;margin-left:8px}
+#kNews .kn-seg button{border:0;background:none;border-radius:999px;font-size:10px;padding:3px 10px 2px;color:#6F6754;font-weight:600}
+#kNews .kn-seg button.on{background:#211F1A;color:#FFF6E7}
+#kNews .kn-dchart{margin-top:6px;flex:1 1 auto;display:flex;align-items:center}
+#kNews .kn-dchart svg{display:block;width:100%;overflow:visible}
+#kNews .kn-dnote{font-size:10.5px;color:#7C7464;margin:2px 0 0;letter-spacing:-.01em}
+#kNews .kn-dnote b{color:#332F26}
+#kNews .kn-dlegend-row{display:flex;gap:12px;justify-content:center;font-size:9.5px;color:#7B7361;margin-top:1px}
+#kNews .kn-dlegend-row i{display:inline-block;width:14px;height:0;border-top:1.5px solid #A83B24;margin-right:4px;vertical-align:middle}
+#kNews .kn-dlegend-row i.d{border-top-style:dashed;border-top-color:#8C8472}
+#kNews .kn-dgoal{margin-top:auto;padding-top:8px;border-top:1px dashed #E4DAC6;display:flex;align-items:center;gap:7px;
+  font-size:10px;color:#5F5848}
+#kNews .kn-dgoal .track{flex:1;height:5px;border-radius:99px;background:#EEE7D8;overflow:hidden}
+#kNews .kn-dgoal .track i{display:block;height:100%;border-radius:99px;background:#A83B24}
+#kNews .kn-dgoal b{font-size:10px;color:#332F26;white-space:nowrap;font-weight:800}
+/* 가운데 — 퀴즈 정답률 */
+#kNews .kn-dpanel.acc{flex:.9 .9 0}
+#kNews .kn-dacc-row{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+#kNews .kn-dacc-big{font-family:"Noto Serif KR",Batang,serif;font-size:34px;font-weight:700;letter-spacing:-.04em;color:#221F18;line-height:1}
+#kNews .kn-dacc-big small{font-size:15px;margin-left:1px}
+#kNews .kn-dacc-side{font-size:10.5px;color:#7C7464;line-height:1.45}
+#kNews .kn-dacc-side b{color:#332F26}
+#kNews .kn-dbars{margin-top:4px}
+#kNews .kn-dacc-sub{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:#504A3B;margin-top:5px}
+#kNews .kn-dbar{height:6px;background:#EEE7D8;border-radius:99px;margin-top:3px;overflow:hidden}
+#kNews .kn-dbar > i{display:block;height:100%;background:#A83B24;border-radius:99px}
+#kNews .kn-dbar.alt > i{background:#7A6340}
+#kNews .kn-dreview{margin-top:auto;padding-top:8px;border-top:1px dashed #E4DAC6}
+#kNews .kn-dreview-lab{font-size:9.5px;color:#8C8371;font-weight:700;margin-bottom:5px}
+#kNews .kn-dreview-lab span{font-weight:400}
+#kNews .kn-dreview-chips{display:flex;flex-wrap:wrap;gap:4px}
+#kNews .kn-dchip{border:1px solid #DFD4BE;background:#FBF5E8;border-radius:999px;font-size:10px;padding:3px 9px 2px;color:#5A5241}
+#kNews .kn-dchip:hover{border-color:#C9B392;background:#F8EFDD}
+/* 오른쪽 — 달력 */
+#kNews .kn-dpanel.cal{flex:1.22 1 0}
+#kNews .kn-dcal{margin-top:7px}
+#kNews .kn-dcal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:9px;color:#9A9282;text-align:center;margin-bottom:2px}
+#kNews .kn-dcal-week span:nth-child(1){color:#B06A55}
+#kNews .kn-dcal-week span:nth-child(7){color:#5D6F94}
+#kNews .kn-dcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+#kNews .kn-dcal-cell{height:31px;border-radius:5px;display:grid;place-items:center;font-size:10.5px;color:#4E4839;
+  border:1px solid #EEE7D8;background:#FDFBF4;position:relative;font-variant-numeric:tabular-nums}
+#kNews .kn-dcal-cell.empty{border:0;background:none}
+#kNews .kn-dcal-cell.today{border-color:#D9A994;box-shadow:inset 0 0 0 1px #D9A994;font-weight:800;color:#8E3019}
+#kNews .kn-dcal-cell.read{background:#A83B24;border-color:#A83B24;color:#FFF6E9;font-weight:800}
+#kNews .kn-dcal-cell.read.today{box-shadow:inset 0 0 0 2px #F6D9C8}
+#kNews .kn-dcal-cell .pip{position:absolute;bottom:3px;width:3px;height:3px;border-radius:50%;background:#E9B9A2}
+#kNews .kn-dcal-cell.read .pip{background:#FFD9C6}
+#kNews .kn-dcal-foot{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10.5px;color:#7C7464}
+#kNews .kn-dcal-foot b{color:#3A352A;font-weight:800}
+#kNews .kn-dcal-foot .streak{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:9.5px;
+  border:1px solid #E6D8C1;background:#FBF3E4;border-radius:999px;padding:2px 7px;color:#8A5A32;font-weight:700}
+#kNews .kn-dcal-hint{margin-top:auto;padding-top:8px;border-top:1px dashed #E4DAC6;font-size:9.8px;line-height:1.55;color:#8C8472;letter-spacing:-.01em}
+/* 오른쪽 — 생년월일 카드 */
+#kNews .kn-dpanel.birth{flex:0 0 auto;background:#FBF6E9;border-color:#E4D8BE}
+#kNews .kn-dpanel.birth .kn-lvlab{margin:9px 0 5px;font-size:10.5px}
+#kNews .kn-dpanel.birth .kn-lvinput{height:36px;font-size:14px}
+#kNews .kn-dpanel.birth .kn-lvnow{margin-top:8px;font-size:11.5px}
+#kNews .kn-dpanel.birth .kn-lvnow b{font-size:16px}
+#kNews .kn-dpanel.birth .kn-lvfoot{margin-top:6px;font-size:10px;line-height:1.45}
+@media (max-width:900px){
+  #kNews .kn-panel.stats{width:100%;height:94%;max-height:none}
+  #kNews .kn-stbody{grid-template-columns:1fr;gap:10px;padding:10px 12px 12px;overflow:auto}
+  #kNews .kn-stcol{overflow:visible}
+  #kNews .kn-sthead{height:auto;padding:10px 14px 9px;flex-wrap:wrap;gap:4px}
+  #kNews .kn-sthead h2{font-size:19px}
+  #kNews .kn-stbasis{width:100%;margin-left:0;order:3}
+  #kNews .kn-stx{position:absolute;right:12px;top:12px}
+}
+
+/* ── 좁은 아이패드(901~1100): 사진 설명은 한 줄로 줄여 곁다리 카드가 다 들어오게 ── */
+@media (min-width:901px) and (max-width:1100px){
+  #kNews .kn-figure figcaption{-webkit-line-clamp:1}
+  #kNews .kn-panel.stats{width:min(1000px,100%);height:min(660px,96%)}
+  #kNews .kn-stbody{grid-template-columns:256px minmax(0,1fr) 300px;gap:11px;padding:10px 16px 12px}
+  #kNews .kn-donutwrap svg{width:148px;height:148px}
+  #kNews .kn-donutc .n{font-size:25px}
+  #kNews .kn-dleg{font-size:10.5px;padding:2.4px 0}
+  #kNews .kn-dnotebox{font-size:10px;padding:7px 9px}
+  #kNews .kn-dacc-big{font-size:29px}
+  #kNews .kn-dcal-cell{height:26px;font-size:9.5px}
+  #kNews .kn-dcal-grid{gap:2px}
+  #kNews .kn-dcal-foot{font-size:9.5px;gap:4px}
+  #kNews .kn-dcal-foot .streak{font-size:9px;padding:2px 6px}
+  #kNews .kn-fsub{display:none}
+}
+
+@media (min-width:901px){
+  /* 본문 6문단이 한 화면에 들어오도록 줄간격만 살짝 조인다 (글자 20px 그대로) */
+  #kNews .kn-prose{line-height:1.66}
+  #kNews .kn-prose p{margin:0 0 2px}
+  #kNews .kn-prose .kn-ddek{margin-bottom:3px}
+  #kNews .kn-dtop{padding-top:5px;padding-bottom:4px}
+  #kNews .kn-dtitle{margin-top:1px}
+  #kNews .kn-dbody{padding-top:5px;padding-bottom:4px}
+  #kNews .kn-wchip{font-size:12px;padding:3px 7px 2px}
+  /* 아래 줄을 조금 낮춰 기사 칸을 조금 더 준다 */
+  #kNews .kn-dfoot{padding:4px 16px 5px}
+  #kNews .kn-readbtn{height:34px}
+  #kNews .kn-scrapbtn{height:32px}
+  /* 1분 퀴즈는 한 줄로 — 사이드에 사진 자리를 더 준다 */
+  #kNews .kn-sidebox.quiz{display:flex;align-items:center;gap:8px;padding:6px 9px}
+  #kNews .kn-sidebox.quiz .kn-st{flex:1;font-size:13px;line-height:1.2;white-space:nowrap}
+  #kNews .kn-sidebox.quiz .kn-qnum{display:none}
+  #kNews .kn-sidebox.quiz .kn-quizgo{width:auto;margin-top:0;padding:0 12px;height:30px;font-size:12.5px;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center}
+}
+
+/* ── ③ 제목·소제목은 왼쪽 열로, 사진·곁다리는 그 옆까지 올린다 ──
+   왼쪽 열: 태그·출처·날짜·원문 보기 줄(전체 폭) → 제목 → 소제목 → 밑줄(왼쪽 열 끝에서 멈춤) → 본문
+   오른쪽 열: 우상단 배지 바로 아래부터 사진 → 왜 그럴까? → 낱말 풀이 → 1분 퀴즈 */
+#kNews .kn-dtop{border-bottom:0}
+#kNews .kn-dcol{min-height:0;display:flex;flex-direction:column}
+#kNews .kn-drule{flex:none;height:2px;background:#2B2721;opacity:.72;margin:7px 0 8px}
+#kNews .kn-prose{flex:1 1 auto}
+/* v2.8.30 실기기 사진과 같은 진한 고딕 제목 (굵기 800 그대로) */
+#kNews .kn-dtitle{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-weight:800;letter-spacing:-.045em;color:#121110;margin:0}
+/* 1180×820 — 이 시안의 기준 화면 */
+@media (min-width:1101px) and (min-height:801px){
+  #kNews .kn-dtop{padding-top:6px;padding-bottom:0}
+  #kNews .kn-dbody{grid-template-columns:minmax(0,1fr) 214px;padding-top:3px;padding-bottom:4px;align-items:stretch}
+  #kNews .kn-dtitle{font-size:26px;line-height:1.28;margin-top:2px}
+  #kNews .kn-ddek{font-size:16px;line-height:1.5;-webkit-line-clamp:2;margin:5px 0 0}
+  /* 제목·소제목이 왼쪽 열로 내려온 만큼만 줄간격을 조인다 (글자 20px 그대로) */
+  #kNews .kn-prose{line-height:1.6}
+  #kNews .kn-prose p{margin:0 0 1px}
+}
+/* 좁은 아이패드·낮은 창(앞쪽 규칙들과 같은 조건): 한 단계 줄여 한 화면 유지 */
+@media (min-width:901px) and (max-width:1100px), (min-width:901px) and (max-height:800px){
+  #kNews .kn-dtop{padding-top:4px}
+  #kNews .kn-dbody{grid-template-columns:minmax(0,1fr) 206px}
+  #kNews .kn-dtitle{font-size:21px;line-height:1.26}
+  #kNews .kn-ddek{font-size:14px;line-height:1.45;margin-top:3px}
+  #kNews .kn-drule{margin:4px 0 5px}
+  #kNews .kn-prose{font-size:17px;line-height:1.52}
+  #kNews .kn-prose p{margin:0}
+  #kNews .kn-dside{gap:4px}
+}
+/* 폰: 제목·소제목·본문이 차례로 쌓이고 사진은 그 아래 (기존 폰 흐름 그대로) */
+@media (max-width:900px){
+  #kNews .kn-dtitle{font-size:22px;line-height:1.3}
+  #kNews .kn-ddek{font-size:15px}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.31 추가 — ④ 왼쪽 본문만 스크롤 · ⑤ 💡 왜 그럴까? 팝업 · ⑥ 낱말 ‹ › 넘기기
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ④ 한 화면에 다 들어오면 그대로, 더 긴 기사는 본문 칸만 스크롤 ──
+   제목·소제목·밑줄과 오른쪽 곁다리(사진·왜 그럴까?·낱말·퀴즈)는 제자리에 둔다 */
+#kNews .kn-dcol{min-height:0;overflow:hidden}
+#kNews .kn-prose{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:#D8C9AB transparent;padding-right:3px}
+#kNews .kn-prose::-webkit-scrollbar{width:7px}
+#kNews .kn-prose::-webkit-scrollbar-track{background:transparent}
+#kNews .kn-prose::-webkit-scrollbar-thumb{background:#DCD0B8;border-radius:99px;border:2px solid #FFFDF8}
+#kNews .kn-prose::-webkit-scrollbar-thumb:hover{background:#C8B893}
+@media (max-width:900px){
+  /* 폰은 한 줄로 길게 이어지므로 본문 칸 스크롤을 풀고 화면 스크롤을 그대로 쓴다 */
+  #kNews .kn-dcol{overflow:visible}
+  #kNews .kn-prose{overflow:visible;padding-right:0}
+}
+
+/* ── ⑤ 💡 왜 그럴까? — 카드를 누르면 전체 내용이 팝업으로 ── */
+#kNews .kn-sidebox.why{cursor:pointer;position:relative;transition:background .12s,border-color .12s}
+#kNews .kn-sidebox.why:hover{background:#F9F1DE;border-color:#D8C39B}
+#kNews .kn-sidebox.why:active{transform:translateY(1px)}
+#kNews .kn-sidebox.why .kn-more{display:none;margin-left:auto;flex:none;font-size:10.5px;font-weight:800;
+  color:#8A5A32;letter-spacing:-.02em;white-space:nowrap}
+#kNews .kn-sidebox.why.clamp .kn-more{display:inline-flex;align-items:center}
+#kNews .kn-sidebox.why.clamp .kn-side-text{-webkit-mask-image:linear-gradient(180deg,#000 76%,rgba(0,0,0,.28))}
+/* 왜 그럴까? 팝업 — 낱말 풀이 팝업과 같은 결 */
+#kNews .kn-sheet .kn-panel.why{width:min(720px,94%);padding:0;overflow:hidden;
+  border:1.5px solid #C9B48A;box-shadow:0 26px 70px rgba(60,42,18,.36)}
+#kNews .kn-whypop{display:flex;flex-direction:column;background:#FBF6E9}
+#kNews .kw-badge.why{background:#8A5A32}
+#kNews .wy-body{padding:20px 36px 24px;text-align:center;max-height:56vh;overflow-y:auto;scrollbar-width:thin}
+#kNews .wy-icon{display:block;font-size:30px;line-height:1;margin-bottom:2px}
+#kNews .wy-q{font-size:13px;color:#8A7C66;margin:0 0 9px;letter-spacing:-.02em;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#kNews .wy-text{margin:0 auto;max-width:540px;font-size:24px;line-height:1.72;letter-spacing:-.022em;color:#23201A;
+  word-break:keep-all;font-weight:500;text-align:left;text-wrap:pretty}
+
+/* ── ⑥ 낱말 풀이 팝업 — ‹ › 로 그 기사의 낱말을 넘겨 본다 ── */
+#kNews .kw-nav{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+#kNews .kw-arrow{width:36px;height:36px;border-radius:50%;border:1px solid #D9C9A6;background:#FFFDF8;color:#5B4A30;
+  font-size:19px;line-height:1;font-weight:700;display:grid;place-items:center;padding:0 0 2px}
+#kNews .kw-arrow:hover:not(:disabled){background:#F7EEDA;border-color:#BFA478}
+#kNews .kw-arrow:active:not(:disabled){transform:translateY(1px)}
+#kNews .kw-arrow:disabled{opacity:.3;cursor:default}
+#kNews .kw-count{font-size:13px;font-weight:800;color:#6B5B41;letter-spacing:-.01em;min-width:38px;text-align:center;
+  font-variant-numeric:tabular-nums}
+#kNews .kw-nav + .kw-x{margin-left:10px}
+@media (max-width:900px){
+  #kNews .kw-arrow{width:32px;height:32px;font-size:17px}
+  #kNews .kw-count{font-size:12px;min-width:34px}
+  #kNews .wy-body{padding:16px 20px 18px}
+  #kNews .wy-text{font-size:19.5px;line-height:1.66}
+  /* 폰은 지면이 화면보다 길어 판(시트)을 지면 안에 두면 스크롤에 따라 화면 밖으로 나간다 — 화면에 고정 */
+  #kNews .kn-sheet{position:fixed;inset:0}
+}
+</style>
 </head>
 <body>
 
@@ -22980,7 +23260,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.30',
+  version: '2.8.31',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -26812,7 +27092,7 @@ function addKidDirect(name, emoji, color, birth){
     var list = allIssues().filter(function(it){ return String(it.iso) <= t; });
     return list.length ? list : allIssues().slice(0, 1);
   }
-  var V = { iso: '', field: 'all', aid: '', sheet: '', wk: 'xw', q: null };
+  var V = { iso: '', field: 'all', aid: '', sheet: '', wk: 'xw', q: null, flow: 'week', word: '', wordBack: '', whyAid: '' };
   function issue(){
     var list = visibleIssues();
     var hit = list.filter(function(it){ return it.iso === V.iso; })[0];
@@ -27038,18 +27318,24 @@ function addKidDirect(name, emoji, color, birth){
       '<div class="kn-dtop">' +
         '<div class="kn-dkick"><span class="kn-ftag" style="background:' + esc(f.color) + '">' + f.emoji + ' ' + esc(f.label) + '</span>' +
           '<span>' + esc(a.source) + '</span><span class="dot">·</span><span>' + esc(a.date) + '</span>' +
-          '<span class="dot">·</span><span>' + no + '번째 기사</span><span class="grow"></span>' +
+          '<span class="dot">·</span><span>' + no + '번째 기사</span>' +
+          '<span class="kn-dmeta-in">' + esc(a.chars || '') + ' · 낱말 ' + words.length + '개 · 퀴즈 ' + qn + '문제' +
+            (a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') + '</span>' +
+          '<span class="grow"></span>' +
           (read ? '<span class="kn-readpill">✓ 읽었어요</span>' : '<span class="kn-unread"><span>●</span>아직 안 읽었어요</span>') +
         '</div>' +
-        '<h2 class="kn-dtitle">' + esc(a.title) + '</h2>' +
-        '<p class="kn-ddek">' + esc(a.dek || '') + '</p>' +
-        '<div class="kn-dmeta">' + esc(a.chars || '') + ' · 낱말 ' + words.length + '개 · 퀴즈 ' + qn + '문제' +
-          (a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') + '</div>' +
       '</div>' +
       '<div class="kn-dbody">' +
-        '<div class="kn-prose">' + body + '</div>' +
+        /* v2.8.31 시안 ③: 제목·소제목·밑줄을 왼쪽 열 안으로 — 오른쪽 사진·곁다리가 제목 옆까지 올라온다 */
+        '<div class="kn-dcol">' +
+          '<h2 class="kn-dtitle">' + esc(a.title) + '</h2>' +
+          '<p class="kn-ddek">' + esc(a.dek || '') + '</p>' +
+          '<div class="kn-drule" aria-hidden="true"></div>' +
+          '<div class="kn-prose"><div class="kn-paras">' + body + '</div></div>' +
+        '</div>' +
         '<aside class="kn-dside">' + photo +
-          '<div class="kn-sidebox"><div class="kn-st"><span>💡</span> 왜 그럴까?</div>' +
+          '<div class="kn-sidebox why" data-why="' + esc(a.id) + '" role="button" tabindex="0" aria-label="왜 그럴까? 전체 내용 보기">' +
+            '<div class="kn-st"><span>💡</span> 왜 그럴까?<span class="kn-more">더 보기 ›</span></div>' +
             '<p class="kn-side-text" title="' + esc(a.why || '') + '">' + esc(a.why || '') + '</p></div>' +
           '<div class="kn-sidebox"><div class="kn-st"><span>📖</span> 낱말 풀이</div>' +
             '<div class="kn-words">' + (wchips || '<span class="kn-wchip">낱말 없음</span>') + '</div>' +
@@ -27136,13 +27422,39 @@ function addKidDirect(name, emoji, color, birth){
   }
 
   /* ---------- 판(시트) ---------- */
-  /* v2.8.30: 낱말 칩을 누르면 뜨는 큰 글씨 낱말 풀이 */
+  /* v2.8.30: 낱말 칩을 누르면 뜨는 큰 글씨 낱말 풀이 — v2.8.31: 그 기사의 낱말을 ‹ › 로 넘겨 본다 */
+  function wordCtx(w){
+    var cur = article(V.aid);
+    if (!cur || (cur.words || []).indexOf(w) < 0){
+      var found = null;
+      Object.keys(S.read || {}).forEach(function(id){
+        if (found) return;
+        var a = anyArticle(id);
+        if (a && (a.words || []).indexOf(w) >= 0) found = a;
+      });
+      if (found) cur = found;
+    }
+    var list = (cur && cur.words && cur.words.length) ? cur.words.slice() : [];
+    if (list.indexOf(w) < 0) list = [w];
+    return { art: cur, list: list };
+  }
   function wordHTML(w){
     var def = WORD_DEFS()[w] || '이 낱말의 뜻은 아직 준비 중이에요.';
-    var cur = article(V.aid);
+    var ctx = wordCtx(w);
+    var cur = ctx.art, list = ctx.list;
+    var idx = list.indexOf(w); if (idx < 0) idx = 0;
     var from = cur && cur.title ? cur.title : '';
+    var nav = list.length > 1
+      ? '<span class="kw-nav">' +
+          '<button type="button" class="kw-arrow" data-wprev="1" aria-label="이전 낱말"' +
+            (idx <= 0 ? ' disabled aria-disabled="true"' : '') + '>‹</button>' +
+          '<span class="kw-count" aria-live="polite">' + (idx + 1) + ' / ' + list.length + '</span>' +
+          '<button type="button" class="kw-arrow" data-wnext="1" aria-label="다음 낱말"' +
+            (idx >= list.length - 1 ? ' disabled aria-disabled="true"' : '') + '>›</button>' +
+        '</span>'
+      : '';
     return '<div class="kn-wordpop">' +
-      '<div class="kw-head"><span class="kw-badge"><span class="ic">📖</span> 낱말 풀이</span>' +
+      '<div class="kw-head"><span class="kw-badge"><span class="ic">📖</span> 낱말 풀이</span>' + nav +
         '<button type="button" class="kw-x" data-close-sheet="1" aria-label="닫기">✕</button></div>' +
       '<div class="kw-body">' +
         '<span class="kw-word">' + esc(w) + '</span>' +
@@ -27150,58 +27462,315 @@ function addKidDirect(name, emoji, color, birth){
         '<p class="kw-def">' + esc(def) + '</p>' +
       '</div>' +
       '<div class="kw-foot">' +
-        '<span class="kw-from">' + (from ? '〈' + esc(from) + '〉에 나온 낱말이에요' : '') + '</span>' +
+        '<span class="kw-from">' + (from ? '〈' + esc(from) + '〉에 나온 낱말이에요' : (list.length > 1 ? '이 기사에 나온 낱말이에요' : '')) + '</span>' +
         '<button type="button" class="kw-ok" data-close-sheet="1">알겠어요 <span class="ck">✓</span></button>' +
       '</div></div>';
+  }
+  function wordStep(d){
+    var ctx = wordCtx(V.word || ''), i = ctx.list.indexOf(V.word || '');
+    if (i < 0) i = 0;
+    var j = i + d;
+    if (j < 0 || j >= ctx.list.length) return;
+    V.word = ctx.list[j];
+    renderSheetBody();
+  }
+  /* v2.8.31: 💡 왜 그럴까? — 카드에서 잘린 내용까지 팝업으로 끝까지 */
+  function whyHTML(a){
+    if (!a) return sheetHead('💡 왜 그럴까?');
+    var f = fieldOf(a);
+    var why = a.why || '이 기사의 「왜 그럴까?」는 아직 준비 중이에요.';
+    return '<div class="kn-whypop">' +
+      '<div class="kw-head"><span class="kw-badge why"><span class="ic">💡</span> 왜 그럴까?</span>' +
+        '<button type="button" class="kw-x" data-close-sheet="1" aria-label="닫기">✕</button></div>' +
+      '<div class="wy-body">' +
+        '<span class="wy-icon" aria-hidden="true">' + f.emoji + '</span>' +
+        '<p class="wy-q">' + esc(a.title) + '</p>' +
+        '<p class="wy-text">' + esc(why) + '</p>' +
+      '</div>' +
+      '<div class="kw-foot">' +
+        '<span class="kw-from">' + esc(a.source) + ' · ' + esc(a.date) + '</span>' +
+        '<button type="button" class="kw-ok" data-close-sheet="1">알겠어요 <span class="ck">✓</span></button>' +
+      '</div></div>';
+  }
+  /* v2.8.31: 곁다리 「왜 그럴까?」가 잘렸을 때만 「더 보기 ›」를 보여 준다 */
+  function markWhyClamp(){
+    var el = document.querySelector('#kNews .kn-sidebox.why');
+    if (!el) return;
+    var p = el.querySelector('.kn-side-text');
+    if (!p) return;
+    el.classList.toggle('clamp', p.scrollHeight - p.clientHeight > 1);
   }
   function sheetHead(title, sub){
     return '<div class="kn-phead"><h2>' + title + '</h2>' + (sub ? '<span class="sub">' + sub + '</span>' : '') +
       '<button type="button" class="x" data-close-sheet="1" aria-label="닫기">✕</button></div>';
   }
-  function statsHTML(){
-    var lv = levelInfo();
-    var allArts = [];
-    allIssues().forEach(function(x){ allArts = allArts.concat(x.articles || []); });
-    var readN = Object.keys(S.read || {}).length;        /* 모든 호 누적 */
-    var quizAll = S.quiz.length, quizRight = S.quiz.filter(function(q){ return q.correct; }).length;
-    var acc = quizAll ? Math.round(quizRight / quizAll * 100) : 0;
-    var streak = streakDays();
-    var wkArts = weekIssue() ? (weekIssue().articles || []) : [];
-    var wkRead = wkArts.filter(function(a){ return isRead(a.id); }).length;
-    var bars = Object.keys(FIELDS()).map(function(k){
-      var f = FIELDS()[k];
-      var tot = allArts.filter(function(a){ return a.field === k; }).length;
-      var rd = allArts.filter(function(a){ return a.field === k && isRead(a.id); }).length;
-      var pct = tot ? Math.round(rd / tot * 100) : 0;
-      return '<div class="kn-bar"><span class="nm">' + f.emoji + ' ' + esc(f.label) + '</span>' +
-        '<span class="track"><i style="width:' + pct + '%"></i></span><span class="n">' + rd + '/' + tot + '편</span></div>';
+  /* ---------- v2.8.31: 통계 창 — 3열 대시보드 ----------
+     왼쪽 = 분야별 도넛 + 편식 체크 + 이달의 기록 / 가운데 = 읽기 흐름 + 퀴즈 정답률 + 오늘 만난 낱말
+     오른쪽 = 이달 신문 읽은 날 달력 + 🎂 아이 학년도·생년월일 */
+  function readDateList(){
+    var out = [];
+    Object.keys(S.read || {}).forEach(function(k){
+      var r = S.read[k];
+      if (r && r.date) out.push(String(r.date));
+    });
+    return out;
+  }
+  function fieldCounts(){
+    var F = FIELDS(), c = {};
+    Object.keys(F).forEach(function(k){ c[k] = 0; });
+    Object.keys(S.read || {}).forEach(function(id){
+      var a = anyArticle(id);
+      if (a && c[a.field] != null) c[a.field] += 1;
+    });
+    return c;
+  }
+  function sumArr(a){ var s = 0; a.forEach(function(n){ s += n; }); return s; }
+  function monthISO(){ return todayStr().slice(0, 7); }
+  function koTodayLong(){
+    var d = parseISO(todayStr());
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ['일','월','화','수','목','금','토'][d.getDay()] + '요일';
+  }
+  function donutHTML(){
+    var F = FIELDS(), counts = fieldCounts(), keys = Object.keys(F);
+    var total = sumArr(keys.map(function(k){ return counts[k]; }));
+    var R = 66, C = 2 * Math.PI * R, off = 0, s = '';
+    s += '<circle cx="88" cy="88" r="' + R + '" fill="none" stroke="#F0E8D8" stroke-width="22"/>';
+    keys.forEach(function(k){
+      var n = counts[k];
+      if (!n || !total) return;
+      var len = (n / total) * C;
+      s += '<circle cx="88" cy="88" r="' + R + '" fill="none" stroke="' + F[k].color + '" stroke-width="22"' +
+        ' stroke-dasharray="' + Math.max(len - 2.5, 1.6).toFixed(2) + ' ' + C.toFixed(2) + '"' +
+        ' stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 88 88)"/>';
+      off += len;
+    });
+    if (!total) s += '<circle cx="88" cy="88" r="' + R + '" fill="none" stroke="#E7DDC9" stroke-width="22" stroke-dasharray="1 7" opacity=".7"/>';
+    var fieldsRead = keys.filter(function(k){ return counts[k] > 0; }).length;
+    var legend = keys.map(function(k){
+      return '<div class="kn-dleg' + (counts[k] ? '' : ' zero') + '">' +
+        '<span class="sw" style="background:' + F[k].color + '"></span>' +
+        '<span class="nm">' + esc(F[k].label) + '</span>' +
+        '<span class="ct">' + counts[k] + '편</span></div>';
     }).join('');
-    var wkPct = wkArts.length ? Math.round(wkRead / wkArts.length * 100) : 0;
-    return sheetHead('📊 내 신문 기록', '누적 기록으로 세요') + '<div class="kn-pbody">' +
-      '<div class="kn-statcols">' +
-        '<div class="kn-statmain">' +
-          '<div class="kn-statgrid three">' +
-            '<div class="kn-scard big"><span>누적 읽은 기사</span><b>' + readN + '<em>편</em></b><i>' + (readN ? '모든 호에서 읽은 기사' : '아직 없어요') + '</i></div>' +
-            '<div class="kn-scard big"><span>연속 읽기</span><b>' + streak + '<em>일</em></b><i>' + (streak ? '오늘도 이어 가요!' : '오늘 한 편 읽어 볼까요?') + '</i></div>' +
-            '<div class="kn-scard big"><span>퀴즈 정답률</span><b>' + acc + '<em>%</em></b><i>정답 ' + quizRight + ' / ' + quizAll + '문제</i></div>' +
-          '</div>' +
-          '<p class="kn-stitle">분야별 읽음<span class="kn-sub">모든 호 누적</span></p>' +
-          '<div class="kn-bars">' + bars + '</div>' +
-          '<p class="kn-stitle">이번 주</p>' +
-          '<div class="kn-bars"><div class="kn-bar"><span class="nm">🏅 칭찬 도장</span><span class="track"><i style="width:' + wkPct + '%"></i></span>' +
-            '<span class="n">' + wkRead + '/' + wkArts.length + '편</span></div></div>' +
-        '</div>' +
-        '<aside class="kn-statlev">' +
-          '<div class="kn-lvhead"><span aria-hidden="true">🎂</span> 아이 학년도</div>' +
-          '<label class="kn-lvlab" for="knBirth">아이 생년월일<span class="kn-lvf">YYYY-MM-DD</span></label>' +
-          '<input class="kn-lvinput" id="knBirth" data-birth type="date" max="' + todayStr() + '" value="' + esc(S.birth || '') + '" aria-label="아이 생년월일">' +
-          '<div class="kn-lvnow">만 ' + lv.ageNow + '세 (한국 ' + lv.koAge + '세) · ' + lv.term + ' · <b>Lv ' + lv.lv.toFixed(1) + '</b></div>' +
-          '<div class="kn-lvmeter" aria-hidden="true"><i style="width:' + Math.max(4, Math.round((lv.lv - 1) / (LV_MAX - 1) * 100)) + '%"></i></div>' +
-          '<p class="kn-lvfoot">' + lv.sy + '학년도 기준 · 3월마다 다시 세고, 매달 0.08씩 서서히 올라가요 (Lv 1.0~6.0)</p>' +
-          '<p class="kn-lvfoot">' + (lv.custom ? '넣은 생일은 이 기기와 ☁️ 백업에 함께 저장돼요.' : '생일을 비워 두면 한국 나이 6살 기준이에요.') + '</p>' +
-        '</aside>' +
+    var note;
+    if (!total) note = '<b>편식 체크</b>아직 읽은 기사가 없어요. 기사 하나를 읽고 퀴즈 2문제를 풀면 여기에 쌓여요.';
+    else if (fieldsRead < 3){
+      var missing = keys.filter(function(k){ return !counts[k]; }).map(function(k){ return F[k].label; });
+      note = '<b>편식 체크</b>' + fieldsRead + '개 분야만 읽었어요. ' + esc(missing.slice(0, 2).join(' · ')) +
+        ' 기사도 골고루 읽으면 세상을 더 넓게 볼 수 있어요.';
+    }else note = '<b>편식 체크</b>' + fieldsRead + '개 분야를 골고루 읽었어요. 오늘도 좋은 균형이에요!';
+    var nextK = keys.filter(function(k){ return !counts[k]; })[0];
+    var next = nextK
+      ? '다음엔 <b>' + F[nextK].emoji + ' ' + esc(F[nextK].label) + '</b> 기사를 펼쳐 볼까요?'
+      : '다섯 분야를 모두 읽었어요. 다음 주 신문에서 또 만나요!';
+    return '<div class="kn-dpanel donut">' +
+      '<div class="kn-dhead"><span class="em">🍩</span> 분야별 읽은 기사<span class="kn-dright">' +
+        (total ? fieldsRead + '개 분야' : '0개 분야') + '</span></div>' +
+      '<div class="kn-donutwrap"><svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true">' + s + '</svg>' +
+        '<div class="kn-donutc"><div class="n">' + total + '<small>편</small></div><div class="l">읽었어요</div></div></div>' +
+      '<div class="kn-dlegend">' + legend + '</div>' +
+      '<div class="kn-dnotebox">' + note + '</div>' +
+      '<div class="kn-dnext">' + next + '</div></div>';
+  }
+  function flowData(){
+    var today = todayStr(), rd = readDateList();
+    if (V.flow === 'month'){
+      var mk = monthISO(), p = mk.split('-'), y = Number(p[0]), mo = Number(p[1]);
+      var days = new Date(y, mo, 0).getDate();
+      var weeks = Math.ceil(days / 7), counts = [], accs = [], i;
+      for (i = 0; i < weeks; i++){ counts.push(0); accs.push([]); }
+      rd.forEach(function(d){
+        if (String(d).slice(0, 7) !== mk) return;
+        counts[Math.min(weeks - 1, Math.floor((parseISO(d).getDate() - 1) / 7))] += 1;
+      });
+      S.quiz.forEach(function(q){
+        if (String(q.at || '').slice(0, 7) !== mk) return;
+        accs[Math.min(weeks - 1, Math.floor((parseISO(q.at).getDate() - 1) / 7))].push(!!q.correct);
+      });
+      var labels = [], subs = [];
+      for (i = 0; i < weeks; i++){
+        labels.push((i + 1) + '주');
+        subs.push(mo + '/' + (i * 7 + 1) + '~' + Math.min(days, (i + 1) * 7));
+      }
+      return { labels: labels, subs: subs, counts: counts, label: mo + '월', goal: 20, goalUnit: '이번 달 목표',
+        acc: accs.map(function(a){ return a.length ? a.filter(Boolean).length / a.length * 100 : null; }),
+        todayIdx: Math.min(weeks - 1, Math.floor((parseISO(today).getDate() - 1) / 7)) };
+    }
+    var names = ['일','월','화','수','목','금','토'];
+    var labels2 = [], subs2 = [], counts2 = [], acc2 = [];
+    for (var k = 6; k >= 0; k--){
+      var iso = addDays(today, -k), d2 = parseISO(iso);
+      labels2.push(names[d2.getDay()]);
+      subs2.push((d2.getMonth() + 1) + '/' + d2.getDate());
+      counts2.push(rd.filter(function(x){ return x === iso; }).length);
+      var qs = S.quiz.filter(function(q){ return String(q.at || '') === iso; });
+      acc2.push(qs.length ? qs.filter(function(q){ return q.correct; }).length / qs.length * 100 : null);
+    }
+    return { labels: labels2, subs: subs2, counts: counts2, acc: acc2, todayIdx: 6, label: '최근 7일',
+      goal: 5, goalUnit: '최근 7일 목표' };
+  }
+  function flowHTML(){
+    var d = flowData();
+    var W = 430, H = 150, L = 26, R = 30, T = 10, B = 42;
+    var pw = W - L - R, ph = H - T - B;
+    var maxV = Math.max(2, Math.max.apply(null, d.counts));
+    function x(i){ return L + (pw * i) / Math.max(1, d.labels.length - 1); }
+    function yR(v){ return T + ph - (v / maxV) * ph; }
+    function yA(p){ return T + ph - (p / 100) * ph; }
+    var s = '';
+    [0, maxV / 2, maxV].forEach(function(v){
+      var y = yR(v);
+      s += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="#EDE5D5" stroke-width="1"/>';
+      s += '<text x="' + (L - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="#9C9482">' + (v % 1 ? v.toFixed(1) : v) + '</text>';
+      s += '<text x="' + (W - R + 7) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="8.5" fill="#B0A794">' + Math.round((v / maxV) * 100) + '</text>';
+    });
+    var pts = d.counts.map(function(v, i){ return [x(i), yR(v)]; });
+    if (pts.length > 1){
+      var line = pts.map(function(p, i){ return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+      var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (T + ph) + ' L' + pts[0][0].toFixed(1) + ' ' + (T + ph) + ' Z';
+      s += '<defs><linearGradient id="knFlowFill" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#A83B24" stop-opacity=".16"/><stop offset="1" stop-color="#A83B24" stop-opacity="0"/></linearGradient></defs>';
+      s += '<path d="' + area + '" fill="url(#knFlowFill)"/>';
+      s += '<path d="' + line + '" fill="none" stroke="#A83B24" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    pts.forEach(function(p, i){
+      var isToday = i === d.todayIdx;
+      s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (isToday ? 4.2 : 3) + '" fill="' + (isToday ? '#A83B24' : '#FFFDF8') + '" stroke="#A83B24" stroke-width="1.8"/>';
+      if (isToday) s += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 9).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="#A83B24">오늘 ' + d.counts[i] + '편</text>';
+    });
+    var qpts = [];
+    d.acc.forEach(function(v, i){ if (v != null) qpts.push({ x: x(i), y: yA(v) }); });
+    if (qpts.length){
+      s += '<path d="' + qpts.map(function(p, i){ return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ') +
+        '" fill="none" stroke="#8B7355" stroke-width="1.6" stroke-dasharray="4 4" opacity=".85"/>';
+      qpts.forEach(function(p){ s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.4" fill="#8B7355"/>'; });
+    }
+    d.labels.forEach(function(lab, i){
+      s += '<text x="' + x(i).toFixed(1) + '" y="' + (T + ph + 15) + '" text-anchor="middle" font-size="9.5" fill="#6E6654" font-weight="' + (i === d.todayIdx ? 700 : 400) + '">' + esc(lab) + '</text>';
+      s += '<text class="kn-fsub" x="' + x(i).toFixed(1) + '" y="' + (T + ph + 26) + '" text-anchor="middle" font-size="8" fill="#B3AA96">' + esc(d.subs[i]) + '</text>';
+      if (i === d.todayIdx) s += '<circle cx="' + x(i).toFixed(1) + '" cy="' + (T + ph + 33) + '" r="1.8" fill="#A83B24"/>';
+    });
+    var totalRead = sumArr(d.counts);
+    var attempts = S.quiz.length, right = S.quiz.filter(function(q){ return q.correct; }).length;
+    var accAll = attempts ? Math.round(right / attempts * 100) : 0;
+    var note = totalRead
+      ? (V.flow === 'week' ? '최근 7일' : d.label) + ' <b>' + totalRead + '편</b> 읽었어요' + (attempts ? ' · 퀴즈 정답률 ' + accAll + '%' : '') + '.'
+      : '이 기간에는 아직 읽은 기사가 없어요.';
+    var goalPct = Math.min(100, Math.round(totalRead / d.goal * 100));
+    return '<div class="kn-dpanel flow">' +
+      '<div class="kn-dhead"><span class="em">📈</span> 읽기 흐름<span class="kn-dright">' + d.label + '</span>' +
+        '<span class="kn-dseg"><button type="button" data-flow="week" class="' + (V.flow === 'month' ? '' : 'on') + '">주간</button>' +
+        '<button type="button" data-flow="month" class="' + (V.flow === 'month' ? 'on' : '') + '">월간</button></span></div>' +
+      '<div class="kn-dchart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="읽기 흐름 그래프">' + s + '</svg></div>' +
+      '<p class="kn-dnote">' + note + '</p>' +
+      '<div class="kn-dlegend-row"><span><i></i>읽은 기사(편)</span><span><i class="d"></i>퀴즈 정답률(%)</span></div>' +
+      '<div class="kn-dgoal">' + d.goalUnit +
+        '<span class="track"><i style="width:' + goalPct + '%"></i></span><b>' + totalRead + ' / ' + d.goal + '편</b></div></div>';
+  }
+  function accuracyHTML(){
+    var attempts = S.quiz, total = attempts.length;
+    var correct = attempts.filter(function(q){ return q.correct; }).length;
+    var pct = total ? Math.round(correct / total * 100) : 0;
+    var readN = Object.keys(S.read || {}).length;
+    var side = total
+      ? '정답 <b>' + correct + '</b> / ' + total + '문제<br>기사 ' + readN + '편을 읽었어요'
+      : '기사를 읽고 퀴즈 2문제를 모두 풀어야 기록에 들어가요.';
+    var types = [{ key: 'content', label: '기사 내용 퀴즈', mark: '①' }, { key: 'word', label: '그날의 낱말 퀴즈', mark: '②' }];
+    var bars = types.map(function(t){
+      var rows = attempts.filter(function(q){ return q.type === t.key; });
+      var c = rows.filter(function(q){ return q.correct; }).length;
+      var p = rows.length ? Math.round(c / rows.length * 100) : 0;
+      return '<div class="kn-dacc-sub"><span class="nm">' + t.mark + ' ' + t.label + '</span><span>' +
+        (rows.length ? c + '/' + rows.length + ' · ' + p + '%' : '0문제') + '</span></div>' +
+        '<div class="kn-dbar' + (t.key === 'word' ? ' alt' : '') + '"><i style="width:' + p + '%"></i></div>';
+    }).join('');
+    /* 오늘 만난 낱말 — 오늘 읽은 기사의 낱말, 오늘 읽은 게 없으면 가장 최근에 읽은 기사 */
+    var rd = S.read || {}, today = todayStr(), words = [], fromDate = '';
+    Object.keys(rd).forEach(function(id){ if ((rd[id] || {}).date === today) words = words.concat((anyArticle(id) || {}).words || []); });
+    if (!words.length){
+      var last = Object.keys(rd).filter(function(id){ return (rd[id] || {}).date; })
+        .sort(function(a, b){ return String(rd[b].date).localeCompare(String(rd[a].date)); })[0];
+      if (last){ fromDate = rd[last].date; words = ((anyArticle(last) || {}).words || []).slice(); }
+    }
+    var uniq = [];
+    words.forEach(function(w){ if (uniq.indexOf(w) < 0) uniq.push(w); });
+    var review = uniq.length
+      ? '<div class="kn-dreview"><div class="kn-dreview-lab">📖 ' + (fromDate ? '최근 읽은 기사의 낱말' : '오늘 만난 낱말') +
+          ' <span>— 눌러서 뜻 보기</span></div><div class="kn-dreview-chips">' +
+          uniq.slice(0, 6).map(function(w){ return '<button type="button" class="kn-dchip" data-word="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') +
+          '</div></div>'
+      : '';
+    return '<div class="kn-dpanel acc">' +
+      '<div class="kn-dhead"><span class="em">🎯</span> 퀴즈 정답률<span class="kn-dright">누적 기록</span></div>' +
+      '<div class="kn-dacc-row"><div class="kn-dacc-big">' + pct + '<small>%</small></div>' +
+        '<div class="kn-dacc-side">' + side + '</div></div>' +
+      '<div class="kn-dbars">' + bars + '</div>' + review + '</div>';
+  }
+  function calendarHTML(){
+    var mk = monthISO(), p = mk.split('-'), y = Number(p[0]), m = Number(p[1]);
+    var first = new Date(y, m - 1, 1).getDay();
+    var days = new Date(y, m, 0).getDate();
+    var today = todayStr(), set = {};
+    readDateList().forEach(function(d){
+      if (String(d).slice(0, 7) !== mk) return;
+      var dd = parseISO(d).getDate();
+      set[dd] = (set[dd] || 0) + 1;
+    });
+    var head = ['일','월','화','수','목','금','토'].map(function(s){ return '<span>' + s + '</span>'; }).join('');
+    var grid = '';
+    for (var i = 0; i < first; i++) grid += '<div class="kn-dcal-cell empty"></div>';
+    for (var d = 1; d <= days; d++){
+      var key = mk + '-' + pad2(d), n = set[d] || 0;
+      var cls = 'kn-dcal-cell' + (n ? ' read' : '') + (key === today ? ' today' : '');
+      grid += '<div class="' + cls + '" title="' + d + '일' + (n ? ' · ' + n + '편' : '') + '">' + d + (n ? '<span class="pip"></span>' : '') + '</div>';
+    }
+    var readDays = Object.keys(set).length;
+    var maxN = 0; Object.keys(set).forEach(function(k){ if (set[k] > maxN) maxN = set[k]; });
+    var bestDay = Object.keys(set).filter(function(k){ return set[k] === maxN; })[0] || '';
+    var foot = m + '월 읽은 날 <b>' + readDays + '일</b>' +
+      (readDays ? ' · 가장 많이 읽은 날 ' + bestDay + '일(' + maxN + '편)' : '') +
+      '<span class="streak">🔥 연속 ' + streakDays() + '일</span>';
+    return '<div class="kn-dpanel cal">' +
+      '<div class="kn-dhead"><span class="em">📅</span> ' + m + '월 신문 읽은 날<span class="kn-dright streak">🔥 연속 <b>' + streakDays() + '</b>일</span></div>' +
+      '<div class="kn-dcal"><div class="kn-dcal-week">' + head + '</div><div class="kn-dcal-grid">' + grid + '</div></div>' +
+      '<div class="kn-dcal-foot">' + foot + '</div>' +
+      '<div class="kn-dcal-hint">🌙 다음 신문은 내일 아침에 도착해요. 오늘 읽은 기록은 저절로 저장돼요.</div></div>';
+  }
+  function birthHTML(){
+    var lv = levelInfo();
+    return '<div class="kn-dpanel birth">' +
+      '<div class="kn-dhead"><span class="em">🎂</span> 아이 학년도 · 생년월일<span class="kn-dright">' + lv.sy + '학년도</span></div>' +
+      '<label class="kn-lvlab" for="knBirth">생년월일<span class="kn-lvf">YYYY-MM-DD</span></label>' +
+      '<input class="kn-lvinput" id="knBirth" data-birth type="date" max="' + todayStr() + '" value="' + esc(S.birth || '') + '" aria-label="아이 생년월일">' +
+      '<div class="kn-lvnow">만 ' + lv.ageNow + '세 (한국 ' + lv.koAge + '세) · ' + lv.term + ' · <b>Lv ' + lv.lv.toFixed(1) + '</b></div>' +
+      '<div class="kn-lvmeter" aria-hidden="true"><i style="width:' + Math.max(4, Math.round((lv.lv - 1) / (LV_MAX - 1) * 100)) + '%"></i></div>' +
+      '<p class="kn-lvfoot">' + lv.sy + '학년도 기준 · 3월마다 다시 세고, 매달 0.08씩 아주 서서히 올라가요 (Lv 1.0~6.0)</p>' +
+      '<p class="kn-lvfoot">' + (lv.custom ? '넣은 생일은 이 기기와 ☁️ 클라우드 백업에 함께 저장돼요.' : '생일을 비워 두면 한국 나이 6살 기준이에요.') + '</p></div>';
+  }
+  function statsHTML(){
+    var now = parseISO(todayStr());
+    var eyebrow = 'READING RECORD · ' + now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월';
+    var streak = streakDays();
+    var rd = readDateList(), mk = monthISO();
+    var readDays = {};
+    rd.forEach(function(d){ if (String(d).slice(0, 7) === mk) readDays[d] = 1; });
+    var mini = '<div class="kn-dpanel mini">' +
+      '<div class="kn-dhead"><span class="em">🗓️</span> 이달의 기록</div>' +
+      '<div class="kn-dmini-row">' +
+        '<div><b>' + Object.keys(readDays).length + '</b><span>읽은 날</span></div>' +
+        '<div><b>' + streak + '</b><span>연속</span></div>' +
+        '<div><b>' + (S.scraps || []).length + '</b><span>스크랩</span></div>' +
+      '</div></div>';
+    return '<div class="kn-sthead">' +
+        '<div class="kn-sttitle"><div class="eb">' + esc(eyebrow) + '</div><h2><span class="em">📊</span> 내 신문 기록</h2></div>' +
+        '<div class="kn-stbasis">' + koTodayLong() + ' 기준</div>' +
+        '<button type="button" class="kn-stx" data-close-sheet="1" aria-label="닫기">✕</button>' +
       '</div>' +
-    '</div>';
+      '<div class="kn-stbody">' +
+        '<div class="kn-stcol">' + donutHTML() + mini + '</div>' +
+        '<div class="kn-stcol">' + flowHTML() + accuracyHTML() + '</div>' +
+        '<div class="kn-stcol">' + calendarHTML() + birthHTML() + '</div>' +
+      '</div>';
   }
   function scrapHTML(){
     var list = S.scraps.map(function(id){ return anyArticle(id); }).filter(Boolean);
@@ -27609,19 +28178,30 @@ function addKidDirect(name, emoji, color, birth){
   }
   function sheetHTML(){
     if (!V.sheet) return '<div class="kn-sheet" id="knSheet" hidden></div>';
-    var body = '', wide = '';
-    if (V.sheet === 'stats'){ body = statsHTML(); wide = ' wide'; }
+    var body = '';
+    if (V.sheet === 'stats'){ body = statsHTML(); }
     else if (V.sheet === 'scrap'){ body = scrapHTML(); }
     else if (V.sheet === 'issues'){ body = issuesHTML(); }
     else if (V.sheet === 'quiz'){ var a = anyArticle(V.aid); body = a ? quizHTML(a) : sheetHead('❓ 퀴즈'); }
-    else if (V.sheet === 'weekend'){ body = weekendHTML(); wide = ' wide'; }
-    else if (V.sheet === 'word'){ body = wordHTML(V.word || ''); wide = ' word'; }
+    else if (V.sheet === 'weekend'){ body = weekendHTML(); }
+    else if (V.sheet === 'word'){ body = wordHTML(V.word || ''); }
+    else if (V.sheet === 'why'){ body = whyHTML(anyArticle(V.whyAid || V.aid)); }
     else body = sheetHead('오늘의 신문');
-    return '<div class="kn-sheet" id="knSheet"><div class="kn-panel' + wide + '" role="dialog" aria-modal="true">' + body + '</div></div>';
+    return '<div class="kn-sheet" id="knSheet"><div class="kn-panel' + sheetCls() + '" role="dialog" aria-modal="true">' + body + '</div></div>';
+  }
+  /* v2.8.31: 판 이름별 클래스 한 곳에서 — 낱말·왜 그럴카도 자기 판 모양을 지킨다 */
+  function sheetCls(){
+    var c = '';
+    if (V.sheet === 'weekend' || V.sheet === 'stats') c += ' wide';
+    if (V.sheet === 'stats') c += ' stats';
+    if (V.sheet === 'word') c += ' word';
+    if (V.sheet === 'why') c += ' why';
+    return c;
   }
   function render(){
     if (!mount) return;
     mount.innerHTML = paperHTML() + sheetHTML();
+    markWhyClamp();
   }
   function renderSheetBody(){
     var box = $('#knWkBody');
@@ -27629,7 +28209,7 @@ function addKidDirect(name, emoji, color, birth){
     var sheet = $('#knSheet');
     if (sheet && V.sheet){
       var panel = sheet.querySelector('.kn-panel');
-      if (panel) panel.outerHTML = '<div class="kn-panel' + ((V.sheet === 'weekend' || V.sheet === 'stats') ? ' wide' : '') + '" role="dialog" aria-modal="true">' + sheetInner() + '</div>';
+      if (panel) panel.outerHTML = '<div class="kn-panel' + sheetCls() + '" role="dialog" aria-modal="true">' + sheetInner() + '</div>';
     }
   }
   function sheetInner(){
@@ -27638,6 +28218,7 @@ function addKidDirect(name, emoji, color, birth){
     if (V.sheet === 'issues') return issuesHTML();
     if (V.sheet === 'weekend') return weekendHTML();
     if (V.sheet === 'word') return wordHTML(V.word || '');
+    if (V.sheet === 'why') return whyHTML(anyArticle(V.whyAid || V.aid));
     if (V.sheet === 'quiz'){ var a = anyArticle(V.q ? V.q.aid : V.aid); return a ? quizHTML(a) : sheetHead('❓ 퀴즈'); }
     return '';
   }
@@ -27660,12 +28241,21 @@ function addKidDirect(name, emoji, color, birth){
       if (window.__rcKid && window.__rcKid.setTab) window.__rcKid.setTab('home');
       return;
     }
+    if ((el = t.closest('[data-why]'))){
+      V.whyAid = el.getAttribute('data-why');
+      V.sheet = 'why';
+      render(); return;
+    }
     if ((el = t.closest('[data-word]'))){
       V.word = el.getAttribute('data-word');
+      V.wordBack = (V.sheet === 'stats') ? 'stats' : '';   /* 통계 창에서 연 낱말은 닫으면 통계로 돌아온다 */
       V.sheet = 'word';
       render(); return;
     }
-    if (t.closest('[data-close-sheet]')){ V.sheet = ''; render(); return; }
+    if (t.closest('[data-wprev]') || t.closest('[data-wnext]')){
+      wordStep(t.closest('[data-wprev]') ? -1 : 1); return;
+    }
+    if (t.closest('[data-close-sheet]')){ V.sheet = V.wordBack || ''; V.wordBack = ''; render(); return; }
     if (t === $('.kn-sheet')){ V.sheet = ''; render(); return; }
     if ((el = t.closest('[data-field]'))){
       V.field = el.getAttribute('data-field');
@@ -27766,6 +28356,11 @@ function addKidDirect(name, emoji, color, birth){
       V.sheet = 'weekend';
       if (V.wk === 'xw') XW = null;
       render(); return;
+    }
+    if ((el = t.closest('[data-flow]'))){
+      V.flow = el.getAttribute('data-flow') === 'month' ? 'month' : 'week';
+      renderSheetBody();
+      return;
     }
     if ((el = t.closest('[data-wk]'))){
       V.wk = el.getAttribute('data-wk');
