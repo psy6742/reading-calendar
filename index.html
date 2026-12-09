@@ -3505,6 +3505,207 @@ body:not(.kid-mode) #kidRoot{display:none}
 }
 
 </style>
+
+<style id="newsCompactStyle">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.30: 상단 머리를 한 줄로 접어 기사 칸을 넓힌다 (1180×820)
+   · 1단 — 「← 책장으로」 · 제호 + 「제 2026-50호 (12.7~12.13)」 · 통계·스크랩·이전 호 (58px)
+   · 신문 아랫선(이중선) → 주제 탭(28px) → 칭찬 도장·주말 놀이터(31px)
+   · 상단 약 236px → 140px: 기사 칸이 96px 넓어져 20px 본문 6문단이 다 들어온다
+   ══════════════════════════════════════════════════════════════════ */
+/* ── 새 머리 구조의 기본값(폰 포함) ── */
+#kNews .kn-headmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+#kNews .kn-mastrow{display:flex;align-items:center;gap:13px;min-width:0}
+#kNews .kn-mast{font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;font-weight:700;margin:0;
+  font-size:34px;line-height:1.1;letter-spacing:.3em;padding-left:.3em;color:#141310;white-space:nowrap}
+#kNews .kn-subline{font-size:9.5px;line-height:1.3;color:#5E5646;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+#kNews .kn-subline i{font-style:normal;color:#A89C86;margin:0 5px}
+#kNews .kn-menu{display:flex;align-items:center;gap:5px}
+#kNews .kn-orn{width:46px}
+
+/* ── v2.8.30: 📊 통계 창 — 누적 읽은 기사 · 연속 읽기 · 정답률 · 분야별 + 아이 학년도 ── */
+#kNews .kn-statcols{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:16px;align-items:start}
+#kNews .kn-statgrid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#kNews .kn-scard.big{padding:11px 13px;background:#FFFDF8;border-color:#E4D8BE}
+#kNews .kn-scard.big b{font-size:33px;letter-spacing:-.02em;line-height:1.15}
+#kNews .kn-scard.big b em{font-size:13px;margin-left:3px}
+#kNews .kn-scard.big i{display:block;margin-top:3px;font-style:normal;font-size:10.5px;color:#8A7C66;letter-spacing:-.01em}
+#kNews .kn-stitle .kn-sub{font-weight:700;font-size:10.5px;color:#9A8F79;margin-left:5px}
+#kNews .kn-statlev{border:1px solid #E4D8BE;border-radius:14px;background:#FBF6E9;padding:14px 14px 15px}
+#kNews .kn-lvhead{font-size:13.5px;font-weight:800;color:#4A3A28;display:flex;gap:5px;align-items:center;letter-spacing:-.02em}
+#kNews .kn-lvlab{display:block;margin:11px 0 5px;font-size:11px;font-weight:800;color:#7A6A52}
+#kNews .kn-lvf{float:right;font-weight:700;font-size:10px;color:#A79A82;letter-spacing:.02em}
+#kNews .kn-lvinput{width:100%;height:40px;border:1.5px solid #DCCBA8;border-radius:10px;background:#FFFDF8;
+  font-size:15px;font-weight:700;color:#2B2721;padding:0 10px;letter-spacing:-.01em;font-family:inherit}
+#kNews .kn-lvinput:focus{outline:none;border-color:#B48A4C;box-shadow:0 0 0 3px rgba(180,138,76,.16)}
+#kNews .kn-lvnow{margin-top:11px;font-size:12px;color:#5C5545;line-height:1.5;letter-spacing:-.01em}
+#kNews .kn-lvnow b{font-family:"Noto Serif KR",Batang,serif;font-size:17px;color:#AB4B2C}
+#kNews .kn-lvmeter{height:8px;border-radius:5px;background:#EDE3CE;overflow:hidden;margin-top:7px}
+#kNews .kn-lvmeter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#D8A468,#AB4B2C)}
+#kNews .kn-lvfoot{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:#8A7C66;letter-spacing:-.01em}
+/* 퀴즈 1차 오답 — 한 번 더 고르라는 안내 */
+#kNews .kn-retry{margin-top:9px;padding:9px 12px;border-radius:10px;background:#FFF3D9;border:1px solid #E8CF9A;
+  font-size:13px;font-weight:800;color:#8A5A1E;letter-spacing:-.02em;line-height:1.45}
+
+@media (max-width:900px){
+  #kNews .kn-statcols{grid-template-columns:1fr;gap:12px}
+  #kNews .kn-scard.big b{font-size:26px}
+  #kNews .kn-scard.big i{font-size:10px}
+}
+
+@media (min-width:901px){
+  #kNews .kn-paper{padding:7px 26px 7px}
+
+  /* ── 1단: 머리 + 제호 + 유틸 ── */
+  #kNews .kn-topline{display:flex;align-items:center;gap:12px;height:58px;min-height:0;padding:0;font-size:11.5px}
+  #kNews .kn-topline .l{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+  #kNews .kn-back{height:36px;padding:0 14px 0 11px;gap:7px;font-size:14px;font-weight:800;
+    border:1.5px solid #C0AB84;border-radius:999px;background:#FFFDF8;color:#3A2F1E;
+    box-shadow:0 2px 7px rgba(120,95,55,.16),inset 0 1px 0 #fff}
+  #kNews .kn-back .ar{font-size:17px;color:#9A5F26}
+  #kNews .kn-brand{font-size:11px;letter-spacing:.05em;color:#6B6151;font-weight:600}
+  #kNews .kn-headmid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px}
+  #kNews .kn-mastrow{display:flex;align-items:center;gap:13px;min-width:0}
+  #kNews .kn-mast{font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;font-weight:700;
+    font-size:34px;line-height:1;letter-spacing:.3em;padding-left:.3em;margin:0;color:#141310;white-space:nowrap}
+  #kNews .kn-mastrow .kn-orn{width:46px}
+  #kNews .kn-subline{font-size:9.5px;line-height:1.2;color:#5E5646;font-weight:700;letter-spacing:.02em;
+    white-space:nowrap}
+  #kNews .kn-subline i{font-style:normal;color:#A89C86;margin:0 5px}
+  #kNews .kn-menu{flex:0 0 auto;margin-left:0;display:flex;align-items:center;gap:5px}
+  #kNews .kn-mbtn{height:27px;padding:0 8px;font-size:10px;border-radius:7px;gap:3px}
+  #kNews .kn-mbtn .em{font-size:10.5px}
+  #kNews .kn-rule-double{height:4px;margin-top:0;border-top:2.5px solid #1E1D1A;border-bottom:1px solid #1E1D1A}
+  /* ── 짧은 소식: 기사 칸 높이는 그대로 두고 글자만 키운다(v2.8.30) ── */
+  #kNews .kn-briefs .lab{font-size:13px}
+  #kNews .kn-brief{font-size:12.5px;gap:5px;padding:0 8px;letter-spacing:-.025em}
+  #kNews .kn-brief .em{font-size:12px}
+  #kNews .kn-rule-thin{display:none}
+
+  /* ── 2단: 주제 탭 ── */
+  #kNews .kn-tabbar{height:28px;margin-top:5px}
+  #kNews .kn-pill{height:25px;font-size:11.5px;padding:0 9px}
+  #kNews .kn-pill .em{font-size:11px}
+
+  /* ── 2단: 칭찬 도장 + 주말 놀이터 ── */
+  #kNews .kn-weekbar{height:31px;margin-top:4px;padding:0 10px;border-radius:10px;gap:8px}
+  #kNews .kn-wk-lab{font-size:11px}
+  #kNews .kn-wk-count b{font-size:17px}
+  #kNews .kn-wk-slot{width:20px;height:20px;font-size:8px}
+  #kNews .kn-wk-hint{font-size:9.5px}
+  #kNews .kn-wk-play{height:24px;font-size:11px;padding:0 10px 0 8px}
+
+  /* ── 기사 칸 ── */
+  #kNews .kn-main{grid-template-columns:280px minmax(0,1fr);gap:12px;margin-top:5px}
+  #kNews .kn-listhead{padding:0 3px 4px}
+  #kNews .kn-row{grid-template-columns:18px 50px minmax(0,1fr);gap:7px;padding:4px 8px}
+  #kNews .kn-row .thumb{width:50px;height:46px}
+  #kNews .kn-row .t{font-size:14px}
+  #kNews .kn-dtop{padding:6px 16px 6px}
+  #kNews .kn-dkick{font-size:11px}
+  #kNews .kn-ftag{height:20px;font-size:10.5px}
+  #kNews .kn-unread,#kNews .kn-readpill{height:22px;font-size:11.5px}
+  #kNews .kn-dtitle{font-size:26px;margin-top:3px}
+  #kNews .kn-ddek{font-size:14.5px;margin-top:3px;line-height:1.45}
+  #kNews .kn-dmeta{font-size:11.5px;margin-top:3px}
+  #kNews .kn-dbody{grid-template-columns:minmax(0,1fr) 236px;gap:13px;padding:6px 16px 5px}
+  #kNews .kn-prose{font-size:20px;line-height:1.72}
+  #kNews .kn-prose p{margin:0 0 6px}
+  #kNews .kn-dfoot{padding:6px 16px 7px}
+  #kNews .kn-scrapbtn{height:34px;font-size:13px}
+  #kNews .kn-readbtn{height:36px;font-size:14px}
+  #kNews .kn-dside{gap:6px}
+  #kNews .kn-figure img,#kNews .kn-figure .ph{height:96px}
+  #kNews .kn-figure figcaption{font-size:10.5px;padding:3px 8px}
+  #kNews .kn-sidebox{padding:6px 9px 7px}
+  #kNews .kn-st{font-size:13.5px}
+  #kNews .kn-side-text{font-size:14.5px;line-height:1.5;-webkit-line-clamp:5;margin-top:4px}
+  #kNews .kn-wchip{font-size:12.5px;padding:3px 8px 2px}
+  #kNews .kn-quizgo{height:32px;font-size:13px;margin-top:4px}
+  #kNews .kn-sidebox.quiz .kn-side-text{display:none}
+}
+
+/* ── 낱말 칩: 누르면 뜻이 뜬다 ── */
+#kNews .kn-wchip{display:inline-flex;align-items:center;gap:4px;border-style:dashed;cursor:pointer;
+  font-family:inherit;transition:background .12s,border-color .12s}
+#kNews .kn-wchip:hover{background:#FBF0DC;border-color:#C3A87C}
+#kNews .kn-wchip:active{transform:translateY(1px)}
+#kNews .kn-wchip .qt{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;
+  background:#E9DCC2;color:#7A5A31;font-size:8.5px;font-weight:800;line-height:1}
+
+/* ── 낱말 풀이 팝업 ── */
+#kNews .kn-sheet .kn-panel.word{width:min(680px,94%);padding:0;overflow:hidden;
+  border:1.5px solid #C9B48A;box-shadow:0 26px 70px rgba(60,42,18,.36)}
+#kNews .kn-wordpop{display:flex;flex-direction:column;background:#FBF6E9}
+#kNews .kw-head{display:flex;align-items:center;gap:8px;padding:10px 14px 10px 16px;border-bottom:1px solid #E7DAC0}
+#kNews .kw-badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;
+  background:#4A3A28;color:#FFF6E2;font-size:13px;font-weight:800;letter-spacing:-.01em}
+#kNews .kw-badge .ic{font-size:14px}
+#kNews .kw-x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#F1E7D3;color:#6B5B41;
+  font-size:15px;font-weight:700}
+#kNews .kw-body{padding:26px 40px 24px;text-align:center}
+#kNews .kw-word{display:block;font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;
+  font-size:56px;font-weight:700;line-height:1.16;letter-spacing:-.02em;color:#17150F}
+#kNews .kw-rule{display:block;width:168px;height:4px;margin:15px auto 0;
+  border-top:2px solid #C9A96F;border-bottom:1px solid #DCC79D;position:relative}
+#kNews .kw-rule::after{content:"";position:absolute;left:50%;top:-4.5px;width:7px;height:7px;
+  margin-left:-3.5px;border-radius:50%;background:#A83B24;opacity:.6}
+#kNews .kw-def{margin:17px auto 0;max-width:520px;font-size:25px;line-height:1.66;letter-spacing:-.02em;
+  color:#2A261E;word-break:keep-all;font-weight:500;text-wrap:balance}
+#kNews .kw-foot{display:flex;align-items:center;gap:12px;padding:12px 16px 14px;border-top:1px solid #E7DAC0;
+  background:#F6EFDF}
+#kNews .kw-from{font-size:12px;color:#7B6F5B;letter-spacing:-.01em;line-height:1.35;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#kNews .kw-ok{margin-left:auto;height:44px;padding:0 24px;border-radius:10px;background:#AB4B2C;color:#FFF7F0;
+  font-size:16px;font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:inset 0 0 0 1.5px rgba(255,247,240,.32),0 4px 12px rgba(171,75,44,.24)}
+#kNews .kw-ok .ck{font-size:15px}
+
+/* ── 좁은 아이패드(1024×768): 머리는 그대로 접고, 글씨만 한 단계 줄인다 ── */
+@media (min-width:901px) and (max-width:1100px){
+  #kNews .kn-mast{font-size:30px}
+  #kNews .kn-mastrow{gap:10px}
+  #kNews .kn-mastrow .kn-orn{width:36px}
+  #kNews .kn-main{grid-template-columns:258px minmax(0,1fr)}
+  #kNews .kn-dbody{grid-template-columns:minmax(0,1fr) 214px;gap:11px;padding:6px 14px 5px}
+  #kNews .kn-dtop{padding:6px 14px 6px}
+  #kNews .kn-dtitle{font-size:24px}
+  #kNews .kn-ddek{font-size:14px}
+  #kNews .kn-prose{font-size:18.5px;line-height:1.74}
+  #kNews .kn-prose p{margin:0 0 5px}
+  #kNews .kn-dfoot{padding:6px 14px 7px}
+  #kNews .kn-side-text{font-size:14px;line-height:1.5;-webkit-line-clamp:5}
+  #kNews .kn-st{font-size:13px}
+  #kNews .kn-figure img,#kNews .kn-figure .ph{height:92px}
+  #kNews .kn-wchip{font-size:12px;padding:2px 7px 2px}
+  #kNews .kn-quizgo{height:30px;font-size:12.5px}
+  #kNews .kn-row .t{font-size:13.5px}
+  #kNews .kn-row{grid-template-columns:16px 46px minmax(0,1fr);gap:6px}
+  #kNews .kn-row .thumb{width:46px;height:42px}
+  #kNews .kn-briefs .lab{font-size:12px}
+  #kNews .kn-brief{font-size:11px;padding:0 6px;letter-spacing:-.05em}
+}
+
+@media (max-width:900px){
+  /* 좁은 화면: 뒤로 버튼 · 제호 · 메뉴가 위에서 아래로 자연스럽게 쌓인다 */
+  #kNews .kn-topline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;height:auto;padding:2px 0}
+  #kNews .kn-topline .l{flex:1 1 100%}
+  #kNews .kn-headmid{order:2;flex:1 1 100%;margin:3px 0 4px;gap:2px}
+  #kNews .kn-mast{font-size:27px;letter-spacing:.28em;padding-left:.28em}
+  #kNews .kn-mastrow{gap:10px}
+  #kNews .kn-mastrow .kn-orn{width:22px}
+  #kNews .kn-menu{order:3;flex:0 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #kNews .kn-mbtn{width:100%;height:27px;font-size:10.5px;justify-content:center}
+  #kNews .kn-subline{white-space:nowrap;text-align:center;font-size:9.5px}
+  #kNews .kw-body{padding:18px 20px 16px}
+  #kNews .kw-word{font-size:40px}
+  #kNews .kw-def{font-size:19px}
+  #kNews .kw-foot{flex-wrap:wrap}
+  #kNews .kw-from{flex:1 1 100%;white-space:normal}
+  #kNews .kw-ok{margin-left:0;width:100%;justify-content:center}
+}
+</style>
 </head>
 <body>
 
@@ -5172,9 +5373,11 @@ function cloudNormUrl(v){
   if(!/^https?:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
   return s.replace(/\/+$/, '');
 }
-/* 내용 서명 — 같은 기록을 또 백업하지 않으려고 쓴다(저장할 때 만든 문자열 그대로) */
+/* 내용 서명 — 같은 기록을 또 백업하지 않으려고 쓴다(저장할 때 만든 문자열 그대로).
+   v2.8.30: 신문 기록(kidNews)은 db 밖의 저장 키라 서명에 함께 넣어, 신문만 바뀌어도 백업이 돈다. */
 function cloudSig(text){
-  const s = String(text || '');
+  let s = String(text || '');
+  try{ s += '\u0001' + String(localStorage.getItem('readingCalendar.kidNews.v1') || ''); }catch(e){}
   let h = 0x811c9dc5;
   for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16) + '-' + s.length;
@@ -5195,7 +5398,10 @@ function cloudMsg(e){
 function cloudSummary(){
   const ko = db.books.filter(b => b.lang === 'ko').length;
   const en = db.books.length - ko;
-  return '기록 ' + db.books.length + '권(한글 ' + ko + '·영어 ' + en + ') · 책장 ' + db.shelf.length + '종 · 읽을 목록 ' + db.wishlist.length + '권';
+  const nw = newsPayload();
+  const nRead = nw ? Object.keys(nw.read).length : 0;
+  return '기록 ' + db.books.length + '권(한글 ' + ko + '·영어 ' + en + ') · 책장 ' + db.shelf.length + '종 · 읽을 목록 ' + db.wishlist.length + '권' +
+    (nRead ? ' · 신문 ' + nRead + '편' : '');
 }
 function cloudShow(msg, bad){
   const el = $('#cbState');
@@ -5331,6 +5537,8 @@ function cloudReplaceApply(payload){
   db.engLibEdits = sanitizeEngLibEdits(p.engLibEdits);
   /* v2.8.28: 아이 책장 자리(표지·책등·📌 고정)도 백업에 있으면 함께 맞춘다 */
   if(p.kidShelf) kidShelfRestore(p.kidShelf);
+  /* v2.8.30: 신문 기록(읽은 기사·퀴즈·스크랩·1등 뉴스·생년월일)도 백업 그대로 맞춘다 */
+  if(p.news) newsApply(p.news, false);
   /* 아이가 없거나 아이 id가 끊긴 기록은 첫 아이로 잇는다(기록은 지우지 않음) */
   ensureChildren();
   /* 없는 폴더를 가리키는 책은 기본으로 돌린다(책은 지우지 않음) */
@@ -16212,6 +16420,8 @@ function exportPayload(){
     engLibEdits: db.engLibEdits || {},
     /* v2.8.28: 아이 모드 「책장 꾸미기」 — 표지 9 · 책등 7 · 📌 고정 */
     kidShelf: kidShelfPayload(),
+    /* v2.8.30: 「오늘의 신문」 기록 — 읽은 기사·퀴즈·스크랩·1등 뉴스·생년월일 */
+    news: newsPayload(),
     books: db.books
   };
 }
@@ -16232,6 +16442,55 @@ function kidShelfRestore(v){
     const pinned = (Array.isArray(v.pinned) ? v.pinned.map(String) : []).filter(k => placed.indexOf(k) >= 0);
     localStorage.setItem('readingCalendar.kidShelf.v3', JSON.stringify({ cover: cover, spine: spine, pinned: pinned }));
     return placed.length;
+  }catch(e){ return 0; }
+}
+/* ---------- v2.8.30: 「오늘의 신문」 기록도 백업에 담는다 ----------
+   신문은 따로 저장 키(readingCalendar.kidNews.v1)를 쓴다 — 읽은 기사·퀴즈·스크랩·1등 뉴스·생년월일.
+   책장 설정의 JSON 내보내기·불러오기와 ☁️ 클라우드 자동 백업·불러오기가 함께 실어 나른다. */
+const NEWS_KEY = 'readingCalendar.kidNews.v1';
+function newsShape(o){
+  const v = (o && typeof o === 'object') ? o : {};
+  return {
+    read: (v.read && typeof v.read === 'object' && !Array.isArray(v.read)) ? v.read : {},
+    quiz: Array.isArray(v.quiz) ? v.quiz.filter(q => q && typeof q === 'object' && q.aid) : [],
+    scraps: Array.isArray(v.scraps) ? v.scraps.filter(x => typeof x === 'string') : [],
+    vote: String(v.vote || ''), sticker: String(v.sticker || ''),
+    oxBest: Number(v.oxBest) || 0, birth: String(v.birth || '')
+  };
+}
+function newsPayload(){
+  try{
+    const o = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null');
+    if(!o || typeof o !== 'object') return null;
+    const s = newsShape(o);
+    const empty = !Object.keys(s.read).length && !s.quiz.length && !s.scraps.length && !s.birth;
+    return empty ? null : s;   /* 한 번도 신문을 안 썼으면 백업에 빈 항목을 만들지 않는다 */
+  }catch(e){ return null; }
+}
+/* merge=true 면 이 기기 기록을 지우지 않고 합친다(JSON 불러오기·클라우드 자동 동기화) */
+function newsApply(v, merge){
+  try{
+    if(!v || typeof v !== 'object') return 0;
+    const inc = newsShape(v);
+    let out = inc;
+    if(merge){
+      const cur = newsShape(newsPayload() || {});
+      const read = Object.assign({}, cur.read);
+      Object.keys(inc.read).forEach(k => { const r = inc.read[k]; if(!read[k]) read[k] = r; });
+      const qkey = q => q.aid + '|' + q.type;
+      const seen = {};
+      const quiz = cur.quiz.slice();
+      quiz.forEach(q => { seen[qkey(q)] = 1; });
+      inc.quiz.forEach(q => { if(!seen[qkey(q)]){ seen[qkey(q)] = 1; quiz.push(q); } });
+      const scraps = cur.scraps.slice();
+      inc.scraps.forEach(id => { if(scraps.indexOf(id) < 0) scraps.push(id); });
+      out = { read: read, quiz: quiz, scraps: scraps,
+        vote: cur.vote || inc.vote, sticker: cur.sticker || inc.sticker,
+        oxBest: Math.max(cur.oxBest, inc.oxBest), birth: cur.birth || inc.birth };
+    }
+    localStorage.setItem(NEWS_KEY, JSON.stringify(out));
+    if(window.__rcNews && window.__rcNews.reload) window.__rcNews.reload();
+    return Object.keys(out.read).length + out.quiz.length + out.scraps.length;
   }catch(e){ return 0; }
 }
 function exportJson(){
@@ -16371,6 +16630,8 @@ function importJson(text){
   const enxAdded = enxBaseMerge((!Array.isArray(parsed) && parsed) ? parsed.enxBase : null);
   /* v2.8.17: 백업의 영어도서관 표시용 수정값도 합쳐 온다(이 기기에 이미 있는 책은 그대로 둔다) */
   const editsAdded = engLibEditsMerge((!Array.isArray(parsed) && parsed) ? parsed.engLibEdits : null);
+  /* v2.8.30: 백업의 신문 기록(읽은 기사·퀴즈·스크랩·생년월일)도 합쳐 온다 */
+  const newsAdded = (!Array.isArray(parsed) && parsed) ? newsApply(parsed.news, true) : 0;
   const keyOf = b => b.date + '|' + b.title.trim().toLowerCase() + '|' + b.lang + '|' + (b.childIds || []).slice().sort().join(',');
   const ids = new Set(db.books.map(b => b.id));
   const keys = new Set(db.books.map(keyOf));
@@ -16404,7 +16665,7 @@ function importJson(text){
   const shelfNote = shelfAdded ? ' · 책장 ' + shelfAdded + '종 추가' : '';
   const wishNote = wishAdded ? ' · 읽을 목록 ' + wishAdded + '권 추가' : '';
   const audioNote = audioAdded ? ' · 음원 주소 ' + audioAdded + '개 추가' : '';
-  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + (shelfRestored ? ' · 아이 책장 ' + shelfRestored + '권 자리' : '') + (folderAdded ? ' · 폴더 ' + folderAdded + '개 추가' : '') + audioNote + (enxAdded ? ' · 과거 분기 통계 ' + enxAdded + '개 추가' : '') + (editsAdded ? ' · 영어도서관 수정 ' + editsAdded + '권 추가' : '') + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
+  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + (shelfRestored ? ' · 아이 책장 ' + shelfRestored + '권 자리' : '') + (folderAdded ? ' · 폴더 ' + folderAdded + '개 추가' : '') + audioNote + (enxAdded ? ' · 과거 분기 통계 ' + enxAdded + '개 추가' : '') + (editsAdded ? ' · 영어도서관 수정 ' + editsAdded + '권 추가' : '') + (newsAdded ? ' · 신문 기록 추가' : '') + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
   closeSheet($('#menuSheet'));
 }
 
@@ -22711,10 +22972,15 @@ window.__rcBridge = {
   holdHasRuler: (call, lang) => !!libHoldRow({ copies: [{ call: call, state: 'in' }] }, lang).querySelector('.rl'),
   /* v2.8.28: 확인용 — 내 책장 낱권의 「+ 읽었어요」와 같은 길 */
   shelfLogRead: (id) => shelfLogRead(id),
+  /* v2.8.30: 「오늘의 신문」 기록을 책장 설정의 JSON·☁️ 클라우드 백업에 함께 싣는다 */
+  newsPayload: () => newsPayload(),
+  newsApply: (v, merge) => newsApply(v, merge),
+  /* 신문 화면이 기록을 저장할 때마다 부른다 — 2분 뒤 클라우드로 (cloudTouch 가 신문 기록까지 서명에 넣는다) */
+  newsChanged: () => { try{ cloudTouch(JSON.stringify(db)); }catch(e){} },
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.29',
+  version: '2.8.30',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -26470,8 +26736,39 @@ function addKidDirect(name, emoji, color, birth){
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
+  /* ---------- v2.8.30: 학년도·난이도 단계 (생년월일 → Lv 1.0~6.0) ----------
+     kids-newspaper 와 같은 공식 — 한국 학년도(3월 1일) 기준 나이로 해마다 0.96,
+     매달 0.08 씩만 올려 3월에도 확 뛰지 않는다. */
+  var LV_MAX = 6;
+  function defaultBirth(){
+    var d = new Date();
+    d.setFullYear(d.getFullYear() - 5);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function ageOn(birth, when){
+    var a = when.getFullYear() - birth.getFullYear();
+    if (when.getMonth() < birth.getMonth() ||
+        (when.getMonth() === birth.getMonth() && when.getDate() < birth.getDate())) a -= 1;
+    return a;
+  }
+  function schoolYearOf(d){ return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+  function monthInYear(d){ var m = d.getMonth() + 1; return m >= 3 ? m - 3 : m + 9; }
+  function levelInfo(){
+    var now = new Date();
+    var birth = parseISO(S.birth || defaultBirth());
+    var sy = schoolYearOf(now);
+    var start = new Date(sy, 2, 1);            /* 3월 1일 */
+    var ageStart = ageOn(birth, start);
+    var m = monthInYear(now);
+    var raw = 1 + (ageStart - 4) * 0.96 + m * 0.08;
+    var lv = Math.max(1, Math.min(LV_MAX, Math.round(raw * 100) / 100));
+    return { lv: lv, m: m, sy: sy, koAge: now.getFullYear() - birth.getFullYear() + 1,
+      ageNow: ageOn(birth, now), term: m < 6 ? '1학기' : '2학기', custom: !!S.birth };
+  }
+
   /* ---------- 기록 ---------- */
-  function blank(){ return { read: {}, quiz: [], scraps: [], vote: '', sticker: '', oxBest: 0 }; }
+  /* v2.8.30: 생년월일(birth)도 함께 저장 — 통계 창의 학년도 단계에 쓰고 클라우드·JSON 백업에 담는다 */
+  function blank(){ return { read: {}, quiz: [], scraps: [], vote: '', sticker: '', oxBest: 0, birth: '' }; }
   function load(){
     try{
       var o = JSON.parse(localStorage.getItem(STORE) || 'null');
@@ -26479,12 +26776,15 @@ function addKidDirect(name, emoji, color, birth){
       var b = blank();
       return { read: o.read || b.read, quiz: Array.isArray(o.quiz) ? o.quiz : [],
         scraps: Array.isArray(o.scraps) ? o.scraps : [], vote: String(o.vote || ''),
-        sticker: String(o.sticker || ''), oxBest: Number(o.oxBest) || 0 };
+        sticker: String(o.sticker || ''), oxBest: Number(o.oxBest) || 0,
+        birth: String(o.birth || '') };
     }catch(e){ return blank(); }
   }
   var S = load();
   function save(){
     try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){}
+    /* v2.8.30: 신문 기록도 책장 설정의 ☁️ 클라우드 백업에 함께 실린다 */
+    try{ if (window.__rcBridge && window.__rcBridge.newsChanged) window.__rcBridge.newsChanged(); }catch(e){}
   }
 
   /* ---------- 데이터 ---------- */
@@ -26565,6 +26865,23 @@ function addKidDirect(name, emoji, color, birth){
     var it = weekIssue();
     return it ? (it.articles || []).filter(function(a){ return isRead(a.id); }).length : 0;
   }
+  /* v2.8.30: 연속 읽기 — 오늘(아직 안 읽었으면 어제)부터 하루도 빠지지 않고 기사를 읽은 날수 */
+  function readDates(){
+    var set = {};
+    Object.keys(S.read || {}).forEach(function(k){
+      var r = S.read[k];
+      if (r && r.date) set[r.date] = 1;
+    });
+    return set;
+  }
+  function streakDays(){
+    var set = readDates();
+    var d = todayStr();
+    if (!set[d]) d = addDays(d, -1);
+    var n = 0, guard = 0;
+    while (set[d] && guard++ < 400){ n++; d = addDays(d, -1); }
+    return n;
+  }
   function weekTotal(){ var it = weekIssue(); return it ? (it.articles || []).length : 0; }
   function isWeekendDay(){ var d = new Date().getDay(); return d === 0 || d === 6; }
   function weekendOpen(){ return isWeekendDay() && weekTotal() > 0 && weekReadN() >= weekTotal(); }
@@ -26596,6 +26913,18 @@ function addKidDirect(name, emoji, color, birth){
   function issueNo(iso){
     var k = isoWeekNo(iso);
     return '제 ' + k.y + '-' + pad2(k.w) + '호';
+  }
+  /* v2.8.30: 제호 바로 아래 한 줄 — 「제 2026-50호 (12.7~12.13)」
+     ISO 주차 호수 + 그 주의 월~일 날짜를 함께 적는다(호의 날짜가 수요일이어도 월~일을 센다) */
+  function mdLabel(iso){
+    var d = parseISO(iso);
+    return (d.getMonth() + 1) + '.' + d.getDate();
+  }
+  function issueLine(iso){
+    var k = isoWeekNo(iso);
+    var d = parseISO(iso), dow = (d.getDay() + 6) % 7;   /* 0=월 … 6=일 */
+    var mon = addDays(iso, -dow);
+    return '제 ' + k.y + '-' + pad2(k.w) + '호 (' + mdLabel(mon) + '~' + mdLabel(addDays(mon, 6)) + ')';
   }
 
   /* ---------- 독서 캘린더 연계 ---------- */
@@ -26683,7 +27012,8 @@ function addKidDirect(name, emoji, color, birth){
     var words = a.words || [];
     var wchips = words.map(function(w){
       var def = WORD_DEFS()[w] || '';
-      return '<span class="kn-wchip" title="' + esc(def) + '">' + esc(w) + '</span>';
+      return '<button type="button" class="kn-wchip" data-word="' + esc(w) + '" title="' + esc(def) + '"' +
+        ' aria-label="' + esc(w) + ' 뜻 보기">' + esc(w) + '<span class="qt" aria-hidden="true">?</span></button>';
     }).join('');
     var qn = (a.quiz && a.quiz.content ? 1 : 0) + (a.quiz && a.quiz.word ? 1 : 0);
     var photo = a.photo && a.photo.src
@@ -26782,18 +27112,17 @@ function addKidDirect(name, emoji, color, birth){
       '<div class="kn-topline"><span class="l">' +
         '<button type="button" class="kn-back" data-back="1"><span class="ar">←</span> 책장으로</button>' +
         '<span class="kn-brand">' + esc(it.paper || '어린이 주간 신문') + '</span></span>' +
-        '<span class="mid">' + esc(weekLabel(it.iso)) + '</span>' +
-        '<span class="right">' + esc(issueNo(it.iso)) + '</span></div>' +
-      '<div class="kn-rule-double"></div>' +
-      '<header class="kn-masthead"><span class="kn-orn l"></span><h1>오늘의 신문</h1><span class="kn-orn r"></span></header>' +
-      '<div class="kn-rule-thin"></div>' +
-      '<div class="kn-tabbar"><div class="kn-filters">' + pills + '</div>' +
-        '<div class="kn-menu">' +
+        '<span class="kn-headmid">' +
+          '<span class="kn-mastrow"><span class="kn-orn l"></span><h1 class="kn-mast">오늘의 신문</h1><span class="kn-orn r"></span></span>' +
+          '<span class="kn-subline">' + esc(issueLine(it.iso)) + '</span>' +
+        '</span>' +
+        '<span class="kn-menu">' +
           '<button type="button" class="kn-mbtn" data-sheet="stats"><span class="em">📊</span> 통계</button>' +
           '<button type="button" class="kn-mbtn" data-sheet="scrap"><span class="em">📌</span> 스크랩</button>' +
-          '<button type="button" class="kn-mbtn" data-sheet="issues"><span class="em">🗞</span> 이전 호 보기</button>' +
-          '<button type="button" class="kn-mbtn" data-sheet="settings"><span class="em">⚙️</span> 설정</button>' +
-        '</div></div>' +
+          '<button type="button" class="kn-mbtn" data-sheet="issues"><span class="em">🗞</span> 이전 호</button>' +
+        '</span></div>' +
+      '<div class="kn-rule-double"></div>' +
+      '<div class="kn-tabbar"><div class="kn-filters">' + pills + '</div></div>' +
       weekbarHTML() +
       '<div class="kn-main">' + listHTML(it, cur, arts) + detailHTML(cur) + '</div>' +
       '<footer class="kn-briefs"><span class="lab"><span>📎</span> 짧은 소식</span>' + briefs + '</footer>' +
@@ -26801,44 +27130,71 @@ function addKidDirect(name, emoji, color, birth){
   }
 
   /* ---------- 판(시트) ---------- */
+  /* v2.8.30: 낱말 칩을 누르면 뜨는 큰 글씨 낱말 풀이 */
+  function wordHTML(w){
+    var def = WORD_DEFS()[w] || '이 낱말의 뜻은 아직 준비 중이에요.';
+    var cur = article(V.aid);
+    var from = cur && cur.title ? cur.title : '';
+    return '<div class="kn-wordpop">' +
+      '<div class="kw-head"><span class="kw-badge"><span class="ic">📖</span> 낱말 풀이</span>' +
+        '<button type="button" class="kw-x" data-close-sheet="1" aria-label="닫기">✕</button></div>' +
+      '<div class="kw-body">' +
+        '<span class="kw-word">' + esc(w) + '</span>' +
+        '<span class="kw-rule" aria-hidden="true"></span>' +
+        '<p class="kw-def">' + esc(def) + '</p>' +
+      '</div>' +
+      '<div class="kw-foot">' +
+        '<span class="kw-from">' + (from ? '〈' + esc(from) + '〉에 나온 낱말이에요' : '') + '</span>' +
+        '<button type="button" class="kw-ok" data-close-sheet="1">알겠어요 <span class="ck">✓</span></button>' +
+      '</div></div>';
+  }
   function sheetHead(title, sub){
     return '<div class="kn-phead"><h2>' + title + '</h2>' + (sub ? '<span class="sub">' + sub + '</span>' : '') +
       '<button type="button" class="x" data-close-sheet="1" aria-label="닫기">✕</button></div>';
   }
   function statsHTML(){
-    var it = issue();
-    var arts = it ? (it.articles || []) : [];
-    var readN = arts.filter(function(a){ return isRead(a.id); }).length;
-    var wk = weekIssue();
-    var wkArts = wk ? (wk.articles || []) : [];
-    var wkRead = wkArts.filter(function(a){ return isRead(a.id); }).length;
+    var lv = levelInfo();
     var allArts = [];
     allIssues().forEach(function(x){ allArts = allArts.concat(x.articles || []); });
-    var allRead = allArts.filter(function(a){ return isRead(a.id); }).length;
+    var readN = Object.keys(S.read || {}).length;        /* 모든 호 누적 */
     var quizAll = S.quiz.length, quizRight = S.quiz.filter(function(q){ return q.correct; }).length;
+    var acc = quizAll ? Math.round(quizRight / quizAll * 100) : 0;
+    var streak = streakDays();
+    var wkArts = weekIssue() ? (weekIssue().articles || []) : [];
+    var wkRead = wkArts.filter(function(a){ return isRead(a.id); }).length;
     var bars = Object.keys(FIELDS()).map(function(k){
       var f = FIELDS()[k];
-      var tot = arts.filter(function(a){ return a.field === k; }).length;
-      var rd = arts.filter(function(a){ return a.field === k && isRead(a.id); }).length;
+      var tot = allArts.filter(function(a){ return a.field === k; }).length;
+      var rd = allArts.filter(function(a){ return a.field === k && isRead(a.id); }).length;
       var pct = tot ? Math.round(rd / tot * 100) : 0;
       return '<div class="kn-bar"><span class="nm">' + f.emoji + ' ' + esc(f.label) + '</span>' +
         '<span class="track"><i style="width:' + pct + '%"></i></span><span class="n">' + rd + '/' + tot + '편</span></div>';
     }).join('');
-    var rels = relInfo.titles.slice(0, 8).map(function(t){ return '<span class="kn-wchip">「' + esc(t) + '」</span>'; }).join('');
-    return '<div class="kn-pbody">' +
-      '<div class="kn-statgrid">' +
-        '<div class="kn-scard"><span>이번 주 도장</span><b>' + wkRead + '<em>/ ' + wkArts.length + '개</em></b></div>' +
-        '<div class="kn-scard"><span>퀴즈 정답</span><b>' + quizRight + '<em>/ ' + quizAll + '문제</em></b></div>' +
-        '<div class="kn-scard"><span>스크랩</span><b>' + S.scraps.length + '<em>편</em></b></div>' +
-        '<div class="kn-scard"><span>모두 읽은 기사</span><b>' + allRead + '<em>/ ' + allArts.length + '편</em></b></div>' +
+    var wkPct = wkArts.length ? Math.round(wkRead / wkArts.length * 100) : 0;
+    return sheetHead('📊 내 신문 기록', '누적 기록으로 세요') + '<div class="kn-pbody">' +
+      '<div class="kn-statcols">' +
+        '<div class="kn-statmain">' +
+          '<div class="kn-statgrid three">' +
+            '<div class="kn-scard big"><span>누적 읽은 기사</span><b>' + readN + '<em>편</em></b><i>' + (readN ? '모든 호에서 읽은 기사' : '아직 없어요') + '</i></div>' +
+            '<div class="kn-scard big"><span>연속 읽기</span><b>' + streak + '<em>일</em></b><i>' + (streak ? '오늘도 이어 가요!' : '오늘 한 편 읽어 볼까요?') + '</i></div>' +
+            '<div class="kn-scard big"><span>퀴즈 정답률</span><b>' + acc + '<em>%</em></b><i>정답 ' + quizRight + ' / ' + quizAll + '문제</i></div>' +
+          '</div>' +
+          '<p class="kn-stitle">분야별 읽음<span class="kn-sub">모든 호 누적</span></p>' +
+          '<div class="kn-bars">' + bars + '</div>' +
+          '<p class="kn-stitle">이번 주</p>' +
+          '<div class="kn-bars"><div class="kn-bar"><span class="nm">🏅 칭찬 도장</span><span class="track"><i style="width:' + wkPct + '%"></i></span>' +
+            '<span class="n">' + wkRead + '/' + wkArts.length + '편</span></div></div>' +
+        '</div>' +
+        '<aside class="kn-statlev">' +
+          '<div class="kn-lvhead"><span aria-hidden="true">🎂</span> 아이 학년도</div>' +
+          '<label class="kn-lvlab" for="knBirth">아이 생년월일<span class="kn-lvf">YYYY-MM-DD</span></label>' +
+          '<input class="kn-lvinput" id="knBirth" data-birth type="date" max="' + todayStr() + '" value="' + esc(S.birth || '') + '" aria-label="아이 생년월일">' +
+          '<div class="kn-lvnow">만 ' + lv.ageNow + '세 (한국 ' + lv.koAge + '세) · ' + lv.term + ' · <b>Lv ' + lv.lv.toFixed(1) + '</b></div>' +
+          '<div class="kn-lvmeter" aria-hidden="true"><i style="width:' + Math.max(4, Math.round((lv.lv - 1) / (LV_MAX - 1) * 100)) + '%"></i></div>' +
+          '<p class="kn-lvfoot">' + lv.sy + '학년도 기준 · 3월마다 다시 세고, 매달 0.08씩 서서히 올라가요 (Lv 1.0~6.0)</p>' +
+          '<p class="kn-lvfoot">' + (lv.custom ? '넣은 생일은 이 기기와 ☁️ 백업에 함께 저장돼요.' : '생일을 비워 두면 한국 나이 6살 기준이에요.') + '</p>' +
+        '</aside>' +
       '</div>' +
-      '<p class="kn-stitle">이번 호 분야별 읽음</p><div class="kn-bars">' + bars + '</div>' +
-      '<p class="kn-stitle">📚 독서 캘린더와 이어지는 책</p>' +
-      '<div class="kn-bars"><div class="kn-bar"><span class="nm">최근 14일</span><span class="track"><i style="width:' +
-        (relInfo.total ? Math.min(100, Math.round(relInfo.matched / relInfo.total * 100)) : 0) + '%"></i></span>' +
-        '<span class="n">' + relInfo.matched + '/' + relInfo.total + '권</span></div></div>' +
-      '<div class="kn-words" style="margin-top:8px">' + (rels || '<span class="kn-wchip">이어지는 책이 아직 없어요</span>') + '</div>' +
-      '<p class="kn-exp">최근 14일 동안 독서 캘린더에 담은 한글책과 기사 낱말이 겹치면 「이어지는 기사」로 표시해요.</p>' +
     '</div>';
   }
   function scrapHTML(){
@@ -26886,18 +27242,24 @@ function addKidDirect(name, emoji, color, birth){
     }
     var item = seq[q.i];
     var prev = quizAns(a.id, item.type);
+    /* v2.8.30: 첫 번째 선택이 오답이면 정답을 바로 보여 주지 않고 한 번 더 고르게 한다 */
+    var wrongs = (!prev && V.q && Array.isArray(V.q.wrong)) ? V.q.wrong : [];
     var opts = (item.q.options || []).map(function(o, i){
-      var cls = '';
+      var cls = '', dis = false;
       if (prev){
         if (i === item.q.answer) cls = ' right';
         else if (prev.pick === i) cls = ' wrong';
+        dis = true;
+      }else if (wrongs.indexOf(i) >= 0){
+        cls = ' wrong'; dis = true;   /* 틀린 보기만 흐리게 — 나머지는 다시 고를 수 있다 */
       }
-      return '<button type="button" class="kn-opt' + cls + '" data-pick="' + i + '"' + (prev ? ' disabled' : '') + '>' +
+      return '<button type="button" class="kn-opt' + cls + '" data-pick="' + i + '"' + (dis ? ' disabled' : '') + '>' +
         String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>';
     }).join('');
     return sheetHead('❓ 1분 퀴즈', (q.i + 1) + ' / ' + seq.length + '문제 · ' + esc(a.title.slice(0, 16)) + (a.title.length > 16 ? '…' : '')) +
       '<div class="kn-pbody">' +
       '<div class="kn-quizq"><p class="q">' + esc(item.q.q) + '</p>' + opts +
+        (wrongs.length ? '<div class="kn-retry">아쉬워요! 한 번 더 생각해 볼까요? <span aria-hidden="true">💡</span></div>' : '') +
         (prev ? '<div class="kn-exp">' + esc(item.q.explain || '') + '</div>' +
           '<div style="text-align:right;margin-top:10px"><button type="button" class="kn-next" data-qnext="1">' +
           (q.i === seq.length - 1 ? '결과 보기 →' : '다음 문제 →') + '</button></div>' : '') +
@@ -27242,11 +27604,12 @@ function addKidDirect(name, emoji, color, birth){
   function sheetHTML(){
     if (!V.sheet) return '<div class="kn-sheet" id="knSheet" hidden></div>';
     var body = '', wide = '';
-    if (V.sheet === 'stats'){ body = sheetHead('📊 이번 주 통계', '실제 기록으로 세요') + statsHTML(); }
+    if (V.sheet === 'stats'){ body = statsHTML(); wide = ' wide'; }
     else if (V.sheet === 'scrap'){ body = scrapHTML(); }
     else if (V.sheet === 'issues'){ body = issuesHTML(); }
     else if (V.sheet === 'quiz'){ var a = anyArticle(V.aid); body = a ? quizHTML(a) : sheetHead('❓ 퀴즈'); }
     else if (V.sheet === 'weekend'){ body = weekendHTML(); wide = ' wide'; }
+    else if (V.sheet === 'word'){ body = wordHTML(V.word || ''); wide = ' word'; }
     else body = sheetHead('오늘의 신문');
     return '<div class="kn-sheet" id="knSheet"><div class="kn-panel' + wide + '" role="dialog" aria-modal="true">' + body + '</div></div>';
   }
@@ -27260,14 +27623,15 @@ function addKidDirect(name, emoji, color, birth){
     var sheet = $('#knSheet');
     if (sheet && V.sheet){
       var panel = sheet.querySelector('.kn-panel');
-      if (panel) panel.outerHTML = '<div class="kn-panel' + (V.sheet === 'weekend' ? ' wide' : '') + '" role="dialog" aria-modal="true">' + sheetInner() + '</div>';
+      if (panel) panel.outerHTML = '<div class="kn-panel' + ((V.sheet === 'weekend' || V.sheet === 'stats') ? ' wide' : '') + '" role="dialog" aria-modal="true">' + sheetInner() + '</div>';
     }
   }
   function sheetInner(){
-    if (V.sheet === 'stats') return sheetHead('📊 이번 주 통계', '실제 기록으로 세요') + statsHTML();
+    if (V.sheet === 'stats') return statsHTML();
     if (V.sheet === 'scrap') return scrapHTML();
     if (V.sheet === 'issues') return issuesHTML();
     if (V.sheet === 'weekend') return weekendHTML();
+    if (V.sheet === 'word') return wordHTML(V.word || '');
     if (V.sheet === 'quiz'){ var a = anyArticle(V.q ? V.q.aid : V.aid); return a ? quizHTML(a) : sheetHead('❓ 퀴즈'); }
     return '';
   }
@@ -27290,6 +27654,11 @@ function addKidDirect(name, emoji, color, birth){
       if (window.__rcKid && window.__rcKid.setTab) window.__rcKid.setTab('home');
       return;
     }
+    if ((el = t.closest('[data-word]'))){
+      V.word = el.getAttribute('data-word');
+      V.sheet = 'word';
+      render(); return;
+    }
     if (t.closest('[data-close-sheet]')){ V.sheet = ''; render(); return; }
     if (t === $('.kn-sheet')){ V.sheet = ''; render(); return; }
     if ((el = t.closest('[data-field]'))){
@@ -27304,6 +27673,12 @@ function addKidDirect(name, emoji, color, birth){
     if ((el = t.closest('[data-aid]')) && !t.closest('.kn-scrapcard')){
       V.aid = el.getAttribute('data-aid');
       render(); return;
+    }
+    /* v2.8.30: 스크랩 빼기 — 카드(data-aid)보다 먼저 잡아야 실제로 빠진다(예전엔 카드 열기로 먼저 걸렸다) */
+    if ((el = t.closest('[data-scrap]'))){
+      var sid = el.getAttribute('data-scrap');
+      S.scraps = S.scraps.filter(function(x){ return x !== sid; });
+      save(); render(); toast('📌 스크랩에서 뺐어요'); return;
     }
     if ((el = t.closest('.kn-scrapcard'))){
       V.aid = el.getAttribute('data-aid');
@@ -27325,7 +27700,7 @@ function addKidDirect(name, emoji, color, birth){
       return;
     }
     if ((el = t.closest('[data-quiz]'))){
-      V.q = { aid: el.getAttribute('data-quiz'), i: 0 };
+      V.q = { aid: el.getAttribute('data-quiz'), i: 0, wrong: [] };
       V.sheet = 'quiz';
       render(); return;
     }
@@ -27336,18 +27711,27 @@ function addKidDirect(name, emoji, color, birth){
       if (a2.quiz && a2.quiz.word) seq.push({ type: 'word', q: a2.quiz.word });
       var item = seq[V.q.i];
       if (!item) return;
+      if (quizAns(a2.id, item.type)) return;      /* 이미 답한 문제 */
       var pick = Number(el.getAttribute('data-pick'));
+      if (!Array.isArray(V.q.wrong)) V.q.wrong = [];
       var right = pick === item.q.answer;
-      if (!quizAns(a2.id, item.type)){
-        S.quiz.push({ aid: a2.id, type: item.type, pick: pick, correct: right, at: todayStr() });
-        save();
+      /* v2.8.30: 첫 번째 선택이 오답이면 틀린 보기만 흐리게 하고 한 번 더 고르게 한다 */
+      if (!right && !V.q.wrong.length){
+        V.q.wrong = [pick];
+        render();
+        toast('아쉬워요! 한 번 더 생각해 볼까요? 💡');
+        return;
       }
+      S.quiz.push({ aid: a2.id, type: item.type, pick: pick, correct: right,
+        first: !V.q.wrong.length, tries: V.q.wrong.length + 1, at: todayStr() });
+      save();
+      V.q.wrong = [];
       render();
       toast(right ? '⭐ 정답이에요!' : '아쉬워요 — 해설을 읽어 봐요');
       return;
     }
     if (t.closest('[data-qnext]')){
-      if (V.q){ V.q.i++; render(); }
+      if (V.q){ V.q.i++; V.q.wrong = []; render(); }
       return;
     }
     if ((el = t.closest('[data-scraptoggle]'))){
@@ -27355,11 +27739,6 @@ function addKidDirect(name, emoji, color, birth){
       if (S.scraps.indexOf(tid) >= 0){ S.scraps = S.scraps.filter(function(x){ return x !== tid; }); toast('📌 스크랩에서 뺐어요'); }
       else { S.scraps = S.scraps.concat([tid]); toast('📌 스크랩에 담았어요'); }
       save(); render(); return;
-    }
-    if ((el = t.closest('[data-scrap]'))){
-      var sid = el.getAttribute('data-scrap');
-      S.scraps = S.scraps.filter(function(x){ return x !== sid; });
-      save(); render(); toast('📌 스크랩에서 뺐어요'); return;
     }
     if (t.closest('[data-sheet]')){
       var k = t.closest('[data-sheet]').getAttribute('data-sheet');
@@ -27440,6 +27819,20 @@ function addKidDirect(name, emoji, color, birth){
     }
   }
 
+  /* ---------- 바꾸기(입력) ---------- */
+  /* v2.8.30: 통계 창의 생년월일 — 넣는 즉시 학년도·Lv 가 바뀌고 저장된다 */
+  function onChange(e){
+    var t = e.target;
+    if (!t || !t.matches) return;
+    if (t.matches('[data-birth]')){
+      var v = String(t.value || '').trim();
+      S.birth = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+      save();
+      renderSheetBody();
+      toast(S.birth ? '🎂 생일로 학년도 단계를 맞췄어요' : '🎂 기본(한국 나이 6살)으로 돌아갔어요');
+    }
+  }
+
   /* ---------- 열기·닫기 ---------- */
   function ensureMount(){
     if (mount && document.body.contains(mount)) return mount;
@@ -27448,6 +27841,7 @@ function addKidDirect(name, emoji, color, birth){
     if (!mount.__knBound){
       mount.__knBound = 1;
       mount.addEventListener('click', onClick);
+      mount.addEventListener('change', onChange);
     }
     return mount;
   }
@@ -27498,6 +27892,9 @@ function addKidDirect(name, emoji, color, birth){
     enter: enter,
     render: render,
     today: todayStr,
+    /* v2.8.30: 책장 설정의 JSON·☁️ 백업을 받은 뒤 신문 화면도 최신 기록으로 */
+    reload: function(){ S = load(); if (mount) render(); return S; },
+    level: function(){ return levelInfo(); },
     state: function(){ return JSON.parse(JSON.stringify(S)); },
     issues: function(){ return allIssues().map(function(x){ return { iso: x.iso, n: (x.articles || []).length }; }); },
     setIssue: function(iso){ V.iso = iso; V.aid = ''; render(); },
