@@ -4347,6 +4347,7 @@ body:not(.kid-mode) #kidRoot{display:none}
     <!-- v2.8.28: 영어책 종류 — 전집에서 담을 때 저장해 둔 종류가 저절로 골라진다 -->
     <div class="field hidden" id="fKindField">
       <label>책 종류 <span class="opt">(선택)</span></label>
+      <div class="jl-note auto hidden" id="fKindNote"></div>
       <div class="sf-kinds" id="fKindChips" role="group" aria-label="영어책 종류 고르기"></div>
     </div>
 
@@ -10708,6 +10709,8 @@ function sanitizeWish(w){
     interlibrary: w.interlibrary === true,
     /* v2.7.9: 담을 때 알아 둔 잠수네 단계(J0~J10 · JK1~JK10)와 영어책 AR(BL) */
     jlevel: wishLvClean(w.jlevel, w.lang === 'en' ? 'en' : 'ko'),
+    /* v2.8.33: 읽을 목록에도 영어책 종류를 기억해, 기록으로 넘길 때 잃지 않는다 */
+    kind: w.lang === 'en' ? shelfKindNorm(w.kind) : '',
     ar: wishArClean(w.ar),
     /* v2.8.0: 담긴 사용자 폴더 id ('' = 기본) — 폴더가 없으면 load 직후 정리한다 */
     folderId: String(w.folderId || '').slice(0, 24),
@@ -10756,6 +10759,7 @@ function addToWish(o){
     recId: o.recId || o.id || '', reason: o.reason, interlibrary: o.interlibrary === true,
     /* v2.8.13: 담기 시트에서 단계를 정했으면(jlSet) 그 값을 그대로 — '미정'을 골랐으면 빈 값으로 둔다 */
     jlevel: o.jlSet === true ? lv0 : (lv0 || jamLevelForBook(lang0, o.title, o.author)),
+    kind: lang0 === 'en' ? shelfKindNorm(o.kind) : '',
     ar: wishArClean(o.ar) || (lang0 === 'en' ? wishArFromCache(o.title, o.author) : ''),
     /* v2.8.0: 사용자 폴더에 담기 (없는 폴더면 기본) */
     folderId: (o.folderId && wishFolderById(o.folderId)) ? o.folderId : '',
@@ -11919,6 +11923,8 @@ function openBookRecord(src){
     wishId: hit ? hit.id : '',
     /* v2.7.9: 읽을 목록에서 기록으로 넘어갈 때 잠수네 단계·AR도 함께 넘긴다 */
     jlevel: String(src.jlevel || (hit && hit.jlevel) || jamLevelForBook(lang0, title0, author0) || ''),
+    /* v2.8.33: 읽을 목록에 담아 둔 영어책 종류도 기록 시트까지 넘긴다 */
+    kind: String(src.kind || (hit && hit.kind) || ''),
     ar: lang0 === 'en' ? wishArClean(src.ar || (hit && hit.ar) || wishArFromCache(title0, author0)) : '',
     /* v2.8.8: 읽을 목록에 적어 둔 메모도 그대로 넘긴다 */
     memo: memoOf(hit || src)
@@ -11959,6 +11965,8 @@ function saveBookRecord(){
     shelfId: '',
     /* v2.7.9: 읽을 목록 카드에서 넘어온 잠수네 단계를 기록에도 남긴다(영어책 단계 칸) */
     jlevel: wishDraft.lang === 'en' ? wishDraft.jlevel : '',
+    /* v2.8.33: 읽을 목록에 담을 때 알아 둔 영어책 종류도 기록에 남긴다 */
+    kind: wishDraft.lang === 'en' ? shelfKindNorm(wishDraft.kind) : '',
     /* v2.8.8: 읽을 목록에서 넘어온 메모(고쳤으면 고친 대로)를 기록에 남긴다 */
     memo: memoClean(($('#wMemo') || {}).value),
     createdAt: Date.now()
@@ -13018,7 +13026,7 @@ async function doWaSearch(){
     local.past.forEach(r => box.appendChild(waResultRow(r)));
   }
   /* v2.6.26: 잠수네 시리즈의 낱권도 바로 담을 수 있게 (v2.7.9: 단계·AR 배지도 함께) */
-  renderJamVolResults(box, q, v => waPick({ title: v.title, author: v.author, lang: v.lang, cover: '', isbn: '', jlevel: v.level }), 6,
+  renderJamVolResults(box, q, v => waPick({ title: v.title, author: v.author, lang: v.lang, cover: '', isbn: '', jlevel: v.level, kind: v.cat }), 6,
     (row, v) => waDecorateRow(row, { lang: v.lang, title: v.title, author: v.author }, v.level));
   const online = list.slice(0, 8);
   if(online.length){
@@ -13281,6 +13289,8 @@ const JL_CHIPS = ['J0','J1','J2','J3','J4','J5','J6','J7','J8','J9','J10'];
 let jlAuto = '';        /* 목록에서 저절로 찾은 단계 */
 let jlSrc = { jam: '', el: '', lv: '', mismatch: false, hit: false };   /* v2.8.17: 잠수네 ↔ 영어도서관 */
 let jlTouched = false;  /* 사용자가 칩을 직접 눌렀는지 */
+/* v2.8.33: 종류가 비어 있을 때 찾아서 미리 골라 둔 값 — { v: 종류, src: '내 책장'|'영어도서관 장서 표' } */
+let kindAuto = null;
 /* v2.8.7: 검색 결과·잠수네 낱권이 단계를 함께 알려 준 경우 — 그 제목일 때만 쓴다 */
 let jlPick = null;      /* { t: 정리한 제목, lv: 단계 } */
 function jlPickSet(title, lv){
@@ -13371,11 +13381,19 @@ function syncFormKind(){
     '<button type="button" class="jl-chip' + (v === cur ? ' on' : '') + '" data-fkind="' + escXML(v) +
     '" aria-pressed="' + (v === cur ? 'true' : 'false') + '">' + escXML(v) + '</button>'
   ).join('');
+  /* v2.8.33: 찾아서 골라 둔 종류일 때만 한 줄로 알려 준다 */
+  const note = $('#fKindNote');
+  if(note){
+    const auto = !!(kindAuto && cur && cur === shelfKindNorm(kindAuto.v));
+    note.classList.toggle('hidden', !auto);
+    note.textContent = auto ? '✓ ' + kindAuto.src + '에서 찾았어요 · 다르면 직접 눌러 주세요' : '';
+  }
 }
 $('#fKindChips').addEventListener('click', e => {
   const b = e.target.closest('[data-fkind]');
   if(!b || !draft) return;
   const v = shelfKindNorm(b.dataset.fkind);
+  kindAuto = null;   /* v2.8.33: 직접 고른 뒤로는 찾은 값을 다시 밀어 넣지 않는다 */
   draft.kind = (v && v === shelfKindNorm(draft.kind)) ? '' : v;
   syncFormKind();
 });
@@ -13491,6 +13509,21 @@ function openForm(dateStr, book, opts){
      v2.8.7: 구분 버튼·음원·잠수네 단계 칸을 한 번에 맞춘다(수정·기존 기록 열기 포함) */
   draft.jlevel = jlevelNorm(draft.jlevel);
   draft.kind = shelfKindNorm(draft.kind);   /* v2.8.28: 영어책 종류 */
+  /* v2.8.33: 종류가 비어 있는 영어책은 내 책장·영어도서관 장서 표에서 찾은 종류를 미리 골라 둔다
+     (저장하면 그 값이 그대로 남는다 — 다르면 칩을 직접 눌러 바꾸면 된다) */
+  kindAuto = null;
+  if(draft.lang === 'en' && !draft.kind){
+    const t0 = String(draft.title || '').trim();
+    const sHit = draft.shelfId ? shelfById(draft.shelfId)
+      : db.shelf.find(s => s.lang === 'en' && String(s.name || '').trim() === t0);
+    const kShelf = shelfKindNorm(sHit && sHit.kind);
+    if(kShelf) kindAuto = { v: kShelf, src: '내 책장' };
+    else{
+      const kEl = elKindInfo(t0, draft.author, draft.isbn).kd;
+      if(kEl) kindAuto = { v: kEl, src: '영어도서관 장서 표' };
+    }
+    if(kindAuto) draft.kind = kindAuto.v;
+  }
   jlTouched = false; jlAuto = ''; jlPick = null;
   syncLangUI();
   /* v2.8.8: 저장해 둔 메모를 칸에 채우고 글자 수를 맞춘다 */
@@ -13580,6 +13613,8 @@ $('#btnSave').onclick = () => {
     audioUrl: audioRaw ? audioUrlClean(audioRaw) : '',
     /* v2.7.0: 영어책에서 직접 고른 잠수네 단계 (자동/미지정이면 빈 문자열) */
     jlevel: draft.lang === 'en' ? jlChipValue() : '',
+    /* v2.8.33: 영어책 종류(kind)가 저장 때 빠져 사라지던 문제 — 고른 종류를 그대로 담는다 */
+    kind: draft.lang === 'en' ? shelfKindNorm(draft.kind) : '',
     createdAt: draft.createdAt || Date.now()
   });
 
@@ -13597,7 +13632,11 @@ $('#btnSave').onclick = () => {
       const item = sanitizeShelf({
         id: uidS(), name: rec.title, author: rec.author, lang: rec.lang, publisher: draft.publisher || '',
         pages: rec.pages,
-        cover: rec.cover, coverData: rec.coverData, createdAt: Date.now()
+        cover: rec.cover, coverData: rec.coverData,
+        /* v2.8.33: 새 책을 책장에도 담을 때 고른 잠수네 단계·종류를 책장에도 남긴다 */
+        jlevel: rec.lang === 'en' ? jlevelNorm(rec.jlevel) : '',
+        kind: rec.lang === 'en' ? shelfKindNorm(draft.kind) : '',
+        createdAt: Date.now()
       });
       if(item){ db.shelf.push(item); shelfAdded = true; }
     }
@@ -14218,6 +14257,7 @@ function applyLocalResult(r){
   let pg = null;
   /* v2.8.7: 지난 기록의 영어책은 그 기록에 적힌 잠수네 단계도 함께 가져온다 */
   let lv = '';
+  let kd = '';
   if(r.kind === 'shelf'){
     const s = shelfById(r.id);
     if(s){
@@ -14226,6 +14266,7 @@ function applyLocalResult(r){
       draft.cover = s.cover || shelfCoverFallback(s.name);
       draft.coverData = s.coverData || '';
       pg = toPages(s.pages);
+      kd = shelfKindNorm(s.kind);
     }
   }else{
     const b = db.books.find(x => x.id === r.id);
@@ -14236,9 +14277,12 @@ function applyLocalResult(r){
       draft.isbn = b.isbn || '';
       pg = toPages(b.pages);
       lv = jlevelNorm(b.jlevel);
+      kd = shelfKindNorm(b.kind);
     }
   }
   draft.jlevel = lv;
+  /* v2.8.33: 내 책장·지난 기록에서 고른 영어책의 종류도 함께 가져온다 */
+  draft.kind = kd;
   jlPick = null;
   $('#fPages').value = pg ? String(pg) : '';
   draft.pages = pg || null;
@@ -14381,7 +14425,7 @@ function liveLocalSearch(q){
   box.classList.remove('hidden');
   renderLocalResults(box, local);
   renderJamVolResults(box, q, v => {
-    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null, jlevel: v.level }, '');
+    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null, jlevel: v.level, kind: v.cat }, '');
     box.classList.add('hidden');
   }, 4);
   addResNote(box, '검색을 누르면 온라인 서점에서도 찾아요.');
@@ -14413,7 +14457,7 @@ async function doSearch(){
   renderLocalResults(box, local);
   /* v2.6.26: 잠수네 시리즈의 낱권도 바로 보여 준다 — 누르면 그 낱권으로 기록을 채운다 */
   renderJamVolResults(box, q, v => {
-    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null, jlevel: v.level }, '');
+    fillFormFromBook({ title: v.title, author: v.author, lang: v.lang, publisher: v.publisher, cover: '', pages: null, jlevel: v.level, kind: v.cat }, '');
     box.classList.add('hidden');
   });
   const onlineWrap = document.createElement('div');
@@ -14936,6 +14980,9 @@ function fillFormFromBook(r, isbn){
   /* v2.8.7: 잠수네 낱권처럼 결과에 단계가 실려 오면 그것을 그대로 고른다 */
   draft.jlevel = '';
   jlPickSet(r.title, r.jlevel || r.level);
+  /* v2.8.33: 결과에 영어책 종류가 실려 오면(내 책장·잠수네 낱권) 그대로 고른다 */
+  const kd0 = shelfKindNorm(r.kind || r.cat);
+  if(kd0) draft.kind = kd0;
   const lang = isbnLangOf(r, isbn);
   if(lang) setLang(lang);
   updateCoverPreview();
@@ -17756,6 +17803,8 @@ function jamVolSearch(q, limit){
           title: t, author: String(x.author || ''), publisher: String(x.publisher || ''),
           /* v2.7.9: 그 전집의 잠수네 단계도 함께 넘겨 담을 때 배지로 보여 준다 */
           level: String(it[jamLIdx(kind)] || ''),
+          /* v2.8.33: 영어 전집의 분류(종류)도 함께 — 담기·기록에 그대로 간다 */
+          cat: kind === 'en' ? String(it[EN_C] || '') : '',
           read: jamSubIsRead(x), volHit: hitT
         });
       });
@@ -20005,6 +20054,9 @@ function jamLogRead(kind, it, el){
   if(!kids.length){ toast('아이를 먼저 등록해 주세요'); return; }
   const rec = sanitize({
     id: uid(), date: todayISO, title: title, author: author, lang: lang,
+    /* v2.8.33: 잠수네 영어 목록의 단계·분류를 그대로 기록에 담는다 */
+    jlevel: lang === 'en' ? jlevelNorm(it[EN_L]) : '',
+    kind: lang === 'en' ? shelfKindNorm(it[EN_C]) : '',
     pages: null, cover: '', coverData: '', childIds: kids, createdAt: Date.now()
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
@@ -20047,7 +20099,7 @@ function jamLogRead(kind, it, el){
    책장의 전집 시트(#seriesViewSheet)와 같은 모양이고, 여기서 바로 기록·읽을 목록·도서관까지 된다. */
 let jsKind = 'en';
 let jsLang = 'en';
-let jsTitle = '', jsAuthor = '', jsLevel = '', jsItems = null;
+let jsTitle = '', jsAuthor = '', jsLevel = '', jsCat = '', jsItems = null;
 let jsQ = '';
 let jsUnread = false;
 let jsCovObs = null;
@@ -20063,6 +20115,7 @@ function jamSeriesOpen(kind, it, initialQ){
     jsTitle = String(it[EN_T] || '');
     jsAuthor = String(it[EN_A] || '');
     jsLevel = String(it[EN_L] || '').trim();
+    jsCat = shelfKindNorm(it[EN_C]);
   }else if(kind === 'ko'){
     jsLang = 'ko';
     jsTitle = String(it[KO_T] || '');
@@ -20279,6 +20332,9 @@ function jamSeriesRead(row, x){
   if(!kids.length){ toast('아이를 먼저 등록해 주세요'); return; }
   const rec = sanitize({
     id: uid(), date: todayISO, title: title, author: String(x.author || '').trim(), lang: jsLang,
+    /* v2.8.33: 전집 낱권에서 기록할 때도 그 전집의 단계·종류를 함께 담는다 */
+    jlevel: jsLang === 'en' ? jlevelNorm(jsLevel) : '',
+    kind: jsLang === 'en' ? shelfKindNorm(jsCat) : '',
     pages: null, cover: '', coverData: '', childIds: kids, createdAt: Date.now()
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
@@ -21554,6 +21610,21 @@ function elLevelInfo(title, author, isbn){
     return { hit: true, lv: elLevelOf(elS.items[idx]) || '' };
   }catch(e){ return { hit: false, lv: '' }; }
 }
+/* v2.8.33: 영어책 하나의 영어도서관 종류 — 단계와 같은 방식으로 ISBN → 제목 순으로 찾는다 */
+function elKindInfo(title, author, isbn){
+  try{
+    if(!elS || !elS.items || !elS.items.length) return { hit: false, kd: '' };
+    const code = String(isbn || '').replace(/[^0-9Xx]/g, '');
+    let idx = -1;
+    if(code && elS.byIsbn && elS.byIsbn.has(code)) idx = elS.byIsbn.get(code);
+    if(idx < 0){
+      const k = libNormKey(title);
+      if(k && elS.byTitle && elS.byTitle.has(k)) idx = elS.byTitle.get(k);
+    }
+    if(idx < 0 || !elS.items[idx]) return { hit: false, kd: '' };
+    return { hit: true, kd: shelfKindNorm(elKindOf(elS.items[idx])) || '' };
+  }catch(e){ return { hit: false, kd: '' }; }
+}
 
 /* ---------- (D) 저장·불러오기 ---------- */
 function elReindex(){
@@ -22302,7 +22373,9 @@ function elReadNow(it){
   if(!kids.length){ toast('아이를 먼저 등록해 주세요'); return; }
   const rec = sanitize({
     id: uid(), date: todayISO, title: title, author: author, lang: 'en',
-    isbn: it[3] || '', publisher: it[2] || '', jlevel: it[4] || '',
+    isbn: it[3] || '', publisher: it[2] || '',
+    /* v2.8.33: 표에서 직접 고친 단계·종류가 있으면 그 값을 그대로 기록에 담는다 */
+    jlevel: elLevelOf(it) || '', kind: shelfKindNorm(elKindOf(it)) || '',
     pages: null, cover: '', coverData: '', childIds: kids, createdAt: Date.now()
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
@@ -22326,7 +22399,9 @@ function elReadNow(it){
 function elWishToggle(it){
   const o = {
     title: elTitleOf(it), author: it[1], publisher: it[2], isbn: it[3],
-    lang: 'en', jlevel: it[4] || '', jlSet: true
+    lang: 'en', jlevel: elLevelOf(it) || '', jlSet: true,
+    /* v2.8.33: 담을 때 알아 둔 종류도 함께 — 읽을 목록에서 기록하면 그대로 간다 */
+    kind: shelfKindNorm(elKindOf(it))
   };
   const hit = wishFind(o);
   if(hit){
@@ -23271,7 +23346,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.32',
+  version: '2.8.33',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -23288,7 +23363,7 @@ window.__rc = {
   kids: () => db.children.map(c => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color,
     birth: c.birth || '', age: kidKoreanAge(c.birth), stage: kidStageFromBirth(c.birth),
     books: kidBookCount(c.id) })),
-  books: () => db.books.map(b => ({ id: b.id, date: b.date, title: b.title, lang: b.lang, pages: toPages(b.pages), childIds: (b.childIds || []).slice(), jlevel: b.jlevel || '', note: b.note || '', memo: b.memo || '' })),
+  books: () => db.books.map(b => ({ id: b.id, date: b.date, title: b.title, lang: b.lang, pages: toPages(b.pages), childIds: (b.childIds || []).slice(), jlevel: b.jlevel || '', kind: b.kind || '', note: b.note || '', memo: b.memo || '' })),
   setChild: setChild,
   setFilter: setFilter,
   setView: setViewMode,
@@ -23918,7 +23993,21 @@ window.__rc = {
     close: () => closeSheet($('#formSheet')),
     book: (id) => {
       const b = db.books.find(x => x.id === id);
-      return b ? { id: b.id, title: b.title, jlevel: b.jlevel || '', note: b.note || '', lang: b.lang } : null;
+      return b ? { id: b.id, title: b.title, jlevel: b.jlevel || '', kind: b.kind || '', note: b.note || '', lang: b.lang } : null;
+    },
+    /* v2.8.33: 종류 칩 상태 확인용 */
+    kindState: () => ({
+      shown: !!($('#fKindField') && !$('#fKindField').classList.contains('hidden')),
+      value: draft ? shelfKindNorm(draft.kind) : '',
+      on: $$('#fKindChips .jl-chip.on').map(b => b.dataset.fkind || ''),
+      auto: kindAuto ? { v: kindAuto.v, src: kindAuto.src } : null,
+      note: ($('#fKindNote') && !$('#fKindNote').classList.contains('hidden')) ? ($('#fKindNote').textContent || '') : ''
+    }),
+    pickKind: (kd) => {
+      const b = $$('#fKindChips .jl-chip').find(x => shelfKindNorm(x.dataset.fkind) === shelfKindNorm(kd));
+      if(!b) return false;
+      b.click();
+      return true;
     }
   },
   /* v2.5 잠수네 탭·기기 저장 확인용 */
