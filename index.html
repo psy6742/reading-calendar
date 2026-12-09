@@ -1151,6 +1151,88 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
   .enx-stat span{font-size:9.5px}
 }
 
+/* ---------- v2.8.34: 영어책 종류별 보기 (영어책분석 → 종류별) ----------
+   잠수네 단계(행) × 영어책 종류(열) 표와 종류별 분포 막대.
+   기간은 학년도 안의 달별(3월~12월·1월·2월) 또는 학년도별로 고른다. */
+.enk{margin-top:15px;padding-top:13px;border-top:1px solid #F1EDE3}
+.enk-main{margin-top:12px;padding-top:0;border-top:0}
+.enk-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.enk-t{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#5F6673;letter-spacing:-.3px;white-space:nowrap}
+.enk-t i{width:7px;height:7px;border-radius:2px;background:var(--en);flex:0 0 auto}
+.enk-head .seg.unit{margin:0;flex:0 0 auto}
+.enk-head .seg.unit button{padding:5px 10px;font-size:11px;letter-spacing:-.2px}
+.enk-pick{display:flex;align-items:stretch;gap:1px;margin-top:10px}
+.enk-nav{flex:0 0 auto;width:21px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#B3AC9C;line-height:1;border-radius:7px}
+.enk-nav:active:not([disabled]){background:#F3EFE4}
+.enk-nav[disabled]{color:#E4DECF}
+.enk-strip{flex:1 1 auto;min-width:0;display:flex;align-items:stretch;gap:1px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 1px;
+  -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 14px),transparent 100%);
+  mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 14px),transparent 100%)}
+.enk-strip::-webkit-scrollbar{display:none}
+.enk-chip{position:relative;flex:0 0 auto;padding:6px 8px 8px;font-size:12.5px;font-weight:800;color:#B7B0A0;letter-spacing:-.4px;border-radius:7px;white-space:nowrap}
+.enk-chip.has{color:#7B7567}
+.enk-chip.on,.enk-chip.has.on{color:var(--en);background:#EDF2F8}
+.enk-chip.on::after{content:'';position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:var(--en)}
+.enk-sep{flex:0 0 auto;align-self:center;width:1px;height:13px;margin:0 4px;background:#E5DFD0}
+.enk-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;font-size:11px;font-weight:700;color:#A8A294;letter-spacing:-.15px;line-height:1.4}
+.enk-meta b{color:#5F6673;font-weight:800}
+.enk-meta .rt{white-space:nowrap}
+/* v2.8.34: 표(내 책장·영어도서관·잠수네)에서 종류를 찾아 채운 권수 안내 — 한 줄, 작게 */
+.enk-auto{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10.5px;font-weight:700;color:#B0AA9C;letter-spacing:-.2px;line-height:1.45;flex-wrap:wrap}
+.enk-auto b{color:#7B7567;font-weight:800}
+.enk-auto button{flex:0 0 auto;padding:3px 8px;border-radius:999px;background:#F3EFE4;font-size:10.5px;font-weight:800;color:#7B7567;letter-spacing:-.2px}
+.enk-auto button:active{background:#EAE4D4}
+.enk-tt{margin-top:12px;font-size:11.5px;font-weight:800;color:#7B7567;letter-spacing:-.25px;display:flex;align-items:center;gap:5px}
+.enk-tt i{width:5px;height:5px;border-radius:1px;background:#C4BCA9;flex:0 0 auto}
+.enk-wrap{position:relative;margin-top:3px}
+.enk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.enk-scroll::-webkit-scrollbar{display:none}
+.enk-tbl{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:100%}
+.enk-tbl th,.enk-tbl td{padding:0;text-align:center}
+.enk-tbl thead th{vertical-align:bottom;padding:0 2px 7px;font-size:9.5px;font-weight:800;color:#A8A294;letter-spacing:-.2px;line-height:1.16;white-space:normal;word-break:keep-all;background:#fff;border-bottom:1.5px solid #E9E4D6}
+.enk-tbl thead th em{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#C0B9A8;letter-spacing:0;margin-top:1px}
+.enk-tbl thead th.lv{position:sticky;left:0;z-index:3;text-align:left;padding-left:2px;color:#8E897C;white-space:nowrap}
+.enk-tbl thead th.acc{position:sticky;left:38px;z-index:3;background:#fff;border-right:1px solid #F0EBDE}
+.enk-tbl tbody th{position:sticky;left:0;z-index:2;background:#fff;text-align:left;padding:5px 2px;font-size:12px;font-weight:800;color:#5F6673;letter-spacing:-.3px;white-space:nowrap;border-top:1px solid #F5F1E7}
+.enk-tbl tbody td{padding:2px 1px;border-top:1px solid #F5F1E7;font-variant-numeric:tabular-nums}
+.enk-tbl td.acc{position:sticky;left:38px;z-index:2;background:#fff;border-right:1px solid #F0EBDE}
+.enk-tbl tr.tot th,.enk-tbl tr.tot td{border-top:1.5px solid #E2DCCC}
+.enk-tbl tr.tot th{color:#1E293B;padding-top:7px}
+.enk-tbl tr.tot td{padding-top:4px}
+.enk-wrap.scrolled .enk-tbl th.acc,.enk-wrap.scrolled .enk-tbl td.acc{box-shadow:7px 0 8px -6px rgba(30,41,59,.26)}
+.enk-c{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:27px;padding:0 3px;border-radius:7px;vertical-align:middle}
+.enk-c .qn{display:block;font-size:12.5px;font-weight:800;color:#2C3444;letter-spacing:-.5px;line-height:1.1}
+.enk-c .qp{display:block;font-size:8.5px;font-weight:800;color:#B0AA9C;letter-spacing:-.1px;line-height:1.1;margin-top:1px}
+.enk-c.zero .qn{color:#DAD4C4}
+.enk-edge{position:absolute;top:0;bottom:0;right:0;width:22px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,0),#fff 62%);display:none}
+.enk-wrap.ovf .enk-edge{display:block}
+.enk-hint{margin-top:6px;font-size:10px;font-weight:700;color:#BCB5A4;letter-spacing:-.1px;display:none;text-align:right}
+.enk-wrap.ovf + .enk-hint{display:block}
+.enk-dist{margin-top:4px}
+.enk-bar{display:flex;height:15px;border-radius:6px;overflow:hidden;background:#EFEBE0}
+.enk-bar i{display:block;height:100%}
+.enk-bar i + i{box-shadow:inset 1px 0 0 #fff}
+.enk-leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:5px 8px;margin-top:9px}
+.enk-li{display:flex;align-items:center;gap:4px;min-width:0;font-size:10px;font-weight:700;color:#A8A294;letter-spacing:-.2px;white-space:nowrap;overflow:hidden}
+.enk-li i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.enk-li b{font-weight:800;letter-spacing:-.35px}
+.enk-li samp{font-family:inherit;color:#B7B0A0;letter-spacing:-.2px;font-weight:700}
+.enk-none{margin-top:11px;padding:16px 6px;text-align:center;font-size:12px;font-weight:700;color:#B0AA9C;background:#FBFAF6;border:1px dashed #EAE5D8;border-radius:12px;line-height:1.5}
+@media(min-width:1024px){
+  /* v2.8.34: 넓은 화면(아이패드·PC)에서는 9열이 접히지 않고 카드 폭에 맞춰 퍼진다 */
+  .enk-tbl{width:100% !important;min-width:0 !important}
+  .enk-tbl col.lv{width:8% !important}
+  .enk-tbl col.acc{width:10% !important}
+  .enk-tbl col.k{width:auto !important}
+  .enk-c{min-width:38px}
+  .enk-leg{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+}
+@media(max-width:339px){
+  .enk-leg{grid-template-columns:1fr}
+  .enk-head .seg.unit button{padding:5px 8px;font-size:10.5px}
+  .enk-tbl thead th{font-size:9px}
+}
+
 /* ---------- 책 추천 (v1.8 · 150권 확충 v1.9) ---------- */
 .rec-card{margin-top:16px;padding-bottom:16px}
 .rec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -5467,7 +5549,9 @@ let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: 
      v2.7.2: 영어책분석은 '분기별 · 잠수네 단계 · 쪽수'로 열리고, 단위는 연간 막대의 view.yunit와 따로 둔다 */
   enxMode: 'quarter', enxKind: 'jlevel', enxUnit: 'pages',
   /* v2.7.6: 연도별 표의 오른쪽 끝 학년도(‹ › 로 움직인다). 처음에는 지금 학년도 */
-  enxYear: (new Date().getMonth() + 1) <= 2 ? new Date().getFullYear() - 1 : new Date().getFullYear() };
+  enxYear: (new Date().getMonth() + 1) <= 2 ? new Date().getFullYear() - 1 : new Date().getFullYear(),
+  /* v2.8.34: 영어책 종류별 보기 — 달별/연도별 · 고른 달(YYYY-MM) · 고른 학년도 */
+  enkSpan: 'month', enkSel: '', enkY: 0 };
 /* v2.6.14: 추천 화면에서 사용자가 연령 칩을 직접 눌렀는지.
    누르기 전에는 지금 보는 아이의 생년월일 나이에 맞는 칩을 저절로 고른다. */
 let recAgeManual = false;
@@ -5584,6 +5668,8 @@ function load(){
 function save(){
   /* v2.6.26: 기록·책장이 바뀌면 읽은 책 색인을 비워 새 기록이 바로 반영되게 한다 */
   jamIdx = null;
+  /* v2.8.34: 종류 자동 채움 색인(내 책장·잠수네)도 비운다 */
+  shelfKdIdx = null; jamKdIdx = null;
   /* v2.8.24: 도서관 ✓ 읽음 판정 색인도 다시 만든다 */
   elReadStamp = (Number(elReadStamp) || 0) + 1;
   /* v2.6.27: 읽음 판정·책장 색인도 함께 비운다 */
@@ -7232,6 +7318,109 @@ function resolveBookJLevel(b){
   if(cat) return cat;
   return 'J-';
 }
+
+/* =========================================================
+   v2.8.34: 영어책 종류(kind) 자동 채우기 — resolveBookKind(b)
+   v2.8.33 이전에 저장된 기록은 b.kind 가 비어 있을 수 있다. 분석·화면에서 셀 때
+   ① 기록 자체의 b.kind → ② 내 책장(db.shelf) 같은 책의 kind
+   ③ 영어도서관 장서 표(el)의 elKindOf → ④ 잠수네 영어 베스트(jam.en)의 분류(EN_C)
+   순으로 찾아 쓴다. 기록(db.books)은 저절로 고치지 않고, 사용자가 버튼을 누를 때만 저장한다.
+   ========================================================= */
+/* 내 책장 제목 색인 — db.shelf 가 바뀔 때만 다시 만든다 */
+let shelfKdIdx = null, shelfKdSrc = null;
+function shelfKindIndex(){
+  if(shelfKdIdx && shelfKdSrc === db.shelf) return shelfKdIdx;
+  const byT = new Map(), byTA = new Map();
+  (db.shelf || []).forEach(s => {
+    if(!s || s.lang !== 'en') return;
+    const K = shelfKindNorm(s.kind);
+    if(!K) return;
+    const keys = jamKeysFor(s.name);
+    if(!keys.length) return;
+    const a = jamNormAuthor(s.author);
+    keys.forEach(k => {
+      if(!byT.has(k)) byT.set(k, K);
+      if(a && !byTA.has(k + '|' + a)) byTA.set(k + '|' + a, K);
+    });
+  });
+  shelfKdIdx = { byT: byT, byTA: byTA };
+  shelfKdSrc = db.shelf;
+  return shelfKdIdx;
+}
+/* 잠수네 영어 베스트 분류 색인 — jamLvIndex 와 같은 방식(제목 O(1)) */
+let jamKdIdx = null, jamKdSrc = null;
+function jamKindIndex(){
+  if(jamKdIdx && jamKdSrc && jamKdSrc[0] === jam.en) return jamKdIdx;
+  const byT = new Map(), byTA = new Map();
+  const put = (title, author, kind) => {
+    const K = shelfKindNorm(kind);
+    const t = String(title == null ? '' : title);
+    if(!K || !t) return;
+    const keys = jamKeysFor(t);
+    if(!keys.length) return;
+    const a = jamNormAuthor(author);
+    keys.forEach(k => {
+      if(!byT.has(k)) byT.set(k, K);
+      if(a && !byTA.has(k + '|' + a)) byTA.set(k + '|' + a, K);
+    });
+  };
+  if(jam.en && Array.isArray(jam.en.items)){
+    jam.en.items.forEach(it => {
+      put(it[EN_T], it[EN_A], it[EN_C]);
+      const subs = it[EN_S];
+      if(Array.isArray(subs)) subs.forEach(x => put(x && x.title, x && x.author, it[EN_C]));
+    });
+  }
+  jamKdIdx = { byT: byT, byTA: byTA };
+  jamKdSrc = [jam.en];
+  return jamKdIdx;
+}
+/* 색인에서 제목(+지은이)으로 찾기 — 지은이가 맞는 쪽을 먼저 본다 */
+function kindLookupIn(idx, title, author){
+  if(!idx) return '';
+  const keys = jamKeysFor(title);
+  if(!keys.length) return '';
+  const a = jamNormAuthor(author);
+  if(a){
+    for(let i = 0; i < keys.length; i++){
+      const hit = idx.byTA.get(keys[i] + '|' + a);
+      if(hit) return hit;
+    }
+  }
+  for(let i = 0; i < keys.length; i++){
+    const hit = idx.byT.get(keys[i]);
+    if(hit) return hit;
+  }
+  return '';
+}
+/* 영어책 하나의 종류와 그 출처 — { k: 종류, src: ''|'내 책장'|'영어도서관 장서 표'|'잠수네 영어 베스트' } */
+function resolveBookKindInfo(b){
+  if(!b) return { k: '', src: '' };
+  const own = shelfKindNorm(b.kind);
+  if(own) return { k: own, src: '' };
+  const t = String(b.title || '');
+  if(!t.trim()) return { k: '', src: '' };
+  const kShelf = kindLookupIn(shelfKindIndex(), t, b.author);
+  if(kShelf) return { k: kShelf, src: '내 책장' };
+  const kEl = elKindInfo(t, b.author, b.isbn).kd;
+  if(kEl) return { k: kEl, src: '영어도서관 장서 표' };
+  const kJam = kindLookupIn(jamKindIndex(), t, b.author);
+  if(kJam) return { k: kJam, src: '잠수네 영어 베스트' };
+  return { k: '', src: '' };
+}
+function resolveBookKind(b){ return resolveBookKindInfo(b).k; }
+/* 그 기록에 종류를 실제로 남긴다(사용자가 '기록에 저장'을 누를 때만) */
+function fillBookKinds(){
+  let n = 0;
+  (db.books || []).forEach(b => {
+    if(!b || b.lang !== 'en' || shelfKindNorm(b.kind)) return;
+    const info = resolveBookKindInfo(b);
+    if(!info.k) return;
+    b.kind = info.k;
+    n++;
+  });
+  return n;
+}
 /* v2.8.2: 책 하나에 붙일 잠수네 단계 배지 글자 — 영어 J0~J10, 한글 JK1~JK10, 모르면 ''
    영어: 직접 고른 값 → 메모의 급수 → 잠수네 목록 (미정 'J-'는 배지 없음)
    한글: 직접 기록한 값 → 잠수네 한글 목록 */
@@ -7398,6 +7587,7 @@ function renderEnx(){
   if(!jam.ready) jamInit();
   const scope = enxScope();
   const quarter = view.enxMode === 'quarter';
+  const kindTab = view.enxMode === 'kind';   /* v2.8.34: 종류별 */
   const kind = view.enxKind === 'ar' ? 'ar' : 'jlevel';
   const byPages = view.enxUnit === 'pages';
   const unitTxt = byPages ? '쪽' : '권';
@@ -7443,7 +7633,9 @@ function renderEnx(){
   const arAll = inBase.map(arBlOf).filter(v => v !== null);
   const baseAvg = arAll.length ? (arAll.reduce((a, b) => a + b, 0) / arAll.length) : null;
   const sub = [];
-  if(quarter){
+  if(kindTab){
+    /* v2.8.34: 종류별은 기간 합계를 제 안에서 보여 주므로, 카드 머리는 제목·배지·‹ ›만 남긴다 */
+  }else if(quarter){
     sub.push('분기별 4구간');
     sub.push('<b>' + base + '.3 ~ ' + (base + 1) + '.2</b>');
     sub.push('12~2월은 다음 해 1~2월 포함');
@@ -7451,10 +7643,12 @@ function renderEnx(){
     sub.push('영어책 <b>' + fmtNum(baseN) + '권</b>');
     if(baseP) sub.push('쪽수 <b style="color:#E11D48">' + fmtNum(baseP) + '쪽</b>');
   }
-  sub.push('평균 AR <b>' + (baseAvg === null ? '–' : baseAvg.toFixed(1)) + '</b>');
-  /* v2.7.5: 잠수네 값으로 보여 주는 분기가 있으면 밝혀 둔다 */
-  if(baseQN) sub.push('잠수네 값 <b>' + baseQN + '분기</b>');
-  sub.push('AR 확인 <b>' + arAll.length + '권</b>');
+  if(!kindTab){
+    sub.push('평균 AR <b>' + (baseAvg === null ? '–' : baseAvg.toFixed(1)) + '</b>');
+    /* v2.7.5: 잠수네 값으로 보여 주는 분기가 있으면 밝혀 둔다 */
+    if(baseQN) sub.push('잠수네 값 <b>' + baseQN + '분기</b>');
+    sub.push('AR 확인 <b>' + arAll.length + '권</b>');
+  }
   if(!spanHas && Object.keys(dataYears).length){
     const ys = Object.keys(dataYears).map(Number).sort((a, b) => a - b).slice(-3);
     sub.push((quarter ? '기록이 있는 해 ' : '기록이 있는 학년도 ') + '<b>' + ys.join(' · ') + '</b>');
@@ -7504,20 +7698,22 @@ function renderEnx(){
       '<button type="button" data-enx-year="1" aria-label="' + (quarter ? '다음 해' : '다음 학년도') + '"' +
         ((!quarter && base >= curSY) ? ' disabled' : '') + '>›</button>' +
     '</div></div>';
-  html += '<div class="enx-sub">' + sub.map(x => '<span>' + x + '</span>').join('') + '</div>';
+  if(sub.length) html += '<div class="enx-sub">' + sub.map(x => '<span>' + x + '</span>').join('') + '</div>';
 
-  /* 전환 버튼 — 연도별/분기별 · 잠수네 단계/AR 구간 */
+  /* 전환 버튼 — 연도별/분기별/종류별 · 잠수네 단계/AR 구간(종류별에서는 숨김) */
   html += '<div class="enx-segs">' +
-    '<div class="seg" role="tablist" aria-label="연도별·분기별">' +
-    '<button type="button" role="tab" data-enx-mode="year" class="' + (quarter ? '' : 'on') + '" aria-selected="' + (quarter ? 'false' : 'true') + '">연도별</button>' +
+    '<div class="seg" role="tablist" aria-label="연도별·분기별·종류별">' +
+    '<button type="button" role="tab" data-enx-mode="year" class="' + ((quarter || kindTab) ? '' : 'on') + '" aria-selected="' + ((quarter || kindTab) ? 'false' : 'true') + '">연도별</button>' +
     '<button type="button" role="tab" data-enx-mode="quarter" class="' + (quarter ? 'on' : '') + '" aria-selected="' + (quarter ? 'true' : 'false') + '">분기별</button>' +
+    '<button type="button" role="tab" data-enx-mode="kind" class="' + (kindTab ? 'on' : '') + '" aria-selected="' + (kindTab ? 'true' : 'false') + '">종류별</button>' +
     '</div>' +
+    (kindTab ? '' :
     '<div class="seg" role="tablist" aria-label="잠수네 단계·AR 구간">' +
     '<button type="button" role="tab" data-enx-kind="jlevel" class="' + (kind === 'ar' ? '' : 'on') + '" aria-selected="' + (kind === 'ar' ? 'false' : 'true') + '">잠수네 단계</button>' +
     '<button type="button" role="tab" data-enx-kind="ar" class="' + (kind === 'ar' ? 'on' : '') + '" aria-selected="' + (kind === 'ar' ? 'true' : 'false') + '">AR 구간</button>' +
-    '</div></div>';
+    '</div>') + '</div>';
 
-  html += '<div class="enx-sec">' +
+  if(!kindTab) html += '<div class="enx-sec">' +
     '<span class="enx-sec-l"><i></i>' +
     (kind === 'ar' ? '영어책 · AR 구간 <span>12.0+ → 0.1 · 13구간</span>' : '영어책 · 잠수네 단계 <span>J10 → J0</span>') +
     '</span>' +
@@ -7526,11 +7722,19 @@ function renderEnx(){
     '<button type="button" role="tab" data-enx-unit="pages" class="' + (byPages ? 'on' : '') + '" aria-selected="' + (byPages ? 'true' : 'false') + '">쪽수</button>' +
     '</div></div>';
 
+  /* v2.8.34: 종류별 — 단계·AR 표 대신 종류별 분석표와 분포만 보여 준다(잠수네 참조표는 아래에 그대로) */
   if(!scope.length && !anyBase){
     html += '<div class="empty"><div class="em">📘</div>' +
       '<p>영어책 기록이 아직 없어요.</p>' +
       '<p>책을 기록할 때 구분을 <b>영어책</b>으로 고르면 여기에 단계별로 쌓여요.</p></div>';
     wrap.innerHTML = html;
+    return;
+  }
+  if(kindTab){
+    html += enkHTML(baseY, scope, true);
+    html += enxRefHTML();
+    wrap.innerHTML = html;
+    enkAfterRender();
     return;
   }
 
@@ -7647,25 +7851,274 @@ function renderEnx(){
   /* v2.7.7: 잠수네 단계 및 학습과정 참조표 — 좌: J0~J2 · J3~J5, 우: J6~J8 · J9~J10(세로 흐름), 단계 이름 뒤에 학습과정 */
   /* v2.7.11: J0은 보조줄을 없애고 '적응1(영어를 전혀 모름)' 한 줄로 합친다 */
   /* v2.7.12: J0의 '(영어를 전혀 모름)'만 작은 은은한 글씨로 — 적응1은 12px 그대로, 같은 줄 */
-  if(kind === 'jlevel'){
-    const REF = [
-      { g: 1, rows: [['J0', '적응1', null, '(영어를 전혀 모름)'], ['J1', 'Preschool · 적응2'], ['J2', 'Kindergarten · 발전1']] },
-      { g: 2, rows: [['J3', '미국 초1 · 발전2'], ['J4', '미국 초2 · 심화1'], ['J5', '미국 초3 · 심화2']] },
-      { g: 3, rows: [['J6', '미국 초4 · 심화3'], ['J7', '미국 초5 · 고수1'], ['J8', '미국 초6 · 고수2']] },
-      { g: 4, rows: [['J9', '미국 중1~3 · 고수3'], ['J10', '미국 고1~3']] }
-    ];
-    html += '<div class="enx-ref">' +
-      '<div class="enx-ref-t">잠수네 영어책 단계 및 학습과정(편하게 읽을 때 기준) 참조표</div>' +
-      '<div class="enx-ref-g">' +
-      REF.map(x => '<div class="enx-ref-c g' + x.g + '">' +
-        x.rows.map(r => '<div class="enx-ref-r"><b>' + r[0] + '</b><span>' + r[1] +
-          (r[3] ? '<i class="enx-ref-n">' + r[3] + '</i>' : '') + '</span>' +
-          (r[2] ? '<em>' + r[2] + '</em>' : '') + '</div>').join('') +
-        '</div>').join('') +
-      '</div></div>';
-  }
+  /* v2.8.34: 종류별 탭에서도 아래에 그대로 보이도록 함수로 뺐다 */
+  if(kind === 'jlevel') html += enxRefHTML();
 
   wrap.innerHTML = html;
+}
+function enxRefHTML(){
+  const REF = [
+    { g: 1, rows: [['J0', '적응1', null, '(영어를 전혀 모름)'], ['J1', 'Preschool · 적응2'], ['J2', 'Kindergarten · 발전1']] },
+    { g: 2, rows: [['J3', '미국 초1 · 발전2'], ['J4', '미국 초2 · 심화1'], ['J5', '미국 초3 · 심화2']] },
+    { g: 3, rows: [['J6', '미국 초4 · 심화3'], ['J7', '미국 초5 · 고수1'], ['J8', '미국 초6 · 고수2']] },
+    { g: 4, rows: [['J9', '미국 중1~3 · 고수3'], ['J10', '미국 고1~3']] }
+  ];
+  return '<div class="enx-ref">' +
+    '<div class="enx-ref-t">잠수네 영어책 단계 및 학습과정(편하게 읽을 때 기준) 참조표</div>' +
+    '<div class="enx-ref-g">' +
+    REF.map(x => '<div class="enx-ref-c g' + x.g + '">' +
+      x.rows.map(r => '<div class="enx-ref-r"><b>' + r[0] + '</b><span>' + r[1] +
+        (r[3] ? '<i class="enx-ref-n">' + r[3] + '</i>' : '') + '</span>' +
+        (r[2] ? '<em>' + r[2] + '</em>' : '') + '</div>').join('') +
+      '</div>').join('') +
+    '</div></div>';
+}
+
+/* =========================================================
+   v2.8.34 · 영어책 종류별 보기 (연간 → 영어책분석 → 종류별)
+   잠수네 단계(행) × 영어책 종류(열)를 세고, 종류별 분포 막대로 보여 준다.
+   기간은 학년도 안의 달별(3월~12월·1월 2월) 또는 학년도별로 고르고,
+   종류는 resolveBookKind(기록 → 내 책장 → 영어도서관 장서 표 → 잠수네 영어 베스트)로 채운다.
+   ========================================================= */
+const ENK_KINDS = [
+  { k: '그림책', c: '#D9776B', s: '그림책' },
+  { k: '그림책 같은 리더스북', c: '#E2A75D', s: '그림책같은리더스북', h: '그림책 같은 리더스북' },
+  { k: '리더스북', c: '#7FA36A', s: '리더스북' },
+  { k: '챕터북', c: '#5E88B0', s: '챕터북' },
+  { k: '소설', c: '#8B79C0', s: '소설' },
+  { k: '지식책', c: '#4FA3A0', s: '지식책' },
+  { k: '만화', c: '#9C9587', s: '만화' }
+];
+const ENK_NONE = { k: '', c: '#CFC8B8', s: '종류미정' };
+function enkRgba(hex, a){
+  let h = String(hex || '#999999').replace('#', '');
+  if(h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16) || 0;
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+/* 학년도 12개월 — 3월 … 12월 · 다음 해 1월 · 2월 */
+function enkMonths(base){
+  const out = [];
+  for(let m = 3; m <= 12; m++) out.push({ key: base + '-' + pad(m), label: m + '월' });
+  out.push({ key: (base + 1) + '-01', label: '1월' });
+  out.push({ key: (base + 1) + '-02', label: '2월' });
+  return out;
+}
+function enkMonthOf(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+/* 처음 고를 달 — 그 학년도에서 마지막으로 영어책을 읽은 달(없으면 지금 달, 그것도 없으면 3월) */
+function enkDefaultMonth(base, scope){
+  let best = '';
+  scope.forEach(b => {
+    const d = parseISO(b.date);
+    if(enxSchoolYear(d) !== base) return;
+    const k = enkMonthOf(d);
+    if(k > best) best = k;
+  });
+  if(best) return best;
+  const now = enkMonthOf(new Date());
+  return enkMonths(base).some(m => m.key === now) ? now : base + '-03';
+}
+/* 카드 머리의 ‹ › 와 같은 학년도 — 달별/연도별 칸에서도 이 기준을 쓴다 */
+function enkBase(){
+  const cur = enxCurSchoolYear();
+  return view.enxMode === 'quarter' ? view.year : Math.min(cur, Number(view.enxYear) || cur);
+}
+function enkYearsOf(scope, base){
+  const ys = enxYears(scope);
+  if(ys.indexOf(base) < 0) ys.push(base);
+  return ys.sort((a, b) => a - b);
+}
+function enkAltData(){
+  const scope = enxScope();
+  const base = enkBase();
+  const months = enkMonths(base);
+  const years = enkYearsOf(scope, base);
+  let selM = months.some(m => m.key === view.enkSel) ? view.enkSel : enkDefaultMonth(base, scope);
+  if(!months.some(m => m.key === selM)) selM = months[0].key;
+  let selY = years.indexOf(Number(view.enkY)) >= 0 ? Number(view.enkY) : base;
+  return { scope: scope, base: base, months: months, years: years, selM: selM, selY: selY };
+}
+/* ‹ › 로 기간을 한 칸씩 */
+function enkStepSel(delta){
+  const s = enkAltData();
+  if(view.enkSpan === 'year'){
+    let i = s.years.indexOf(s.selY);
+    if(i < 0) i = s.years.indexOf(s.base);
+    view.enkY = s.years[Math.max(0, Math.min(s.years.length - 1, i + (delta || 0)))];
+  }else{
+    let i = s.months.findIndex(m => m.key === s.selM);
+    if(i < 0) i = 0;
+    view.enkSel = s.months[Math.max(0, Math.min(s.months.length - 1, i + (delta || 0)))].key;
+  }
+  render();
+}
+
+function enkHTML(base, scope, main){
+  const byYear = view.enkSpan === 'year';
+  const st = enkAltData();
+  const months = st.months, years = st.years, selM = st.selM, selY = st.selY;
+  /* 고른 기간의 영어책 */
+  const list = (scope || []).filter(b => {
+    const d = parseISO(b.date);
+    return byYear ? enxSchoolYear(d) === selY : enkMonthOf(d) === selM;
+  });
+  /* 쪽이 하나도 없으면 권수로 센다 */
+  const totalPages = list.reduce((n, b) => n + pagesOf(b), 0);
+  const noPages = list.filter(b => !pagesOf(b)).length;
+  const useCount = !totalPages && list.length > 0;
+  const unit = useCount ? '권' : '쪽';
+  const wOf = b => useCount ? 1 : pagesOf(b);
+  /* 단계 × 종류 (종류는 기록 → 내 책장 → 영어도서관 → 잠수네 순으로 찾아 채운다) */
+  const cell = {}, lvTot = {}, colTot = {};
+  let grand = 0, autoN = 0;
+  list.forEach(b => {
+    const lv = resolveBookJLevel(b);
+    const info = resolveBookKindInfo(b);
+    const kd = info.k || '';
+    if(info.src) autoN++;
+    if(!cell[lv]) cell[lv] = {};
+    const w = wOf(b);
+    cell[lv][kd] = (cell[lv][kd] || 0) + w;
+    lvTot[lv] = (lvTot[lv] || 0) + w;
+    colTot[kd] = (colTot[kd] || 0) + w;
+    grand += w;
+  });
+  const rows = ENX_LV.filter(lv => (lvTot[lv] || 0) > 0);
+  const kinds = ENK_KINDS.filter(x => (colTot[x.k] || 0) > 0);
+  if((colTot[''] || 0) > 0) kinds.push(ENK_NONE);
+
+  let html = '<div class="enk' + (main ? ' enk-main' : '') + '">';
+  /* 머리 — 제목 + 달별/연도별 */
+  html += '<div class="enk-head"><span class="enk-t"><i></i>영어책 종류별 보기</span>' +
+    '<div class="seg unit" role="tablist" aria-label="달별·연도별">' +
+    '<button type="button" role="tab" data-enk-span="month" class="' + (byYear ? '' : 'on') + '" aria-selected="' + (byYear ? 'false' : 'true') + '">달별</button>' +
+    '<button type="button" role="tab" data-enk-span="year" class="' + (byYear ? 'on' : '') + '" aria-selected="' + (byYear ? 'true' : 'false') + '">연도별</button>' +
+    '</div></div>';
+  /* 기간 고르기 — 좌우 ‹ › 로 한 칸씩 (기록이 있는 달·해는 진하게) */
+  const hasMonth = {}, hasYear = {};
+  (scope || []).forEach(b => {
+    const d = parseISO(b.date);
+    hasMonth[enkMonthOf(d)] = 1;
+    hasYear[enxSchoolYear(d)] = 1;
+  });
+  let chips = '';
+  let atStart = false, atEnd = false;
+  if(byYear){
+    const i = years.indexOf(selY);
+    atStart = i <= 0; atEnd = i >= years.length - 1;
+    chips = years.map(y => '<button type="button" role="tab" class="enk-chip' +
+      (hasYear[y] ? ' has' : '') + (y === selY ? ' on' : '') + '" data-enk-year="' + y + '" aria-selected="' + (y === selY) + '">' + y + '년</button>').join('');
+  }else{
+    const i = months.findIndex(m => m.key === selM);
+    atStart = i <= 0; atEnd = i >= months.length - 1;
+    chips = months.map((m, j) => (j === 10 ? '<span class="enk-sep" aria-hidden="true"></span>' : '') +
+      '<button type="button" role="tab" class="enk-chip' + (hasMonth[m.key] ? ' has' : '') + (m.key === selM ? ' on' : '') + '" data-enk-month="' + m.key + '" aria-selected="' + (m.key === selM) + '">' + m.label + '</button>').join('');
+  }
+  html += '<div class="enk-pick">' +
+    '<button type="button" class="enk-nav" data-enk-step="-1" aria-label="이전 ' + (byYear ? '학년도' : '달') + '"' + (atStart ? ' disabled' : '') + '>‹</button>' +
+    '<div class="enk-strip" role="tablist" aria-label="' + (byYear ? '학년도' : '달') + '">' + chips + '</div>' +
+    '<button type="button" class="enk-nav" data-enk-step="1" aria-label="다음 ' + (byYear ? '학년도' : '달') + '"' + (atEnd ? ' disabled' : '') + '>›</button>' +
+    '</div>';
+  /* 이 기간 합계 (기록이 없을 때는 아래 안내가 대신한다) */
+  if(list.length){
+    const mainTxt = useCount
+      ? '영어 <b>' + fmtNum(list.length) + '권</b>'
+      : '영어 <b>' + fmtNum(list.length) + '권</b> · <b>' + fmtNum(grand) + '쪽</b>';
+    html += '<div class="enk-meta"><span>' + mainTxt + '</span>' +
+      ((noPages && !useCount) ? '<span class="rt">쪽수 미입력 <b>' + noPages + '권</b></span>' : '') + '</div>';
+    /* v2.8.34: 내 책장·영어도서관·잠수네에서 찾아 채운 권수 — 작게 알리고, 원하면 기록에 남긴다 */
+    if(autoN) html += '<div class="enk-auto"><span>표에서 <b>' + autoN + '권</b> 종류를 찾았어요</span>' +
+      '<button type="button" data-enk-savekind>기록에 저장</button></div>';
+  }
+
+  if(!list.length){
+    html += '<div class="enk-none">이 기간에 읽은 영어책이 없어요.<br>다른 ' + (byYear ? '학년도' : '달') + '을 골라 보세요.</div></div>';
+    return html;
+  }
+
+  /* 분석표 — 단계(행) × 계·종류(열), 좁은 화면에서는 옆으로 넘긴다(단계·계 열은 고정) */
+  const maxV = arr => arr.reduce((m, v) => (v > m ? v : m), 0);
+  const accMaxV = maxV(rows.map(lv => lvTot[lv] || 0));
+  const kindMaxV = {};
+  kinds.forEach(x => { kindMaxV[x.k] = maxV(rows.map(lv => (cell[lv] && cell[lv][x.k]) || 0)); });
+  const cellH = (v, tot, color, hi) => {
+    if(!v) return '<span class="enk-c zero"><span class="qn">–</span></span>';
+    const pc = tot > 0 ? Math.round(v / tot * 100) + '%' : '';
+    const stl = hi ? ' style="background:' + enkRgba(color, .14) + ';box-shadow:inset 0 0 0 1px ' + enkRgba(color, .30) + '"' : '';
+    return '<span class="enk-c' + (hi ? ' hi' : '') + '"' + stl + '>' +
+      '<span class="qn"' + (hi ? ' style="color:' + color + '"' : '') + '>' + fmtNum(v) + '</span>' +
+      (pc ? '<span class="qp">' + pc + '</span>' : '') + '</span>';
+  };
+  const wid = 38 + 48 + kinds.length * 54;
+  html += '<div class="enk-tt"><i></i>영어책 종류별 분석표</div>';
+  html += '<div class="enk-wrap"><div class="enk-scroll"><table class="enk-tbl" style="width:' + wid + 'px">' +
+    '<colgroup><col class="lv" style="width:38px"><col class="acc" style="width:48px">' + kinds.map(() => '<col class="k" style="width:54px">').join('') + '</colgroup>' +
+    '<thead><tr><th class="lv">단계</th><th class="acc">계<em>(' + unit + ')</em></th>' +
+    kinds.map(x => '<th>' + (x.h || x.s) + '</th>').join('') + '</tr></thead><tbody>';
+  rows.forEach(lv => {
+    const accV = lvTot[lv] || 0;
+    html += '<tr><th>' + (lv === 'J-' ? 'J-' : lv) + '</th>' +
+      '<td class="acc">' + cellH(accV, grand, '#C2415F', accV > 0 && accV === accMaxV) + '</td>' +
+      kinds.map(x => {
+        const v = (cell[lv] && cell[lv][x.k]) || 0;
+        return '<td>' + cellH(v, colTot[x.k] || 0, x.c, v > 0 && v === kindMaxV[x.k]) + '</td>';
+      }).join('') + '</tr>';
+  });
+  html += '<tr class="tot"><th>계</th><td class="acc">' + cellH(grand, grand, '#C2415F', false) + '</td>' +
+    kinds.map(x => '<td>' + cellH(colTot[x.k] || 0, colTot[x.k] || 0, x.c, false) + '</td>').join('') + '</tr>';
+  html += '</tbody></table></div><span class="enk-edge" aria-hidden="true"></span></div>';
+  html += '<div class="enk-hint">옆으로 넘기면 종류가 더 보여요 ›</div>';
+  if(rows.indexOf('J-') >= 0) html += '<div class="enk-hint" style="display:block">J- = 잠수네 단계 미지정</div>';
+
+  /* 분포 — 가로 누적 막대 + 범례 */
+  const segs = kinds.filter(x => (colTot[x.k] || 0) > 0);
+  html += '<div class="enk-dist"><div class="enk-tt"><i></i>영어책 종류별 분포</div>';
+  const bar = '<div class="enk-bar">' + segs.map(x =>
+    '<i style="width:' + (colTot[x.k] / grand * 100).toFixed(3) + '%;background:' + x.c + '"></i>').join('') + '</div>';
+  const leg = '<div class="enk-leg">' + segs.map(x =>
+    '<span class="enk-li"><i style="background:' + x.c + '"></i><b style="color:' + x.c + '">' + x.s + '</b>' +
+    '<samp>(' + fmtNum(colTot[x.k]) + unit + '/' + Math.round(colTot[x.k] / grand * 100) + '%)</samp></span>').join('') + '</div>';
+  html += bar + leg + '</div>';
+  html += '</div>';
+  return html;
+}
+/* 그린 뒤 — 고른 칸을 줄 가운데로, 넘치는 표에 힌트 */
+function enkAfterRender(){
+  const w = $('#enxWrap');
+  if(!w) return;
+  const strip = w.querySelector('.enk-strip');
+  if(strip){
+    const on = strip.querySelector('.enk-chip.on');
+    if(on){
+      const r = on.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+      const want = strip.scrollLeft + (r.left - sr.left) - Math.max(0, (strip.clientWidth - r.width) / 2);
+      strip.scrollLeft = Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, want));
+      /* 왼쪽 끝에 반쯤 걸린 칸이 남지 않게 가까운 칸 시작에 맞춘다 */
+      const chips = $$('.enk-chip', strip);
+      const sr2 = strip.getBoundingClientRect();
+      for(let i = 0; i < chips.length; i++){
+        const cr = chips[i].getBoundingClientRect();
+        if(cr.left < sr2.left - 0.5 && cr.right > sr2.left + 0.5){
+          strip.scrollLeft = Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, strip.scrollLeft + (cr.left - sr2.left)));
+          break;
+        }
+      }
+    }
+  }
+  const wr = w.querySelector('.enk-wrap');
+  const sc = wr ? wr.querySelector('.enk-scroll') : null;
+  if(!wr || !sc) return;
+  const upd = () => {
+    const atRight = sc.scrollWidth - sc.clientWidth - sc.scrollLeft < 2;
+    wr.classList.toggle('ovf', sc.scrollWidth > sc.clientWidth + 1);
+    wr.classList.toggle('scrolled', sc.scrollLeft > 2);
+    const hint = wr.nextElementSibling;
+    if(hint && hint.classList.contains('enk-hint')){
+      hint.textContent = atRight ? '‹ 왼쪽으로 넘기면 계·앞 종류가 보여요' : '옆으로 넘기면 종류가 더 보여요 ›';
+    }
+  };
+  sc.addEventListener('scroll', upd, { passive: true });
+  upd();
 }
 
 function renderDay(){
@@ -13222,7 +13675,8 @@ $('#enxWrap').addEventListener('click', e => {
   }
   const m = e.target.closest('button[data-enx-mode]');
   if(m){
-    const next = m.dataset.enxMode === 'quarter' ? 'quarter' : 'year';
+    const raw = m.dataset.enxMode;
+    const next = raw === 'quarter' ? 'quarter' : (raw === 'kind' ? 'kind' : 'year');
     if(view.enxMode !== next){
       view.enxMode = next;
       /* v2.7.6: 연도별로 들어오면 늘 지금 학년도가 오른쪽 끝 */
@@ -13241,6 +13695,34 @@ $('#enxWrap').addEventListener('click', e => {
   if(u){
     const next = u.dataset.enxUnit === 'pages' ? 'pages' : 'count';
     if(view.enxUnit !== next){ view.enxUnit = next; render(); }
+    return;
+  }
+  /* v2.8.34: 영어책 종류별 보기 — 달별/연도별 · 기간 고르기 · 종류 기록에 저장 */
+  const sp = e.target.closest('button[data-enk-span]');
+  if(sp){
+    const next = sp.dataset.enkSpan === 'year' ? 'year' : 'month';
+    if(view.enkSpan !== next){ view.enkSpan = next; render(); }
+    return;
+  }
+  const mo = e.target.closest('button[data-enk-month]');
+  if(mo){
+    if(view.enkSel !== mo.dataset.enkMonth){ view.enkSel = mo.dataset.enkMonth; render(); }
+    return;
+  }
+  const yr = e.target.closest('button[data-enk-year]');
+  if(yr){
+    const y = Number(yr.dataset.enkYear) || 0;
+    if(view.enkY !== y){ view.enkY = y; render(); }
+    return;
+  }
+  const stp = e.target.closest('button[data-enk-step]');
+  if(stp){ enkStepSel(Number(stp.dataset.enkStep) || 0); return; }
+  const sv = e.target.closest('button[data-enk-savekind]');
+  if(sv){
+    const n = fillBookKinds();
+    if(n){ save(); render(); toast('표에서 찾은 종류 ' + n + '권을 기록에 저장했어요'); }
+    else { toast('표에서 찾을 종류가 없어요'); }
+    return;
   }
 });
 
@@ -21684,6 +22166,8 @@ function elBoot(){
     elS.ready = true;
     elSyncHead();
     if(view.ymode === 'englib') renderEngLib();
+    /* v2.8.34: 영어도서관 장서 표가 늦게 준비되면 종류별 표의 자동 채움도 다시 센다 */
+    if(view.filter === 'enx' && view.enxMode === 'kind'){ try{ render(); }catch(e){} }
     /* v2.8.21: 담아 둔 표에 제목이 겹치는 책이 있으면 화면을 그린 뒤에 천천히 이어서 찾는다 */
     setTimeout(() => { try{ elAutoKick(); }catch(e){} }, 1200);
     /* v2.8.17: 표를 기기에서 다 읽은 뒤에 열려 있는 단계 칸(기록·담기·수정)을 다시 맞춘다 */
@@ -23346,7 +23830,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.33',
+  version: '2.8.34',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -23935,13 +24419,44 @@ window.__rc = {
       return sc.scrollLeft;
     },
     setMode: (m) => {
-      const next = m === 'quarter' ? 'quarter' : 'year';
+      const next = m === 'quarter' ? 'quarter' : (m === 'kind' ? 'kind' : 'year');
       /* v2.7.6: 연도별은 늘 지금 학년도가 오른쪽 끝에서 시작 */
       if(next === 'year' && view.enxMode !== 'year') view.enxYear = enxCurSchoolYear();
       view.enxMode = next; render();
     },
     setKind: (k) => { view.enxKind = k === 'ar' ? 'ar' : 'jlevel'; render(); },
     setUnit: (u) => { view.enxUnit = u === 'pages' ? 'pages' : 'count'; render(); },
+    /* v2.8.34: 영어책 종류별 보기 상태·종류 자동 채움 확인용 */
+    enkState: () => {
+      const w = $('#enxWrap');
+      const t = w ? w.querySelector('.enk-tbl') : null;
+      const sc = w ? w.querySelector('.enk-scroll') : null;
+      const b = w ? w.querySelector('.enk-bar') : null;
+      return {
+        mode: view.enxMode, span: view.enkSpan, selM: view.enkSel, selY: view.enkY,
+        selChip: w && w.querySelector('.enk-chip.on') ? w.querySelector('.enk-chip.on').textContent : '',
+        chips: w ? $$('.enk-chip', w).map(c => c.textContent + (c.classList.contains('on') ? '*' : '')) : [],
+        meta: w && w.querySelector('.enk-meta') ? w.querySelector('.enk-meta').textContent.replace(/\s+/g, ' ').trim() : '',
+        auto: w && w.querySelector('.enk-auto') ? w.querySelector('.enk-auto').textContent.replace(/\s+/g, ' ').trim() : '',
+        head: t ? $$('thead th', t).map(th => th.textContent.replace(/\s+/g, ' ').trim()) : [],
+        rows: t ? $$('tbody th', t).map(th => th.textContent.trim()) : [],
+        cells: t ? $$('tbody tr', t).map(tr => $$('td', tr).map(td => String(td.innerText || td.textContent || '').replace(/\s+/g, ' ').trim())) : [],
+        hi: t ? $$('tbody tr', t).map(tr => $$('td', tr).map(td => !!td.querySelector('.hi'))) : [],
+        barW: b ? $$('i', b).map(i => i.style.width) : [],
+        leg: w ? $$('.enk-li', w).map(li => li.textContent.replace(/\s+/g, ' ').trim()) : [],
+        empty: !!(w && w.querySelector('.enk-none')),
+        refShown: !!(w && w.querySelector('.enx-ref')),
+        tblOvf: sc ? Math.max(0, sc.scrollWidth - sc.clientWidth) : 0,
+        navOff: w ? $$('.enk-nav', w).map(n => !!n.disabled) : [],
+        pageOvfX: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      };
+    },
+    enkSpan: (sp) => { view.enkSpan = sp === 'year' ? 'year' : 'month'; render(); },
+    enkMonth: (k) => { view.enkSpan = 'month'; view.enkSel = String(k || ''); render(); },
+    enkYear: (y) => { view.enkSpan = 'year'; view.enkY = Number(y) || 0; render(); },
+    enkStep: (d) => enkStepSel(Number(d) || 0),
+    kindOf: (id) => { const b = db.books.find(x => x.id === id); return b ? resolveBookKindInfo(b) : null; },
+    fillKinds: () => { const n = fillBookKinds(); if(n){ save(); render(); } return n; },
     /* v2.7.5: 과거 분기 통계(잠수네) 확인·시험용 */
     base: () => JSON.parse(JSON.stringify(db.enxBase || {})),
     baseCount: () => enxBaseCount(),
