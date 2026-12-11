@@ -7137,6 +7137,9 @@ function shelfKindNorm(v){
   const flat = s.replace(/\s+/g, '');
   const hit = SHELF_KINDS.find(k => k.replace(/\s+/g, '') === flat || k === s);
   if(hit) return hit;
+  /* v2.8.36: 영어도서관 장서 표는 '그림책같은리더스'로 적는다 — 같은 종류로 받아 준다
+     (아래 /^그림책/ 규칙에 먼저 걸리면 '그림책'으로 잘못 줄어든다) */
+  if(flat === '그림책같은리더스') return '그림책 같은 리더스북';
   /* '리더스'·'챕터'처럼 줄여 적은 값도 받아 준다 */
   if(/^리더스/.test(s)) return '리더스북';
   if(/^챕터/.test(s)) return '챕터북';
@@ -15070,29 +15073,12 @@ async function doSearch(){
   addResGroup(onlineWrap, '온라인 검색 결과');
   res.forEach(r => {
     const row = makeResRow(r);
+    /* v2.8.36: 서점 결과도 바코드와 같은 길(fillFormFromBook)로 채운다 —
+       제목·지은이·ISBN·표지·쪽수에 더해 잠수네 단계와 영어책 종류까지 한 곳에서 정해진다 */
     row.onclick = () => {
-      $('#fTitle').value = r.title;
-      $('#fAuthor').value = r.author || '';
-      /* v2.8.15: 제목·지은이를 draft 에도 넣는다 — 쪽수 자동 조회가 draft.title 로 도서관에 묻는다 */
-      draft.title = r.title || '';
-      draft.author = r.author || '';
-      draft.isbn = r.isbn || '';
-      if(r.cover){ draft.cover = r.cover; draft.coverData = ''; }
-      /* v2.8.7: 서점이 언어를 안 알려 줘도 제목·ISBN으로 영어책/한글책을 가려 구분을 고르고,
-         결과에 잠수네 단계가 실려 오면 그 값을 우선 고른다 */
-      draft.jlevel = '';
-      jlPickSet(r.title, r.jlevel || r.level);
-      const lg = r.lang || isbnLangOf(r, r.isbn);
-      if(lg) setLang(lg);
-      const pg = toPages(r.pages);
-      $('#fPages').value = pg ? String(pg) : '';
-      draft.pages = pg || null;
-      setPagesNote('');
-      if(!pg) autoPagesForDraft();
-      updateCoverPreview();
+      fillFormFromBook(r, r.isbn);
       box.innerHTML = '';
       box.classList.add('hidden');
-      toast('책 정보를 채웠어요');
     };
     onlineWrap.appendChild(row);
   });
@@ -15503,9 +15489,13 @@ function fillFormFromBook(r, isbn){
   if(!draft || !r) return;
   $('#fTitle').value = r.title || '';
   $('#fAuthor').value = r.author || '';
+  /* v2.8.36: 종류·잠수네 찾기가 화면 칸과 같은 제목·지은이를 보도록 draft 도 함께 맞춘다 */
+  draft.title = String(r.title || '');
+  draft.author = String(r.author || '');
   draft.isbn = cleanIsbn(r.isbn || isbn || '');
-  /* v2.8.35: 우리집 책장에서 찾은 책이면 그 책장 항목에 그대로 잇는다 */
-  if(r.shelfId) draft.shelfId = String(r.shelfId);
+  /* v2.8.35: 우리집 책장에서 찾은 책이면 그 책장 항목에 그대로 잇는다
+     v2.8.36: 결과에 책장 항목이 없으면 앞 책의 shelfId 가 남지 않게 비운다(엉뚱한 책장 항목에 이어지지 않도록) */
+  draft.shelfId = r.shelfId ? String(r.shelfId) : '';
   draft.publisher = r.publisher || '';
   draft.cover = r.cover || '';
   draft.coverData = '';
@@ -15518,11 +15508,30 @@ function fillFormFromBook(r, isbn){
   /* v2.8.7: 잠수네 낱권처럼 결과에 단계가 실려 오면 그것을 그대로 고른다 */
   draft.jlevel = '';
   jlPickSet(r.title, r.jlevel || r.level);
-  /* v2.8.33: 결과에 영어책 종류가 실려 오면(내 책장·잠수네 낱권) 그대로 고른다 */
-  const kd0 = shelfKindNorm(r.kind || r.cat);
-  if(kd0) draft.kind = kd0;
   const lang = isbnLangOf(r, isbn);
   if(lang) setLang(lang);
+  /* v2.8.36: 앞 책에서 고른 종류가 남지 않게 비우고, 이 책의 종류를 다시 정한다
+     (1) 결과에 종류가 실려 오면(내 책장·잠수네 낱권) 그대로
+     (2) 없으면 영어책일 때 openForm 과 같은 순서(내 책장 → 영어도서관 장서 표)로 찾아 미리 골라 둔다 */
+  draft.kind = '';
+  kindAuto = null;
+  const kd0 = shelfKindNorm(r.kind || r.cat);
+  if(kd0){
+    draft.kind = kd0;
+  }else if(draft.lang === 'en'){
+    const t0 = String(r.title || '').trim();
+    const sHit = draft.shelfId ? shelfById(draft.shelfId)
+      : db.shelf.find(s => s.lang === 'en' && String(s.name || '').trim() === t0);
+    const kShelf = shelfKindNorm(sHit && sHit.kind);
+    if(kShelf) kindAuto = { v: kShelf, src: '내 책장' };
+    else{
+      const kEl = elKindInfo(t0, draft.author || r.author, draft.isbn).kd;
+      if(kEl) kindAuto = { v: kEl, src: '영어도서관 장서 표' };
+    }
+    if(kindAuto) draft.kind = kindAuto.v;
+  }
+  /* v2.8.36: 이미 영어책이던 상태여도 종류 칩이 지금 값으로 다시 그려지게 한 번 더 맞춘다 */
+  syncFormKind();
   updateCoverPreview();
   syncShelfSaveToggle();
   const title = String(r.title || '');
@@ -23955,7 +23964,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.35',
+  version: '2.8.36',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
