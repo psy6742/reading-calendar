@@ -1805,12 +1805,27 @@ button.el-libb{font-family:inherit;cursor:pointer}
 .el-src-tx .libc{white-space:nowrap;font-weight:800}
 .el-src-tx .libc.y{color:#2E6B66}
 .el-src-tx .libc.d{color:#A15B24}
-/* 도서관 필터 — 라벨을 칩 줄 왼쪽에 붙이고, ★ 추천만을 같은 줄 오른쪽 끝에 */
-.el-librow{display:flex;align-items:center;gap:6px;margin-top:10px;min-width:0}
-.el-librow .el-f-lb{margin:0;flex:0 0 auto}
-.el-librow .el-chips{flex:1 1 auto;min-width:0}
-.el-librow #elFiltPop{margin:0;flex:0 0 auto;min-width:0}
-.el-librow #elFiltPop .el-chips{overflow:visible;padding-bottom:2px}
+/* v2.8.35 1안 — 도서관 탭 상단 필터 정리
+   ① 도서관 구분 알약(전체·용두·답십리)은 카드 헤더 줄 오른쪽으로 */
+.jam-head .el-hlib{margin-left:auto;flex:0 0 auto;min-width:0}
+.el-hlib .el-chips{padding:0;overflow:visible;gap:4px}
+.el-hlib .el-chip.lb{font-size:11.5px;padding:4px 9px;letter-spacing:-.35px;line-height:1.3}
+/* ② 읽음 상태 + ⭐ 추천만을 한 줄로 — 왼쪽 읽음 칩, 오른쪽 끝 추천만 */
+.el-fread{display:flex;align-items:center;gap:6px;margin-top:10px;min-width:0}
+.el-fread .el-f-lb{flex:0 0 auto;margin:0}
+.el-fread .el-chips{flex:0 0 auto;overflow:visible;padding-bottom:0;gap:5px}
+.el-fread .el-chip{line-height:1.3}
+.el-fread #elFiltPop{margin:0 0 0 auto;flex:0 0 auto;min-width:0}
+.el-fread #elFiltPop .el-chips{overflow:visible;padding:0}
+/* ③ 보이는 책 요약 — 잠수네와 같게 ‘이 중 읽음 N권’을 붉은 볼드로 */
+.el-sum .rd{color:#B4271D;font-weight:800}
+/* 좁은 폰(≤374px)에서도 한 줄 유지 */
+@media(max-width:374px){
+  .el-fread{gap:5px}
+  .el-fread .el-chip{font-size:11.5px;padding:5px 9px}
+  .el-fread .el-chip.pop{font-size:11.5px;padding:5px 9px}
+  .el-hlib .el-chip.lb{font-size:11px;padding:4px 8px;letter-spacing:-.45px}
+}
 .el-chip.lb .n{margin-left:4px;font-size:10px;font-weight:800;opacity:.6}
 .el-chip.lb.on .n{opacity:.85}
 .el-chip.lb.y{border-color:#CFE4E1;background:#F4FAF9;color:#2E6B66}
@@ -4309,6 +4324,8 @@ body:not(.kid-mode) #kidRoot{display:none}
           <h2>도서관</h2>
           <span class="badge" id="elBadge">0권</span>
         </div>
+        <!-- v2.8.35 1안: 도서관 구분 알약(전체·용두·답십리)을 헤더 줄 오른쪽 끝으로 -->
+        <div class="el-hlib" id="elFiltLib"><div class="el-chips" id="elLibRow"></div></div>
       </div>
       <!-- v2.8.24: 엑셀 불러오기 UI 는 ⋮ 설정 → 「도서관 목록 관리」로 옮겼다 —
            이 탭에는 검색·필터·카드 목록만 둔다. -->
@@ -4317,15 +4334,12 @@ body:not(.kid-mode) #kidRoot{display:none}
         <button type="button" id="elQc" aria-label="검색어 지우기">✕</button>
         <button type="button" id="elScan" class="el-scan" aria-label="책 뒤 바코드를 찍어 ISBN으로 찾기">📷<span>바코드</span></button>
       </div>
-      <!-- v2.8.21: 용두·답십리 장서를 한 목록에 담으면서 도서관으로 걸러 본다.
-           ★ 추천만은 세로 칸을 아끼려고 도서관 알약과 같은 줄 오른쪽 끝에 붙였다. -->
-      <div class="el-librow" id="elFiltLib">
-        <span class="el-f-lb">도서관</span>
-        <div class="el-chips" id="elLibRow"></div>
+      <!-- v2.8.35 1안: 읽음 상태 + ⭐ 추천만을 한 줄로 (왼쪽 읽음 칩, 오른쪽 끝 추천만) -->
+      <div class="el-fread" id="elFiltRead">
+        <span class="el-f-lb">읽음</span>
+        <div class="el-chips" id="elReadRow"></div>
         <div class="el-f" id="elFiltPop"><div class="el-chips" id="elPopRow"></div></div>
       </div>
-      <!-- v2.8.24: 안 읽은 책만 모아 보는 필터 (전체 / 안 읽음 / 읽음) -->
-      <div class="el-f" id="elFiltRead"><span class="el-f-lb">읽음</span><div class="el-chips" id="elReadRow"></div></div>
       <div class="el-f" id="elFiltStage"><span class="el-f-lb">단계</span><div class="el-chips" id="elStageRow"></div></div>
       <div class="el-f" id="elFiltKind"><span class="el-f-lb">종류</span><div class="el-chips" id="elKindRow"></div></div>
       <div class="el-sum" id="elSum"></div>
@@ -4767,7 +4781,9 @@ body:not(.kid-mode) #kidRoot{display:none}
     <div id="seriesPanePaste" class="hidden">
       <p class="sheet-note" style="margin:0 0 12px">낱권 제목을 한 줄에 하나씩 붙여넣으면 한 번에 책장에 담아요. 검색에 낱권이 없어도 괜찮아요.</p>
 
-      <button class="btn line" id="btnPasteFile" type="button" style="width:100%;padding:11px;border-radius:13px;margin-bottom:12px;font-size:13px">📥 파일로 한꺼번에 불러오기 (엑셀 .xlsx · .xls · .csv · .txt · .json)</button>
+      <button class="btn line" id="btnPasteFile" type="button" style="width:100%;padding:11px;border-radius:13px;margin-bottom:4px;font-size:13px;white-space:nowrap">📥 파일로 한꺼번에 불러오기</button>
+      <!-- v2.8.35: 긴 지원 형식 안내는 버튼 아래 작은 문구로 — 390px 폰에서 넘치지 않게 -->
+      <div class="hint" style="margin:0 0 12px;text-align:center;font-size:11px;color:#A8A294;font-weight:600;letter-spacing:-.2px">지원 형식: 엑셀(.xlsx · .xls) · CSV · TXT · JSON</div>
       <input type="file" id="pasteFileInput" accept=".xlsx,.xls,.csv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/json,text/plain" hidden>
 
       <div class="field">
@@ -10394,7 +10410,7 @@ function shelfImportApply(list){
     const item = sanitizeShelf({
       id: uidS(), name: name, author: it.author || '', lang: lang,
       publisher: it.publisher || defPublisher, pages: it.pages || defPages || null,
-      cover: it.cover || '', series: it.series || '',
+      cover: it.cover || '', series: it.series || '', isbn: it.isbn || '',
       jlevel: lang === 'en' ? (jlevelNorm(it.jlevel) || jlevelNorm(pasteLevel)) : '',
       kind: lang === 'en' ? (shelfKindNorm(it.kind) || shelfKindNorm(pasteKind)) : '',
       createdAt: Date.now() + i
@@ -10468,6 +10484,8 @@ function shelfRowsToList(rows, defLang){
     level: /^(단계|급수|레벨|잠수네|잠수네\s*단계|level|jlevel)$/i,
     kind: /^(종류|분류|유형|장르|kind|type|category)$/i,
     series: /^(전집|시리즈|series|set)$/i,
+    /* v2.8.35: ISBN(바코드) 열 — 담아 두면 바코드를 찍었을 때 우리집 책장에서 먼저 찾는다 */
+    isbn: /^(isbn|isbn-?13|isbn-?10|바코드)$/i,
     no: /^(번호|순번|no|num|number|#)$/i
   };
   let head = -1, map = {};
@@ -10502,7 +10520,7 @@ function shelfRowsToList(rows, defLang){
   const start = head >= 0 ? head + 1 : 0;
   for(let i = start; i < rows.length; i++){
     const r = rows[i] || [];
-    let title = '', author = '', publisher = '', pages = 0, level = '', kind = '', series = '';
+    let title = '', author = '', publisher = '', pages = 0, level = '', kind = '', series = '', isbn = '';
     if(head >= 0){
       title = cell(r, map.title);
       author = cell(r, map.author);
@@ -10512,6 +10530,7 @@ function shelfRowsToList(rows, defLang){
       kind = kindOf(cell(r, map.kind));
       series = cell(r, map.series);
       if(series) series = series.replace(/\s+/g, ' ').slice(0, 60);
+      isbn = cleanIsbn(cell(r, map.isbn));
     }else{
       /* 열 이름이 없을 때 — 숫자만 있는 칸(번호)을 빼고 가장 긴 글자를 제목으로 */
       const texts = r.map(v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim())
@@ -10526,6 +10545,7 @@ function shelfRowsToList(rows, defLang){
         if(!kind) kind = kindOf(v);
         const p = pageNum(v);
         if(!pages && p) pages = p;
+        if(!isbn){ const c = cleanIsbn(v); if(c.length === 13 && isbn13Valid(c)) isbn = c; }
       });
     }
     title = String(title || '').replace(/\s+/g, ' ').trim();
@@ -10533,7 +10553,7 @@ function shelfRowsToList(rows, defLang){
     if(title.length > 60) title = title.slice(0, 60);
     out.push({
       name: title, author: author.slice(0, 40), publisher: publisher.slice(0, 40),
-      pages: pages, lang: defLang, series: series || '',
+      pages: pages, lang: defLang, series: series || '', isbn: isbn || '',
       jlevel: defLang === 'en' ? (level || jlevelNorm(pasteLevel)) : '',
       kind: defLang === 'en' ? (kind || shelfKindNorm(pasteKind)) : ''
     });
@@ -15133,6 +15153,33 @@ function isbnMatchesResult(r, cands){
   const ten = d.length === 13 ? isbn13to10(d) : d;
   return !!(ten && cands.indexOf(ten) >= 0);
 }
+/* ---------- v2.8.35: 우리집 책장 ISBN 먼저 ----------
+   표에 ISBN(바코드) 열을 함께 담아 두면, 바코드를 찍었을 때 온라인 서점을 기다리지 않고
+   책장에 있는 책 정보(제목·지은이·출판사·쪽수·표지·잠수네 단계·종류)로 바로 기록 시트를 채운다. */
+function shelfByIsbn(raw){
+  const cands = isbnCandidates(raw);
+  if(!cands.length) return null;
+  const shelf = Array.isArray(db.shelf) ? db.shelf : [];
+  for(let i = 0; i < shelf.length; i++){
+    const s = shelf[i];
+    if(!s) continue;
+    const d = cleanIsbn(s.isbn);
+    if(!d) continue;
+    if(cands.indexOf(d) >= 0) return s;
+    if(cands.indexOf(d.length === 13 ? (isbn13to10(d) || '') : (isbn10to13(d) || '')) >= 0) return s;
+  }
+  return null;
+}
+/* 책장 항목을 서점 검색 결과와 같은 모양으로 (isbnLookupList·아이 모드·책장 바코드가 함께 쓴다) */
+function shelfAsBookRow(s){
+  if(!s) return null;
+  return {
+    title: String(s.name || ''), author: String(s.author || ''), publisher: String(s.publisher || ''),
+    pages: toPages(s.pages) || null, cover: String(s.cover || s.coverData || ''), isbn: cleanIsbn(s.isbn),
+    lang: s.lang === 'en' ? 'en' : 'ko', jlevel: jlevelNorm(s.jlevel), kind: shelfKindNorm(s.kind),
+    shelfId: String(s.id || ''), src: '내 책장', srcKey: 'shelf'
+  };
+}
 
 /* 카카오 책 검색을 ISBN으로 직접 조회 (target=isbn) */
 async function kakaoIsbnSearch(isbn, signal){
@@ -15433,7 +15480,14 @@ async function isbnLookupList(raw, signal){
     gdataIsbnSearch(cands).catch(() => []),
     openLibraryIsbn(cands, signal).catch(() => [])
   ]);
-  return rankIsbnResults(parts);
+  const list = rankIsbnResults(parts);
+  /* v2.8.35: 우리집 책장에 있는 책이면 그 정보를 맨 앞에 둔다 —
+     아이 모드 바코드·책장 등록 창도 책장 ISBN을 그대로 쓴다 */
+  const hit = shelfByIsbn(raw);
+  if(!hit) return list;
+  const row = shelfAsBookRow(hit);
+  const rest = list.filter(r => !isbnMatchesResult(r, cands) || cleanIsbn(r.isbn) !== cleanIsbn(row.isbn));
+  return [row].concat(rest);
 }
 
 function isbnLangOf(r, isbn){
@@ -15450,6 +15504,8 @@ function fillFormFromBook(r, isbn){
   $('#fTitle').value = r.title || '';
   $('#fAuthor').value = r.author || '';
   draft.isbn = cleanIsbn(r.isbn || isbn || '');
+  /* v2.8.35: 우리집 책장에서 찾은 책이면 그 책장 항목에 그대로 잇는다 */
+  if(r.shelfId) draft.shelfId = String(r.shelfId);
   draft.publisher = r.publisher || '';
   draft.cover = r.cover || '';
   draft.coverData = '';
@@ -15483,6 +15539,20 @@ async function runIsbnLookup(raw){
   if(!cands.length){ toast('ISBN은 숫자 10자리 또는 13자리예요'); return []; }
   if(clean.length === 13 && !isbn13Valid(clean)){ toast('ISBN 숫자를 다시 확인해 주세요'); return []; }
   if(isbnBusy) return [];
+  /* v2.8.35: 우리집 책장에 이 ISBN의 책이 있으면 온라인 서점을 기다리지 않고 바로 채운다 */
+  const shelfHit = shelfByIsbn(clean);
+  if(shelfHit){
+    clearTimeout(localTimer);
+    if(searchCtrl){ try{ searchCtrl.abort(); }catch(e){} searchCtrl = null; }
+    searching = false;
+    setSearchBusy(false);
+    const box0 = $('#searchResults');
+    if(box0){ box0.innerHTML = ''; box0.classList.add('hidden'); }
+    isbnLast = clean;
+    fillFormFromBook(shelfAsBookRow(shelfHit), clean);
+    toast('우리집 책장에서 찾았어요 · 저장만 누르면 돼요');
+    return [shelfAsBookRow(shelfHit)];
+  }
   isbnBusy = true;
   searching = true;
   const seq = ++searchSeq;
@@ -17883,6 +17953,7 @@ let jamWormRows = null, jamWormEnx = {}, jamWormKid = '', jamResetArm = false;
    낱권 5,109권을 훑을 때 같은 제목·지은이를 수만 번 정규화하던 비용을 없앤다(순수 함수라 결과가 같다). */
 const jamNormCache = new Map();
 const jamNormAuthorCache = new Map();
+const jamAuthorTokCache = new Map();   /* v2.8.35: 지은이 토큰 키 */
 function jamNorm(s){
   const src = s == null ? '' : String(s);
   const hit = jamNormCache.get(src);
@@ -17984,6 +18055,22 @@ function jamNormAuthor(a){
   jamNormAuthorCache.set(src, t);
   return t;
 }
+/* v2.8.35: 지은이 이름을 토큰으로 나눈 키 — 성·이름 순서가 달라도 같은 사람으로 본다
+   ('Kitamura Satoshi' ↔ 'Satoshi Kitamura', 'J. K. Rowling' ↔ 'Rowling J K') */
+function jamAuthorTok(a){
+  const src = a == null ? '' : String(a);
+  const hit = jamAuthorTokCache.get(src);
+  if(hit !== undefined) return hit;
+  let t = src;
+  try{ t = t.normalize('NFKC'); }catch(e){}
+  t = t.toLowerCase();
+  t = t.replace(/[\[\]\{\}\(\)（）〈〉《》「」『』【】·:;,\!\?\.'"`~\-–—_\/\\|&+#@*※…]/g, ' ');
+  t = t.replace(/\s+/g, ' ').trim();
+  const k = t ? t.split(' ').filter(Boolean).sort().join(' ') : '';
+  if(jamAuthorTokCache.size > 20000) jamAuthorTokCache.clear();
+  jamAuthorTokCache.set(src, k);
+  return k;
+}
 /* 기록에 남은 잠수네 급수 (v2.6.5)
    책벌레에서 가져온 기록은 note에 '차일드 명작 동화 · JK3'처럼 시리즈와 급수가 함께 남는다.
    급수가 없는 기록(달력에 직접 적은 책 등)은 0으로 두어 예전처럼 제목·지은이만으로 본다. */
@@ -18001,7 +18088,7 @@ function jamReadIdx(){
   db.books.forEach(b => {
     const t = b && b.title;
     if(!t) return;
-    const rec = { author: jamNormAuthor(b.author), lv: jamRecLv(b) };
+    const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author), lv: jamRecLv(b) };
     const sig = rec.author + '|' + rec.lv;
     jamKeysFor(t).forEach(k => {
       let s = m.get(k);
@@ -18115,6 +18202,11 @@ function isBookRead(title, author, itemJlevel){
   if(!t.trim()) return false;
   const m = jamReadIdx();
   const itA = jamNormAuthor(author);
+  /* v2.8.35: 이름 순서가 다른 같은 사람, 한글↔영문으로 갈린 같은 사람을 함께 본다 */
+  const itRaw = String(author == null ? '' : author).trim();
+  const itTok = jamAuthorTok(itRaw);
+  const itKo = /[가-힣]/.test(itRaw), itEn = /[A-Za-z]/.test(itRaw) && !itKo;
+  const titleEnOnly = /[A-Za-z]/.test(t) && !/[가-힣]/.test(t);
   const itLv = jamLvNum(itemJlevel);
   const ck = 'i|' + t;
   let keys = jamKeyCache.get(ck);
@@ -18130,10 +18222,19 @@ function isBookRead(title, author, itemJlevel){
     rec.forEach(r => {
       if(hit) return;
       const ra = r.author;
-      if(!ra || !itA || ra.indexOf(itA) >= 0 || itA.indexOf(ra) >= 0){
-        if(itLv > 0 && r.lv > 0 && Math.abs(itLv - r.lv) >= 2) return;
-        hit = true;
+      let same = !ra || !itA || ra.indexOf(itA) >= 0 || itA.indexOf(ra) >= 0;
+      /* ① 성·이름 순서만 바뀐 같은 지은이 (Kitamura Satoshi ↔ Satoshi Kitamura) */
+      if(!same && itTok && r.tok && itTok === r.tok) same = true;
+      /* ② 영어 원서의 한·영 지은이 표기 차이 (칼 뉴슨 ↔ Karl Newson)
+         책 제목이 영문만이고, 두 지은이의 문자가 한글과 영문으로 갈릴 때만 같은 책으로 본다.
+         둘 다 같은 언어인데 이름이 다르면 예전처럼 불일치 */
+      if(!same && titleEnOnly && itRaw && r.raw){
+        const rKo = /[가-힣]/.test(r.raw), rEn = /[A-Za-z]/.test(r.raw) && !rKo;
+        if((rKo && !rEn && itEn) || (rEn && !rKo && itKo)) same = true;
       }
+      if(!same) return;
+      if(itLv > 0 && r.lv > 0 && Math.abs(itLv - r.lv) >= 2) return;
+      hit = true;
     });
     if(hit) return true;
   }
@@ -22244,7 +22345,7 @@ function elChipsBuild(){
   if(rdRow){
     const one = (code, label) => '<button type="button" class="el-chip' + (elS.read === code ? ' on' : '') +
       '" data-elread="' + code + '" aria-pressed="' + (elS.read === code ? 'true' : 'false') + '">' + label + '</button>';
-    rdRow.innerHTML = one('', '전체') + one('no', '안 읽음만') + one('yes', '읽음만');
+    rdRow.innerHTML = one('', '전체') + one('no', '안 읽음') + one('yes', '읽음');
   }
   const stRow = $('#elStageRow');
   if(stRow){
@@ -22771,6 +22872,38 @@ function elCardHtml(idx){
   h += '</div></article>';
   return h;
 }
+/* v2.8.35: 요약 줄 — ‘보이는 책 N권 · 이 중 읽음 M권’.
+   25,494권에서도 화면이 멈추지 않게 읽음 판정을 조각내어(12ms) 센다. */
+let elSumReadTok = 0;
+function elSumRead(sumEl, rows, totalLen){
+  const tok = ++elSumReadTok;
+  let readN = 0, i = 0, done = false;
+  const paint = () => {
+    if(!sumEl) return;
+    let h = '보이는 책 <b>' + fmtNum(rows.length) + '권</b><span class="sep">·</span> 이 중 ' +
+      (done ? '<span class="rd">읽음 ' + fmtNum(readN) + '권</span>'
+            : '<span class="rd">읽은 책 세는 중…</span>');
+    if(rows.length !== totalLen) h += '<span class="sep">·</span> 전체 ' + fmtNum(totalLen) + '권';
+    sumEl.innerHTML = h;
+  };
+  if(!rows.length){ done = true; paint(); return; }
+  paint();
+  const idx = elReadIndex();
+  const now = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  const step = () => {
+    if(tok !== elSumReadTok) return;
+    const t0 = now();
+    while(i < rows.length){
+      if(elReadOf(elS.items[rows[i]], idx)) readN++;
+      i++;
+      if(now() - t0 > 12) break;
+    }
+    if(i < rows.length){ setTimeout(step, 0); return; }
+    done = true;
+    paint();
+  };
+  setTimeout(step, 0);
+}
 function elRenderList(){
   const list = $('#elList');
   if(!list) return;
@@ -22809,16 +22942,8 @@ function elRenderList(){
       if(x && x[3]) elCovWatch(arts[i], x[3]);
     }
   }
-  const parts = [];
-  if(elS.lib) parts.push(elLibName(elS.lib) + ' 도서관');   /* v2.8.21 시안 */
-  if(elS.pop) parts.push('⭐ 추천');
-  if(elS.read) parts.push(elS.read === 'no' ? '안 읽음만' : '읽음만');   /* v2.8.24 */
-  if(elS.stage) parts.push(elS.stage);
-  if(elS.kind) parts.push(elS.kind);
-  if(elS.q.trim()) parts.push("'" + elS.q.trim() + "'");
   if(sum){
-    sum.innerHTML = '보이는 책 <b>' + fmtNum(rows.length) + '권</b>' +
-      (parts.length ? '<span class="sep">·</span>' + escXML(parts.join(' · ')) : '<span class="sep">·</span>전체');
+    elSumRead(sum, rows, total);
   }
   if(more){
     const rest = rows.length - n;
@@ -23830,7 +23955,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.34',
+  version: '2.8.35',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -23876,7 +24001,7 @@ window.__rc = {
   shelfApi: {
     list: () => db.shelf.map(s => ({
       id: s.id, name: s.name, author: s.author, lang: s.lang, publisher: s.publisher, pages: toPages(s.pages),
-      series: s.series || '',
+      series: s.series || '', isbn: s.isbn || '', jlevel: s.jlevel || '', kind: s.kind || '',
       cover: s.coverData ? 'data' : (s.cover ? 'url' : 'auto'),
       readDone: s.readDone === true,
       recs: shelfRecs(s.id).length
@@ -24504,6 +24629,13 @@ window.__rc = {
       return true;
     },
     save: () => { $('#btnSave').click(); return true; },
+    /* v2.8.35: 우리집 책장 ISBN으로 바로 채웠는지 확인용 */
+    state: () => draft ? {
+      title: draft.title || '', author: draft.author || '', isbn: draft.isbn || '', pages: draft.pages || null,
+      lang: draft.lang || '', jlevel: jlChipValue(), kind: shelfKindNorm(draft.kind), shelfId: draft.shelfId || '',
+      fTitle: ($('#fTitle') || {}).value || '', fAuthor: ($('#fAuthor') || {}).value || '',
+      fPages: ($('#fPages') || {}).value || '', saveShelfRowHidden: !!($('#saveToShelfRow') && $('#saveToShelfRow').classList.contains('hidden'))
+    } : null,
     open: () => !!($('#formSheet') && $('#formSheet').classList.contains('open')),
     close: () => closeSheet($('#formSheet')),
     book: (id) => {
