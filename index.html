@@ -12748,7 +12748,7 @@ $('#recList').addEventListener('click', e => {
   const act = btn.dataset.act;
   if(act === 'wish') toggleWish(r);
   else if(act === 'read') openBookRecord(r);
-  else if(act === 'lib') openLibrary(r.lang, r.title);
+  else if(act === 'lib') openLibrary(r.lang, r.title, { author: r.author, isbn: r.isbn, cover: r.cover });
 });
 /* v2.8.14: 누르는 순간의 옅은 피드백 — 단추를 누를 때는 카드가 눌린 것처럼 보이지 않게.
    손가락이 10px 넘게 움직였으면(배지 줄 가로 스크롤 등) 수정 시트를 열지 않는다. */
@@ -12838,7 +12838,7 @@ $('#wishList').addEventListener('click', e => {
   if(!w) return;
   const act = btn.dataset.act;
   if(act === 'read' || act === 'record') openBookRecord({ wishId: wid });
-  else if(act === 'lib') openLibrary(w.lang, w.title);
+  else if(act === 'lib') openLibrary(w.lang, w.title, { author: w.author, isbn: w.isbn, publisher: w.publisher, cover: w.cover });
   else if(act === 'del'){
     const back = removeFromWish(wid);
     render();
@@ -13611,7 +13611,7 @@ $('#btnWishAddNew').onclick = () => {
 $('#btnWishLib').onclick = () => {
   const t = String(($('#waTitle') || {}).value || '').trim() || String(($('#waSearch') || {}).value || '').trim();
   if(!t){ toast('책 제목을 먼저 적어 주세요'); const el = $('#waTitle'); if(el) el.focus(); return; }
-  openLibrary(waLang, t);
+  openLibrary(waLang, t, { author: String(($('#waAuthor') || {}).value || '').trim(), isbn: waIsbn, cover: waCover });
 };
 $('#btnWishAdd').onclick = () => {
   const title = $('#waTitle').value.trim();
@@ -20633,7 +20633,7 @@ function jamListClick(e, host){
     if(act.dataset.act === 'read') jamListLogRead(k, it, itemEl);
     else if(act.dataset.act === 'wish') jamListToggleWish(k, it, itemEl);
     else if(act.dataset.act === 'series') jamSeriesOpen(k, it, jamSeriesPrefillQ(k, it, jam.lf[k].q));
-    else if(act.dataset.act === 'lib') openLibrary('ko', it[L_T]);
+    else if(act.dataset.act === 'lib') openLibrary('ko', it[L_T], { author: it[L_A], publisher: it[L_P] });
     return;
   }
   /* v2.6.26: 낱권이 붙은 전집 카드는 카드 빈 곳을 눌러도 낱권 목록이 열린다 */
@@ -20913,7 +20913,7 @@ function jamSeriesRow(x, i, rd){
   bLib.textContent = '🏛️';
   bLib.title = escXML(libName(jsLang) + '에서 찾기');
   bLib.setAttribute('aria-label', x.title + ' 도서관에서 찾기');
-  bLib.onclick = (e) => { e.stopPropagation(); openLibrary(jsLang, x.title); };
+  bLib.onclick = (e) => { e.stopPropagation(); openLibrary(jsLang, x.title, { author: x.author, publisher: x.publisher, isbn: x.isbn }); };
   acts.appendChild(bRead);
   acts.appendChild(bWish);
   acts.appendChild(bLib);
@@ -21269,7 +21269,8 @@ $('#jamCard').addEventListener('click', e => {
     if(act.dataset.act === 'read') jamLogRead(kind, it, itemEl);
     else if(act.dataset.act === 'wish') jamToggleWish(kind, it, itemEl);
     else if(act.dataset.act === 'series') jamSeriesOpen(kind, it, jamSeriesPrefillQ(kind, it, jam.f[kind].q));
-    else if(act.dataset.act === 'lib') openLibrary(kind === 'en' ? 'en' : 'ko', it[kind === 'ko' ? KO_T : EN_T]);
+    else if(act.dataset.act === 'lib') openLibrary(kind === 'en' ? 'en' : 'ko', it[kind === 'ko' ? KO_T : EN_T],
+      { author: it[kind === 'ko' ? KO_A : EN_A] });
     /* v2.6.20: 영어책의 🔊 음원(유튜브 열기)·🎬(주소 넣기) · v2.6.21: J0은 단추가 없다 */
     else if(act.dataset.act === 'audio' && kind === 'en' && !jamItemJ0(it)) audioOpen(it[EN_T], '', it);
     else if(act.dataset.act === 'audioedit' && kind === 'en' && !jamItemJ0(it)) openAudioSheet(it[EN_T], null);
@@ -21434,7 +21435,8 @@ function libEl(tag, cls, txt){
 }
 function libNormScope(v){ return v === 'local' ? 'local' : 'auto'; }
 
-/* 제목만 받아도 지은이·ISBN·표지를 기록·읽을목록·책장에서 찾아 보강한다 */
+/* 제목만 받아도 지은이·ISBN·표지를 기록·읽을목록·책장에서 찾아 보강한다.
+   v2.8.38: 제목만 같고 지은이가 다른 기록은 ISBN·표지·출판사를 가져오지 않는다 */
 function libBookInfo(lang, title, extra){
   const L = lang === 'en' ? 'en' : 'ko';
   const raw = String(title == null ? '' : title).trim();
@@ -21464,10 +21466,18 @@ function libBookInfo(lang, title, extra){
     const same = pk === k;
     if(!same && pk.indexOf(k) !== 0 && k.indexOf(pk) !== 0) continue;
     if(!same && (p.l === 'en' ? 'en' : 'ko') !== L) continue;
-    if(!out.author && p.a) out.author = String(p.a).trim();
-    if(!out.isbn && p.i) out.isbn = String(p.i).replace(/[^0-9Xx]/g, '');
-    if(!out.cover && p.c) out.cover = String(p.c);
-    if(!out.publisher && p.p) out.publisher = String(p.p);
+    const pa = p.a ? String(p.a).trim() : '';
+    const hadAuthor = !!out.author;
+    /* v2.8.38: 제목만 같고 지은이가 다른 기록은 건너뛴다 — 엉뚱한 ISBN·표지·출판사가 섞이지 않게
+       ('빨간 풍선'의 '알리스 브리에르 아케' vs '황수민') */
+    if(hadAuthor && pa && jamCovAuthorBlock(out.fullTitle || out.title, out.author, pa)) continue;
+    if(!out.author && pa) out.author = pa;
+    /* v2.8.38: 지은이를 아는 책은 이 기록의 지은이가 확인될 때만 ISBN·표지·출판사를 보강한다
+       (지은이가 비어 있는 기록의 ISBN·표지는 다른 지은이 책일 수 있다) */
+    const fillMeta = !hadAuthor || !!pa;
+    if(fillMeta && !out.isbn && p.i) out.isbn = String(p.i).replace(/[^0-9Xx]/g, '');
+    if(fillMeta && !out.cover && p.c) out.cover = String(p.c);
+    if(fillMeta && !out.publisher && p.p) out.publisher = String(p.p);
     if(out.author && out.isbn) break;
   }
   return out;
@@ -24015,7 +24025,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.37',
+  version: '2.8.38',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -24957,7 +24967,9 @@ window.__rc = {
     },
     clean: (t) => libCleanTitle(t),
     url: (lang, t) => libSearchUrl(lang, t),
-    open: (lang, t) => openLibrary(lang, t),
+    open: (lang, t, extra) => openLibrary(lang, t, extra),
+    /* v2.8.38: 확인용 — 소장 팝업이 실제로 받은 책 정보(지은이·ISBN·표지·출판사) */
+    info: (lang, t, extra) => libBookInfo(lang, t, extra),
     buttons: () => ({
       rec: $$('#recList .rec-item .rec-btn[data-act="lib"]').length,
       wish: $$('#wishList .wish-item .card-acts button[data-act="lib"]').length,
