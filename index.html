@@ -19511,6 +19511,33 @@ function coverCacheReset(){
   try{ render(); }catch(e){}
   return n;
 }
+/* ---------- v2.8.37: 이 기기에 저장된 자동 표지를 딱 한 번 비운다 ----------
+   v2.8.36까지는 제목만 맞으면 지은이가 달라도 표지를 붙여, '빨간 풍선'(알리스 브리에르 아케)에
+   다른 지은이(황수민) 책의 표지가 남아 있을 수 있다. 새 기준(지은이 확인)으로 다시 찾게 한다.
+   표시(rc_cov_reset_v2837)를 남긴 뒤에 지우므로, 표시를 못 남기는 브라우저에서는 건드리지 않고
+   다음에 다시 시도한다. 직접 올린 사진(coverData)과 '표지 없음'(noCover)은 그대로 둔다. */
+const RC_COV_RESET_KEY = 'rc_cov_reset_v2837';
+function coverResetOnce2837(){
+  try{ if(localStorage.getItem(RC_COV_RESET_KEY) === '1') return 0; }catch(e){ return 0; }
+  try{ localStorage.setItem(RC_COV_RESET_KEY, '1'); }catch(e){ return 0; }
+  try{ localStorage.removeItem(JAM_COV_KEY); }catch(e){}
+  jamCovCache = Object.create(null);
+  jamCovMissSet().clear();
+  jamCovByKey.clear();
+  jamCovQ = [];
+  shCovQ = [];
+  jamCovGen++;
+  shCovGen++;
+  if(jamCovTimer){ clearTimeout(jamCovTimer); jamCovTimer = 0; }
+  if(shCovTimer){ clearTimeout(shCovTimer); shCovTimer = 0; }
+  jamCovNextAt = 0;
+  shCovNextAt = 0;
+  let n = 0;
+  (db.shelf || []).forEach(s => { if(s && s.cover){ s.cover = ''; n++; } });
+  (db.books || []).forEach(b => { if(b && b.cover){ b.cover = ''; n++; } });
+  try{ save(); }catch(e){}
+  return n;
+}
 
 /* 제목·지은이가 얼마나 맞는지 (0=다른 책, 3=같은 책) */
 function jamCovTitleScore(a, b){
@@ -19534,7 +19561,25 @@ function jamCovTitleScore(a, b){
 function jamCovAuthorHit(a, b){
   const x = jamNormAuthor(a), y = jamNormAuthor(b);
   if(!x || !y) return false;
-  return x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
+  if(x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return true;
+  /* v2.8.37: 성·이름 순서만 뒤바뀐 같은 사람 ('Kitamura Satoshi' ↔ 'Satoshi Kitamura') */
+  const ta = jamAuthorTok(a), tb = jamAuthorTok(b);
+  return !!ta && ta === tb;
+}
+/* v2.8.37: 제목만 같고 지은이가 다른 책의 표지를 붙이지 않는다.
+   검색 지은이와 후보 지은이가 둘 다 적혀 있는데 같은 사람이 아니면 그 후보는 표지로 쓰지 않는다
+   ('빨간 풍선'의 '알리스 브리에르 아케' vs '황수민').
+   예외 — 영어 원서(제목에 한글 없음)에서 한쪽은 한글, 다른 쪽은 영문으로 적힌 같은 사람
+   ('Karl Newson' ↔ '칼 뉴슨')만 허용한다. 둘 다 한글이거나 둘 다 영문이면 다른 사람으로 본다. */
+function jamCovAuthorBlock(title, author, rAuthor){
+  const a = String(author == null ? '' : author).trim();
+  const b = String(rAuthor == null ? '' : rAuthor).trim();
+  if(!a || !b) return false;
+  if(jamCovAuthorHit(a, b)) return false;
+  const t = String(title == null ? '' : title);
+  const titleEnOnly = /[A-Za-z]/.test(t) && !/[가-힣]/.test(t);
+  if(titleEnOnly && /[가-힣]/.test(a) !== /[가-힣]/.test(b)) return false;
+  return true;
 }
 /* 출판사 맞추기 (v2.6.11) — '아람'/'아람북스', '그레이트북스'/'그레이트북스(전집)'처럼
    이름이 조금 다른 경우를 같게 본다 */
@@ -19562,6 +19607,7 @@ function jamCovPick(list, title, author, publisher, strict){
   let best = null, bestScore = 0, bestTs = 0, bestPub = false;
   (list || []).forEach(r => {
     if(!r || !r.cover) return;
+    if(jamCovAuthorBlock(title, author, r.author)) return;   /* v2.8.37: 지은이가 다른 책은 표지로 쓰지 않는다 */
     const sc = jamCandScore(title, author, publisher, r);
     if(!sc) return;
     if(strict && publisher && !sc.pHit) return;
@@ -19572,19 +19618,20 @@ function jamCovPick(list, title, author, publisher, strict){
 }
 /* 표지든 쪽수든 쓸 만한 값을 가진 후보를 고른다 (v2.6.11) — 점수와 함께 돌려준다 */
 function jamMetaPick(list, title, author, publisher, strict){
-  let best = null, bestScore = 0, bestTs = 0, bestPub = false;
+  let best = null, bestScore = 0, bestTs = 0, bestPub = false, bestCov = false;
   (list || []).forEach(r => {
     if(!r) return;
-    const hasCov = !!r.cover, hasPg = toPages(r.pages) > 0;
+    /* v2.8.37: 지은이가 다른 책의 표지는 쓰지 않는다 — 쪽수만 볼 수 있게 표지에서 뺀다 */
+    const hasCov = !!r.cover && !jamCovAuthorBlock(title, author, r.author), hasPg = toPages(r.pages) > 0;
     if(!hasCov && !hasPg) return;
     const sc = jamCandScore(title, author, publisher, r);
     if(!sc) return;
     /* v2.6.14: 전집 낱권은 출판사가 맞는 후보만 */
     if(strict && publisher && !sc.pHit) return;
     const s = sc.s + (hasCov ? 2 : 0) + (hasPg ? 1 : 0);
-    if(s > bestScore){ bestScore = s; best = r; bestTs = sc.ts; bestPub = sc.pHit; }
+    if(s > bestScore){ bestScore = s; best = r; bestTs = sc.ts; bestPub = sc.pHit; bestCov = hasCov; }
   });
-  return best ? { row: best, ts: bestTs, pubHit: bestPub } : null;
+  return best ? { row: best, ts: bestTs, pubHit: bestPub, coverOk: bestCov } : null;
 }
 /* 카카오 책 검색 — 국내 도서 표지. 키가 있어야 한다. */
 async function jamCovKakao(q, author, publisher){
@@ -19684,7 +19731,7 @@ async function shMetaLookup(kind, title, author, publisher, isbn, needCover, nee
     if(!best) return;
     const r = best.row;
     /* 표지는 제목·출판사가 맞을 때만 붙인다. 쪽수는 제목이 맞으면 채운다. */
-    const coverOk = !publisher || best.pubHit || (!strictPub && best.ts >= 3);
+    const coverOk = best.coverOk !== false && (!publisher || best.pubHit || (!strictPub && best.ts >= 3));
     if(needCover && !out.cover && r.cover && coverOk){ out.cover = String(r.cover); out.src = out.src || 'book'; }
     if(needPages && !out.pages && toPages(r.pages)) out.pages = toPages(r.pages);
   };
@@ -21323,6 +21370,10 @@ $('#btnJamWormSave').onclick = () => {
    예전 키는 한 번 지워서 새 키(ar.v3)로 다시 받게 한다. */
 try{ localStorage.removeItem('readingCalendar.ar.v1'); localStorage.removeItem('readingCalendar.ar.v2'); }catch(e){}
 load();
+/* v2.8.37: 지은이가 다른 책의 표지가 남아 있을 수 있는 기기의 자동 표지를 딱 한 번 비운다.
+   직접 올린 사진(coverData)·'표지 없음'(noCover)은 그대로 둔다. */
+const covResetV2837 = coverResetOnce2837();
+if(covResetV2837) console.info('[v2.8.37] 자동 표지 ' + covResetV2837 + '건을 한 번 초기화했어요');
 const migrated = ensureChildren();
 if(migrated) save();
 /* v2.8.3: v2.7.4~v2.8.2 책벌레 가져오기가 누적 횟수만큼 펼쳐 넣은 복제본(#2·#3…)을 앱을 열 때 한 번 걷어낸다 */
@@ -23964,7 +24015,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.36',
+  version: '2.8.37',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -24085,6 +24136,10 @@ window.__rc = {
       const p = jamCovPick(rows, title, author, publisher, !!strict);
       return p ? p.title : '';
     },
+    /* v2.8.37: 지은이 확인(표지 차단) 확인용 */
+    authorHit: (a, b) => jamCovAuthorHit(a, b),
+    authorBlock: (title, a, b) => jamCovAuthorBlock(title, a, b),
+    covLookup: (kind, title, author, publisher) => jamCovLookup(kind || 'ko', title, author, publisher || ''),
     queue: () => ({ q: shCovQ.length, busy: shCovBusy }),
     forget: (kind, title, author) => { jamCovForget(jamCovKey(kind || 'ko', title, author)); return true; },
     resetMiss: () => { jamCovMissSet().clear(); return true; },
