@@ -749,6 +749,124 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .cover-prev .ph{width:100%;height:100%;display:grid;place-items:center;color:#B9B4D2;font-size:22px}
 .cover-actions{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
 .cover-actions .btn{width:100%}
+
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.40 — 책 기록 시트를 한 화면에 (날짜 칩 · 검색+바코드 한 줄 · 표지 한 줄 · 선택 입력 접기)
+   ══════════════════════════════════════════════════════════════════ */
+#formSheet .sheet{padding:0 18px calc(12px + env(safe-area-inset-bottom))}
+#formSheet .sheet-head{padding:10px 0 10px}
+.f40-headright{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+/* 날짜 칩 — label 이 input(type=date)을 감싸고 input 은 투명하게 위를 덮는다(삼성 인터넷 호환) */
+.f40-date{position:relative;display:inline-flex;align-items:center;gap:4px;background:#FBFAF6;border:1.5px solid #E8E3D7;
+  border-radius:999px;padding:7px 10px;font-size:12px;font-weight:800;color:#5B6270;letter-spacing:-.25px;
+  white-space:nowrap;overflow:hidden}
+.f40-date b{color:var(--ink);font-weight:800}
+.f40-date .dt-c{font-size:11px;line-height:1;color:#B7B2A5;margin-left:2px;transform:translateY(-1px)}
+.f40-date:active{background:#F4F1E8}
+.f40-dateinput{position:absolute;left:0;top:0;width:100%;height:100%;border:0;padding:0;margin:0;opacity:0;
+  background:transparent;color:transparent;font-size:16px;-webkit-appearance:none;appearance:none}
+
+/* ① 검색 + 바코드 */
+.f40-quick{margin:0 0 11px}
+.f40-qrow{display:flex;gap:8px;align-items:stretch}
+.f40-q{flex:1 1 auto;min-width:0;padding:12px 13px;font-size:14.5px}
+.f40-qx{flex:0 0 auto;width:44px;border-radius:14px;background:#FBEEEB;border:1.5px solid #F0D6CD;color:#B4574A;
+  font-size:15px;font-weight:800;display:grid;place-items:center}
+.f40-scan{flex:0 0 auto;width:48px;border-radius:14px;background:#FFF6E8;border:1.5px solid #F2DFC0;
+  color:#8A5A12;font-size:19px;line-height:1;display:grid;place-items:center}
+.f40-scan:active{background:#FCEBCF}
+.f40-qhint{margin:7px 2px 0;font-size:11.5px;font-weight:650;color:#A8A294;line-height:1.45;letter-spacing:-.1px;word-break:keep-all}
+.f40-qhint b{color:#8E897C;font-weight:800}
+
+/* ② 구분 · 누가 한 줄씩 */
+.f40-line{display:flex;align-items:center;gap:9px;margin-bottom:10px;min-width:0}
+.f40-lb{flex:0 0 auto;width:24px;font-size:12px;font-weight:800;color:#6C7280;letter-spacing:-.2px}
+.f40-line .lang-toggle{flex:1 1 auto;min-width:0;gap:7px}
+.f40-line .lang-btn{padding:9px 6px;font-size:13px;border-radius:12px;line-height:1.2}
+.f40-line .kid-pick{flex:1 1 auto;min-width:0;gap:6px;row-gap:6px}
+.f40-line .kid-pick .kp{padding:7px 11px;font-size:12.5px;gap:3px}
+.f40-kidfield{margin-bottom:10px}
+.f40-kidfield .f40-line{margin-bottom:0}
+.f40-kidhint{margin:5px 0 0 33px !important}
+
+/* ③ 책 정보 — 칸 사이를 조금 좁혀 한 화면에 담는다 */
+#formSheet .field{margin-bottom:10px}
+#formSheet .field > label{margin-bottom:5px}
+#formSheet .input{padding:11px 13px}
+#formSheet .row2.author-pages{grid-template-columns:minmax(0,1fr) 104px;gap:9px}
+#formSheet .row2 > div{min-width:0}
+
+/* ④ 표지 — 작은 썸네일(44×60) + 「다른 표지 찾기」 한 줄 */
+.f40-cover{display:flex;align-items:center;gap:10px;margin:0 0 10px;min-width:0}
+.cover-prev.f40-thumb{width:44px;height:60px;border-radius:9px;padding:0;border:0;box-shadow:0 2px 7px rgba(30,41,59,.14);
+  background:var(--lav-soft);display:grid;place-items:center;overflow:hidden}
+.cover-prev.f40-thumb img{width:100%;height:100%;object-fit:cover}
+.cover-prev.f40-thumb .ph{font-size:17px}
+.f40-findcover{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;height:42px;padding:0 11px;
+  border-radius:13px;background:#FBFAF6;border:1.5px solid #E8E3D7;font-size:12.5px;font-weight:800;
+  color:#5B6270;letter-spacing:-.2px;text-align:left}
+.f40-findcover:active{background:#F4F1E8}
+.f40-findcover .fc-i{font-size:13px;line-height:1;flex:0 0 auto}
+.f40-findcover .fc-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f40-findcover .fc-src{flex:0 0 auto;font-size:10px;font-weight:800;color:#A8A294;background:#F1EEE4;
+  border-radius:6px;padding:3px 6px;letter-spacing:-.1px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ⑤ 선택 입력 아코디언 */
+.f40-more{border:1.5px dashed #DCD5C4;border-radius:16px;background:#FBFAF6;margin:0 0 2px;overflow:hidden;
+  transition:border-color .15s,background .15s}
+.f40-more.open{border-style:solid;border-color:#E8E3D7;background:#fff}
+.f40-mbtn{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;text-align:left}
+.f40-mplus{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#F1EEE4;color:#7B7567;
+  display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
+.f40-more.open .f40-mplus{background:var(--ink);color:#fff}
+.f40-mtx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.f40-mtx b{font-size:13px;font-weight:800;color:#3A4152;letter-spacing:-.2px}
+.f40-mtx span{font-size:11.5px;font-weight:700;color:#A8A294;letter-spacing:-.1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f40-chev{flex:0 0 auto;font-size:13px;color:#8A8577;transition:transform .16s;margin-left:2px}
+.f40-more.open .f40-chev{transform:rotate(180deg)}
+.f40-mbody{border-top:1px solid #F1EDE2;padding:10px 12px 11px;display:flex;flex-direction:column;gap:9px}
+.f40-mbody[hidden]{display:none}
+.f40-mbody .field{margin:0}
+.f40-mbody .field > label{font-size:12px;margin-bottom:5px}
+.f40-mbody .input{padding:10px 12px;font-size:14px;background:#fff}
+.f40-en-note{font-size:11px;font-weight:700;color:#A8A294;line-height:1.5;letter-spacing:-.1px;word-break:keep-all}
+.f40-en-note b{color:#8E897C;font-weight:800}
+.f40-mbody .toggle-row{margin:0;padding:10px 12px;font-size:12.5px;background:#fff;border-radius:12px}
+
+/* ══ 다른 표지 찾기 — 기록 시트 위에 한 단계 더 올라오는 작은 시트 ══ */
+#coverSheet{z-index:70}
+#coverSheet .sheet{padding:0 18px calc(12px + env(safe-area-inset-bottom))}
+#coverSheet .sheet-head{padding:10px 0 8px}
+#coverSheet .sheet-head h2{font-size:16px}
+.f40-picknote{margin:0 2px 11px;font-size:11.5px;font-weight:650;color:#A8A294;line-height:1.5;
+  letter-spacing:-.1px;word-break:keep-all}
+.f40-picknote b{color:#8E897C;font-weight:800}
+.f40-cands{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 40px) / 4);gap:8px;margin-bottom:11px;
+  overflow-x:auto;overflow-y:hidden;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.f40-cands::-webkit-scrollbar{display:none}
+.f40-cand{position:relative;display:flex;flex-direction:column;gap:5px;padding:0;background:none;border:0;min-width:0}
+.f40-cand-art{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:9px;overflow:hidden;
+  background:var(--lav-soft);box-shadow:0 2px 7px rgba(30,41,59,.14)}
+.f40-cand-art img{width:100%;height:100%;object-fit:cover;display:block}
+.f40-cand-art .ph{width:100%;height:100%;display:grid;place-items:center;color:#B9B4D2;font-size:18px}
+.f40-cand.on .f40-cand-art{outline:2.5px solid var(--ink);outline-offset:2px}
+.f40-cand .ck{position:absolute;right:-3px;top:-3px;width:19px;height:19px;border-radius:50%;
+  background:var(--ink);color:#fff;display:none;place-items:center;font-size:10.5px;font-weight:800;
+  box-shadow:0 1px 4px rgba(30,41,59,.3)}
+.f40-cand.on .ck{display:grid}
+.f40-cand-src{font-size:9.5px;font-weight:800;color:#A8A294;letter-spacing:-.2px;line-height:1.3;
+  text-align:center;word-break:keep-all}
+.f40-cand.on .f40-cand-src{color:var(--ink)}
+.f40-pickfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-top:1px solid #F1EDE2;padding-top:9px}
+.f40-pickhint{font-size:10.5px;font-weight:700;color:#A8A294;line-height:1.35;min-width:0}
+.f40-picklinks{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto}
+.f40-linkbtn{flex:0 0 auto;font-size:11px;font-weight:800;color:#7C8291;text-decoration:underline;
+  padding:6px 0;white-space:nowrap;letter-spacing:-.2px;background:none;border:0}
+#btnCoverGallery{background:#fff;border:1.4px solid #E8E3D7;border-radius:999px;padding:7px 11px;
+  color:#5B6270;text-decoration:none;font-size:11px}
+#btnCoverGallery:active{background:#F4F1E8}
 /* v2.6.11: 책장 수정 창 안의 책 검색 */
 .sf-q{display:flex;gap:7px;align-items:stretch}
 .sf-q .input{flex:1;min-width:0}
@@ -1661,13 +1779,24 @@ select.input:focus{background-color:#fff}
             ③ 도서관 소장 팝업(가운데 작은 카드)
    ══════════════════════════════════════════════════════════════════════ */
 
-/* ---------- ① 탭 바 (7개) ---------- */
-#viewSeg{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#viewSeg::-webkit-scrollbar{display:none}
-#viewSeg button{flex:1 0 auto;padding:9px 2px;font-size:11.2px;letter-spacing:-.5px}
-@media(min-width:541px){
-  #viewSeg button{font-size:12.5px;letter-spacing:-.4px;padding:10px 6px}
+/* ---------- ① 탭 바 (v2.8.40: 7개 → 5개 + 「책 고르기」) ----------
+   월간 · 연간 · 책장 · 읽을목록 · 책 고르기 — 다섯 칸이 같은 폭으로 커졌다(390px에서 66px 안팎).
+   「책 고르기」를 누르면 그 아래 보조 칩 줄(#findSeg)이 열린다 — 잠수네 · 도서관 · 추천. */
+#viewSeg{overflow:visible}
+#viewSeg button{flex:1 1 0;min-width:0;padding:10px 2px;font-size:12.5px;letter-spacing:-.35px}
+@media(max-width:374px){
+  #viewSeg button{font-size:11.5px;letter-spacing:-.55px;padding:9px 1px}
+  #viewSeg .caret{font-size:10.5px;margin-left:1px}
 }
+.seg.mode .caret{display:inline-block;font-size:11px;line-height:1;margin-left:2px;color:#8A8577;transform:translateY(-1px)}
+.seg.mode button.on .caret{color:#fff;opacity:.85}
+.seg.mode button.grp[aria-expanded="true"] .caret{transform:translateY(-2px) rotate(180deg)}
+/* 보조 칩 줄 — 「책 고르기」 아래에만 붙는다(열려 있는 동안에만 보임) */
+.seg.sub2{display:flex;gap:6px;background:transparent;padding:0;margin:-4px 2px 11px}
+.seg.sub2[hidden]{display:none}
+.seg.sub2 button{flex:1 1 0;min-width:0;border-radius:999px;padding:8px 4px;font-size:12px;font-weight:800;
+  letter-spacing:-.3px;color:#8A8577;background:#fff;border:1.4px solid #E8E3D7;box-shadow:0 1px 3px rgba(30,41,59,.04)}
+.seg.sub2 button.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(30,41,59,.2)}
 
 /* ---------- ② 영어도서관 ---------- */
 .el-card{margin-top:16px;padding-bottom:16px}
@@ -4131,15 +4260,19 @@ body:not(.kid-mode) #kidRoot{display:none}
         </button>
       </div>
     </div>
+    <!-- v2.8.40: 상단 5탭 — 추천·잠수네·도서관은 「책 고르기」 아래 한 단계로 접었다.
+         잠수네 · 도서관 · 추천 순서, 처음 열면 지난번에 보던 칸(없으면 잠수네) -->
     <div class="seg mode" id="viewSeg" role="tablist" aria-label="보기 전환">
       <button data-view="month" class="on" role="tab" aria-selected="true" aria-label="월간 캘린더"><span class="vw-full">월간 캘린더</span><span class="vw-short">월간</span></button>
       <button data-view="year" role="tab" aria-selected="false" aria-label="연간 통계"><span class="vw-full">연간 통계</span><span class="vw-short">연간</span></button>
       <button data-view="shelf" role="tab" aria-selected="false" aria-label="내 책장"><span class="vw-full">내 책장</span><span class="vw-short">책장</span></button>
       <button data-view="wish" role="tab" aria-selected="false" aria-label="읽을 목록"><span class="vw-full">읽을 목록</span><span class="vw-short">읽을목록</span></button>
-      <button data-view="rec" role="tab" aria-selected="false" aria-label="책 추천"><span class="vw-full">책 추천</span><span class="vw-short">추천</span></button>
-      <button data-view="jam" role="tab" aria-selected="false" aria-label="잠수네">잠수네</button>
-      <!-- v2.8.16: 용두어린이영어도서관 장서 표(.xlsx)를 담아 보는 탭 -->
-      <button data-view="englib" role="tab" aria-selected="false" aria-label="도서관">도서관</button>
+      <button data-view="find" class="grp" role="tab" aria-selected="false" aria-expanded="false" aria-label="책 고르기">책 고르기<span class="caret" aria-hidden="true">▾</span></button>
+    </div>
+    <div class="seg sub2" id="findSeg" role="tablist" aria-label="책 고르기" hidden>
+      <button data-view="jam" role="tab" aria-selected="false">잠수네</button>
+      <button data-view="englib" role="tab" aria-selected="false">도서관</button>
+      <button data-view="rec" role="tab" aria-selected="false">✨ 추천</button>
     </div>
     <div class="kids-row" id="kidBar" role="tablist" aria-label="아이 선택"></div>
     <div class="seg" id="filterSeg" role="tablist" aria-label="언어 필터">
@@ -4358,40 +4491,52 @@ body:not(.kid-mode) #kidRoot{display:none}
   </div>
 </div>
 
-<!-- ===== 책 입력/수정 시트 ===== -->
+<!-- ===== 책 입력/수정 시트 (v2.8.40 — 날짜 칩 · 검색+바코드 한 줄 · 표지 한 줄 · 선택 입력 접기) ===== -->
 <div class="sheet-wrap" id="formSheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
   <div class="backdrop" data-close></div>
   <div class="sheet">
     <div class="grab"></div>
     <div class="sheet-head">
       <h2 id="formTitle">책 기록하기</h2>
-      <button class="x" data-close aria-label="닫기">✕</button>
-    </div>
-
-    <!-- v2.7.13 시안: 상단은 날짜만 — 구분은 표지 아래로 옮겼다 -->
-    <div class="field">
-      <label for="fDate">날짜</label>
-      <input class="input" type="date" id="fDate">
-    </div>
-
-    <div class="field hidden" id="kidField">
-      <label>누가 읽었나요? <span style="color:#C98B77">*</span></label>
-      <div class="kid-pick" id="kidPick"></div>
-      <div class="hint">남매가 함께 읽은 책은 여러 명을 골라도 돼요.</div>
-    </div>
-
-    <div class="field">
-      <label for="fSearch">제목·지은이·ISBN으로 찾기</label>
-      <div class="search-row">
-        <input class="input" id="fSearch" placeholder="예: 구름빵 · 백희나 · ISBN" autocomplete="off" enterkeyhint="search">
-        <button class="btn dark" id="btnSearch" type="button">검색</button>
-        <button class="btn scan" id="btnScan" type="button" aria-label="책 뒤 바코드를 카메라로 찍어 찾기">📷 바코드</button>
+      <!-- v2.8.40: 날짜는 제목 옆 칩으로 — 칩을 누르면 지금처럼 날짜 고르개가 열린다(라벨 감싸기 · 삼성 인터넷 호환) -->
+      <div class="f40-headright">
+        <label class="f40-date" id="fDateChip">
+          <span aria-hidden="true">📅</span><b id="fDateLabel">12월 12일</b><span class="dt-c" aria-hidden="true">▾</span>
+          <input type="date" id="fDate" class="f40-dateinput" aria-label="날짜">
+        </label>
+        <button class="x" data-close aria-label="닫기">✕</button>
       </div>
-      <div class="hint">책 뒤 바코드를 찍으면 ISBN으로 한 번에 찾아요. 내 책장·지난 기록을 먼저 찾고, 없으면 온라인 서점(카카오 책 검색 · Google Books · Apple Books · Open Library)에서 가져와요.</div>
+    </div>
+
+    <!-- ① 검색 + 바코드 한 줄 -->
+    <div class="f40-quick">
+      <div class="f40-qrow">
+        <input class="input f40-q" id="fSearch" placeholder="제목 · 지은이 · ISBN으로 찾기" autocomplete="off" enterkeyhint="search">
+        <button class="f40-qx hidden" id="btnSearchCancel" type="button" aria-label="검색 취소">✕</button>
+        <button class="f40-scan" id="btnScan" type="button" aria-label="책 뒤 바코드를 카메라로 찍어 찾기">📷</button>
+      </div>
+      <p class="f40-qhint">바코드를 찍으면 <b>제목 · 지은이 · 쪽수</b>가 저절로 채워져요</p>
       <div class="scan-note hidden" id="scanNotice"></div>
       <div class="results hidden" id="searchResults"></div>
     </div>
 
+    <!-- ② 구분 · 누가 -->
+    <div class="f40-line">
+      <span class="f40-lb">구분</span>
+      <div class="lang-toggle" id="langToggle">
+        <button class="lang-btn" data-lang="ko" type="button">한글책</button>
+        <button class="lang-btn" data-lang="en" type="button">영어책</button>
+      </div>
+    </div>
+    <div class="field hidden f40-kidfield" id="kidField">
+      <div class="f40-line">
+        <span class="f40-lb">누가</span>
+        <div class="kid-pick" id="kidPick"></div>
+      </div>
+      <div class="hint f40-kidhint">남매가 함께 읽은 책은 여러 명을 골라도 돼요.</div>
+    </div>
+
+    <!-- ③ 책 정보 — 쪽수는 기본 화면 -->
     <div class="field">
       <label for="fTitle">책 제목 <span style="color:#C98B77">*</span></label>
       <input class="input" id="fTitle" placeholder="책 제목을 입력하거나 검색해서 골라 주세요" autocomplete="off">
@@ -4403,7 +4548,7 @@ body:not(.kid-mode) #kidRoot{display:none}
         <input class="input" id="fAuthor" placeholder="예: 백희나" autocomplete="off">
       </div>
       <div>
-        <label for="fPages">쪽수 (선택)</label>
+        <label for="fPages">쪽수</label>
         <div class="pages-wrap">
           <input class="input" id="fPages" inputmode="numeric" placeholder="예: 32" maxlength="5" autocomplete="off">
           <span class="punit">쪽</span>
@@ -4412,50 +4557,63 @@ body:not(.kid-mode) #kidRoot{display:none}
     </div>
     <div class="hint pages-note hidden" id="pagesNote"></div>
 
-    <div class="field">
-      <label>표지</label>
-      <div class="cover-box">
-        <div class="cover-prev" id="coverPrev"><div class="ph">📕</div></div>
-        <div class="cover-actions">
-          <button class="btn line" id="btnCoverUpload" type="button">📷 사진 / 갤러리에서 올리기</button>
-          <button class="btn line sm hidden" id="btnCoverClear" type="button">표지 지우기</button>
+    <!-- ④ 표지 — 작은 썸네일 + 「다른 표지 찾기」 한 줄 -->
+    <div class="f40-cover">
+      <span class="f40-lb">표지</span>
+      <button class="cover-prev f40-thumb" id="coverPrev" type="button" aria-label="표지 바꾸기 — 다른 표지 찾기 열기"><div class="ph">📕</div></button>
+      <button class="f40-findcover" id="btnCoverFind" type="button">
+        <span class="fc-i" aria-hidden="true">🔍</span>
+        <span class="fc-t">다른 표지 찾기</span>
+        <span class="fc-src" id="coverSrc">없음</span>
+      </button>
+    </div>
+
+    <!-- ⑤ 선택 입력 — 출판사 · (영어책) 잠수네 단계·종류·음원 · 책장 저장 -->
+    <div class="f40-more" id="moreBox">
+      <button class="f40-mbtn" id="btnMore" type="button" aria-expanded="false" aria-controls="moreBody">
+        <span class="f40-mplus" aria-hidden="true">＋</span>
+        <span class="f40-mtx"><b>선택 입력</b><span id="moreSummary">출판사를 넣거나 책장에 저장할 수 있어요</span></span>
+        <span class="f40-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="f40-mbody" id="moreBody" hidden>
+        <div class="field">
+          <label for="fPublisher">출판사</label>
+          <input class="input" id="fPublisher" placeholder="예: 한솔수북" maxlength="60" autocomplete="off">
         </div>
+
+        <p class="f40-en-note" id="moreEnNote"><b>영어책</b>을 고르면 여기에 <b>잠수네 단계 · 책 종류 · 유튜브 음원</b> 칸이 함께 열려요.</p>
+
+        <!-- v2.7.13 시안: 영어책 잠수네 단계 (영어책일 때만 · 고르면 접힌 곳이 저절로 열린다) -->
+        <div class="field hidden" id="fJLevelField">
+          <label>잠수네 단계 <span class="opt">(선택)</span></label>
+          <div class="jl-note wait" id="fJLevelNote"></div>
+          <div class="jl-chips" id="fJLevelChips" role="group" aria-label="잠수네 단계 고르기"></div>
+        </div>
+
+        <!-- v2.8.28: 영어책 종류 — 전집에서 담을 때 저장해 둔 종류가 저절로 골라진다 -->
+        <div class="field hidden" id="fKindField">
+          <label>책 종류 <span class="opt">(선택)</span></label>
+          <div class="jl-note auto hidden" id="fKindNote"></div>
+          <div class="sf-kinds" id="fKindChips" role="group" aria-label="영어책 종류 고르기"></div>
+        </div>
+
+        <!-- v2.6.20: 영어책 유튜브 음원 주소 (영어책일 때만 보인다) -->
+        <div class="field hidden" id="fAudioField">
+          <label for="fAudioUrl">유튜브 음원 주소 (선택)</label>
+          <input class="input" id="fAudioUrl" placeholder="https://youtu.be/..." maxlength="400" autocomplete="off" spellcheck="false" inputmode="url">
+          <div class="hint">책을 읽어 주는 유튜브 영상 주소를 넣어 두면 <b>🔊 음원</b>이 그 영상으로 열려요. 비워 두면 제목으로 ‘read aloud’를 찾아 줘요.</div>
+        </div>
+
+        <label class="toggle-row" id="saveToShelfRow" for="chkSaveShelf">
+          <input type="checkbox" id="chkSaveShelf">
+          <span>이 책을 내 책장에도 저장</span>
+        </label>
       </div>
     </div>
 
-    <!-- v2.7.13 시안: 구분을 표지 바로 아래로 옮긴다 (상단은 날짜만) -->
-    <div class="field">
-      <label>구분 <span style="color:#C98B77">*</span></label>
-      <div class="lang-toggle" id="langToggle">
-        <button class="lang-btn" data-lang="ko" type="button">한글책</button>
-        <button class="lang-btn" data-lang="en" type="button">영어책</button>
-      </div>
-    </div>
-
-    <!-- v2.7.13 시안: 영어책 잠수네 단계 — 구분에서 영어책을 누르면 바로 아래에 펼쳐지고,
-         목록에서 찾은 단계는 골라진 채로, 없는 책은 J0~J10을 직접 눌러 고른다 -->
-    <div class="field hidden" id="fJLevelField">
-      <label>잠수네 단계 <span class="opt">(선택)</span></label>
-      <div class="jl-note wait" id="fJLevelNote"></div>
-      <div class="jl-chips" id="fJLevelChips" role="group" aria-label="잠수네 단계 고르기"></div>
-    </div>
-
-    <!-- v2.8.28: 영어책 종류 — 전집에서 담을 때 저장해 둔 종류가 저절로 골라진다 -->
-    <div class="field hidden" id="fKindField">
-      <label>책 종류 <span class="opt">(선택)</span></label>
-      <div class="jl-note auto hidden" id="fKindNote"></div>
-      <div class="sf-kinds" id="fKindChips" role="group" aria-label="영어책 종류 고르기"></div>
-    </div>
-
-    <!-- v2.6.20: 영어책 유튜브 음원 주소 (영어책일 때만 보인다) -->
-    <div class="field hidden" id="fAudioField">
-      <label for="fAudioUrl">유튜브 음원 주소 (선택)</label>
-      <input class="input" id="fAudioUrl" placeholder="https://youtu.be/..." maxlength="400" autocomplete="off" spellcheck="false" inputmode="url">
-      <div class="hint">책을 읽어 주는 유튜브 영상 주소를 넣어 두면 <b>🔊 음원</b>이 그 영상으로 열려요. 비워 두면 제목으로 ‘read aloud’를 찾아 줘요.</div>
-    </div>
-
-    <!-- v2.8.8: 책 메모 (선택) — 잠수네 단계·음원 아래, 책장 저장 토글 위 -->
-    <div class="field memo-field" id="memoField">
+    <!-- v2.8.8 메모 칸은 v2.8.40 화면에서 숨겼다 — 저장·불러오기 코드가 #fMemo·#fMemoCnt 를 그대로 찾으므로
+         칸은 지우지 않고 hidden 으로만 둔다(기존 기록의 메모도 그대로 남는다). -->
+    <div class="field memo-field hidden" id="memoField">
       <label for="fMemo"><span>메모 <span class="opt">(선택)</span></span><span class="memo-cnt" id="fMemoCnt">0/300</span></label>
       <div class="memo-wrap">
         <textarea class="input memo-ta" id="fMemo" rows="3" maxlength="300" autocomplete="off"
@@ -4464,13 +4622,36 @@ body:not(.kid-mode) #kidRoot{display:none}
       <div class="hint">책벌레에서 가져온 기록과는 따로 저장돼요.</div>
     </div>
 
-    <label class="toggle-row" id="saveToShelfRow" for="chkSaveShelf">
-      <input type="checkbox" id="chkSaveShelf">
-      <span>이 책을 내 책장에도 저장</span>
-    </label>
+    <!-- v2.8.40: 사진·갤러리 단추는 표지 줄에서 빼고 「다른 표지 찾기」 시트 맨 아래 작은 링크로 옮겼다.
+         기존 코드(updateCoverPreview·onclick)가 그대로 찾도록 단추는 숨긴 채 남겨 둔다. -->
+    <div class="hidden" id="legacyCoverBtns">
+      <button id="btnCoverUpload" type="button">📷 사진 / 갤러리에서 올리기</button>
+      <button id="btnCoverClear" type="button">표지 지우기</button>
+    </div>
 
     <div class="save-bar">
       <button class="btn dark" id="btnSave" type="button" style="width:100%;padding:15px;border-radius:16px">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 다른 표지 찾기 (v2.8.40) — 기록 시트를 올린 채 한 단계 더 올라오는 작은 시트 ===== -->
+<div class="sheet-wrap" id="coverSheet" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="coverTitle">다른 표지 찾기</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="f40-picknote" id="coverPickNote">표지를 찾는 중이에요…</p>
+    <div class="f40-cands" id="coverCands" role="listbox" aria-label="표지 후보"></div>
+    <div class="f40-pickfoot">
+      <span class="f40-pickhint" id="coverPickHint">✓ 표시된 표지를 쓰고 있어요</span>
+      <span class="f40-picklinks">
+        <button class="f40-linkbtn hidden" id="btnCoverWipe" type="button">표지 지우기</button>
+        <button class="f40-linkbtn" id="btnCoverGallery" type="button">📷 내 사진·갤러리</button>
+      </span>
     </div>
   </div>
 </div>
@@ -6911,6 +7092,19 @@ function renderMonth(){
 }
 
 /* ---------- 연간 통계 ---------- */
+/* v2.8.40: 상단 5탭 — 추천·잠수네·도서관은 「책 고르기」에 묶였다.
+   마지막에 보던 칸을 기억해 두었다가 「책 고르기」를 다시 누르면 그 칸으로 열린다. */
+const FIND_VIEWS = ['jam', 'englib', 'rec'];
+let lastFindView = 'jam';
+try{
+  const _lfv = localStorage.getItem('readingCalendar.findView');
+  if(FIND_VIEWS.indexOf(_lfv) >= 0) lastFindView = _lfv;
+}catch(e){}
+function findViewSet(mode){
+  if(FIND_VIEWS.indexOf(mode) < 0 || mode === lastFindView) return;
+  lastFindView = mode;
+  try{ localStorage.setItem('readingCalendar.findView', mode); }catch(e){}
+}
 function applyViewSeg(){
   const mode = view.ymode === 'year' ? 'year'
     : (view.ymode === 'shelf' ? 'shelf'
@@ -6918,11 +7112,24 @@ function applyViewSeg(){
     : (view.ymode === 'rec' ? 'rec'
     : (view.ymode === 'jam' ? 'jam'
     : (view.ymode === 'englib' ? 'englib' : 'month')))));
+  const inFind = FIND_VIEWS.indexOf(mode) >= 0;
+  if(inFind) findViewSet(mode);
   $$('#viewSeg button').forEach(b => {
-    const on = b.dataset.view === mode;
+    const on = b.dataset.view === 'find' ? inFind : b.dataset.view === mode;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  const g = $('#viewSeg .grp');
+  if(g) g.setAttribute('aria-expanded', inFind ? 'true' : 'false');
+  const fs = $('#findSeg');
+  if(fs){
+    fs.hidden = !inFind;
+    $$('#findSeg button').forEach(b => {
+      const on = b.dataset.view === mode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
 }
 function syncYearUnit(){
   $$('#yearUnit button').forEach(b => {
@@ -13758,8 +13965,14 @@ $('#filterSeg').addEventListener('click', e => {
   if(b) setFilter(b.dataset.filter);
 });
 
-/* 보기 전환(월간/연간) · 연도 이동 · 월 카드 이동 */
+/* 보기 전환(월간/연간/책장/읽을목록/책 고르기) · 연도 이동 · 월 카드 이동 */
 $('#viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if(!b) return;
+  /* v2.8.40: 「책 고르기」는 마지막에 보던 칸(잠수네·도서관·추천)을 연다 */
+  setViewMode(b.dataset.view === 'find' ? lastFindView : b.dataset.view);
+});
+$('#findSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-view]');
   if(b) setViewMode(b.dataset.view);
 });
@@ -13877,6 +14090,12 @@ function syncLangUI(){
   $$('#langToggle .lang-btn').forEach(b => b.classList.toggle('on', !!draft.lang && b.dataset.lang === draft.lang));
   syncFormAudio();
   syncFormJLevel(true);
+  /* v2.8.40: 영어책을 고르면 접힌 「선택 입력」을 저절로 펼쳐 잠수네 단계·책 종류 칩이 바로 보이게 */
+  const isEn = draft.lang === 'en';
+  if(isEn) openMore();
+  const note = $('#moreEnNote');
+  if(note) note.classList.toggle('hidden', isEn);
+  syncMoreSummary();
 }
 function setLang(l){
   if(!draft) return;
@@ -13921,7 +14140,7 @@ function syncFormJLevel(reset){
   const en = !!(draft && draft.lang === 'en');
   const wasHidden = box.classList.contains('hidden');
   box.classList.toggle('hidden', !en);
-  if(!en){ jlAuto = ''; return; }
+  if(!en){ jlAuto = ''; syncMoreSummary(); return; }
   /* 칸이 새로 펼쳐질 때만 살짝 올라오는 움직임 */
   if(wasHidden){ box.classList.remove('jl-wrap'); void box.offsetWidth; box.classList.add('jl-wrap'); }
   if(reset) jlTouched = false;
@@ -13964,6 +14183,7 @@ function syncFormJLevel(reset){
   }
   note.className = 'jl-note ' + cls;
   note.innerHTML = txt;
+  syncMoreSummary();     /* v2.8.40: 접힌 「선택 입력」의 요약줄도 단계를 따라간다 */
 }
 function syncFormAudio(){
   const f = $('#fAudioField');
@@ -13976,7 +14196,7 @@ function syncFormKind(){
   if(!box) return;
   const en = !!(draft && draft.lang === 'en');
   box.classList.toggle('hidden', !en);
-  if(!en) return;
+  if(!en){ syncMoreSummary(); return; }
   const cur = shelfKindNorm(draft.kind);
   const chips = $('#fKindChips');
   if(chips) chips.innerHTML = SHELF_KINDS.map(v =>
@@ -13990,6 +14210,7 @@ function syncFormKind(){
     note.classList.toggle('hidden', !auto);
     note.textContent = auto ? '✓ ' + kindAuto.src + '에서 찾았어요 · 다르면 직접 눌러 주세요' : '';
   }
+  syncMoreSummary();   /* v2.8.40 */
 }
 $('#fKindChips').addEventListener('click', e => {
   const b = e.target.closest('[data-fkind]');
@@ -14026,6 +14247,7 @@ $('#fJLevelChips').addEventListener('click', e => {
 
 function updateCoverPreview(){
   const box = $('#coverPrev');
+  if(!box) return;
   const src = draft && (draft.coverData || draft.cover);
   box.innerHTML = '';
   if(src){
@@ -14034,11 +14256,12 @@ function updateCoverPreview(){
     img.alt = '표지 미리보기';
     img.onerror = () => { box.innerHTML = '<div class="ph">📕</div>'; draft.cover = ''; };
     box.appendChild(img);
-    $('#btnCoverClear').classList.remove('hidden');
+    if($('#btnCoverClear')) $('#btnCoverClear').classList.remove('hidden');
   }else{
     box.innerHTML = '<div class="ph">📕</div>';
-    $('#btnCoverClear').classList.add('hidden');
+    if($('#btnCoverClear')) $('#btnCoverClear').classList.add('hidden');
   }
+  syncCoverSrc();     /* v2.8.40: 표지 줄 오른쪽 출처 배지 */
 }
 
 function renderKidPick(){
@@ -14084,6 +14307,202 @@ function syncShelfSaveToggle(){
   if(chk) chk.checked = false;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.40 — 책 기록 시트: 날짜 칩 · 선택 입력 접기 · 표지 한 줄(+다른 표지 찾기)
+   ══════════════════════════════════════════════════════════════════ */
+/* 날짜 칩의 글자 — 같은 해면 `12월 12일`, 다른 해면 `2025년 3월 4일` */
+function chipDateText(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if(!m) return '날짜';
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  return (y === new Date().getFullYear() ? '' : y + '년 ') + mo + '월 ' + d + '일';
+}
+function syncDateChip(){
+  const el = $('#fDateLabel');
+  const f = $('#fDate');
+  if(el) el.textContent = chipDateText((f && f.value) || (draft && draft.date) || todayISO);
+}
+
+/* 선택 입력 아코디언 — 출판사·(영어책)단계·종류·음원·책장 저장을 접어 둔다 */
+function setMore(open){
+  const box = $('#moreBox'), body = $('#moreBody'), btn = $('#btnMore');
+  if(!body || !btn) return;
+  body.hidden = !open;
+  if(box) box.classList.toggle('open', !!open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function moreIsOpen(){
+  const body = $('#moreBody');
+  return !!(body && !body.hidden);
+}
+function openMore(){ setMore(true); }
+/* 접혀 있어도 무엇이 들어갔는지 보이게 — `출판사 · 한솔수북 · 잠수네 J3 · 책장 저장` */
+function syncMoreSummary(){
+  const el = $('#moreSummary');
+  if(!el) return;
+  const t = [];
+  const pub = String((($('#fPublisher') || {}).value) || (draft && draft.publisher) || '').trim();
+  if(pub) t.push('출판사 · ' + pub);
+  if(draft && draft.lang === 'en'){
+    const lv = jlChipValue();
+    if(lv) t.push('잠수네 ' + lv);
+    const kd = shelfKindNorm(draft.kind);
+    if(kd) t.push('종류 · ' + kd);
+    const au = String((($('#fAudioUrl') || {}).value) || '').trim();
+    if(au) t.push('음원');
+  }
+  const chk = $('#chkSaveShelf');
+  if(chk && chk.checked) t.push('책장 저장');
+  el.textContent = t.length ? t.join(' · ') : '출판사를 넣거나 책장에 저장할 수 있어요';
+}
+
+/* 표지 출처 배지 — 검색으로 받은 표지의 출처를 짧게 */
+function coverSrcText(src){
+  const s = String(src || '');
+  if(!s) return '저장된 표지';
+  if(/kakao|카카오/i.test(s)) return '카카오 책';
+  if(/google|gdata|구글/i.test(s)) return 'Google Books';
+  if(/open\s*library|openlibrary/i.test(s)) return 'Open Library';
+  if(/apple/i.test(s)) return 'Apple Books';
+  return '저장된 표지';
+}
+function syncCoverSrc(){
+  const el = $('#coverSrc');
+  const has = !!(draft && (draft.cover || draft.coverData));
+  if(el) el.textContent = !has ? '없음' : (draft.coverData ? '내 사진' : coverSrcText(draft.coverSrc));
+  const wipe = $('#btnCoverWipe');
+  if(wipe) wipe.classList.toggle('hidden', !has);
+}
+
+/* 다른 표지 찾기 — 이 앱의 여러 서점(카카오 책 여러 판본·Google Books·Open Library)에서
+   지금 제목·지은이로 찾은 표지 후보를 중복 없이 골라 보여 준다. */
+let coverSeq = 0;
+function coverKeyOf(u){
+  return String(u || '').trim().replace(/^http:/, 'https:');
+}
+function coverSrcName(r){
+  return r.srcKey === 'kakao' ? '카카오 책'
+    : (r.srcKey === 'google' ? 'Google Books' : (r.srcKey === 'apple' ? 'Apple Books' : 'Open Library'));
+}
+function coverPickList(parts, title, author, publisher){
+  const flat = [];
+  (parts || []).forEach(list => (list || []).forEach(r => { if(r && r.cover) flat.push(r); }));
+  const scored = [];
+  flat.forEach((r, i) => {
+    const sc = jamCandScore(title, author, publisher, r);
+    if(!sc) return;                             /* 제목이 다른 책은 후보에서 뺀다 */
+    if(author && jamCovAuthorBlock(title, author, r.author)) return;   /* 지은이가 다른 판본 차단 */
+    scored.push({ r: r, s: sc.s, i: i });
+  });
+  scored.sort((a, b) => (b.s - a.s) || (a.i - b.i));
+  const out = [], seenCover = new Set(), seenBook = new Set(), perSrc = {};
+  for(const x of scored){
+    if(out.length >= 6) break;
+    const r = x.r;
+    const ck = coverKeyOf(r.cover);
+    if(!ck || seenCover.has(ck)) continue;
+    const d = cleanIsbn(r.isbn);
+    const bk = (d ? 'i:' + d : 't:' + normText(r.title)) + '|' + String(r.srcKey || '');
+    if(seenBook.has(bk)) continue;
+    const sk = String(r.srcKey || 'etc');
+    if((perSrc[sk] || 0) >= 2) continue;       /* 같은 서점 표지는 두 장까지 */
+    perSrc[sk] = (perSrc[sk] || 0) + 1;
+    seenCover.add(ck); seenBook.add(bk);
+    out.push({ cover: ck, src: r.srcKey || '', srcName: coverSrcName(r), title: r.title || '' });
+  }
+  return out;
+}
+function coverCandsPaint(list){
+  const box = $('#coverCands');
+  if(!box) return;
+  box.innerHTML = '';
+  const cur = coverKeyOf(draft && draft.cover);
+  list.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'f40-cand' + (cur && c.cover === cur ? ' on' : '');
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-selected', cur && c.cover === cur ? 'true' : 'false');
+    b.dataset.cover = c.cover;
+    b.dataset.src = c.srcName;
+    const art = document.createElement('span');
+    art.className = 'f40-cand-art';
+    const img = document.createElement('img');
+    img.src = c.cover;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = () => { img.remove(); const ph = document.createElement('span'); ph.className = 'ph'; ph.textContent = '📕'; art.appendChild(ph); };
+    const ck = document.createElement('span');
+    ck.className = 'ck'; ck.setAttribute('aria-hidden', 'true'); ck.textContent = '✓';
+    art.appendChild(img); art.appendChild(ck);
+    const src = document.createElement('span');
+    src.className = 'f40-cand-src'; src.textContent = c.srcName;
+    b.appendChild(art); b.appendChild(src);
+    box.appendChild(b);
+  });
+}
+async function openCoverPicker(){
+  if(!draft) return;
+  const sheet = $('#coverSheet');
+  if(!sheet) return;
+  const note = $('#coverPickNote'), hint = $('#coverPickHint'), box = $('#coverCands');
+  const title = String((($('#fTitle') || {}).value) || draft.title || '').trim();
+  const author = String((($('#fAuthor') || {}).value) || draft.author || '').trim();
+  const publisher = String((($('#fPublisher') || {}).value) || draft.publisher || '').trim();
+  if(box) box.innerHTML = '';
+  if(hint) hint.textContent = '✓ 표시된 표지를 쓰고 있어요';
+  if(!title){
+    if(note) note.textContent = '먼저 책 제목을 넣으면 표지를 찾아 볼 수 있어요.';
+    openSheet('coverSheet');
+    return;
+  }
+  if(note) note.textContent = '‘' + title.slice(0, 22) + (title.length > 22 ? '…' : '') + '’ 표지를 여러 서점에서 찾는 중이에요…';
+  openSheet('coverSheet');
+  const seq = ++coverSeq;
+  const ctrl = new AbortController();
+  const sig = ctrl.signal;
+  const killer = setTimeout(() => { try{ ctrl.abort(); }catch(e){} }, 9000);
+  let parts = [];
+  try{
+    const tasks = [
+      kakaoSearch(title, sig).catch(() => []),
+      kakaoSearch(author ? title + ' ' + author : title, sig).catch(() => []),
+      googleSearch(title, draft.lang, sig).catch(() => []),
+      openLibrarySearch(title, sig).catch(() => [])
+    ];
+    parts = await Promise.all(tasks);
+  }catch(e){ parts = []; }
+  finally{ clearTimeout(killer); }
+  if(seq !== coverSeq || !draft) return;
+  const list = coverPickList(parts, title, author, publisher);
+  if(!list.length){
+    if(note) note.textContent = '다른 표지를 찾지 못했어요. 표지를 직접 찍거나 갤러리 사진으로 올릴 수 있어요.';
+    return;
+  }
+  coverCandsPaint(list);
+  if(note) note.innerHTML = '‘' + escXML(title.slice(0, 22)) + (title.length > 22 ? '…' : '') + '’ 표지를 <b>' + list.length + '장</b> 찾았어요. 마음에 드는 표지를 누르면 바로 바뀝니다.';
+}
+function applyCoverUrl(url, srcName){
+  if(!draft || !url) return;
+  draft.cover = url;
+  draft.coverData = '';
+  draft.noCover = false;
+  draft.coverSrc = srcName || '';
+  updateCoverPreview();
+  syncCoverSrc();
+  closeSheet($('#coverSheet'));
+  toast('표지를 바꿨어요 · 저장을 누르면 그대로 남아요');
+}
+function clearCoverDraft(){
+  if(!draft) return;
+  draft.cover = ''; draft.coverData = ''; draft.coverSrc = '';
+  /* v2.6.13: 지운 표지는 다시 자동으로 채우지 않는다(책장과 같은 규칙) */
+  draft.noCover = true;
+  jamCovForget(jamCovKey(draft.lang === 'en' ? 'en' : 'ko', draft.title || '', draft.author || ''));
+  updateCoverPreview();
+  syncCoverSrc();
+}
+
 /* v2.8.18: opts.scan — ‘책 기록하기’에서 곧바로 바코드 화면으로 들어갈 때는
    검색칸에 저절로 초점을 주지 않는다(카메라 화면 뒤에서 키보드가 올라오지 않게) */
 function openForm(dateStr, book, opts){
@@ -14099,12 +14518,18 @@ function openForm(dateStr, book, opts){
   if(!draftKids.length && fallbackKid) draftKids = [fallbackKid];
   $('#formTitle').textContent = book ? '책 정보 수정' : '책 기록하기';
   $('#fDate').value = draft.date;
+  syncDateChip();                      /* v2.8.40: 제목 옆 날짜 칩 */
   $('#fTitle').value = draft.title || '';
   $('#fAuthor').value = draft.author || '';
   $('#fPages').value = toPages(draft.pages) ? String(toPages(draft.pages)) : '';
   setPagesNote('');
   draft.isbn = draft.isbn || '';
   draft.publisher = draft.publisher || '';
+  /* v2.8.40: 선택 입력(출판사) 칸과 아코디언 — 한국책은 접힌 채로 시작한다 */
+  if($('#fPublisher')) $('#fPublisher').value = draft.publisher || '';
+  setMore(false);
+  /* v2.8.40: 표지 출처 배지(모르면 ‘저장된 표지’) */
+  draft.coverSrc = draft.coverData ? '' : (draft.coverSrc || '');
   /* v2.6.20: 이 책에 넣어 둔 유튜브 음원 주소 (영어책일 때만 칸이 보인다) */
   if($('#fAudioUrl')) $('#fAudioUrl').value = audioOwnUrl(draft.title, draft.audioUrl) || '';
   /* v2.7.0: 영어책 잠수네 단계 칸 — 저장된 값이나 목록에서 찾은 값을 기본으로 보여 준다
@@ -14143,6 +14568,7 @@ function openForm(dateStr, book, opts){
   renderKidPick();
   syncShelfSaveToggle();
   updateCoverPreview();
+  syncMoreSummary();
   openSheet('formSheet');
   if(!o.scan) setTimeout(() => { if(!book) $('#fSearch').focus(); }, 260);
 }
@@ -14269,14 +14695,35 @@ $('#fPages').addEventListener('input', e => {
 });
 
 $('#btnCoverUpload').onclick = () => $('#coverInput').click();
-$('#btnCoverClear').onclick = () => {
-  if(!draft) return;
-  draft.cover = ''; draft.coverData = '';
-  /* v2.6.13: 지운 표지는 다시 자동으로 채우지 않는다(책장과 같은 규칙) */
-  draft.noCover = true;
-  jamCovForget(jamCovKey(draft.lang === 'en' ? 'en' : 'ko', draft.title || '', draft.author || ''));
-  updateCoverPreview();
+$('#btnCoverClear').onclick = () => { if(draft) clearCoverDraft(); };
+/* v2.8.40: 표지 줄 · 다른 표지 찾기 시트 */
+$('#btnCoverFind').onclick = () => openCoverPicker();
+$('#coverPrev').onclick = () => openCoverPicker();
+$('#coverCands').addEventListener('click', e => {
+  const b = e.target.closest('.f40-cand');
+  if(!b) return;
+  applyCoverUrl(b.dataset.cover, b.dataset.src);
+});
+$('#btnCoverGallery').onclick = () => {
+  closeSheet($('#coverSheet'));
+  setTimeout(() => { const f = $('#coverInput'); if(f) f.click(); }, 180);
 };
+$('#btnCoverWipe').onclick = () => {
+  clearCoverDraft();
+  closeSheet($('#coverSheet'));
+  toast('표지를 지웠어요');
+};
+/* v2.8.40: 제목 옆 날짜 칩 — 고른 날짜를 칩 글자에 바로 반영 */
+$('#fDate').addEventListener('change', syncDateChip);
+$('#fDate').addEventListener('input', syncDateChip);
+/* v2.8.40: 선택 입력 아코디언 · 출판사 · 책장 저장 요약 */
+$('#btnMore').onclick = () => setMore(!moreIsOpen());
+$('#fPublisher').addEventListener('input', e => {
+  if(draft) draft.publisher = String(e.target.value || '').slice(0, 60);
+  syncMoreSummary();
+});
+$('#chkSaveShelf').addEventListener('change', syncMoreSummary);
+$('#fAudioUrl').addEventListener('input', syncMoreSummary);
 $('#coverInput').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
@@ -14285,6 +14732,7 @@ $('#coverInput').addEventListener('change', async e => {
     const data = await compressImage(f, 520, 0.8);
     draft.coverData = data;
     draft.cover = '';
+    draft.coverSrc = '';      /* v2.8.40: 내 사진 — 출처 배지는 ‘내 사진’ */
     draft.noCover = false;   /* v2.6.13: 손으로 올린 표지라 자동 찾기 대상이 아니다 */
     updateCoverPreview();
   }catch(err){
@@ -14982,6 +15430,12 @@ let localTimer = 0;
 let searchCtrl = null;
 
 function setSearchBusy(on){
+  /* v2.8.40: 검색 단추를 기록 시트에서 빼고 입력창 옆 ✕(검색 중에만)로 옮겼다 */
+  const alt = $('#btnSearchCancel');
+  if(alt){
+    alt.classList.toggle('hidden', !on);
+    alt.disabled = false;
+  }
   const btn = $('#btnSearch');
   if(!btn) return;
   /* 회색 … 으로 잠그는 대신 ✕ 취소 버튼 — 누르면 바로 멈춘다 */
@@ -15192,11 +15646,22 @@ async function doSearch(){
   }
   finish();
 }
-$('#btnSearch').onclick = () => {
+const _btnSearchMain = $('#btnSearch');
+if(_btnSearchMain) _btnSearchMain.onclick = () => {
   /* v2.8.23: 검색 중이면 ✕ 가 곧 취소 — 다시 입력·검색할 수 있다 */
   if(searching){ cancelSearchUI('f'); return; }
   doSearch();
 };
+/* v2.8.40: 입력창 옆 작은 ✕ — 검색 중일 때만 보인다 */
+const _btnSearchCancel = $('#btnSearchCancel');
+if(_btnSearchCancel) _btnSearchCancel.onclick = () => {
+  if(searching){ cancelSearchUI('f'); return; }
+  $('#fSearch').value = '';
+  const box = $('#searchResults');
+  if(box){ box.innerHTML = ''; box.classList.add('hidden'); }
+  try{ $('#fSearch').focus(); }catch(e){}
+};
+/* v2.8.40: 기록 시트의 검색 단추는 화면에서 뺐다 — 그 자리에서 찾으므로 남은 참조만 안전하게 둔다 */
 $('#fSearch').addEventListener('keydown', e => {
   if(e.key === 'Enter'){ e.preventDefault(); doSearch(); }
 });
@@ -15594,8 +16059,10 @@ function fillFormFromBook(r, isbn){
      v2.8.36: 결과에 책장 항목이 없으면 앞 책의 shelfId 가 남지 않게 비운다(엉뚱한 책장 항목에 이어지지 않도록) */
   draft.shelfId = r.shelfId ? String(r.shelfId) : '';
   draft.publisher = r.publisher || '';
+  if($('#fPublisher')) $('#fPublisher').value = draft.publisher || '';
   draft.cover = r.cover || '';
   draft.coverData = '';
+  draft.coverSrc = r.cover ? (r.src || '') : '';   /* v2.8.40: 표지 출처 배지 */
   if(r.cover) draft.noCover = false;   /* v2.6.13: 찾아서 고른 표지는 자동 찾기를 막지 않는다 */
   const pg = toPages(r.pages);
   $('#fPages').value = pg ? String(pg) : '';
@@ -15631,6 +16098,7 @@ function fillFormFromBook(r, isbn){
   syncFormKind();
   updateCoverPreview();
   syncShelfSaveToggle();
+  syncMoreSummary();
   const title = String(r.title || '');
   toast('\u2018' + title.slice(0, 16) + (title.length > 16 ? '\u2026' : '') + '\u2019 정보를 채웠어요 · 저장만 누르면 돼요');
 }
@@ -24311,7 +24779,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.39',
+  version: '2.8.40',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
