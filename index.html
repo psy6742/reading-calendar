@@ -5772,6 +5772,8 @@ function cloudNormUrl(v){
 function cloudSig(text){
   let s = String(text || '');
   try{ s += '\u0001' + String(localStorage.getItem('readingCalendar.kidNews.v1') || ''); }catch(e){}
+  /* v2.8.39: 잠수네·도서관 목록이 바뀌어도 백업이 돌게 지문을 함께 넣는다 */
+  s += '\u0002' + cloudCatStamp();
   let h = 0x811c9dc5;
   for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16) + '-' + s.length;
@@ -5847,14 +5849,32 @@ async function cloudSend(sig, quiet){
   cloudBusy = true;
   try{
     const summary = cloudSummary();
+    const savedAt = new Date().toISOString();
+    const payload = exportPayload();
+    /* v2.8.39: 잠수네·도서관 목록도 함께 — 이 기기에 하나도 없으면 클라우드의 것을 살려 덮어쓰지 않는다 */
+    let cat = cloudCatalog();
+    if(!cat){
+      const keep = await cloudCatKeep();
+      if(!keep.ok){ cloudShow('클라우드 목록을 확인하지 못해 백업을 잠시 미뤘어요', true); return null; }
+      cat = keep.cat;
+    }
+    if(cat) payload.catalog = cat;
+    let body = JSON.stringify({ savedAt: savedAt, summary: summary, payload: payload });
+    if(cat && body.length > CLOUD_CATALOG_MAX){
+      /* Worker(KV) 24MB를 넘기지 않게 — 목록만 빼고 기록은 그대로 보낸다 */
+      console.warn('[v2.8.39] 카탈로그가 너무 커(' + body.length + '자) 클라우드 백업에서 뺐어요');
+      delete payload.catalog;
+      cat = null;
+      body = JSON.stringify({ savedAt: savedAt, summary: summary, payload: payload });
+    }
     const r = await cloudFetch('/backup?app=' + CLOUD_APP, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ savedAt: new Date().toISOString(), summary: summary, payload: exportPayload() })
+      body: body
     });
     if(r.status === 401) throw new Error('unauthorized');
     if(r.status !== 200 || !r.data || r.data.ok !== true) throw new Error((r.data && r.data.error) || ('HTTP ' + r.status));
-    cloudWrite({ sig: sig, at: r.data.savedAt || new Date().toISOString(), summary: summary });
+    cloudWrite({ sig: sig, at: r.data.savedAt || new Date().toISOString(), summary: summary, cat: cat ? '1' : '' });
     /* v2.8.14: 보내는 사이에 또 바뀌지 않았으면 미전송 표시를 지운다(바뀌었으면 그대로 둔다) */
     cloudDirtySet(seq !== cloudSeq);
     cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at), false);
@@ -5919,7 +5939,7 @@ function syncCloudUI(){
      API 키·설정(db.settings), 잠수네·도서관 장서(IndexedDB).
    · 백업에 담긴 것만 교체: 아이·기록·책장·읽을 목록·폴더·음원 주소·과거 분기 통계·영어도서관 수정값
    · 바로 방금 받은 그대로이므로 재업로드(cloudDirty)를 걸지 않는다. */
-function cloudReplaceApply(payload){
+async function cloudReplaceApply(payload){
   const p = (payload && typeof payload === 'object') ? payload : {};
   db.children = (Array.isArray(p.children) ? p.children : []).map(sanitizeChild).filter(Boolean);
   db.books = (Array.isArray(p.books) ? p.books : []).map(sanitize).filter(Boolean);
@@ -5937,6 +5957,11 @@ function cloudReplaceApply(payload){
   ensureChildren();
   /* 없는 폴더를 가리키는 책은 기본으로 돌린다(책은 지우지 않음) */
   wishFolderPrune();
+  /* v2.8.39: 백업에 잠수네 5종·도서관 장서(catalog)가 함께 있으면 IndexedDB·메모리에 되살린다.
+     다 되살린 뒤에 화면(잠수네·도서관 탭)을 새로 그리도록 기다렸다가 돌려준다. */
+  if(p.catalog){
+    try{ await cloudCatalogApply(p.catalog); }catch(e){ console.warn('카탈로그 복구 실패', e); }
+  }
   return db.books.length;
 }
 async function cloudReplace(){
@@ -5957,14 +5982,15 @@ async function cloudReplace(){
       syncCloudUI();
       return;
     }
-    const got = cloudReplaceApply(payload);
+    const got = await cloudReplaceApply(payload);
     save();
     render();
     kidRefresh();
     /* 방금 받은 그대로이므로 2분 뒤 재업로드를 걸지 않는다 */
     if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = 0; }
     cloudDirtySet(false);
-    cloudWrite({ sig: cloudSig(JSON.stringify(db)), at: g.data.savedAt || cloudGet().at, summary: cloudSummary() });
+    cloudWrite({ sig: cloudSig(JSON.stringify(db)), at: g.data.savedAt || cloudGet().at, summary: cloudSummary(),
+      cat: payload.catalog ? '1' : '' });
     cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at) + ' · 이 기기와 같아요', false);
     toast('클라우드 기록(' + got + '권)으로 똑같이 맞췄어요');
   }catch(e){
@@ -5989,11 +6015,80 @@ if($('#btnCbPull')) $('#btnCbPull').onclick = cloudReplace;
    창이 바로 닫히면 끝까지 못 갈 수 있지만, 시도해 보지도 않고 2분 뒤까지 기다리게 하지 않는다.
    실패하면 미전송 표시가 그대로 남아 다음 실행에서 다시 올린다(기록은 잃지 않는다). */
 const CLOUD_KEEPALIVE_MAX = 60000;
+/* ---------- v2.8.39: 잠수네 5종·도서관 장서(IndexedDB)도 같은 reading 백업에 ----------
+   메모리·IndexedDB에 있는 카탈로그를 payload.catalog 로 실어 보낸다(다른 기기에서 되살린다).
+   · Worker(KV) 한도 24MB를 넘지 않도록 전체 직렬화가 20MB를 넘으면 catalog 만 빼고 보낸다.
+   · 이 기기에 카탈로그가 하나도 없을 때는 빈 catalog 를 만들지 않는다(다른 기기의 것을 덮어쓰지 않게). */
+const CLOUD_CATALOG_MAX = 20 * 1024 * 1024;
+/* 카탈로그를 만들고 되살리는 일은 잠수네·도서관 코드(elS·jam)가 준비된 뒤라야 한다.
+   그 코드가 window.__cloudCat 으로 문을 열어 두면 여기서는 그것만 부른다. */
+function cloudCatApi(){
+  return (typeof window !== 'undefined' && window.__cloudCat) ? window.__cloudCat : null;
+}
+function cloudCatalog(){
+  const api = cloudCatApi();
+  if(!api || typeof api.payload !== 'function') return null;
+  let cat = null;
+  try{ cat = api.payload(); }catch(e){ return null; }
+  if(!cat) return null;
+  cloudCatSeenMark();
+  return cat;
+}
+function cloudCatalogApply(cat){
+  const api = cloudCatApi();
+  if(!api || typeof api.apply !== 'function') return Promise.resolve(0);
+  let p;
+  try{ p = api.apply(cat); }catch(e){ return Promise.resolve(0); }
+  return Promise.resolve(p).then(n => { if(n) cloudCatSeenMark(); return n || 0; }).catch(() => 0);
+}
+function cloudCatStamp(){
+  const api = cloudCatApi();
+  try{ return (api && typeof api.stamp === 'function') ? String(api.stamp() || '') : ''; }catch(e){ return ''; }
+}
+/* 이 기기에 카탈로그가 있었는지 — 있었던 적이 있으면(일부러 지운 뒤 포함) 덮어쓰기를 막지 않는다 */
+const CLOUD_CAT_SEEN = 'readingCalendar.catSeen';
+function cloudCatSeenMark(){ try{ localStorage.setItem(CLOUD_CAT_SEEN, '1'); }catch(e){} }
+function cloudCatSeen(){ try{ return localStorage.getItem(CLOUD_CAT_SEEN) === '1'; }catch(e){ return false; } }
+/* 이 기기에 카탈로그가 없는데 클라우드에는 있으면(초기 상태의 새 기기) 클라우드 것을 그대로 살려 싣는다.
+   못 가져오면(false) 백업을 미룬다 — 목록을 빈 값으로 덮어쓰지 않기 위해서. */
+async function cloudCatKeep(){
+  if(cloudCatSeen()) return { ok: true, cat: null };        /* 이 기기에 목록이 있었으니 지운 것이든 그대로 간다 */
+  let has = '';
+  try{ has = String(cloudGet().cat || ''); }catch(e){}
+  if(!has) return { ok: true, cat: null };                  /* 클라우드에도 목록이 없다 */
+  try{
+    const g = await cloudFetch('/backup?app=' + CLOUD_APP);
+    if(g.status !== 200 || !g.data || !g.data.payload) return { ok: false, cat: null };
+    const cat = g.data.payload.catalog;
+    if(!cat || typeof cat !== 'object') return { ok: true, cat: null };
+    try{ if(JSON.stringify(cat).length > CLOUD_CATALOG_MAX) return { ok: true, cat: null }; }catch(e){ return { ok: true, cat: null }; }
+    return { ok: true, cat: cat };
+  }catch(e){ return { ok: false, cat: null }; }
+}
+/* 이 기기에 목록이 바뀌면(새로 불러오기·지우기) 2분 뒤 백업이 돈다 */
+function cloudCatChanged(){
+  try{ if(cloudReady()) cloudTouch(JSON.stringify(db)); }catch(e){}
+}
+function cloudPayload(){
+  const p = exportPayload();
+  const cat = cloudCatalog();
+  if(cat) p.catalog = cat;
+  return p;
+}
 function cloudFlushOnHide(){
   if(!cloudDirtyGet() || !cloudReady()) return;
   let body = '';
   try{
-    body = JSON.stringify({ savedAt: new Date().toISOString(), summary: cloudSummary(), payload: exportPayload() });
+    /* v2.8.39: 카탈로그를 빼고 보내면 클라우드에 있던 목록을 지우는 셈이라, 화면을 닫을 때도 함께 싣는다.
+       (카탈로그가 있으면 본문이 MB단위라 keepalive 를 쓸 수 없다 — 일반 fetch 로 한 번 시도) */
+    const payload = exportPayload();
+    const cat = cloudCatalog();
+    if(cat) payload.catalog = cat;
+    body = JSON.stringify({ savedAt: new Date().toISOString(), summary: cloudSummary(), payload: payload });
+    if(cat && body.length > CLOUD_CATALOG_MAX){
+      delete payload.catalog;
+      body = JSON.stringify({ savedAt: new Date().toISOString(), summary: cloudSummary(), payload: payload });
+    }
   }catch(e){ return; }
   if(!body) return;
   /* 60KB 이하면 keepalive(창이 닫혀도 보냄), 넘으면 일반 fetch 로 한 번 시도 */
@@ -6047,15 +6142,15 @@ async function cloudAutoPull(force){
     if(merge){
       importJson(JSON.stringify(payload));      /* 없는 것만 더하기 — 이 기기 기록은 그대로 */
       got = db.books.length;
-      cloudWrite({ at: g.data.savedAt, summary: cloudSummary() });
+      cloudWrite({ at: g.data.savedAt, summary: cloudSummary(), cat: payload.catalog ? '1' : (cloudGet().cat || '') });
       /* 합친 결과는 클라우드보다 많을 수 있으니 바로 한 번 올린다 */
       setTimeout(() => { if(cloudDirtyGet()) cloudAuto(); }, 1500);
     }else{
-      got = cloudReplaceApply(payload);         /* 클라우드 그대로 덮어쓰기 */
+      got = await cloudReplaceApply(payload);   /* 클라우드 그대로 덮어쓰기 */
       save(); render(); kidRefresh();
       if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = 0; }
       cloudDirtySet(false);
-      cloudWrite({ sig: cloudSig(JSON.stringify(db)), at: g.data.savedAt, summary: cloudSummary() });
+      cloudWrite({ sig: cloudSig(JSON.stringify(db)), at: g.data.savedAt, summary: cloudSummary(), cat: payload.catalog ? '1' : '' });
     }
     cloudShow('☁️ 마지막 백업 ' + when + ' · 이 기기와 같아요', false);
     toast('☁️ 다른 기기 기록을 받아왔어요 · 기록 ' + got + '권' + (merge ? ' (합쳤어요)' : ''));
@@ -6080,7 +6175,9 @@ if(typeof window !== 'undefined'){
 
 window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: cloudTouch, now: cloudNow, pull: cloudPull, check: cloudCheck,
   replace: cloudReplace, applyReplace: cloudReplaceApply, autoPull: cloudAutoPull, newer: cloudNewer, syncGap: () => CLOUD_SYNC_GAP,
-  dirty: cloudDirtyGet, flush: cloudFlushOnHide, resume: cloudResume, delay: () => cloudDelay, setDelay: ms => { cloudDelay = Math.max(0, Number(ms) || 0); } };
+  dirty: cloudDirtyGet, flush: cloudFlushOnHide, resume: cloudResume, delay: () => cloudDelay, setDelay: ms => { cloudDelay = Math.max(0, Number(ms) || 0); },
+  /* v2.8.39: 확인용 — 잠수네·도서관 목록이 백업 payload에 실리는지 */
+  payload: cloudPayload, catalog: cloudCatalog, catStamp: cloudCatStamp, applyCatalog: cloudCatalogApply, catSeen: cloudCatSeen };
 
 function sanitize(b){
   if(!b || typeof b !== 'object') return null;
@@ -17560,6 +17657,9 @@ function importJson(text){
   render();
   /* v2.8.24: 백업을 가져온 뒤 아이 모드가 열려 있으면 그 화면도 바로 최신 기록으로 */
   kidRefresh();
+  /* v2.8.39: ☁️ 클라우드 백업에 잠수네 5종·도서관 장서(catalog)가 함께 있으면 되살린다.
+     (JSON 파일 백업에는 들어가지 않는다 — 목록은 기기에서 불러온 그대로 쓴다) */
+  if(!Array.isArray(parsed) && parsed && parsed.catalog) cloudCatalogApply(parsed.catalog);
   const kidNote = kidsAdded ? ' · 아이 ' + kidsAdded + '명 추가' : '';
   const shelfNote = shelfAdded ? ' · 책장 ' + shelfAdded + '종 추가' : '';
   const wishNote = wishAdded ? ' · 읽을 목록 ' + wishAdded + '권 추가' : '';
@@ -17988,6 +18088,16 @@ function jamStripParens(s){
   return String(s == null ? '' : s)
     .replace(/[\(\[\{（〈《「『【][^\)\]\}）〉》」』】]*[\)\]\}）〉》」』】]/g, ' ');
 }
+/* v2.8.39: 제목 **맨 앞**의 괄호는 시리즈·분류 표기라 제목의 일부로 남긴다.
+   '(Percy ' s friends) the Ducks' 에서 앞 괄호를 떼면 'the Ducks' → 'Ducks' 가 되어,
+   지은이가 비어 있는 다른 기록 'Ducks!' 까지 읽음으로 잡혔다. 뒤쪽 부제·설명 괄호만 뺀다. */
+function jamStripParensKeepHead(s){
+  const str = String(s == null ? '' : s);
+  const m = /^\s*\([^)]*\)\s*/.exec(str);
+  if(!m) return jamStripParens(str);
+  const rest = jamStripParens(str.slice(m[0].length));
+  return (m[0].trim() + ' ' + rest).trim();
+}
 /* 영어 제목의 a·an·the를 뺀 키 (v2.6.14)
    'A Ship in Trouble' ↔ 'Ship in Trouble', 'Land of Dinosaurs' ↔ 'Land of the Dinosaurs'
    짧은 제목('Up', 'The Hat')에서 빼면 다른 책까지 엮일 수 있어 8글자 이상만 본다. */
@@ -18012,8 +18122,8 @@ function jamKeysFor(t){
     if(!n) return;
     add(n);
     add(n.replace(/ /g, ''));
-    /* v2.6.14: 괄호로 덧붙인 설명을 뺀 키 */
-    const np = jamNorm(jamStripParens(v));
+    /* v2.6.14: 괄호로 덧붙인 설명을 뺀 키 — v2.8.39부터 맨 앞 괄호는 떼지 않는다 */
+    const np = jamNorm(jamStripParensKeepHead(v));
     if(np && np !== n){ add(np); add(np.replace(/ /g, '')); }
     /* v2.6.14: 영어 제목의 a·an·the를 뺀 키 */
     [n, np].forEach(b => {
@@ -18097,7 +18207,9 @@ function jamReadIdx(){
   db.books.forEach(b => {
     const t = b && b.title;
     if(!t) return;
-    const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author), lv: jamRecLv(b) };
+    const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author), lv: jamRecLv(b),
+      /* v2.8.39: 느슨한 키가 아니라 원래 제목으로 맞춰 보기 위한 값 (지은이가 빈 쪽이 있을 때 쓴다) */
+      tn: jamNorm(t), tb: jamNorm(jamBase(t)) };
     const sig = rec.author + '|' + rec.lv;
     jamKeysFor(t).forEach(k => {
       let s = m.get(k);
@@ -18217,6 +18329,9 @@ function isBookRead(title, author, itemJlevel){
   const itKo = /[가-힣]/.test(itRaw), itEn = /[A-Za-z]/.test(itRaw) && !itKo;
   const titleEnOnly = /[A-Za-z]/.test(t) && !/[가-힣]/.test(t);
   const itLv = jamLvNum(itemJlevel);
+  /* v2.8.39: 제목을 원래대로 정규화한 값 — 지은이가 비어 있는 쪽이 있을 때 엄격 매칭에 쓴다 */
+  const itn = jamNorm(t);
+  const itb = jamNorm(jamBase(t));
   const ck = 'i|' + t;
   let keys = jamKeyCache.get(ck);
   if(!keys){
@@ -18242,6 +18357,14 @@ function isBookRead(title, author, itemJlevel){
         if((rKo && !rEn && itEn) || (rEn && !rKo && itKo)) same = true;
       }
       if(!same) return;
+      /* v2.8.39: 기록이나 대상 중 **어느 한쪽이라도 지은이가 비어 있으면**
+         괄호·관사를 떼어낸 느슨한 키로는 읽음으로 잡지 않는다 —
+         원래 정규화 제목(jamNorm·jamBase)이 정확히 같을 때만 같은 책으로 본다.
+         ('(Percy ' s friends) the Ducks' ↔ 지은이 없는 'Ducks!' 오매칭 차단) */
+      if(!ra || !itA){
+        const strict = (!!itn && (itn === r.tn || itn === r.tb)) || (!!itb && (itb === r.tn || itb === r.tb));
+        if(!strict) return;
+      }
       if(itLv > 0 && r.lv > 0 && Math.abs(itLv - r.lv) >= 2) return;
       hit = true;
     });
@@ -18966,6 +19089,7 @@ function jamImportCatalog(kind, file){
       jamAutoFilter();   /* v2.6.26: 아이 급수·이번 달 필터를 새로 맞춘다(이전 자료의 값이 남지 않게) */
       if(view.ymode === 'jam') renderJam();
       jamWarmKick();     /* v2.6.27: 새로 불러온 목록의 읽음 판정을 미리 세어 둔다 */
+      cloudCatChanged();   /* v2.8.39: 목록이 바뀌었으니 ☁️ 2분 뒤 백업 */
       toast((kind === 'ko' ? '한글책 플랜 ' : '영어 베스트 ') + fmtNum(items.length) + '권을 불러왔어요' + (ok ? '' : ' · 이번에만 남아요'));
       return items.length;
     });
@@ -18996,6 +19120,7 @@ function jamImportList(key, file){
       jamListAutoFilter(true);   /* 아이의 지금 급수로 저절로 걸러 준다 */
       if(view.ymode === 'jam') renderJam();
       jamWarmKick();             /* v2.6.27: 새로 불러온 목록의 읽음 판정을 미리 세어 둔다 */
+      cloudCatChanged();         /* v2.8.39: 목록이 바뀌었으니 ☁️ 2분 뒤 백업 */
       toast(M.nm + ' ' + fmtNum(items.length) + '권을 불러왔어요' + (ok ? '' : ' · 이번에만 남아요'));
       return items.length;
     });
@@ -19182,7 +19307,7 @@ function jamClearAll(){
   closeSheet($('#menuSheet'));
   save();
   render();
-  Promise.all([jamDel('ko'), jamDel('en'), jamDel('kobest'), jamDel('kocl'), jamDel('encl')]).then(() => jamSyncImp());
+  Promise.all([jamDel('ko'), jamDel('en'), jamDel('kobest'), jamDel('kocl'), jamDel('encl')]).then(() => { jamSyncImp(); cloudCatChanged(); });
   jam.ko = null; jam.en = null;
   JAM_LISTS.forEach(L => { jam.lists[L.k] = null; jam.lbuilt[L.k] = false; jam.lkey[L.k] = 0; });
   if(view.ymode === 'jam') renderJam();
@@ -21366,6 +21491,15 @@ $('#btnJamWormSave').onclick = () => {
 };
 
 /* ---------- 시작 ---------- */
+/* v2.8.39: 잠수네 5종·도서관 장서(IndexedDB)를 브라우저가 저장공간 정리로 임의 삭제하지 못하게
+   영구 저장소를 요청해 둔다(이미 영구면 그대로, 막히면 조용히 넘어간다). */
+try{
+  if(navigator.storage && typeof navigator.storage.persist === 'function'){
+    navigator.storage.persist().then(function(ok){
+      if(!ok) console.info('[v2.8.39] 영구 저장소는 허용되지 않았어요 — 잠수네·도서관 목록은 ☁️ 클라우드 백업에 함께 남깁니다');
+    }).catch(function(){});
+  }
+}catch(e){}
 /* v2.6.6: 중계(Worker)의 응답 규칙이 엄격해지며 예전 캐시(ar.v1)에 다른 책의 지수·표지가 섞여 남았다.
    v2.6.23: 중계 응답의 제목을 확인하지 않던 시절의 캐시(ar.v2)에도 같은 문제가 남아 있다.
    예전 키는 한 번 지워서 새 키(ar.v3)로 다시 받게 한다. */
@@ -22078,6 +22212,8 @@ const elS = {
   ready: false, loading: null,
   items: [], hay: [], popCount: 0,
   files: [], rows: 0, skipped: 0,
+  /* v2.8.39: 목록을 담은 시각(IndexedDB 의 at) — ☁️ 백업 catalog 지문에 쓰다 */
+  at: 0,
   q: '', stage: '', kind: '', pop: false,
   /* v2.8.24: read = 읽음 필터('' 전체 · 'no' 안 읽음만 · 'yes' 읽음만) */
   read: '',
@@ -22315,6 +22451,8 @@ function elSaveData(){
     v: 1, at: Date.now(), rows: elS.rows, skipped: elS.skipped,
     files: elS.files, items: elS.items
   };
+  /* v2.8.39: 목록이 바뀐 시각 — ☁️ 백업의 catalog 지문에 쓰다 */
+  elS.at = payload.at;
   return jamPut('englib', payload);
 }
 /* v2.8.21: ISBN으로 찾은 낱권 제목은 따로 작게 저장한다 — 장서 2만 권을 매번 다시 쓰지 않게 */
@@ -22329,6 +22467,8 @@ function elBoot(){
       elS.files = Array.isArray(v.files) ? v.files : [];
       elS.rows = Number(v.rows) || 0;
       elS.skipped = Number(v.skipped) || 0;
+      /* v2.8.39: 목록을 담은 시각 — ☁️ 백업의 catalog 지문에 쓰다 */
+      elS.at = Number(v.at) || 0;
       elReindex();
     }
     /* v2.8.21: 화면 제목만 바꾸는 값이라 표 원본·ISBN과 따로 둔다 */
@@ -23223,6 +23363,7 @@ async function elDoImport(){
     elReindex();
     elS.shown = EL_PAGE;
     await elSaveData();
+    cloudCatChanged();          /* v2.8.39: 도서관 장서가 바뀌었으니 ☁️ 2분 뒤 백업 */
     elS.picked = [];
     closeSheet($('#engImpSheet'));
     renderEngLib();
@@ -23365,6 +23506,151 @@ if($('#engImpSheet')){
 /* ---------- (I) 시작·시험용 훅 ---------- */
 elBoot();
 
+/* v2.8.39 — 지은이가 빈 기록을 잠수네·도서관 표에서 안전하게 채운다.
+   제목이 정확히 같은 책의 지은이가 **한 사람뿐일 때만** 채우고,
+   지은이가 둘 이상(동명이인·다른 판본)이거나 못 찾으면 그대로 둔다. */
+function authorBackfillFromCatalogs(){
+  const targets = (db.books || []).filter(b => b && b.title && !String(b.author || '').trim());
+  if(!targets.length) return 0;
+  const want = new Set();
+  targets.forEach(b => {
+    const n = jamNorm(b.title); if(n) want.add(n);
+    const t = jamNorm(jamBase(b.title)); if(t) want.add(t);
+  });
+  const map = new Map();
+  const add = (title, author) => {
+    const a = String(author == null ? '' : author).replace(/\s+/g, ' ').trim();
+    if(!a) return;
+    const t = String(title == null ? '' : title);
+    [jamNorm(t), jamNorm(jamBase(t))].forEach(k => {
+      if(!k || !want.has(k)) return;
+      let s = map.get(k);
+      if(!s){ s = new Set(); map.set(k, s); }
+      s.add(a);
+    });
+  };
+  /* 잠수네 5종 */
+  if(jam.ko && Array.isArray(jam.ko.items)) jam.ko.items.forEach(it => add(it[KO_T], it[KO_A]));
+  if(jam.en && Array.isArray(jam.en.items)) jam.en.items.forEach(it => add(it[EN_T], it[EN_A]));
+  JAM_LISTS.forEach(L => {
+    const c = jam.lists[L.k];
+    if(c && Array.isArray(c.items)) c.items.forEach(it => add(it[L_T], it[L_A]));
+  });
+  /* 도서관 장서 — 제목이 대상과 맞는 책만 본다 */
+  if(elS && Array.isArray(elS.items)){
+    for(let i = 0; i < elS.items.length; i++){
+      const it = elS.items[i];
+      const t = elTitleOf(it);
+      if(!t) continue;
+      if(!(want.has(jamNorm(t)) || want.has(jamNorm(jamBase(t))))) continue;
+      add(t, elAuthorOf(it));
+    }
+  }
+  let n = 0;
+  targets.forEach(b => {
+    const set = new Set();
+    [jamNorm(b.title), jamNorm(jamBase(b.title))].forEach(k => {
+      if(!k) return;
+      const s = map.get(k);
+      if(s) s.forEach(a => set.add(a));
+    });
+    if(set.size !== 1) return;      /* 못 찾았거나(0) 후보가 여럿(2 이상)이면 건드리지 않는다 */
+    const a = set.values().next().value;
+    if(!a) return;
+    b.author = a.slice(0, 80);
+    n++;
+  });
+  if(n){
+    save();
+    try{ render(); }catch(e){}
+    console.info('[v2.8.39] 지은이가 비어 있던 기록 ' + n + '권의 지은이를 잠수네·도서관 표에서 채웠어요');
+  }
+  return n;
+}
+function authorBackfillKick(){
+  try{
+    if(!(db.books || []).some(b => b && b.title && !String(b.author || '').trim())) return;
+    /* 앱을 열 때마다 목록을 읽지 않게 하루에 한 번만 (새 기록의 빈 지은이는 다음 날 채워진다) */
+    const at = Number(localStorage.getItem('readingCalendar.authorFillAt') || 0);
+    if(at && Date.now() - at < 24 * 3600 * 1000) return;
+    localStorage.setItem('readingCalendar.authorFillAt', String(Date.now()));
+  }catch(e){ return; }
+  Promise.all([jamInit().catch(() => {}), elBoot().catch(() => {})]).then(() => {
+    try{ authorBackfillFromCatalogs(); }catch(e){ console.warn('지은이 보완 실패', e); }
+  });
+}
+authorBackfillKick();
+
+/* ---------- v2.8.39: ☁️ 클라우드 백업이 함께 실어 나르는 잠수네 5종·도서관 장서 ----------
+   window.__cloudCat 은 앞쪽 클라우드 코드(cloudCatalog·cloudCatalogApply)가 부르는 문이다.
+   여기(도서관 코드 뒤)에 두는 까닭은 jam·elS 가 준비된 뒤라야 목록을 읽고 되살릴 수 있어서다. */
+const CLOUD_CAT_KEYS = ['ko', 'en', 'kobest', 'kocl', 'encl'];
+function catStampOf(){
+  const bits = [];
+  const one = (k, c) => bits.push(k + ':' + ((c && c.at) || 0) + ':' + ((c && c.items) ? c.items.length : 0));
+  one('ko', jam.ko);
+  one('en', jam.en);
+  JAM_LISTS.forEach(L => one(L.k, jam.lists[L.k]));
+  bits.push('englib:' + (Number(elS.at) || 0) + ':' + (Array.isArray(elS.items) ? elS.items.length : 0));
+  return bits.join(',');
+}
+function catPayloadOf(){
+  const out = {};
+  let any = false;
+  const put = (k, v) => { if(v && Array.isArray(v.items) && v.items.length){ out[k] = v; any = true; } };
+  put('ko', jam.ko);
+  put('en', jam.en);
+  JAM_LISTS.forEach(L => put(L.k, jam.lists[L.k]));
+  if(Array.isArray(elS.items) && elS.items.length){
+    out.englib = { v: 1, at: Number(elS.at) || Date.now(), rows: Number(elS.rows) || 0, skipped: Number(elS.skipped) || 0,
+      files: Array.isArray(elS.files) ? elS.files : [], items: elS.items };
+    any = true;
+  }
+  return any ? out : null;
+}
+/* 클라우드 백업의 catalog 를 IndexedDB(jamPut)와 메모리에 되살리고 화면을 바로 갱신한다 */
+function catApplyOf(cat){
+  if(!cat || typeof cat !== 'object') return Promise.resolve(0);
+  const vals = {};
+  CLOUD_CAT_KEYS.forEach(k => { const v = cat[k]; if(v && Array.isArray(v.items) && v.items.length) vals[k] = v; });
+  const eg = (cat.englib && Array.isArray(cat.englib.items) && cat.englib.items.length) ? cat.englib : null;
+  const keys = Object.keys(vals);
+  if(!keys.length && !eg) return Promise.resolve(0);
+  let total = 0;
+  const jobs = [];
+  keys.forEach(k => { total += vals[k].items.length; jobs.push(jamPut(k, vals[k])); });
+  if(eg){
+    total += eg.items.length;
+    jobs.push(jamPut('englib', { v: 1, at: Number(eg.at) || Date.now(), rows: Number(eg.rows) || 0,
+      skipped: Number(eg.skipped) || 0, files: Array.isArray(eg.files) ? eg.files : [], items: eg.items }));
+  }
+  return Promise.all(jobs).then(() => {
+    /* 잠수네 — 메모리에 바로 올리고 탭을 새로 그린다 */
+    if(keys.length){
+      if(vals.ko){ jam.ko = vals.ko; jam.built.ko = false; jam.key.ko = 0; }
+      if(vals.en){ jam.en = vals.en; jam.built.en = false; jam.key.en = 0; }
+      JAM_LISTS.forEach(L => { if(vals[L.k]){ jam.lists[L.k] = vals[L.k]; jam.lbuilt[L.k] = false; jam.lkey[L.k] = 0; } });
+      jam.ready = true;
+      try{ jamAfterLoad(); }catch(e){}
+    }
+    /* 도서관 — elBoot 가 끝난 뒤에 메모리에 올리고 목록을 새로 그린다 */
+    return elBoot().then(() => {
+      if(!eg) return total;
+      elS.items = eg.items;
+      elS.files = Array.isArray(eg.files) ? eg.files : [];
+      elS.rows = Number(eg.rows) || 0;
+      elS.skipped = Number(eg.skipped) || 0;
+      elS.at = Number(eg.at) || 0;
+      elReindex();
+      elS.shown = EL_PAGE;
+      elSyncHead();
+      if(view.ymode === 'englib') renderEngLib();
+      return total;
+    });
+  });
+}
+window.__cloudCat = { stamp: catStampOf, payload: catPayloadOf, apply: catApplyOf, get: (k) => jamGet(k) };
+
 function elExposeHooks(){
   if(!window.__rc) return false;
   window.__rc.engLib = {
@@ -23433,7 +23719,7 @@ function elExposeHooks(){
     resetList: elResetList,
     item: i => (elS.items[i] ? { title: elS.items[i][0], author: elS.items[i][1], isbn: elS.items[i][3], level: elS.items[i][4], kind: elS.items[i][5], rec: elS.items[i][6] } : null),
     recordsFor: i => (elS.items[i] ? elRecordsFor(elS.items[i]) : []),
-    clear: () => { elS.items = []; elS.files = []; elS.rows = 0; elS.skipped = 0; elReindex(); elSaveData(); renderEngLib(); return true; }
+    clear: () => { elS.items = []; elS.files = []; elS.rows = 0; elS.skipped = 0; elReindex(); elSaveData(); cloudCatChanged(); renderEngLib(); return true; }
   };
   window.__rc.libPopup = {
     open: libHoldingsOpen,
@@ -24025,7 +24311,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.38',
+  version: '2.8.39',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -24794,6 +25080,12 @@ window.__rc = {
       const it = jam.list[kind].items.find(x => x[kind === 'ko' ? KO_T : EN_T] === title);
       return it ? jamIsRead(kind, it) : null;
     },
+    /* v2.8.39: 확인용 — 제목·지은이로 바로 읽음 판정(목록에 없어도) */
+    isRead: (t, a, lv) => isBookRead(t, a, lv),
+    /* v2.8.39: 확인용 — 제목 하나의 맞춤 키 */
+    keysOf: (t) => jamKeysFor(t),
+    /* v2.8.39: 확인용 — 지은이가 빈 기록 보완을 지금 표로 한 번 돌린다 */
+    authorBackfill: () => authorBackfillFromCatalogs(),
     /* v2.6.27: 불러온 목록 전체의 읽음 판정·낱권 읽은 권수(성능 개선 전후 결과 대조용) */
     readAll: (kind) => {
       const cat = kind === 'ko' ? jam.ko : (kind === 'en' ? jam.en : jam.lists[kind]);
