@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.41: 도서관 같은 제목·ISBN 한 줄 묶음 + 같은 제목·다른 ISBN 본 제목 조회 · 빈 표지 파스텔 통일
+     · 「책 정보」 팝업 메모/가져온 기록 숨김 · 설정 상단 ‘1 아이’ 한 줄 -->
 <!-- v2.8.23: 아이패드 홈 화면 아이콘 — 🎈 2D 책과 풍선 열기구 (180 · 512 · 32 PNG) -->
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
@@ -3057,6 +3059,54 @@ body:not(.kid-mode) #kidRoot{display:none}
 /* 상단 ★ 옆 대출증 버튼 */
 .icon-btn.loan-btn svg{width:20px;height:20px}
 
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.41 — ① 도서관 같은 제목·ISBN 한 줄 묶음 배지
+             ② 같은 제목·다른 ISBN 책의 본 제목(ISBN 조회)
+             ⑥ 설정 상단 통계 칸 줄바꿈 정리
+   ══════════════════════════════════════════════════════════════════ */
+/* ⑥ 설정 상단 — ‘1 아이’가 두 줄로 내려오지 않게 한 줄로 고정 */
+#menuStats{gap:6px}
+#menuStats .stat{min-width:0;flex:1 1 0;padding:11px 6px}
+#menuStats .stat b{font-size:16.5px;letter-spacing:-.3px;white-space:nowrap}
+#menuStats .stat span{display:block;white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
+@media(max-width:359px){
+  #menuStats{gap:4px}
+  #menuStats .stat{padding:10px 4px}
+  #menuStats .stat b{font-size:15px}
+  #menuStats .stat span{font-size:9.5px}
+}
+/* ① 같은 제목·ISBN 줄을 한 줄로 묶은 책 — 제목 옆 작은 배지 */
+.el-dupb{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.3px;
+  color:#7A6547;background:#F2EBDF;border:1px solid #E5DAC6;border-radius:999px;padding:2px 6px;white-space:nowrap;
+}
+.el-item.read .el-dupb{color:#4C6B58;background:#E4F0E7;border-color:#CBE2D3}
+/* ② ISBN으로 찾은 본 제목 — 제목 옆 표시와 아래 표 제목 */
+.el-autob{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.3px;
+  color:#4B5F86;background:#E7ECF7;border:1px solid #D6E0F2;border-radius:999px;padding:2px 6px;white-space:nowrap;
+}
+.el-sub{margin-top:2px;font-size:10px;font-weight:700;line-height:1.3;color:#9A958A;letter-spacing:-.2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el-sub b{color:#7C8291;font-weight:800}
+/* ② 같은 제목 책의 본 제목을 한 번에 찾는 줄 */
+.el-auto{display:flex;align-items:center;gap:8px;margin:0 2px 9px;flex-wrap:wrap}
+.el-auto.hidden{display:none}
+#elAutoBtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border-radius:999px;
+  border:1.5px solid #D9E2F1;background:#F3F6FC;color:#41577E;font-family:inherit;
+  font-size:11.5px;font-weight:800;letter-spacing:-.3px;padding:7px 11px;line-height:1.2;white-space:nowrap}
+#elAutoBtn:active{background:#E7ECF7}
+#elAutoBtn:disabled{color:#9AA3B4;background:#F7F8FB;border-color:#E6EAF2}
+.el-auto .tx{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:#9A958A;letter-spacing:-.2px}
+/* ② 수정 시트 안 — 이 책만 ISBN으로 본 제목 찾기 */
+#elEdAuto{margin-top:7px;width:100%;padding:10px 8px;border-radius:12px;font-size:12px;letter-spacing:-.3px}
+#elEdAuto.hidden{display:none}
+/* 달력 기록 카드의 ‘N권 묶음’ — 제목 밑 메타 줄, 작게 */
+.dup-rd{flex:0 0 auto;font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.3px;
+  color:#7A6547;background:#F2EBDF;border:1px solid #E5DAC6;border-radius:999px;padding:2px 6px;white-space:nowrap}
+.detail-meta .chip.dup-rd{color:#7A6547;background:#F2EBDF;border:1px solid #E5DAC6;
+  font-size:10.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+
 </style>
 <!-- v2.8.22: 아이 모드 둥근 글꼴 Jua · Gaegu (없으면 시스템 글꼴로 떨어진다) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4476,6 +4526,11 @@ body:not(.kid-mode) #kidRoot{display:none}
       <div class="el-f" id="elFiltStage"><span class="el-f-lb">단계</span><div class="el-chips" id="elStageRow"></div></div>
       <div class="el-f" id="elFiltKind"><span class="el-f-lb">종류</span><div class="el-chips" id="elKindRow"></div></div>
       <div class="el-sum" id="elSum"></div>
+      <!-- v2.8.41 ②: 같은 제목·다른 ISBN 책의 본 제목을 ISBN으로 한 번에 찾는 줄 (찾을 책이 있을 때만 보인다) -->
+      <div class="el-auto hidden" id="elAutoRow">
+        <button type="button" id="elAutoBtn">🔎 ISBN으로 본 제목 찾기</button>
+        <span class="tx" id="elAutoTx"></span>
+      </div>
       <div class="el-list" id="elList"></div>
       <button class="el-more hidden" id="elMore" type="button"></button>
       <p class="el-note" id="elNote"><b>★ 최고</b>는 달력의 읽은 기록에 붙는 표시예요 — 최고로 표시한 책은 표지에 금색 ★ 이 보여요</p>
@@ -5622,6 +5677,8 @@ body:not(.kid-mode) #kidRoot{display:none}
     <div class="field">
       <label for="elEdTitle">책 제목 <span style="color:#C98B77">*</span></label>
       <input class="input" id="elEdTitle" maxlength="120" autocomplete="off" placeholder="표에 적힌 제목">
+      <!-- v2.8.41 ②: 이 책 한 권만 ISBN으로 본 제목을 찾는다 (ISBN이 있을 때만 보인다) -->
+      <button class="btn line hidden" id="elEdAuto" type="button">🔎 이 책 본 제목, ISBN으로 찾기</button>
     </div>
     <div class="field">
       <label for="elEdAuthor">지은이</label>
@@ -6399,6 +6456,9 @@ function sanitize(b){
      아이 모드 통계가 보호자 모드와 같은 기준으로 이 값을 합산한다(없으면 필드도 없다). */
   const cnt = Math.floor(Number(b.count));
   if(Number.isFinite(cnt) && cnt > 1) out.count = Math.min(99, cnt);
+  /* v2.8.41: 도서관에서 같은 제목·ISBN 줄 여러 개를 한 줄로 묶은 책 — 그 권수를 기록에도 남긴다 */
+  const dcn = Math.floor(Number(b.dupCount));
+  if(Number.isFinite(dcn) && dcn > 1) out.dupCount = Math.min(99, dcn);
   return out;
 }
 
@@ -8503,7 +8563,12 @@ function renderDay(){
         img.onerror = () => { img.onerror = null; img.src = coverFromTitle(b.title, shelfSeed(b.title)); };
         cov.appendChild(img);
       }else{
-        cov.innerHTML = '<div class="ph">📕</div>';
+        /* v2.8.41 ③: 표지가 없을 때 연보라 📕 대신 책장·도서관과 같은 파스텔+제목 글자 표지 */
+        const ph = document.createElement('img');
+        ph.alt = '';
+        ph.loading = 'lazy';
+        ph.src = recFallback(b);
+        cov.appendChild(ph);
       }
 
       /* v2.8.11: 최고로 표시한 책은 표지 왼쪽 위에 작은 금색 ★ 배지
@@ -8560,6 +8625,15 @@ function renderDay(){
         jlb.textContent = jl;
         jlb.title = '잠수네 ' + (b.lang === 'en' ? '영어' : '한글') + ' 단계';
         meta.appendChild(jlb);
+      }
+      /* v2.8.41 ①: 도서관에서 같은 제목·ISBN 줄 여러 개를 한 줄로 묶은 책 — 읽은 기록에도 살짝 표시 */
+      const dupN = Math.floor(Number(b.dupCount));
+      if(Number.isFinite(dupN) && dupN > 1){
+        const dp = document.createElement('span');
+        dp.className = 'dup-rd';
+        dp.textContent = Math.min(99, dupN) + '권 묶음';
+        dp.title = '도서관 표의 같은 제목·ISBN ' + Math.min(99, dupN) + '줄을 한 줄로 묶은 책이에요 — 시리즈 안의 다른 책일 수 있어요';
+        meta.appendChild(dp);
       }
       btn.appendChild(meta);
       /* v2.6.7: 기록한 영어책은 카드 아래에 AR 지수를 붙인다(캐시가 있으면 바로, 없으면 화면에 들어올 때 조회) */
@@ -12065,7 +12139,10 @@ function buildRecCover(b, cls){
     img.onerror = () => { img.onerror = null; img.src = recFallback(b); };
     cov.appendChild(img);
   }else{
-    cov.innerHTML = '<div class="ph">📕</div>';
+    /* v2.8.41 ③: 표지가 없으면 파스텔+제목 글자 표지 */
+    const ph = document.createElement('img');
+    ph.alt = ''; ph.loading = 'lazy'; ph.src = recFallback(b);
+    cov.appendChild(ph);
   }
   return cov;
 }
@@ -14249,16 +14326,21 @@ function updateCoverPreview(){
   const box = $('#coverPrev');
   if(!box) return;
   const src = draft && (draft.coverData || draft.cover);
+  /* v2.8.41 ③: 표지가 없을 때는 연보라 📕 대신 파스텔+제목 글자 표지(제목이 아직 비면 📕) */
+  const phHtml = () => {
+    const t = String((draft && draft.title) || ($('#fTitle') || {}).value || '').trim();
+    return t ? '<img src="' + coverFromTitle(t, shelfSeed(t)) + '" alt="표지 미리보기">' : '<div class="ph">📕</div>';
+  };
   box.innerHTML = '';
   if(src){
     const img = document.createElement('img');
     img.src = src;
     img.alt = '표지 미리보기';
-    img.onerror = () => { box.innerHTML = '<div class="ph">📕</div>'; draft.cover = ''; };
+    img.onerror = () => { box.innerHTML = phHtml(); draft.cover = ''; };
     box.appendChild(img);
     if($('#btnCoverClear')) $('#btnCoverClear').classList.remove('hidden');
   }else{
-    box.innerHTML = '<div class="ph">📕</div>';
+    box.innerHTML = phHtml();
     if($('#btnCoverClear')) $('#btnCoverClear').classList.add('hidden');
   }
   syncCoverSrc();     /* v2.8.40: 표지 줄 오른쪽 출처 배지 */
@@ -17151,7 +17233,7 @@ function renderBest(){
       img.onerror = () => { img.onerror = null; img.src = coverFromTitle(b.title, shelfSeed(b.title)); };
       cov.appendChild(img);
     }else{
-      cov.innerHTML = '<div class="ph">📕</div>';
+      cov.innerHTML = '<img src="' + coverFromTitle(b.title, shelfSeed(b.title)) + '" alt="" loading="lazy">';
     }
 
     const tx = document.createElement('div');
@@ -17236,10 +17318,11 @@ function openDetail(id){
   if(src){
     const img = document.createElement('img');
     img.src = src; img.alt = '';
-    img.onerror = () => { covBox.innerHTML = '<div class="ph">📕</div>'; };
+    img.onerror = () => { covBox.innerHTML = '<img src="' + coverFromTitle(b.title, shelfSeed(b.title)) + '" alt="">'; };
     covBox.appendChild(img);
   }else{
-    covBox.innerHTML = '<div class="ph">📕</div>';
+    /* v2.8.41 ③: 표지가 없으면 연보라 📕 대신 파스텔+제목 글자 표지 */
+    covBox.innerHTML = '<img src="' + coverFromTitle(b.title, shelfSeed(b.title)) + '" alt="">';
   }
   const meta = document.createElement('div');
   meta.className = 'detail-meta';
@@ -17297,21 +17380,17 @@ function openDetail(id){
   bkCovWatch(covBox, b);
   /* v2.8.11: 표지·배지 바로 아래에 최고 토글 — 한 번 누르면 켜고 끈다 */
   body.appendChild(bestPill(sameDayGroup(b)));
-  /* v2.8.8: 표지·배지 아래에 내가 쓴 메모 — 따뜻한 종이색 상자, 바로 고칠 수 있다 */
-  body.appendChild(memoBox(b));
-  /* v2.8.8: 책벌레에서 가져온 기록(출판사·시리즈·급수 note)은 회색 상자로 따로 보여 준다 */
-  if(b.publisher || b.note){
-    const wb = document.createElement('div');
-    wb.className = 'worm-box';
-    const wl = document.createElement('div');
-    wl.className = 'wb-label';
-    wl.textContent = '가져온 기록 · 책벌레';
-    const wv = document.createElement('div');
-    wv.className = 'wb-body';
-    wv.textContent = [b.publisher, b.note].filter(Boolean).join(' · ');
-    wb.appendChild(wl); wb.appendChild(wv);
-    body.appendChild(wb);
+  /* v2.8.41 ①: 도서관에서 같은 제목·ISBN 줄 여러 개를 한 줄로 묶은 책 — 상세에도 살짝 */
+  const dcn = Math.floor(Number(b.dupCount));
+  if(Number.isFinite(dcn) && dcn > 1){
+    const dchip = document.createElement('span');
+    dchip.className = 'chip dup-rd';
+    dchip.textContent = Math.min(99, dcn) + '권 묶음';
+    dchip.title = '도서관 표의 같은 제목·ISBN ' + Math.min(99, dcn) + '줄을 한 줄로 묶은 책이에요 — 시리즈 안의 다른 책일 수 있어요';
+    tags.appendChild(dchip);
   }
+  /* v2.8.41 ④⑤: 「책 정보」 팝업에서는 메모 남기기와 「가져온 기록 · 책벌레」 상자를 보이지 않는다.
+     저장된 b.memo · b.note · b.publisher 데이터는 지우지 않고 그대로 둔다. */
 
   const actions = document.createElement('div');
   actions.className = 'detail-actions';
@@ -17412,7 +17491,7 @@ function renderRepeatSheet(){
   repDelArm = false;
   body.innerHTML =
     '<div class="detail-head rep-head">' +
-      '<div class="detail-cover">' + (src ? '<img src="' + escXML(src) + '" alt="">' : '<div class="ph">📕</div>') + '</div>' +
+      '<div class="detail-cover">' + (src ? '<img src="' + escXML(src) + '" alt="">' : '<img src="' + coverFromTitle(b.title, shelfSeed(b.title)) + '" alt="">') + '</div>' +
       '<div class="detail-meta"><h3>' + escXML(b.title) + '</h3>' +
         '<div class="author">' + escXML(b.author || '지은이 정보 없음') + '</div>' +
         '<div class="tags">' + chips.join('') + '</div>' +
@@ -22109,7 +22188,10 @@ function libBookLine(book){
     img.onerror = () => { img.onerror = null; img.src = coverFromTitle(book.fullTitle || book.title || '', shelfSeed(book.fullTitle || book.title || '')); };
     line.appendChild(img);
   }else{
-    line.appendChild(libEl('div', 'cov ph', '📕'));
+    const phc = libEl('img', 'cov');
+    phc.alt = '';
+    phc.src = coverFromTitle(book.fullTitle || book.title || '', shelfSeed(book.fullTitle || book.title || ''));
+    line.appendChild(phc);
   }
   const tx = libEl('div', 'tx');
   const t = libEl('div', 't', book.fullTitle || book.title || '제목 없음');
@@ -22776,6 +22858,51 @@ function elItemKey(it){
   return 't' + libNormKey(it[0] + '|' + it[1]);
 }
 
+/* ---------- (C-3) v2.8.41: 같은 도서관 · 같은 제목 · 같은 ISBN 은 한 줄로 ----------
+   용두 표에는 시리즈 안의 서로 다른 책이 제목·ISBN 까지 똑같이 적힌 줄이 있다.
+   그대로 두면 한 권만 읽어도 나머지가 다 읽음이 되고, 목록도 같은 줄이 되풀이된다.
+   → 같은 도서관·같은 제목(정규화)·같은 ISBN 줄만 한 줄로 묶고, 묶은 권수를 it[8] 에 남긴다.
+   · ISBN이 비어 있는 줄은 절대 묶지 않는다(다른 책일 수 있다).
+   · ISBN이 다르면 제목이 같아도 절대 묶지 않는다.
+   · 표 원본(it[0]~it[7])은 건드리지 않고, 빈 칸만 다른 줄 값으로 채운다. */
+function elDupKeyOf(it){
+  const isbn = String((it && it[3]) || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+  if(!isbn) return '';
+  const t = libNormKey(String((it && it[0]) || ''));
+  if(!t) return '';
+  return elLibOf(it) + '\u0001' + t + '\u0001' + isbn;
+}
+function elDupCountOf(it){
+  const n = Math.floor(Number(it && it[8]));
+  return (Number.isFinite(n) && n >= 2) ? Math.min(99, n) : 0;
+}
+function elMergeDupItems(items){
+  const out = [], map = new Map();
+  let merged = 0;
+  (items || []).forEach(src => {
+    if(!src || typeof src.slice !== 'function') return;
+    const k = elDupKeyOf(src);
+    if(!k){ out.push(src); return; }
+    const hit = map.get(k);
+    if(!hit){
+      const cp = src.slice();
+      const n0 = elDupCountOf(src);
+      if(n0) cp[8] = n0;
+      map.set(k, cp);
+      out.push(cp);
+      return;
+    }
+    /* ② 같은 줄이 또 나왔다 — 빈 칸(지은이·출판사·단계·종류)만 채우고 권수만 더한다 */
+    [1, 2, 4, 5].forEach(i => {
+      if(!String(hit[i] == null ? '' : hit[i]).trim() && String(src[i] == null ? '' : src[i]).trim()) hit[i] = src[i];
+    });
+    if(src[6]) hit[6] = 1;
+    hit[8] = Math.min(99, (elDupCountOf(hit) || 1) + (elDupCountOf(src) || 1));
+    merged++;
+  });
+  return { items: out, merged: merged };
+}
+
 /* ---------- (C-2) v2.8.17: 표시용 수정값 ----------
    표(.xlsx)에서 온 원본 제목·지은이·ISBN은 청구기호·소장 찾기에 쓰이므로 절대 덮어쓰지 않는다.
    수정은 db.engLibEdits[elItemKey(원본)] 에만 남기고, 화면·검색·필터는 이 값을 먼저 본다.
@@ -22884,7 +23011,9 @@ function elKindInfo(title, author, isbn){
 }
 
 /* ---------- (D) 저장·불러오기 ---------- */
+var elCatRev = 0;      /* v2.8.41: 목록을 다시 세울 때마다 하나씩 — 같은 제목 색인 캐시를 비운다 */
 function elReindex(){
+  elCatRev++;
   const n = elS.items.length;
   const hay = new Array(n);
   let pop = 0;
@@ -22931,13 +23060,19 @@ function elBoot(){
   if(elS.loading) return elS.loading;
   elS.loading = Promise.all([jamGet('englib'), jamGet('englibAuto')]).then(([v, av]) => {
     if(v && Array.isArray(v.items)){
-      elS.items = v.items;
+      /* v2.8.41: 예전에 담아 둔 목록도 같은 도서관·같은 제목·같은 ISBN 줄을 한 줄로 묶어 보여 준다 */
+      const dupM = elMergeDupItems(v.items);
+      elS.items = dupM.items;
       elS.files = Array.isArray(v.files) ? v.files : [];
       elS.rows = Number(v.rows) || 0;
       elS.skipped = Number(v.skipped) || 0;
       /* v2.8.39: 목록을 담은 시각 — ☁️ 백업의 catalog 지문에 쓰다 */
       elS.at = Number(v.at) || 0;
       elReindex();
+      if(dupM.merged){
+        elS.mergedOnBoot = dupM.merged;
+        setTimeout(() => { try{ elSaveData(); cloudCatChanged(); }catch(e){} }, 400);
+      }
     }
     /* v2.8.21: 화면 제목만 바꾸는 값이라 표 원본·ISBN과 따로 둔다 */
     elS.autoT = (av && av.autoT && typeof av.autoT === 'object' && !Array.isArray(av.autoT)) ? sanitizeElAutoTitles(av.autoT) : {};
@@ -22972,6 +23107,7 @@ function elSyncHead(){
   if(badge) badge.textContent = fmtNum(n) + '권';
   const tx = $('#elSrcTx');      /* v2.8.24: 도서관 탭에서는 없앴지만 예전 화면과 호환 */
   const st = $('#elSetSrc');     /* ⋮ 설정 → 도서관 목록 관리 */
+  try{ elAutoSyncRow(); }catch(e){}
   if(!tx && !st) return;
   if(!n){
     if(tx) tx.textContent = '아직 표를 불러오지 않았어요';
@@ -23157,6 +23293,14 @@ function elEditOpen(idx){
     orig.innerHTML = bits.join('<br>');
   }
   elEdPaint();
+  /* v2.8.41 ②: ISBN이 있는 책만 ‘이 책 본 제목 찾기’ 단추를 보인다 */
+  const autoB = $('#elEdAuto');
+  if(autoB){
+    const hasIsbn = String(it[3] || '').replace(/[^0-9Xx]/g, '').length >= 10;
+    autoB.classList.toggle('hidden', !hasIsbn);
+    autoB.disabled = false;
+    autoB.textContent = '🔎 이 책 본 제목, ISBN으로 찾기';
+  }
   openSheet('elEditSheet');
   const sh = $('#elEditSheet .sheet');
   if(sh) sh.scrollTop = 0;
@@ -23203,6 +23347,40 @@ function elEditReset(){
   elReindex();
   elRenderList();
   toast('표에 적힌 대로 되돌렸어요');
+}
+/* v2.8.41 ②: 수정 시트에서 이 책 한 권만 ISBN으로 본 제목을 찾는다.
+   표 원본(it[0]·it[3])은 그대로 두고 elS.autoT 에만 남긴다(화면 제목만 바뀜). */
+async function elEditAutoTitle(){
+  const it = elS.items[elEdIdx];
+  if(!it) return;
+  const isbn = String(it[3] || '').replace(/[^0-9Xx]/g, '');
+  if(isbn.length < 10){ toast('표에 ISBN이 없어 본 제목을 찾을 수 없어요'); return; }
+  const btn = $('#elEdAuto');
+  const label = '🔎 이 책 본 제목, ISBN으로 찾기';
+  if(btn){ btn.disabled = true; btn.textContent = '찾는 중…'; }
+  let t = '';
+  try{ t = await elTitleLookupOnline(isbn); }catch(e){ t = ''; }
+  if(btn){ btn.disabled = false; btn.textContent = label; }
+  if(!t){ toast('ISBN ' + isbn + ' 으로 본 제목을 찾지 못했어요 · 표 제목 그대로 둘게요'); return; }
+  elS.autoT[isbn] = { t: t, at: Date.now() };
+  try{ await elSaveAuto(); }catch(e){}
+  elDupCache = { sig: '', set: null };
+  elAutoPendSig = '';
+  elReindex();
+  const ti = $('#elEdTitle');
+  if(ti) ti.value = elTitleOf(it);
+  const orig = $('#elEditOrig');
+  if(orig){
+    const bits = ['표 원본 제목 <b>' + escXML(String(it[0] || '—')) + '</b>'];
+    const a0 = elCleanAuthor(it[1]);
+    if(a0) bits.push('지은이 <b>' + escXML(a0) + '</b>');
+    bits.push('청구기호·소장 찾기는 <b>원본 제목과 ISBN</b> 그대로 써요');
+    bits.push('화면 제목은 ISBN <b>' + escXML(isbn) + '</b> 으로 찾은 본 제목이에요');
+    orig.innerHTML = bits.join('<br>');
+  }
+  elS.filtered = null;
+  elRenderList();
+  toast('본 제목을 찾았어요 · ' + t);
 }
 /* v2.8.17: 영어도서관 탭의 📷 바코드 — 읽은 ISBN을 검색칸에 넣고 바로 찾는다 */
 function elScanIsbn(raw){
@@ -23327,15 +23505,29 @@ function sanitizeElAutoTitles(raw){
   });
   return out;
 }
-/* 제목이 여러 권에서 되풀이되는 책의 열쇠 — 한 번만 세어 둔다 */
+/* 제목이 여러 권에서 되풀이되는 책의 열쇠 — 한 번만 세어 둔다
+   v2.8.41: ‘같은 도서관 안에서 같은 제목인데 ISBN이 서로 다른’ 묶음만 대상으로 한다.
+   (한 줄로 묶인 같은 ISBN 줄은 이미 하나라 제목이 겹치지 않는다) */
+var elDupCache = { sig: '', set: null };
 function elDupTitleKeys(){
-  const n = elS.items.length, cnt = new Map();
+  const sig = elS.items.length + '|' + elCatRev + '|' + (Number(elS.at) || 0);
+  if(elDupCache.sig === sig && elDupCache.set) return elDupCache.set;
+  const n = elS.items.length, map = new Map();
   for(let i = 0; i < n; i++){
-    const k = libNormKey(elS.items[i] && elS.items[i][0]);
-    if(k) cnt.set(k, (cnt.get(k) || 0) + 1);
+    const it = elS.items[i];
+    if(!it) continue;
+    const t = libNormKey(it[0]);
+    if(!t) continue;
+    const isbn = String(it[3] || '').replace(/[^0-9Xx]/g, '');
+    if(isbn.length < 10) continue;                /* ISBN이 없는 줄은 본 제목 조회 대상이 아니다 */
+    const k = elLibOf(it) + '\u0001' + t;
+    let s = map.get(k);
+    if(!s){ s = new Set(); map.set(k, s); }
+    s.add(isbn);
   }
   const dup = new Set();
-  cnt.forEach((c, k) => { if(c >= 2) dup.add(k); });
+  map.forEach((s, k) => { if(s.size >= 2) dup.add(k); });
+  elDupCache = { sig: sig, set: dup };
   return dup;
 }
 function elAutoTodo(max){
@@ -23347,7 +23539,7 @@ function elAutoTodo(max){
     const it = elS.items[i];
     const isbn = String((it && it[3]) || '').replace(/[^0-9Xx]/g, '');
     if(isbn.length < 10 || seen[isbn]) continue;
-    if(!dup.has(libNormKey(it[0]))) continue;
+    if(!dup.has(elLibOf(it) + '\u0001' + libNormKey(it[0]))) continue;
     const e = elEditOf(it);
     if(e && e.t) continue;                       /* 직접 고친 제목은 덮어쓰지 않는다 */
     const a = elS.autoT[isbn];
@@ -23374,20 +23566,56 @@ function elTidyTitle(t){
     return lead + core.charAt(0).toUpperCase() + core.slice(1) + tail;
   }).join(' ');
 }
+/* v2.8.41 ②: ISBN으로 본 제목(부제·개별 권명) — 기존 검색 경로를 그대로 쓴다.
+   ① 국내 ISBN이면 국립중앙도서관 서지정보(TITLE) ② Open Library ③ 카카오 책(키가 있을 때)
+   ④ Google Books ⑤ 키가 있고 아직 안 물었으면 국립중앙도서관
+   동대문구통합도서관(ar-proxy)은 사서가 쓰는 곳이라 일괄 조회로는 부르지 않는다(도서관 부담). */
+async function elTitleFromNL(cands){
+  if(!nlKey()) return '';
+  for(const isbn of (cands || [])){
+    try{
+      const data = await fetchJson(nlIsbnUrl(isbn), 7000);
+      if(!data || data.RESULT === 'ERROR' || data.ERR_CODE) continue;
+      const docs = Array.isArray(data.docs) ? data.docs : (Array.isArray(data.DOCS) ? data.DOCS : []);
+      for(const d of docs){
+        const t = d && (d.TITLE || d.title);
+        if(t && String(t).trim()) return elTidyTitle(String(t).replace(/\s+/g, ' ').trim()).slice(0, 120);
+      }
+    }catch(e){ /* 다음 경로 */ }
+  }
+  return '';
+}
 async function elTitleLookupOnline(isbn){
   if(elAutoLookupFn) return elAutoLookupFn(isbn);
   const cands = isbnCandidates(isbn);
   if(!cands.length) return '';
+  const ko = isKoreanIsbn(isbn) && !!nlKey();
+  if(ko){
+    const t0 = await elTitleFromNL(cands);
+    if(t0) return t0;
+  }
   try{
     const ol = await openLibraryIsbn(cands);
     const t = ol && ol[0] && elTidyTitle(ol[0].title || '');
     if(t) return t.slice(0, 120);
   }catch(e){}
+  /* v2.8.41: 카카오 책 검색 — 키가 있으면 국내 서점 서지를 한 번 더 본다 */
+  if(typeof kakaoIsbnSearch === 'function' && kakaoKey()){
+    try{
+      const kk = await kakaoIsbnSearch(isbn);
+      const kt = kk && kk[0] && elTidyTitle(kk[0].title || '');
+      if(kt) return kt.slice(0, 120);
+    }catch(e){}
+  }
   try{
     const gb = await googleIsbnSearch(cands);
     const t2 = gb && gb[0] && elTidyTitle(gb[0].title || '');
     if(t2) return t2.slice(0, 120);
   }catch(e){}
+  if(!ko && nlKey()){
+    const t3 = await elTitleFromNL(cands);
+    if(t3) return t3;
+  }
   return '';
 }
 function elAutoKick(){
@@ -23395,11 +23623,12 @@ function elAutoKick(){
   if(elAutoBusy) return Promise.resolve(0);
   if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false){ elAutoLeft = 0; return Promise.resolve(0); }
   const all = elAutoTodo(0);
-  if(!all.length){ elAutoLeft = 0; return Promise.resolve(0); }
+  if(!all.length){ elAutoLeft = 0; elAutoSyncRow(); return Promise.resolve(0); }
   const todo = all.slice(0, EL_AUTO_BATCH);
   elAutoLeft = Math.max(0, all.length - todo.length);
   elAutoBusy = true;
   elAutoDone = 0;
+  elAutoSyncRow();
   return (async () => {
     try{
       for(let i = 0; i < todo.length; i++){
@@ -23413,6 +23642,7 @@ function elAutoKick(){
         }else{
           elS.autoT[job.isbn] = { t: '', at: Date.now() };   /* 찾지 못함 — 7일 뒤 한 번 더 */
         }
+        if(i % 10 === 9){ elAutoProgress(i + 1, todo.length); }
         if(i % 30 === 29) await elSaveAuto();                 /* 중간에도 남겨 둔다 */
         if(i < todo.length - 1) await new Promise(r => setTimeout(r, EL_AUTO_GAP));
       }
@@ -23422,14 +23652,52 @@ function elAutoKick(){
       if(elAutoDone){
         elReindex();
         if(view.ymode === 'englib') renderEngLib();
-        toast('제목이 겹치는 책 ' + fmtNum(elAutoDone) + '권의 낱권 제목을 ISBN으로 찾았어요' +
+        toast('같은 제목 책 ' + fmtNum(elAutoDone) + '권의 본 제목을 ISBN으로 찾았어요' +
           (elAutoLeft ? ' · 남은 ' + fmtNum(elAutoLeft) + '권은 다음에 이어서 찾아요' : ''));
+      }else if(all.length){
+        toast('ISBN으로 본 제목을 찾은 책이 없어요 · 표 제목 그대로 두었어요');
       }
       elAutoLeft = 0;
+      elAutoSyncRow();
     }
     return elAutoDone;
   })();
 }
+/* v2.8.41 ②: 도서관 탭의 ‘ISBN으로 본 제목 찾기’ 줄 — 찾을 책이 있을 때만 보인다 */
+function elAutoProgress(done, total){
+  const b = $('#elAutoBtn'), t = $('#elAutoTx'), row = $('#elAutoRow');
+  if(!b || !row) return;
+  row.classList.remove('hidden');
+  b.disabled = true;
+  b.textContent = '🔎 찾는 중… ' + fmtNum(done) + '/' + fmtNum(total);
+  if(t) t.textContent = '남은 ' + fmtNum(elAutoLeft + Math.max(0, total - done)) + '권 · 차례대로 한 권씩';
+}
+var elAutoPendSig = '', elAutoPendN = 0;
+function elAutoPending(){
+  const sig = elS.items.length + '|' + (Number(elS.at) || 0) + '|' + Object.keys(elS.autoT || {}).length + '|' + Object.keys(db.engLibEdits || {}).length;
+  if(sig === elAutoPendSig) return elAutoPendN;
+  let n = 0;
+  try{ n = elAutoTodo(0).length; }catch(e){ n = 0; }
+  elAutoPendSig = sig; elAutoPendN = n;
+  return n;
+}
+function elAutoSyncRow(){
+  const row = $('#elAutoRow'), b = $('#elAutoBtn'), t = $('#elAutoTx');
+  if(!row || !b) return;
+  if(elAutoBusy){
+    row.classList.remove('hidden');
+    b.disabled = true;
+    if(!/찾는 중/.test(b.textContent)) b.textContent = '🔎 찾는 중…';
+    return;
+  }
+  const n = elAutoPending();
+  if(!n){ row.classList.add('hidden'); if(t) t.textContent = ''; return; }
+  row.classList.remove('hidden');
+  b.disabled = false;
+  b.textContent = '🔎 ISBN으로 본 제목 찾기';
+  if(t) t.textContent = '같은 제목·다른 ISBN ' + fmtNum(n) + '권 · 눌러서 한 번에';
+}
+
 
 /* 최고(★) — 달력의 읽은 기록(db.books[].best)을 그대로 읽는다(새로 만들지 않는다) */
 let elBestIdx = { sig: '', byTitle: null, byIsbn: null };
@@ -23528,13 +23796,21 @@ function elCardHtml(idx){
   const cov = coverFromTitle(title, shelfSeed(title));
   const who = elCleanAuthor(author) || '저자 미상';
   const lib = elLibOf(it);   /* v2.8.21 시안: 용두 · 답십리 도서관 배지 */
-  let h = '<article class="' + cls + '" data-el="' + idx + '">';
+  /* v2.8.41 ①: 같은 제목·ISBN 줄을 한 줄로 묶은 책 — 제목 옆에 몇 권을 묶었는지 */
+  const dup = elDupCountOf(it);
+  /* v2.8.41 ②: 화면 제목이 ISBN으로 찾은 본 제목이면 표시하고, 표에 적힌 원래 제목을 아래에 작게 */
+  const autoT = (!edited && elAutoTitleOf(it)) ? elAutoTitleOf(it) : '';
+  let h = '<article class="' + cls + '" data-el="' + idx + '"' + (dup ? ' data-eldup="' + dup + '"' : '') + '>';
   h += '<div class="rec-cov">' + (cov ? '<img alt="" loading="lazy" src="' + cov + '">' : '<div class="ph">📕</div>') +
     (bs ? '<span class="el-bestb" title="최고로 표시한 책">★</span>' : '') + '</div>';
   h += '<div class="rec-body">';
   h += '<div class="el-top"><span class="el-ttl">' + escXML(title) + '</span>' +
+    (dup ? '<span class="el-dupb" title="같은 도서관에서 제목·ISBN이 똑같은 줄 ' + dup + '개를 한 줄로 묶었어요 — 시리즈 안의 다른 책일 수 있어요">' + dup + '권 묶음</span>' : '') +
+    (autoT ? '<span class="el-autob" title="표에 적힌 제목 대신 ISBN ' + escXML(String(it[3] || '')) + ' 으로 찾은 본 제목이에요">ISBN 제목</span>' : '') +
     (edited ? '<span class="el-editb" title="표에서 고친 내용이 있어요">수정됨</span>' : '') +
     (pop ? '<span class="el-popb">⭐ 추천</span>' : '') + '</div>';
+  if(autoT && libNormKey(autoT) !== libNormKey(String(it[0] || '')))
+    h += '<div class="el-sub"><b>표 제목</b> ' + escXML(String(it[0] || '')) + '</div>';
   h += '<div class="rec-meta"><span class="jl-rd">' + escXML(lv) + '</span>' +
     (kind ? '<span class="tg cat">' + escXML(kind) + '</span>' : '') +
     '<span class="el-libb ' + (lib === 'dsn' ? 'd' : 'y') + '">' + elLibName(lib) + '</span>' +
@@ -23663,7 +23939,9 @@ function elReadNow(it){
     isbn: it[3] || '', publisher: it[2] || '',
     /* v2.8.33: 표에서 직접 고친 단계·종류가 있으면 그 값을 그대로 기록에 담는다 */
     jlevel: elLevelOf(it) || '', kind: shelfKindNorm(elKindOf(it)) || '',
-    pages: null, cover: '', coverData: '', childIds: kids, createdAt: Date.now()
+    pages: null, cover: '', coverData: '', childIds: kids, createdAt: Date.now(),
+    /* v2.8.41: 같은 제목·ISBN 줄을 여러 권 묶은 책 — 달력에서도 몇 권을 묶었는지 보이게 */
+    dupCount: elDupCountOf(it) || 0
   });
   if(!rec){ toast('기록하지 못했어요'); return; }
   db.books.push(rec);
@@ -23825,7 +24103,9 @@ async function elDoImport(){
       elS.files.push({ name: p.name, lib: p.lib, size: p.size, lastModified: p.lastModified,
         rows: p.rows, skipped: p.skipped || 0, added: p.items.length, at: Date.now() });
     });
-    elS.items = base;
+    /* v2.8.41: 같은 도서관·같은 제목·같은 ISBN 줄은 한 줄로 — ISBN이 다르면 절대 묶지 않는다 */
+    const dupM = elMergeDupItems(base);
+    elS.items = dupM.items;
     elS.rows = elS.files.reduce((s, f) => s + (Number(f.rows) || 0), 0);
     elS.skipped = elS.files.reduce((s, f) => s + (Number(f.skipped) || 0), 0);
     elReindex();
@@ -23835,7 +24115,8 @@ async function elDoImport(){
     elS.picked = [];
     closeSheet($('#engImpSheet'));
     renderEngLib();
-    toast('표 ' + fmtNum(elS.items.length) + '권을 담았어요' + (incoming.length ? ' · 이번에 ' + fmtNum(incoming.length) + '권' : ''));
+    toast('표 ' + fmtNum(elS.items.length) + '권을 담았어요' + (incoming.length ? ' · 이번에 ' + fmtNum(incoming.length) + '권' : '') +
+      (dupM.merged ? ' · 같은 줄 ' + fmtNum(dupM.merged) + '개는 한 줄로 묶었어요' : ''));
     /* v2.8.21: 제목이 겹치는 책의 낱권 제목을 백그라운드에서 이어서 찾는다 */
     setTimeout(() => { try{ elAutoKick(); }catch(e){} }, 800);
   }finally{
@@ -23862,6 +24143,8 @@ if($('#engLibCard')){
       setTimeout(function(){ var s = $('#elSetSrc'); if(!s) return; try{ s.scrollIntoView({ block: 'center' }); }catch(e){} }, 260);
       return;
     }
+    /* v2.8.41 ②: 같은 제목·다른 ISBN 책의 본 제목을 한 번에 찾기 */
+    if(b.id === 'elAutoBtn'){ if(!elAutoBusy){ try{ elAutoKick(); }catch(e){} } return; }
     if(b.dataset.ellib !== undefined){ elS.lib = String(b.dataset.ellib || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
     if(b.dataset.elpop !== undefined){ elS.pop = !elS.pop; elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
     if(b.dataset.elread !== undefined){ elS.read = String(b.dataset.elread || ''); elS.shown = EL_PAGE; elChipsBuild(); elResetList(); return; }
@@ -23925,6 +24208,9 @@ if($('#elEditSheet')){
   if(eSave) eSave.addEventListener('click', elEditSave);
   const eReset = $('#elEdReset');
   if(eReset) eReset.addEventListener('click', elEditReset);
+  /* v2.8.41 ②: 이 책 한 권만 ISBN으로 본 제목 찾기 */
+  const eAuto = $('#elEdAuto');
+  if(eAuto) eAuto.addEventListener('click', elEditAutoTitle);
   ['#elEdTitle', '#elEdAuthor'].forEach(sel => {
     const el = $(sel);
     if(el) el.addEventListener('input', () => elEdPaint());
@@ -24104,12 +24390,15 @@ function catApplyOf(cat){
     /* 도서관 — elBoot 가 끝난 뒤에 메모리에 올리고 목록을 새로 그린다 */
     return elBoot().then(() => {
       if(!eg) return total;
-      elS.items = eg.items;
+      /* v2.8.41: 복원한 목록도 같은 도서관·같은 제목·같은 ISBN 줄은 한 줄로 */
+      const dupM = elMergeDupItems(eg.items);
+      elS.items = dupM.items;
       elS.files = Array.isArray(eg.files) ? eg.files : [];
       elS.rows = Number(eg.rows) || 0;
       elS.skipped = Number(eg.skipped) || 0;
       elS.at = Number(eg.at) || 0;
       elReindex();
+      if(dupM.merged){ try{ elSaveData(); }catch(e){} }
       elS.shown = EL_PAGE;
       elSyncHead();
       if(view.ymode === 'englib') renderEngLib();
@@ -24168,6 +24457,18 @@ function elExposeHooks(){
     autoKick: () => elAutoKick(),
     autoTodo: () => elAutoTodo(0).length,
     autoTitles: () => JSON.parse(JSON.stringify(elS.autoT || {})),
+    /* v2.8.41: 같은 도서관·같은 제목·같은 ISBN 한 줄 묶음 · 본 제목 조회 확인용 */
+    merge: () => { const r = elMergeDupItems(elS.items); elS.items = r.items; elReindex(); elSyncHead(); if(view.ymode === 'englib') renderEngLib(); return { merged: r.merged, left: elS.items.length }; },
+    dupOf: i => (elS.items[i] ? elDupCountOf(elS.items[i]) : 0),
+    dupKeyOf: i => (elS.items[i] ? elDupKeyOf(elS.items[i]) : ''),
+    autoPending: () => elAutoPending(),
+    autoRow: () => {
+      const row = $('#elAutoRow'), b = $('#elAutoBtn'), t = $('#elAutoTx');
+      return { visible: !!(row && !row.classList.contains('hidden')), label: b ? b.textContent : '',
+        note: t ? t.textContent : '', disabled: !!(b && b.disabled) };
+    },
+    editAuto: () => elEditAutoTitle(),
+    lookupTitle: isbn => elTitleLookupOnline(isbn),
     setTitleLookup: fn => { elAutoLookupFn = (typeof fn === 'function') ? fn : null; return true; },
     setAutoPaused: v => { elAutoPaused = !!v; return elAutoPaused; },
     origTitleOf: i => (elS.items[i] ? String(elS.items[i][0]) : ''),
@@ -24511,10 +24812,11 @@ function nvPaintFrom(c){
   if(c.recorded.cover){
     const img = document.createElement('img');
     img.alt = ''; img.src = c.recorded.cover;
-    img.onerror = () => { cov.innerHTML = '<span class="ph">📕</span>'; };
+    img.onerror = () => { cov.innerHTML = '<img alt="" src="' + coverFromTitle(c.recorded.title || '', shelfSeed(c.recorded.title || '')) + '">'; };
     cov.appendChild(img);
   }else{
-    cov.innerHTML = '<span class="ph">📕</span>';
+    /* v2.8.41 ③: 표지가 없으면 파스텔+제목 글자 표지 */
+    cov.innerHTML = '<img alt="" src="' + coverFromTitle(c.recorded.title || '', shelfSeed(c.recorded.title || '')) + '">';
   }
   const tx = document.createElement('div');
   tx.className = 'nv-ftx';
@@ -24546,10 +24848,11 @@ function nvPaintNext(c){
   if(c.next.cover){
     const img = document.createElement('img');
     img.alt = ''; img.src = c.next.cover;
-    img.onerror = () => { cov.innerHTML = '<span class="ph">📕</span>'; };
+    img.onerror = () => { cov.innerHTML = '<img alt="" src="' + coverFromTitle(c.next.title || '', shelfSeed(c.next.title || '')) + '">'; };
     cov.appendChild(img);
   }else{
-    cov.innerHTML = '<span class="ph">📕</span>';
+    /* v2.8.41 ③: 표지가 없으면 파스텔+제목 글자 표지 */
+    cov.innerHTML = '<img alt="" src="' + coverFromTitle(c.next.title || '', shelfSeed(c.next.title || '')) + '">';
   }
   const tx = document.createElement('div');
   tx.className = 'nv-ntx';
@@ -24779,7 +25082,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.40',
+  version: '2.8.41',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
