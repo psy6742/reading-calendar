@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.43: 잠수네·추천 카드를 슬림 리스트로 접음(표지 42·40px · 제목 줄 끝 ✓ 읽음 · 정보 한 줄 · 버튼 26px,
+     전집 낱권은 `📚 3/8 ›` 칩) · 추천 이유 한 줄 말줄임 · 기록한 책이 띄어쓰기만 다른 제목도 읽을 목록에서 빠짐 -->
 <!-- v2.8.42: 읽을 책 직접 추가 시트를 한 화면으로 접음(검색 한 줄 · 읽음 확인 배너 · 46×64 표지+다른 표지 찾기 · 2열 지은이/구분 · 접히는 선택 입력) · 메모 칸 제거
      · 내 책장 1안(슬림 리스트 — 전집도 정보 한 줄 `한글 · 출판사 · 총 N권 · N권 읽음`, 낱권 보기 버튼 제거) -->
 <!-- v2.8.23: 아이패드 홈 화면 아이콘 — 🎈 2D 책과 풍선 열기구 (180 · 512 · 32 PNG) -->
@@ -4448,6 +4450,78 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
   .wa-row2{grid-template-columns:minmax(0,1fr) 112px}
   .wa-duo .btn{font-size:12px}
 }
+</style>
+<style id="v2843Cards">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.43 (2026-12-14) — 잠수네 · 추천 카드를 내 책장 1안(슬림 리스트) 결로 접는다
+   ① 잠수네: 표지 42px · [제목 + ✓ 읽음] / 정보 한 줄 / 버튼 한 줄.
+      전집의 낱권 단추(전체폭 36px)는 버튼 줄 안의 `📚 3/8 ›` 칩으로 옮겼다.
+   ② 추천(1안): 표지 40px · [제목 + ✓ 읽음] / 배지·지은이 한 줄 / 추천 이유 한 줄 / 버튼 한 줄.
+   ③ 배지·지은이·분류·플랜은 '정보 한 줄'에 이어 붙이고, 넘치면 옆으로 밀어 본다(오른쪽 흐림).
+      지은이는 앞쪽이라 늘 보인다. 긴 제목·긴 원제는 줄 안에서 잘려 카드 밖으로 넘치지 않는다.
+   마크업: jamItemHtml · jamListCardHtml(.c-jam) · buildRecItem(.c-rec)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 카드 틀 ─────────────────────────────────────────────────────── */
+.jam-list{gap:6px;margin-top:8px}
+.rec-list{gap:6px;margin-top:8px}
+.jam-item.c-jam{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:9px;row-gap:0;
+  align-items:start;padding:7px 9px 7px 7px;border-radius:12px}
+.rec-item.c-rec{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:9px;row-gap:0;
+  align-items:start;padding:7px 9px 7px 7px;border-radius:12px}
+.c-jam .rec-cov{width:42px;border-radius:7px;box-shadow:0 1px 4px rgba(30,41,59,.12)}
+.c-rec .rec-cov{width:40px;border-radius:7px;box-shadow:0 1px 4px rgba(30,41,59,.12)}
+.c-jam .rec-cov .ph,.c-rec .rec-cov .ph{font-size:14px}
+.c-jam .rec-body,.c-rec .rec-body{display:flex;flex-direction:column;gap:2px;padding-top:0;min-width:0}
+
+/* ── ① 제목 줄 — 제목 + ✓ 읽음(오른쪽 끝) ─────────────────────────── */
+.c-jam .c-top,.c-rec .c-top{display:flex;align-items:center;gap:5px;min-width:0;min-height:18px}
+.c-jam .rec-nm,.c-rec .rec-nm{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.3;font-weight:800;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;word-break:keep-all;letter-spacing:-.3px}
+.c-jam .c-top .rec-rd,.c-rec .c-top .rec-rd{flex:0 0 auto;font-size:9px;padding:1px 5px;line-height:1.3}
+
+/* ── ② 정보 한 줄 — 언어·단계·음원·AR·지은이·분류·플랜·원제 ─────────── */
+.c-jam .rec-meta,.c-rec .rec-meta{display:flex;align-items:center;gap:3px;margin:0;min-width:0;
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.c-jam .rec-meta::-webkit-scrollbar,.c-rec .rec-meta::-webkit-scrollbar{display:none}
+.c-jam .rec-meta.cw-fade,.c-rec .rec-meta.cw-fade{
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+.c-jam .rec-meta .tg,.c-rec .rec-meta .tg,
+.c-jam .rec-meta .age,.c-rec .rec-meta .age{font-size:8.7px;line-height:1.3;padding:1px 4.5px;border-radius:4px}
+.c-jam .rec-meta .tg.lv{padding:1px 5px}
+.c-jam .rec-meta .tg.cat{max-width:96px;font-size:8.7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-jam .rec-meta .tg.sb{font-size:8.7px;padding:1px 4.5px;white-space:nowrap}
+.c-jam .rec-meta .aud-btn,.c-rec .rec-meta .aud-btn,
+.c-jam .rec-meta .aud-ed,.c-rec .rec-meta .aud-ed{font-size:8.7px;line-height:1.3;padding:1px 5px;gap:2px}
+.c-jam .rec-meta .ar-rd,.c-rec .rec-meta .ar-rd{font-size:8.7px;padding:1px 5px}
+.c-jam .rec-meta .c-auth,.c-rec .rec-meta .c-auth{flex:0 0 auto;font-size:9.5px;font-weight:700;color:#8B9099;
+  letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-jam .rec-meta .c-auth{max-width:46%}
+.c-rec .rec-meta .c-auth{max-width:60%}
+.c-jam .rec-meta .c-auth::before,.c-rec .rec-meta .c-auth::before{content:'·';margin-right:3px;color:#CFC9BB}
+.c-jam .rec-meta .c-plan{flex:0 0 auto;font-size:9px;font-weight:700;color:#B0AA9C;letter-spacing:-.2px;white-space:nowrap}
+.c-jam .rec-meta .c-plan::before{content:'·';margin:0 3px;color:#CFC9BB}
+.c-jam .rec-meta .c-plan i{font-style:normal;color:#BEB8AA}
+
+/* ── ③ 버튼 한 줄 — 전집 낱권 칩과 나란히 ─────────────────────────── */
+.c-jam .c-acts{display:flex;align-items:center;gap:4px;margin-top:2px;min-width:0}
+.c-jam .c-sb{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;min-width:0}
+.c-jam .c-sb .jam-sb-line{display:none}
+.c-jam .jam-sb-open{width:auto;margin:0;padding:0 7px;height:26px;border-radius:7px;
+  font-size:9.5px;font-weight:800;letter-spacing:-.3px;line-height:1;
+  color:#4B3F78;background:#F3EFFB;border:1.2px solid #E0D8F1;display:inline-flex;align-items:center;gap:2px}
+.c-jam .jam-sb-open i{font-size:11px}
+.c-jam .jam-sb-open .c-sb-n{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.c-jam .card-acts{flex:1 1 auto;display:flex;gap:4px;margin:0;min-width:0}
+.c-rec .card-acts{display:flex;gap:4px;margin:2px 0 0;min-width:0}
+.c-jam .card-acts button,.c-rec .card-acts button{flex:1 1 0;min-width:0;height:26px;padding:0 2px;
+  font-size:9.5px;border-radius:7px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── 추천 이유 한 줄(1안) — 길면 끝이 …로 줄어든다 ─────────────────── */
+.c-rec .rec-reason{font-size:10.3px;line-height:1.35;color:#948F82;letter-spacing:-.25px;
+  margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body class="shelf-a">
@@ -11821,7 +11895,10 @@ function removeFromWish(id){
      · ISBN이 양쪽 다 있고 같으면 같은 책 (판본을 가장 정확히 가른다)
      · 아니면 구분(한글/영어)과 정규화 제목이 같아야 하고,
        지은이가 양쪽 다 있으면 정규화한 지은이까지 같아야 한다.
-   (한쪽에 지은이가 비어 있으면 제목·구분만 본다 — 앱의 isBookRead와 같은 태도) */
+   (한쪽에 지은이가 비어 있으면 제목·구분만 본다 — 앱의 isBookRead와 같은 태도)
+   v2.8.43: 제목은 띄어쓰기를 무시하고도 견준다 — isBookRead·jamKeysFor가 띄어쓰기를 지운 키까지
+     보기 때문에 '테푸할아버지의 요술 테이프'(ISBN 없음)와 '테푸할아버지의 요술테이프'(ISBN 있음)가
+     카드에는 ✓ 읽음으로 뜨면서 읽을 목록에서는 빠지지 않던 자리를 맞춘다. */
 function wishIsbnKey(v){
   return String(v == null ? '' : v).replace(/[^0-9Xx]/g, '').toUpperCase();
 }
@@ -11833,7 +11910,12 @@ function wishSameBookAs(w, rec){
   const rl = rec.lang === 'en' ? 'en' : 'ko';
   if(wl !== rl) return false;
   const wt = jamNorm(w.title), rt = jamNorm(rec.title);
-  if(!wt || wt !== rt) return false;
+  if(!wt || !rt) return false;
+  if(wt !== rt){
+    /* v2.8.43: 띄어쓰기만 다르면 같은 책 (구분·지은이 확인은 아래에서 그대로 한다) */
+    const ws = wt.replace(/ /g, ''), rs = rt.replace(/ /g, '');
+    if(!ws || ws !== rs) return false;
+  }
   const wa = jamNormAuthor(w.author), ra = jamNormAuthor(rec.author);
   if(wa && ra && wa !== ra) return false;
   return true;
@@ -12361,20 +12443,32 @@ function renderRecList(){
   const frag = document.createDocumentFragment();
   shown.forEach(r => frag.appendChild(buildRecItem(r)));
   list.appendChild(frag);
+  requestAnimationFrame(() => cardMetaFadeAll(list));   /* v2.8.43: 정보 한 줄이 넘치면 오른쪽 흐림 */
 }
 
 function buildRecItem(r){
   const rd = isBookRead(r.title, r.author);
   const item = document.createElement('div');
-  item.className = 'rec-item' + (rd ? ' read' : '');
+  item.className = 'rec-item c-rec' + (rd ? ' read' : '');
   item.dataset.rid = r.id;
   item.appendChild(buildRecCover(r));
 
   const body = document.createElement('div');
   body.className = 'rec-body';
+  /* v2.8.43 ①: 제목 줄 — 제목 + ✓ 읽음(오른쪽 끝) */
+  const top = document.createElement('div');
+  top.className = 'c-top';
   const nm = document.createElement('div');
   nm.className = 'rec-nm';
   nm.textContent = r.title;
+  top.appendChild(nm);
+  if(rd){
+    const rdb = document.createElement('span');
+    rdb.className = 'rec-rd';
+    rdb.textContent = '✓ 읽음';
+    top.appendChild(rdb);
+  }
+  /* v2.8.43 ②: 배지·지은이 한 줄 (영어는 🔊 음원·AR 까지) */
   const meta = document.createElement('div');
   meta.className = 'rec-meta';
   const tg = document.createElement('span');
@@ -12385,16 +12479,18 @@ function buildRecItem(r){
   ag.textContent = ageLabel(r.age);
   meta.appendChild(tg); meta.appendChild(ag);
   /* v2.6.20: 영어책은 카드에서 바로 유튜브 읽어 주기를 들을 수 있다 */
-  if(r.lang === 'en') meta.appendChild(audioPill(r.title, '', r));
-  if(rd){
-    const rdb = document.createElement('span');
-    rdb.className = 'rec-rd';
-    rdb.textContent = '✓ 읽음';
-    meta.appendChild(rdb);
+  if(r.lang === 'en'){
+    meta.appendChild(audioPill(r.title, '', r));
+    const aslot = document.createElement('span');
+    aslot.className = 'ar-slot';
+    aslot.setAttribute('data-ar-slot', '1');
+    meta.appendChild(aslot);
   }
-  const au = document.createElement('div');
-  au.className = 'rec-auth';
+  const au = document.createElement('span');
+  au.className = 'c-auth';
   au.textContent = r.author;
+  meta.appendChild(au);
+  /* v2.8.43 ③: 추천 이유 한 줄 */
   const rs = document.createElement('div');
   rs.className = 'rec-reason';
   rs.textContent = r.reason;
@@ -12426,8 +12522,7 @@ function buildRecItem(r){
   lgb.textContent = '🏛️ 도서관';
 
   acts.appendChild(rb); acts.appendChild(wb); acts.appendChild(lgb);
-  /* v2.6.8: 잠수네 카드와 같은 순서 — 태그(읽음 표시 포함) → 제목 → 지은이 → 설명 → 버튼 */
-  body.appendChild(meta); body.appendChild(nm); body.appendChild(au); body.appendChild(rs); body.appendChild(acts);
+  body.appendChild(top); body.appendChild(meta); body.appendChild(rs); body.appendChild(acts);
   item.appendChild(body);
   if(r.lang === 'en') arWatchCard(item, r.title, r.author);
   return item;
@@ -12554,6 +12649,8 @@ function wishBadgeFade(item){
 /* 폰을 돌리거나 창 폭이 바뀌면 흐림 표시를 다시 잰다 */
 window.addEventListener('resize', () => {
   try{ $$('#wishList .wish-item').forEach(wishBadgeFade); }catch(e){}
+  /* v2.8.43: 잠수네·추천 카드의 정보 한 줄도 폭이 바뀌면 다시 잰다 */
+  requestAnimationFrame(() => cardMetaFadeAll());
 });
 /* v2.8.9: 읽을 목록 카드 오른쪽 위의 ↕ 순서 이동 단추 — 지금 보이는 목록의 첫 책은 ▲, 마지막 책은 ▼가 잠긴다
    v2.8.17: 맨 위(︽)·맨 아래(︾)로 한 번에 옮기는 글자 단추를 위·아래에 더한다 */
@@ -19649,6 +19746,8 @@ function arPaint(el, v){
     /* v2.8.10: AR 배지가 늦게 붙어 배지 줄이 길어졌으면 읽을 목록 카드의 흐림 표시를 다시 잰다 */
     const wishIt = el.closest('#wishList .wish-item');
     if(wishIt) wishBadgeFade(wishIt);
+    /* v2.8.43: 잠수네·추천 카드는 AR 배지가 늦게 붙어도 정보 한 줄을 다시 잰다 */
+    else if(el.closest('.c-jam, .c-rec')) cardMetaFade(el);
   }
   if(v.cover){
     const img = el.querySelector('.rec-cov img');
@@ -21044,23 +21143,69 @@ function bkCovWatch(el, b){
   else bkCovQueue(el, b, key);   /* IntersectionObserver가 없으면 바로 시도 */
 }
 
-/* v2.6.4: 잠수네 카드도 추천 카드와 같은 모양(표지 · 태그 · 제목 · 지은이 · 3단 버튼)으로 그린다 */
+/* ── v2.8.43: 카드의 ✓ 읽음 배지·낱권 칩을 지금 판정에 맞춘다 (뒤에서 채우는 읽음 판정·시트에서 표시) ── */
+/* 배지는 제목 줄(.c-top) 오른쪽 끝. v2.8.43 이전 모양(.c-top 없는 카드)이면 정보 줄에 붙인다. */
+function cardReadDom(el, on){
+  if(!el || !el.querySelector) return;
+  const host = el.querySelector('.c-top') || el.querySelector('.rec-meta');
+  if(!host) return;
+  const badge = host.querySelector('.rec-rd');
+  if(on && !badge){
+    const b = document.createElement('span');
+    b.className = 'rec-rd';
+    b.textContent = '✓ 읽음';
+    host.appendChild(b);
+  }else if(!on && badge){
+    badge.remove();
+  }
+}
+/* 전집 낱권 칩(`📚 3/8 ›`)의 읽은 권수 — 카드가 그려질 때와 같은 함수로 센다 */
+function jamChipDom(el, kind, it){
+  if(!el || !el.querySelector) return;
+  const n = el.querySelector('.jam-sb-open .c-sb-n');
+  if(!n) return;
+  const subs = jamSubItems(kind, it);
+  if(!subs) return;
+  const sn = kind === 'en' ? jamEnReadCount(subs) : jamSubReadCount(subs);
+  const txt = sn ? sn + '/' + subs.length : subs.length + '권';
+  if(n.textContent !== txt) n.textContent = txt;
+}
+/* 정보 한 줄이 카드 폭을 넘으면 오른쪽을 흐리게 — 옆으로 밀어 볼 수 있다는 표시(읽을 목록 배지 줄과 같다) */
+function cardMetaFade(el){
+  if(!el || !el.querySelector) return;
+  const m = el.classList && el.classList.contains('rec-meta') ? el : el.querySelector('.rec-meta');
+  if(!m) return;
+  const over = m.scrollWidth > m.clientWidth + 1;
+  m.classList.toggle('cw-fade', over);
+  if(over) m.setAttribute('title', '정보를 옆으로 밀어 볼 수 있어요');
+  else m.removeAttribute('title');
+}
+function cardMetaFadeAll(root){
+  try{
+    const box = (root && root.querySelectorAll) ? root : document;
+    box.querySelectorAll('.c-jam .rec-meta, .c-rec .rec-meta').forEach(cardMetaFade);
+  }catch(e){}
+}
+
+/* v2.6.4: 잠수네 카드도 추천 카드와 같은 모양(표지 · 태그 · 제목 · 지은이 · 3단 버튼)으로 그린다
+   v2.8.43: 카드 컴팩트 — [표지 | 제목+✓읽음 / 정보 한 줄 / 버튼 한 줄] */
 function jamItemHtml(kind, it, rd, wish, subHit){
   const title = it[kind === 'ko' ? KO_T : EN_T];
   const author = it[kind === 'ko' ? KO_A : EN_A];
   const lv = it[kind === 'ko' ? KO_L : EN_L];
   const cg = it[kind === 'ko' ? KO_C : EN_C];
+  const subs = jamSubItems(kind, it);
   let h = '<div class="rec-cov"><img alt="" loading="lazy" src="' + escXML(recFallback({ title: jamBase(String(title)) })) + '"></div>';
   h += '<div class="rec-body">';
+  /* v2.8.43 ①: 제목 줄 — 제목 + ✓ 읽음(오른쪽 끝) */
+  h += '<div class="c-top"><span class="rec-nm jam-ti">' + escXML(title) + '</span>' +
+    (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') + '</div>';
+  /* v2.8.43 ②: 정보 한 줄 — 언어·단계·음원·AR + 지은이 + 분류 + 플랜·주차·원제.
+     지은이를 앞에 두어, 뒤의 분류·플랜이 밀려도 지은이는 늘 보이게 한다. */
   h += '<div class="rec-meta"><span class="tg ' + (kind === 'en' ? 'en' : 'ko') + '">' + (kind === 'en' ? '영어' : '한글') + '</span>' +
-    '<span class="tg lv">' + escXML(lv) + '</span>' +
-    '<span class="tg cat">' + escXML(cg) + '</span>';
-  /* v2.6.18: 전집(시리즈) 카드에는 낱권 수와 읽은 권수를 배지로 보여 준다
-     v2.6.26: 한글 위클리 플랜 카드에도 같은 배지를 붙인다 */
-  const subs = jamSubItems(kind, it);
+    '<span class="tg lv">' + escXML(lv) + '</span>';
   /* v2.6.20: 영어책은 모두 🔊 음원을 눌러 유튜브에서 바로 들을 수 있고, 🎬로 그 책만의 주소를 넣어 둔다
-     v2.6.22: 전집(시리즈) 대표 카드에는 음원 단추를 달지 않는다 — 낱권 목록 안에서만 듣는다
-     (잠수네 원본의 음원 표시는 위의 ‘음원 있음’ 거르기에 그대로 쓴다) */
+     v2.6.22: 전집(시리즈) 대표 카드에는 음원 단추를 달지 않는다 — 낱권 목록 안에서만 듣는다 */
   if(kind === 'en' && !jamItemJ0(it) && !subs){
     const hasOwn = audioHasOwn(title, '');
     /* v2.6.21: 실제 검색어(ORT 책이면 앞에 'ORT ')를 단추에 남겨 둔다 */
@@ -21069,39 +21214,34 @@ function jamItemHtml(kind, it, rd, wish, subHit){
       escXML(title + (hasOwn ? ' 저장한 유튜브 음원 열기' : ' 유튜브에서 read aloud 찾기')) + '">' + (hasOwn ? '🔊 내 음원' : '🔊 음원') + '</button>' +
       '<button type="button" class="aud-ed" data-act="audioedit" aria-label="' + escXML(title + ' 유튜브 음원 주소 넣기') + '" title="유튜브 음원 주소 넣기">🎬</button>';
   }
-  if(subs){
-    h += '<span class="tg sb jam-sb-tag">📚 낱권 ' + subs.length + '권</span>';
+  if(kind === 'en'){
+    h += '<span class="ar-slot" data-ar-slot="1"></span>';
   }
+  h += '<span class="c-auth">' + (author ? escXML(author) : '지은이 정보 없음') + '</span>';
+  h += '<span class="tg cat">' + escXML(cg) + '</span>';
   if(subHit){
     h += '<span class="tg sb">🔎 낱권에서 찾음</span>';
   }
-  if(rd) h += '<span class="rec-rd">✓ 읽음</span>';
-  h += '</div>';
-  h += '<div class="rec-nm jam-ti">' + escXML(title) + '</div>';
   if(kind === 'ko'){
-    const orig = it[KO_O];
-    h += '<div class="rec-auth jam-au">' + (author ? escXML(author) : '지은이 정보 없음') + (orig ? ' <i>· 원제 ' + escXML(orig) + '</i>' : '') + '</div>';
-    h += '<div class="rec-reason jam-mt">' + escXML(it[KO_S]) + ' · 플랜 ' + escXML(it[KO_P]) + ' · ' + escXML(it[KO_M]) + '월 ' + escXML(it[KO_W]) + '주</div>';
-    /* v2.6.26: 한글 위클리 플랜의 전집도 낱권 목록을 펼쳐 본다 */
-    if(subs){
-      const sn = jamSubReadCount(subs);
-      if(sn) h += '<div class="jam-sb-line"><span class="jam-sb-rd">' + sn + '/' + subs.length + '권 읽음</span></div>';
-      h += '<button type="button" class="jam-sb-open" data-act="series" aria-label="' + escXML(title) + ' 낱권 ' + subs.length + '권 펼쳐 보기">📚 낱권 (' + subs.length + ') <i>›</i></button>';
-    }
-  }else{
-    const ko = it[EN_K];
-    h += '<div class="rec-auth jam-au">' + (author ? escXML(author) : '지은이 정보 없음') + (ko ? ' <i>· ' + escXML(ko) + '</i>' : '') + '</div>';
-    if(subs){
-      const sn = jamEnReadCount(subs);
-      if(sn) h += '<div class="jam-sb-line"><span class="jam-sb-rd">' + sn + '/' + subs.length + '권 읽음</span></div>';
-      h += '<button type="button" class="jam-sb-open" data-act="series" aria-label="' + escXML(title) + ' 낱권 ' + subs.length + '권 펼쳐 보기">📚 낱권 (' + subs.length + ') <i>›</i></button>';
-    }
+    h += '<span class="c-plan">' + escXML(it[KO_S]) + ' 플랜 ' + escXML(it[KO_P]) + ' · ' + escXML(it[KO_M]) + '월 ' + escXML(it[KO_W]) + '주</span>';
+    if(it[KO_O]) h += '<span class="c-plan"><i>원제 ' + escXML(it[KO_O]) + '</i></span>';
+  }else if(it[EN_K]){
+    h += '<span class="c-plan"><i>' + escXML(it[EN_K]) + '</i></span>';
+  }
+  h += '</div>';
+  /* v2.8.43 ③: 버튼 한 줄 — 전집은 낱권 칩(`📚 3/8 ›`)을 같은 줄에 */
+  h += '<div class="c-acts">';
+  if(subs){
+    const sn = kind === 'ko' ? jamSubReadCount(subs) : jamEnReadCount(subs);
+    h += '<div class="c-sb"><button type="button" class="jam-sb-open" data-act="series" aria-label="' + escXML(title) + ' 낱권 ' + subs.length + '권 펼쳐 보기">📚 <span class="c-sb-n">' +
+      (sn ? sn + '/' + subs.length : subs.length + '권') + '</span> <i>›</i></button></div>';
   }
   h += '<div class="card-acts">' +
     '<button type="button" class="rec-btn rd" data-act="read">+ 읽었어요</button>' +
     '<button type="button" class="rec-btn ws' + (wish ? ' on' : '') + '" data-act="wish">' + (wish ? '✓ 읽을 목록' : '♡ 읽을 목록') + '</button>' +
     '<button type="button" class="rec-btn lib" data-act="lib" title="' + escXML(libName(kind === 'en' ? 'en' : 'ko') + '에서 찾기') + '">🏛️ 도서관</button>' +
     '</div>';
+  h += '</div>';
   h += '</div>';
   return h;
 }
@@ -21146,34 +21286,8 @@ function jamPaintRead(kind){
     if(!it) return;
     const rd = jamIsRead(kind, it);
     el.classList.toggle('read', !!rd);
-    const meta = el.querySelector('.rec-meta');
-    if(!meta) return;
-    const badge = meta.querySelector('.rec-rd');
-    if(rd && !badge){
-      const b = document.createElement('span');
-      b.className = 'rec-rd';
-      b.textContent = '✓ 읽음';
-      meta.appendChild(b);
-    }else if(!rd && badge){
-      badge.remove();
-    }
-    const subs = jamSubItems(kind, it);
-    if(!subs) return;
-    const sn = jamSubReadCount(subs);
-    if(!sn) return;
-    const txt = sn + '/' + subs.length + '권 읽음';
-    const line = el.querySelector('.jam-sb-line');
-    if(line){
-      const s = line.querySelector('.jam-sb-rd');
-      if(s && s.textContent !== txt) s.textContent = txt;
-      return;
-    }
-    const open = el.querySelector('.jam-sb-open');
-    if(!open) return;
-    const d = document.createElement('div');
-    d.className = 'jam-sb-line';
-    d.innerHTML = '<span class="jam-sb-rd">' + txt + '</span>';
-    open.parentNode.insertBefore(d, open);
+    cardReadDom(el, !!rd);
+    jamChipDom(el, kind, it);
   });
 }
 function jamRenderList(kind, reset){
@@ -21215,7 +21329,7 @@ function jamRenderStep(kind, target, tok){
       const rd = jamIsRead(kind, it);
       const subHit = !!(qn && jamNorm(String(it[jamTIdx(kind)])).indexOf(qn) < 0 && jamSubHitAny(kind, it, qn));
       const el = document.createElement('div');
-      el.className = 'jam-item' + (rd ? ' read' : '');
+      el.className = 'jam-item c-jam' + (rd ? ' read' : '');
       el.dataset.i = String(i);
       el.innerHTML = jamItemHtml(kind, it, rd, anyWish && wish.has((kind === 'en' ? 'en' : 'ko') + '|' + jamNorm(it[kind === 'ko' ? KO_T : EN_T])), subHit);
       if(kind === 'en') arWatchCard(el, it[EN_T], it[EN_A]);
@@ -21241,6 +21355,7 @@ function jamRenderStep(kind, target, tok){
     moreEl.textContent = '더 보기 · 남은 ' + fmtNum(remain) + '권';
   }
   jamSyncSum(kind);
+  requestAnimationFrame(() => cardMetaFadeAll(listEl));   /* v2.8.43: 정보 한 줄이 넘치면 오른쪽 흐림 */
 }
 /* ---------- 한글 베스트·우리 고전·외국 고전 (v2.6.25) ----------
    세 목록은 같은 모양이라 한 벌의 화면 코드로 그린다. 카드 모양·읽음 판정·읽을 목록·도서관은
@@ -21380,27 +21495,27 @@ function jamListCardHtml(it, rd, wish, subs, subHit){
   const title = it[L_T], author = it[L_A], pub = it[L_P], orig = it[L_O], lv = it[L_L];
   let h = '<div class="rec-cov"><img alt="" loading="lazy" src="' + escXML(recFallback({ title: jamBase(String(title)) })) + '"></div>';
   h += '<div class="rec-body">';
+  h += '<div class="c-top"><span class="rec-nm jam-ti">' + escXML(title) + '</span>' +
+    (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') + '</div>';
   h += '<div class="rec-meta"><span class="tg ko">한글</span>' +
     (lv ? '<span class="tg lv">' + escXML(lv) + '</span>' : '') +
-    (subs ? '<span class="tg sb jam-sb-tag">📚 낱권 ' + subs.length + '권</span>' : '') +
+    '<span class="c-auth">' + (author ? escXML(author) : '지은이 정보 없음') + '</span>' +
     (subHit ? '<span class="tg sb">🔎 낱권에서 찾음</span>' : '') +
-    (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') +
+    (pub ? '<span class="c-plan">' + escXML(pub) + '</span>' : '') +
+    (orig ? '<span class="c-plan"><i>원제 ' + escXML(orig) + '</i></span>' : '') +
     '</div>';
-  h += '<div class="rec-nm jam-ti">' + escXML(title) + '</div>';
-  h += '<div class="rec-auth jam-au">' + (author ? escXML(author) : '지은이 정보 없음') +
-    (orig ? ' <i>· 원제 ' + escXML(orig) + '</i>' : '') + '</div>';
-  if(pub) h += '<div class="rec-reason jam-mt">' + escXML(pub) + '</div>';
-  /* v2.6.26: 시리즈 대표 카드 — 읽은 권수와 낱권 목록 열기 */
+  h += '<div class="c-acts">';
   if(subs){
     const sn = jamSubReadCount(subs);
-    if(sn) h += '<div class="jam-sb-line"><span class="jam-sb-rd">' + sn + '/' + subs.length + '권 읽음</span></div>';
-    h += '<button type="button" class="jam-sb-open" data-act="series" aria-label="' + escXML(title) + ' 낱권 ' + subs.length + '권 펼쳐 보기">📚 낱권 (' + subs.length + ') <i>›</i></button>';
+    h += '<div class="c-sb"><button type="button" class="jam-sb-open" data-act="series" aria-label="' + escXML(title) + ' 낱권 ' + subs.length + '권 펼쳐 보기">📚 <span class="c-sb-n">' +
+      (sn ? sn + '/' + subs.length : subs.length + '권') + '</span> <i>›</i></button></div>';
   }
   h += '<div class="card-acts">' +
     '<button type="button" class="rec-btn rd" data-act="read">+ 읽었어요</button>' +
     '<button type="button" class="rec-btn ws' + (wish ? ' on' : '') + '" data-act="wish">' + (wish ? '✓ 읽을 목록' : '♡ 읽을 목록') + '</button>' +
     '<button type="button" class="rec-btn lib" data-act="lib" title="도서관에서 찾기">🏛️ 도서관</button>' +
     '</div>';
+  h += '</div>';
   h += '</div>';
   return h;
 }
@@ -21436,34 +21551,8 @@ function jamListSettle(k){
     if(!it) return;
     const rd = jamIsRead(k, it);
     el.classList.toggle('read', !!rd);
-    const meta = el.querySelector('.rec-meta');
-    if(!meta) return;
-    const badge = meta.querySelector('.rec-rd');
-    if(rd && !badge){
-      const b = document.createElement('span');
-      b.className = 'rec-rd';
-      b.textContent = '✓ 읽음';
-      meta.appendChild(b);
-    }else if(!rd && badge){
-      badge.remove();
-    }
-    const subs = jamSubItems(k, it);
-    if(!subs) return;
-    const sn = jamSubReadCount(subs);
-    if(!sn) return;
-    const txt = sn + '/' + subs.length + '권 읽음';
-    const line = el.querySelector('.jam-sb-line');
-    if(line){
-      const s = line.querySelector('.jam-sb-rd');
-      if(s && s.textContent !== txt) s.textContent = txt;
-      return;
-    }
-    const open = el.querySelector('.jam-sb-open');
-    if(!open) return;
-    const d = document.createElement('div');
-    d.className = 'jam-sb-line';
-    d.innerHTML = '<span class="jam-sb-rd">' + txt + '</span>';
-    open.parentNode.insertBefore(d, open);
+    cardReadDom(el, !!rd);
+    jamChipDom(el, k, it);
   });
   jamListSum(k);
 }
@@ -21504,7 +21593,7 @@ function jamListRenderStep(k, target, tok){
       const rd = jamIsRead(k, it);
       const subHit = !!(qn && jamNorm(String(it[L_T])).indexOf(qn) < 0 && jamSubHitAny(k, it, qn));
       const el = document.createElement('div');
-      el.className = 'jam-item' + (rd ? ' read' : '');
+      el.className = 'jam-item c-jam' + (rd ? ' read' : '');
       el.dataset.i = String(i);
       el.innerHTML = jamListCardHtml(it, rd, anyWish && wish.has('ko|' + jamNorm(it[L_T])), jamSubItems(k, it), subHit);
       made.push([el, it[L_T], it[L_A]]);
@@ -21527,6 +21616,7 @@ function jamListRenderStep(k, target, tok){
     moreEl.textContent = '더 보기 · 남은 ' + fmtNum(remain) + '권';
   }
   jamListSum(k);
+  requestAnimationFrame(() => cardMetaFadeAll(listEl));   /* v2.8.43: 정보 한 줄이 넘치면 오른쪽 흐림 */
 }
 function jamListCount(k){
   const st = jam.llist[k];
@@ -21584,13 +21674,7 @@ function jamListLogRead(k, it, el){
   if(jam.lf[k].read === ''){
     if(el){
       el.classList.add('read');
-      const r1 = el.querySelector('.rec-meta');
-      if(r1 && !r1.querySelector('.rec-rd')){
-        const b = document.createElement('span');
-        b.className = 'rec-rd';
-        b.textContent = '✓ 읽음';
-        r1.appendChild(b);
-      }
+      cardReadDom(el, true);
     }
     jam.llist[k].dirty = true;
     jamWarmKick();
@@ -21722,13 +21806,7 @@ function jamLogRead(kind, it, el){
   if(jam.f[kind].read === ''){
     if(el){
       el.classList.add('read');
-      const r1 = el.querySelector('.rec-meta');
-      if(r1 && !r1.querySelector('.rec-rd')){
-        const b = document.createElement('span');
-        b.className = 'rec-rd';
-        b.textContent = '✓ 읽음';
-        r1.appendChild(b);
-      }
+      cardReadDom(el, true);
     }
     /* v2.6.27: 기록이 바뀌면 읽은 권수를 1,056항목 전부 다시 세지 않고,
        뒤에서 채우는 세기(jamWarm)가 끝날 때 한 번만 고친다 */
@@ -22075,39 +22153,8 @@ function jamSeriesBadgeSync(kind, title){
     /* v2.6.19: 시트에서 마지막 낱권까지 읽으면(전집 완독) 뒤의 카드도 바로 읽음(민트 바탕 + ✓ 읽음)이 된다 */
     const nowRead = jamIsRead(kind, it);
     el.classList.toggle('read', nowRead);
-    const metaEl = el.querySelector('.rec-meta');
-    if(metaEl){
-      const mark = metaEl.querySelector('.rec-rd');
-      if(nowRead && !mark){
-        const b = document.createElement('span');
-        b.className = 'rec-rd';
-        b.textContent = '✓ 읽음';
-        metaEl.appendChild(b);
-      }else if(!nowRead && mark){
-        metaEl.removeChild(mark);
-      }
-    }
-    const tag = el.querySelector('.jam-sb-tag');
-    if(tag) tag.textContent = '📚 낱권 ' + items.length + '권';
-    let line = el.querySelector('.jam-sb-line');
-    if(n){
-      if(!line){
-        line = document.createElement('div');
-        line.className = 'jam-sb-line';
-        const sp = document.createElement('span');
-        sp.className = 'jam-sb-rd';
-        line.appendChild(sp);
-        const acts = el.querySelector('.card-acts');
-        const open = el.querySelector('.jam-sb-open');
-        if(open && open.parentNode) open.parentNode.insertBefore(line, open);
-        else if(acts && acts.parentNode) acts.parentNode.insertBefore(line, acts);
-        else return;
-      }
-      const sp = line.querySelector('.jam-sb-rd');
-      if(sp) sp.textContent = n + '/' + items.length + '권 읽음';
-    }else if(line && line.parentNode){
-      line.parentNode.removeChild(line);
-    }
+    cardReadDom(el, nowRead);
+    jamChipDom(el, kind, it);
   }
 }
 
@@ -25426,7 +25473,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.42',
+  version: '2.8.43',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -26316,7 +26363,7 @@ window.__rc = {
         const el = cards.find(c => Number(c.dataset.i) === idx);
         return {
           tag: el && el.querySelector('.jam-sb-tag') ? el.querySelector('.jam-sb-tag').textContent : '',
-          read: el && el.querySelector('.jam-sb-rd') ? el.querySelector('.jam-sb-rd').textContent : '',
+          read: el && el.querySelector('.c-sb-n') ? el.querySelector('.c-sb-n').textContent : (el && el.querySelector('.jam-sb-rd') ? el.querySelector('.jam-sb-rd').textContent : ''),
           btn: el && el.querySelector('.jam-sb-open') ? el.querySelector('.jam-sb-open').textContent.trim() : '',
           mint: !!(el && el.classList.contains('read')),
           lv: el && el.querySelector('.tg.lv') ? el.querySelector('.tg.lv').textContent : ''
