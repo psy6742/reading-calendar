@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.44: 영어책의 한·영 지은이 표기를 발음(자음 뼈대)으로 비교 — 'Look!'(제프 맥)과 'Look'(Fiona Woodcock)이 한 책으로 묶이던 오매칭 수정
+     (`jamAuthorPhoneticMatch` — 읽음 판정·자동 표지·도서관 읽음·읽을목록 자동 빼기에 함께 적용) -->
 <!-- v2.8.43: 잠수네·추천 카드를 슬림 리스트로 접음(표지 42·40px · 제목 줄 끝 ✓ 읽음 · 정보 한 줄 · 버튼 26px,
      전집 낱권은 `📚 3/8 ›` 칩) · 추천 이유 한 줄 말줄임 · 기록한 책이 띄어쓰기만 다른 제목도 읽을 목록에서 빠짐 -->
 <!-- v2.8.42: 읽을 책 직접 추가 시트를 한 화면으로 접음(검색 한 줄 · 읽음 확인 배너 · 46×64 표지+다른 표지 찾기 · 2열 지은이/구분 · 접히는 선택 입력) · 메모 칸 제거
@@ -11917,7 +11919,8 @@ function wishSameBookAs(w, rec){
     if(!ws || ws !== rs) return false;
   }
   const wa = jamNormAuthor(w.author), ra = jamNormAuthor(rec.author);
-  if(wa && ra && wa !== ra) return false;
+  /* v2.8.44: 한쪽은 한글·다른 쪽은 영문으로 적은 같은 지은이('제프 맥' ↔ 'Jeff Mack')도 같은 책 */
+  if(wa && ra && wa !== ra && !jamAuthorPhoneticMatch(w.author, rec.author)) return false;
   return true;
 }
 /* 지운 책과 그 자리를 기억해, 기록의 ‘되돌리기’에서 원래 자리로 되돌린다.
@@ -19173,6 +19176,166 @@ function jamAuthorTok(a){
   jamAuthorTokCache.set(src, k);
   return k;
 }
+/* ───────── v2.8.44: 한·영 지은이 발음 비교 ─────────
+   같은 지은이를 한쪽은 한글 음차, 다른 쪽은 영문 철자로 적은 경우('제프 맥' ↔ 'Jeff Mack')는
+   글자로 견줄 수 없어 **자음 뼈대**를 만들어 비교한다. 모음을 빼고, 발음이 같은 자음을 한 글자로 모은다.
+     K ㄱ·ㅋ·ㄲ / k·g·c·q      N ㄴ / n          T ㄷ·ㅌ·ㄸ / t·d·th    R ㄹ / r·l
+     M ㅁ / m                   P ㅂ·ㅍ·ㅃ / p·b·f·v
+     S ㅅ·ㅆ·ㅈ·ㅊ·ㅉ / s·z·j·c(여린)·ch·sh·ts        H ㅎ / h
+     ㅇ(초성) 묵음 · ㅇ(종성) = G / ng
+   영문은 tch·ch·sh·ts→S · ph→P · th→T · ck→K · ng→G · kn→N · 여린 c·g(ce·ci·cy·ge·gi·gy)→S 처럼
+   두 글자를 먼저 한 소리로 묶고, w·y 와 모음은 뺀다(한글 음차가 '우드콕'처럼 w를 모음으로 삼키기 때문).
+   중복 자음은 하나로 접는다.
+   토큰(이름 낱개)을 짝지어 보고, 공저('a, b' · 'a & b')는 사람별로 나눠 어느 한 사람이라도 맞으면 같은 지은이로 본다.
+   ※ v2.8.44 이전에는 한쪽이 한글·다른 쪽이 영문이면 **무조건** 같은 사람으로 봐서,
+     영어 제목이 같기만 하면 전혀 다른 지은이의 책까지 읽음으로 묶였다('Look!'(제프 맥) ↔ 'Look'(Fiona Woodcock)). */
+const PH_INIT = ['K','K','N','T','T','R','M','P','P','S','S','','S','S','S','K','T','P','H'];
+const PH_FIN = ['','K','K','K','N','N','N','T','R','K','M','R','R','R','P','R','M','P','P','T','T','G','T','T','K','T','P','H'];
+const PH_LAT = { b:'P', c:'K', d:'T', f:'P', g:'K', h:'H', j:'S', k:'K', l:'R', m:'M', n:'N', p:'P', q:'K', r:'R', s:'S', t:'T', v:'P', x:'KS', z:'S' };
+function phCollapse(s){
+  let out = '';
+  for(let i = 0; i < s.length; i++) if(s.charAt(i) !== out.charAt(out.length - 1)) out += s.charAt(i);
+  return out;
+}
+/* 같은 자음이 떨어져 두 번 나오는 경우('Barbara' prpr ↔ '바바라' pr) — 처음 나온 자리만 남긴다 */
+function phUnique(s){
+  let out = '';
+  for(let i = 0; i < s.length; i++) if(out.indexOf(s.charAt(i)) < 0) out += s.charAt(i);
+  return out;
+}
+function phHangulSkel(s){
+  let out = '';
+  const str = String(s == null ? '' : s);
+  for(let i = 0; i < str.length; i++){
+    const c = str.charCodeAt(i);
+    if(c < 0xAC00 || c > 0xD7A3) continue;
+    const k = c - 0xAC00;
+    out += PH_INIT[Math.floor(k / 588)] || '';   /* 초성 ㅇ은 묵음 */
+    out += PH_FIN[k % 28] || '';                 /* 종성 ㅇ은 ng */
+  }
+  return phCollapse(out);
+}
+function phLatinSkel(s){
+  const t = String(s == null ? '' : s).toLowerCase().replace(/[^a-z]/g, '');
+  let out = '';
+  for(let i = 0; i < t.length; i++){
+    const two = t.slice(i, i + 2);
+    if(t.slice(i, i + 3) === 'tch'){ out += 'S'; i += 2; continue; }
+    if(two === 'ch' || two === 'sh'){ out += 'S'; i += 1; continue; }
+    if(two === 'ts'){ out += 'S'; i += 1; continue; }     /* 'Keats' → '키츠' */
+    if(two === 'ph'){ out += 'P'; i += 1; continue; }
+    if(two === 'th'){ out += 'T'; i += 1; continue; }
+    if(two === 'ck'){ out += 'K'; i += 1; continue; }
+    if(two === 'ng'){ out += 'G'; i += 1; continue; }
+    /* 여린 c·g — 'Cynthia' → '신시아', 'Georgia' → '조지아'(한글은 둘 다 ㅅ·ㅈ으로 적는다) */
+    if(two === 'ce' || two === 'ci' || two === 'cy' || two === 'ge' || two === 'gi' || two === 'gy'){ out += 'S'; i += 1; continue; }
+    if(two === 'gh'){ i += 1; continue; }            /* 대개 묵음('Burningham'·'Houghton') */
+    if(two === 'kn' && i === 0){ out += 'N'; i += 1; continue; }
+    if(two === 'wh'){ i += 1; continue; }
+    if(two === 'qu'){ out += 'K'; i += 1; continue; }
+    const ch = t.charAt(i);
+    if(ch === 'w' || ch === 'y') continue;           /* 한글 음차는 w·y를 모음으로 삼킨다('우드콕') */
+    if(PH_LAT[ch]) out += PH_LAT[ch];
+  }
+  return phCollapse(out);
+}
+function phLev(a, b){
+  const n = a.length, m = b.length;
+  if(!n || !m) return n || m;
+  let prev = [], cur = [];
+  for(let j = 0; j <= m; j++) prev[j] = j;
+  for(let i = 1; i <= n; i++){
+    cur[0] = i;
+    for(let j = 1; j <= m; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+    }
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[m];
+}
+function phIsSubseq(a, b){          /* a 가 b 안에 차례대로 들어 있나 */
+  if(!a) return true;
+  let j = 0;
+  for(let i = 0; i < b.length && j < a.length; i++) if(b.charAt(i) === a.charAt(j)) j++;
+  return j === a.length;
+}
+/* 뼈대 하나끼리 — 같은 소리면 같고, 한글 음차가 흘리거나 합친 자음 하나까지는 봐준다
+   ('올리버 rp' ↔ 'Oliver rpr', '제퍼스 jps' ↔ 'Jeffers jprs', '앤서니 nsn' ↔ 'Anthony ntn', '바바라 pr' ↔ 'Barbara prpr') */
+function phSkelMatch(a, b){
+  const x = a || '', y = b || '';
+  if(!x || !y) return !x && !y ? true : (x || y).length <= 1;
+  if(x === y) return true;
+  const s = x.length <= y.length ? x : y, l = x.length <= y.length ? y : x;
+  /* 한글 음차는 자음을 하나쯤 흘리거나 바꿔 적는다 — 긴 이름은 그만큼(길이의 1/3까지) 봐준다.
+     짧은 이름('에릭' RK · '칼' KR)은 한 글자만 달라도 다른 사람이라 글자 하나 차이도 봐주지 않는다. */
+  if(l.length - s.length <= 1 && phIsSubseq(s, l) && (l.length - s.length) * 3 <= l.length) return true;
+  if(phLev(s, l) * 3 <= l.length) return true;
+  if(phUnique(x) === phUnique(y)) return true;
+  /* ㅅ은 영어 th(/θ/)에도 쓴다 — '키스' KS ↔ 'Keith' KT 처럼 T·S 하나만 다른 이름 */
+  return x.split('T').join('S') === y.split('T').join('S');
+}
+function phNameParts(s){
+  return String(s == null ? '' : s).split(/[,&;＋+]|\s+and\s+/i).map(v => v.trim()).filter(Boolean);
+}
+/* 'Jr.' · '주니어' 같은 호칭은 지은이 이름 비교에서 뺀다(빌 마틴 주니어 ↔ Bill Martin Jr.) */
+const PH_TAIL = ['jr', 'sr', 'ii', 'iii', 'dr', '주니어', '시니어', '2세', '3세', '박사'];
+function phTokens(part){
+  return String(part).toLowerCase().split(/[\s.\-–_'’]+/).filter(Boolean)
+    .filter(v => PH_TAIL.indexOf(v) < 0)
+    .map(v => /[가-힣]/.test(v) ? phHangulSkel(v) : phLatinSkel(v));
+}
+function phTokensMatch(A, B){
+  if(!A.length || !B.length) return false;
+  const wa = A.join(''), wb = B.join('');
+  if(!wa && !wb) return false;                       /* 모음만 남아 견줄 자음이 없으면 판단하지 않는다 */
+  /* 띄어쓰기가 다른 표기('칼뉴슨' ↔ 'Karl Newson') — 이어 붙여서도 본다 */
+  if(phSkelMatch(wa, wb)) return true;
+  if(A.length === B.length){
+    let ok = true;
+    for(let i = 0; i < A.length && ok; i++) if(!phSkelMatch(A[i], B[i])) ok = false;
+    if(ok) return true;
+    ok = true;
+    for(let i = 0; i < A.length && ok; i++) if(!phSkelMatch(A[i], B[A.length - 1 - i])) ok = false;
+    return ok;                                       /* 성·이름 순서만 바뀐 표기 */
+  }
+  /* 가운데 이름처럼 토큰 수가 다르면 짧은 쪽 토큰이 모두 다른 토큰과 짝지어지면 같은 사람 */
+  const S = A.length < B.length ? A : B, L = A.length < B.length ? B : A;
+  const used = new Array(L.length);
+  const go = i => {
+    if(i >= S.length) return true;
+    for(let j = 0; j < L.length; j++){
+      if(used[j] || !phSkelMatch(S[i], L[j])) continue;
+      used[j] = 1;
+      if(go(i + 1)) return true;
+      used[j] = 0;
+    }
+    return false;
+  };
+  return go(0);
+}
+const phAuthorCache = new Map();
+/* 한쪽은 한글, 다른 쪽은 영문일 때만 본다(같은 표기끼리는 위의 글자 비교가 이미 한다) */
+function jamAuthorPhoneticMatch(a, b){
+  const x = String(a == null ? '' : a).trim(), y = String(b == null ? '' : b).trim();
+  if(!x || !y) return false;
+  const xKo = /[가-힣]/.test(x);
+  if(xKo === /[가-힣]/.test(y)) return false;
+  const ko = xKo ? x : y, en = xKo ? y : x;
+  if(!/[A-Za-z]/.test(en)) return false;
+  const ck = ko + '\u0001' + en;
+  const hit = phAuthorCache.get(ck);
+  if(hit !== undefined) return hit;
+  let out = false;
+  const pa = phNameParts(ko), pb = phNameParts(en);
+  for(let i = 0; i < pa.length && !out; i++){
+    for(let j = 0; j < pb.length && !out; j++){
+      if(phTokensMatch(phTokens(pa[i]), phTokens(pb[j]))) out = true;
+    }
+  }
+  if(phAuthorCache.size > 20000) phAuthorCache.clear();
+  phAuthorCache.set(ck, out);
+  return out;
+}
 /* 기록에 남은 잠수네 급수 (v2.6.5)
    책벌레에서 가져온 기록은 note에 '차일드 명작 동화 · JK3'처럼 시리즈와 급수가 함께 남는다.
    급수가 없는 기록(달력에 직접 적은 책 등)은 0으로 두어 예전처럼 제목·지은이만으로 본다. */
@@ -19326,11 +19489,10 @@ function readRecHit(r, it){
   let same = !ra || !it.itA || ra.indexOf(it.itA) >= 0 || it.itA.indexOf(ra) >= 0;
   /* ① 성·이름 순서만 바뀐 같은 지은이 (Kitamura Satoshi ↔ Satoshi Kitamura) */
   if(!same && it.itTok && r.tok && it.itTok === r.tok) same = true;
-  /* ② 영어 원서의 한·영 지은이 표기 차이 (칼 뉴슨 ↔ Karl Newson) */
-  if(!same && it.titleEnOnly && it.itRaw && r.raw){
-    const rKo = /[가-힣]/.test(r.raw), rEn = /[A-Za-z]/.test(r.raw) && !rKo;
-    if((rKo && !rEn && it.itEn) || (rEn && !rKo && it.itKo)) same = true;
-  }
+  /* ② 영어 원서의 한·영 지은이 표기 차이 (칼 뉴슨 ↔ Karl Newson)
+     v2.8.44: 한쪽이 한글·다른 쪽이 영문이면 무조건 같은 사람으로 보던 것을,
+     발음(자음 뼈대)이 비슷할 때만 인정한다 — 'Look!'(제프 맥)과 'Look'(Fiona Woodcock)이 한 책으로 묶이지 않게. */
+  if(!same && it.titleEnOnly && it.itRaw && r.raw && jamAuthorPhoneticMatch(r.raw, it.itRaw)) same = true;
   if(!same) return false;
   /* v2.8.39: 어느 한쪽이라도 지은이가 비어 있으면 원래 정규화 제목이 정확히 같을 때만 같은 책 */
   if(!ra || !it.itA){
@@ -20685,7 +20847,8 @@ function jamCovAuthorHit(a, b){
    검색 지은이와 후보 지은이가 둘 다 적혀 있는데 같은 사람이 아니면 그 후보는 표지로 쓰지 않는다
    ('빨간 풍선'의 '알리스 브리에르 아케' vs '황수민').
    예외 — 영어 원서(제목에 한글 없음)에서 한쪽은 한글, 다른 쪽은 영문으로 적힌 같은 사람
-   ('Karl Newson' ↔ '칼 뉴슨')만 허용한다. 둘 다 한글이거나 둘 다 영문이면 다른 사람으로 본다. */
+   ('Karl Newson' ↔ '칼 뉴슨')만 허용한다. 둘 다 한글이거나 둘 다 영문이면 다른 사람으로 본다.
+   v2.8.44: 그 예외도 발음(자음 뼈대)이 비슷할 때만 — '제프 맥'과 'Fiona Woodcock'은 같은 사람이 아니다. */
 function jamCovAuthorBlock(title, author, rAuthor){
   const a = String(author == null ? '' : author).trim();
   const b = String(rAuthor == null ? '' : rAuthor).trim();
@@ -20693,7 +20856,7 @@ function jamCovAuthorBlock(title, author, rAuthor){
   if(jamCovAuthorHit(a, b)) return false;
   const t = String(title == null ? '' : title);
   const titleEnOnly = /[A-Za-z]/.test(t) && !/[가-힣]/.test(t);
-  if(titleEnOnly && /[가-힣]/.test(a) !== /[가-힣]/.test(b)) return false;
+  if(titleEnOnly && jamAuthorPhoneticMatch(a, b)) return false;
   return true;
 }
 /* 출판사 맞추기 (v2.6.11) — '아람'/'아람북스', '그레이트북스'/'그레이트북스(전집)'처럼
@@ -24126,8 +24289,9 @@ function elRecordsFor(it){
 
 /* ---------- v2.8.24: 도서관 ✓ 읽음 판정 강화 ----------
    ① ISBN 우선 — 도서관 항목 ISBN(it[3])이 달력 기록 b.isbn 과 같으면 지은이·제목 표기가 달라도 읽음
-   ② 제목 정규화 + 한·영 지은이 혼합 예외 — 제목이 같고 한쪽 지은이는 한글, 다른 쪽은 영문이면
-      같은 책으로 본다 (예: 바바라 리먼 ↔ Barbara Lehman) */
+   ② 제목 정규화 + 한·영 지은이 혼합 예외 — 제목이 같고 한쪽 지은이는 한글, 다른 쪽은 영문일 때
+      같은 책으로 본다 (예: 바바라 리먼 ↔ Barbara Lehman)
+      v2.8.44: 그 예외도 이제 발음(자음 뼈대)이 비슷할 때만 같은 책으로 본다 */
 var elReadStamp = 0;                        /* save() 때마다 하나씩 늘어 색인을 다시 만든다 */
 var elReadIdx = { sig: '', isbn: null, byTitle: null };
 function elReadIndex(){
@@ -24158,7 +24322,7 @@ function elReadOf(it, idx){
   const title = elTitleOf(it), author = elAuthorOf(it);
   /* ② 제목·지은이 매칭(잠수네·읽을목록과 같은 기준) */
   if(isBookRead(title, author)) return true;
-  /* ③ 제목이 정확히 같고 지은이가 한글↔영문으로 갈릴 때 */
+  /* ③ 제목이 정확히 같고 지은이가 한글↔영문으로 갈릴 때 — v2.8.44부터 발음이 비슷할 때만 */
   const k = libNormKey(title);
   if(!k || !ix.byTitle) return false;
   const list = ix.byTitle.get(k);
@@ -24171,7 +24335,7 @@ function elReadOf(it, idx){
   return list.some(function(a){
     if(!a) return false;
     if(jamNormAuthor(a) === myKey) return true;
-    return mineKo ? elIsLatinName(a) : elIsHangulName(a);
+    return jamAuthorPhoneticMatch(mine, a);
   });
 }
 function elCardHtml(idx){
@@ -25473,7 +25637,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.43',
+  version: '2.8.44',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
