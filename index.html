@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
-<!-- v2.8.41: 도서관 같은 제목·ISBN 한 줄 묶음 + 같은 제목·다른 ISBN 본 제목 조회 · 빈 표지 파스텔 통일
-     · 「책 정보」 팝업 메모/가져온 기록 숨김 · 설정 상단 ‘1 아이’ 한 줄 -->
+<!-- v2.8.42: 읽을 책 직접 추가 시트를 한 화면으로 접음(검색 한 줄 · 읽음 확인 배너 · 46×64 표지+다른 표지 찾기 · 2열 지은이/구분 · 접히는 선택 입력) · 메모 칸 제거
+     · 내 책장 1안(슬림 리스트 — 전집도 정보 한 줄 `한글 · 출판사 · 총 N권 · N권 읽음`, 낱권 보기 버튼 제거) -->
 <!-- v2.8.23: 아이패드 홈 화면 아이콘 — 🎈 2D 책과 풍선 열기구 (180 · 512 · 32 PNG) -->
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
@@ -4273,8 +4273,184 @@ body:not(.kid-mode) #kidRoot{display:none}
   #kNews .kn-sheet{position:fixed;inset:0}
 }
 </style>
+<style id="v2842SheetShelf">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.42 (2026-12-14) — 읽을 책 직접 추가 컴팩트 · 내 책장 1안(슬림 리스트)
+   ① 읽을목록 담기 시트를 기록 시트(v2.8.40)의 결로 접는다
+      (검색+바코드 한 줄 → 읽음 확인 배너 → 46×64 표지 + 다른 표지 찾기 →
+       2열 지은이·구분 → 접히는 선택 입력 → 담기). 메모 칸은 없앴다.
+   ② 내 책장 카드는 전집도 한 줄 정보(한글 · 출판사 · 총 N권 · N권 읽음)로 접는다.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 읽을 책 직접 추가 ───────────────────────────────────────────── */
+#wishAddSheet .sheet{padding:0 18px calc(12px + env(safe-area-inset-bottom))}
+#wishAddSheet .sheet-head{padding:10px 0 8px}
+#wishAddSheet .sheet-head h2{font-size:16.5px}
+
+/* 검색 + 바코드 한 줄 */
+.wa-qrow{display:flex;gap:7px;align-items:stretch;margin:0 0 9px}
+.wa-q{flex:1 1 auto;min-width:0;padding:11px 13px;font-size:13.5px;border-radius:13px}
+.wa-qbtn{flex:0 0 auto;width:50px;border-radius:13px;background:var(--ink);color:#fff;
+  font-size:13px;font-weight:800;letter-spacing:-.3px}
+.wa-qbtn:active{opacity:.85}
+.wa-qbtn.cancel{background:#B4574A}
+.wa-scan{flex:0 0 auto;width:44px;border-radius:13px;background:#FFF6E8;border:1.5px solid #F2DFC0;
+  color:#8A5A12;font-size:17px;line-height:1;display:grid;place-items:center}
+.wa-scan:active{background:#FCEBCF}
+#wishAddSheet .scan-note{margin-top:8px;font-size:11px;padding:9px 11px}
+#wishAddSheet .results{margin-top:8px;max-height:212px}
+
+/* 담기 전 읽음 확인 — 이미 읽은 책 / 아직 안 읽은 책 */
+.wa-read{display:flex;align-items:center;gap:8px;min-height:34px;padding:6px 10px;
+  border-radius:12px;background:#F6F4EE;border:1px solid #E8E3D7;margin:0 0 10px;min-width:0}
+.wa-read-ic{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+  font-size:10px;font-weight:800;line-height:1;background:#EDE9DD;color:#8E897C}
+.wa-read-tx{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:4px;flex-wrap:nowrap}
+.wa-read-tx b{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#5B6270;letter-spacing:-.2px}
+.wa-read-tx span{flex:0 1 auto;min-width:0;font-size:10.5px;font-weight:700;color:#A8A294;
+  letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-read-go{flex:0 0 auto;font-size:10px;font-weight:800;color:#6C7280;white-space:nowrap;
+  padding:3px 0 3px 3px;letter-spacing:-.2px}
+.wa-read[data-state="read"]{background:#E9F3E9;border-color:#C2DBC2}
+.wa-read[data-state="read"] .wa-read-ic{background:#4E8C50;color:#fff}
+.wa-read[data-state="read"] .wa-read-tx b{color:#3E6A3E}
+.wa-read[data-state="read"] .wa-read-tx span{color:#5F7F58}
+.wa-read[data-state="read"] .wa-read-go{color:#3F7A4E;text-decoration:underline}
+.wa-read[data-state="new"]{background:var(--lav-soft);border-color:#DED7F1}
+.wa-read[data-state="new"] .wa-read-ic{background:#6B5CA5;color:#fff}
+.wa-read[data-state="new"] .wa-read-tx b{color:#4B3F6E}
+.wa-read[data-state="new"] .wa-read-tx span{color:#8478A8}
+@media(max-width:370px){ .wa-read-tx span{display:none} }
+
+/* 표지 한 줄 — 46×64 썸네일 + 「🔍 다른 표지 찾기」 */
+.wa-cover{display:flex;align-items:center;gap:10px;margin:0 0 8px;min-width:0}
+.wa-thumb{flex:0 0 auto;width:46px;height:64px;border-radius:9px;overflow:hidden;
+  background:var(--lav-soft);box-shadow:0 2px 7px rgba(30,41,59,.14);display:grid;place-items:center}
+.wa-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.wa-thumb .ph{font-size:17px;color:#B9B4D2}
+.wa-findcover{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;
+  border-radius:13px;background:#FBFAF6;border:1.5px solid #E8E3D7;font-size:12.5px;font-weight:800;
+  color:#5B6270;letter-spacing:-.2px}
+.wa-findcover:active{background:#F4F1E8}
+.wa-findcover .fc-i{flex:0 0 auto;font-size:12.5px;line-height:1}
+.wa-findcover .fc-t{flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-findcover .fc-c{flex:0 0 auto;font-size:14px;color:#C6C0B1;line-height:1}
+
+/* 매칭 배지 — 영어 · 잠수네 단계 · AR */
+.wa-badges{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 8px;min-width:0}
+.wa-badges:empty{display:none}
+.wa-badges .tg{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px}
+.wa-badges .tg.ko{background:var(--ko-bg);color:var(--ko)}
+.wa-badges .tg.en{background:var(--en-bg);color:var(--en)}
+.wa-badges .bd{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;background:#F1EEE4;color:#7B7567}
+.wa-badges .bd.jl{background:#EDE9F8;color:#5B4E8E}
+.wa-badges .bd.ar{background:#FDF1E3;color:#8A5A12;text-decoration:none}
+.wa-match{display:flex;align-items:center;gap:5px;margin:-2px 0 8px;min-width:0;
+  font-size:10.5px;font-weight:700;color:#7E7797;letter-spacing:-.1px}
+.wa-match[hidden]{display:none}
+.wa-match .ic{flex:0 0 auto;font-size:9.5px;font-weight:800;width:14px;height:14px;border-radius:50%;
+  background:#EDE9F8;color:#5B4E8E;display:grid;place-items:center}
+.wa-match .tx{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 책 정보 — 제목 한 줄 + (지은이 · 구분) 두 칸 */
+#wishAddSheet .field{margin-bottom:9px}
+#wishAddSheet .field > label{margin-bottom:5px;font-size:12px}
+#wishAddSheet .field > label .opt{font-size:11px}
+#wishAddSheet .input{padding:11px 13px;font-size:14.5px;border-radius:13px}
+.wa-row2{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+.wa-row2 > .field{min-width:0;margin-bottom:9px}
+#wishAddSheet .wa-lang{gap:5px}
+#wishAddSheet .wa-lang .lang-btn{height:46px;padding:0;border-radius:12px;font-size:12.5px;letter-spacing:-.3px}
+
+/* 선택 입력 — 폴더 · (영어책) 잠수네 단계 */
+.wa-more{border:1.5px dashed #DCD5C4;border-radius:15px;background:#FBFAF6;margin:0 0 6px;overflow:hidden}
+.wa-more[hidden]{display:none}
+.wa-more.open{border-style:solid;border-color:#E8E3D7;background:#fff}
+.wa-mbtn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;text-align:left}
+.wa-mplus{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#F1EEE4;color:#7B7567;
+  display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1}
+.wa-more.open .wa-mplus{background:var(--ink);color:#fff}
+.wa-mtx{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px}
+.wa-mtx b{flex:0 0 auto;font-size:12px;font-weight:800;color:#3A4152;letter-spacing:-.2px}
+.wa-mtx span{flex:0 1 auto;min-width:0;font-size:11px;font-weight:700;color:#A8A294;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-chev{flex:0 0 auto;font-size:12px;color:#8A8577;transition:transform .16s}
+.wa-more.open .wa-chev{transform:rotate(180deg)}
+.wa-mbody{border-top:1px solid #F1EDE2;padding:10px 11px 11px;display:flex;flex-direction:column;gap:9px}
+.wa-mbody[hidden]{display:none}
+.wa-mbody .field{margin:0}
+.wa-mbody .field > label{font-size:11.5px;margin-bottom:5px}
+.wa-mbody .jl-chips{gap:5px}
+.wa-mbody .jl-chip{height:34px;font-size:11.5px;border-radius:10px}
+.wa-mbody .jl-note{font-size:10.5px;padding:6px 8px;margin-bottom:6px;line-height:1.45}
+.wa-mbody .wa-fchip{padding:6px 10px;font-size:11.5px}
+
+/* 담기 — 상호대차 · 도서관 · 담기 */
+#wishAddSheet .save-bar{padding:9px 0 0;margin-top:2px}
+#wishAddSheet .save-bar::before{top:-18px;height:18px}
+.wa-duo{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.wa-duo .btn{height:44px;padding:0;border-radius:14px;font-size:12.5px;letter-spacing:-.2px;
+  display:flex;align-items:center;justify-content:center;gap:4px}
+#btnWishAdd{width:100%;height:50px;padding:0;border-radius:15px;font-size:15px;letter-spacing:-.2px}
+
+/* ── ② 내 책장 — 1안 슬림 가로 리스트 (카드 전체가 낱권 보기 버튼) ────
+   제목 / 정보 한 줄 / 진행 바 3단 그리드. 표지 36px 그대로. */
+body.shelf-a .shelf-card{padding-bottom:14px}
+body.shelf-a .shelf-note{font-size:11.5px;line-height:1.45;margin-top:6px}
+body.shelf-a .shelf-list{gap:7px;margin-top:10px}
+body.shelf-a .sh-item{flex-direction:row;align-items:center;gap:10px;padding:10px 11px;border-radius:14px}
+body.shelf-a .sh-item::after{content:'›';flex:0 0 auto;font-size:15px;line-height:1;color:#C6C0B1;
+  padding-left:2px;margin-top:-2px}
+body.shelf-a .sh-cov{width:36px;border-radius:7px}
+body.shelf-a .sh-set .sh-cov .set-mark{font-size:8px;right:1px;top:1px;padding:1px 2px}
+/* 1열은 minmax(0,auto) — 아주 긴 출판사명이 와도 1열만 줄어들며 말줄임 되고
+   2열(권수)은 nowrap 으로 자리를 지켜 390px에서도 두 줄로 깨지지 않는다. */
+body.shelf-a .sh-body{display:grid;grid-template-columns:minmax(0,max-content) max-content;
+  justify-content:start;column-gap:4px;row-gap:7px;align-items:center;padding-top:0;min-width:0}
+body.shelf-a .sh-nm{grid-column:1/-1;width:0;min-width:100%;font-size:12.8px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+body.shelf-a .sh-meta{grid-column:1;grid-row:2;margin-top:0;min-width:0;overflow:hidden;
+  gap:3px;flex-wrap:nowrap;align-items:baseline;align-self:baseline}
+body.shelf-a .sh-meta .aud-pair, body.shelf-a .sh-meta .aud-btn, body.shelf-a .sh-meta .aud-ed{display:none}
+body.shelf-a .sh-meta .pub, body.shelf-a .sh-meta .auth{flex:0 1 auto}
+body.shelf-a .sh-meta .sep{flex:0 0 auto}
+body.shelf-a .sh-meta .tg{font-size:8.5px;padding:1px 5px}
+body.shelf-a .sh-meta .auth, body.shelf-a .sh-meta .pub{font-size:10px;font-weight:700}
+/* 영어 낱권의 AR 지수는 줄 끝에 있으면 말줄임·단추에 가려진다 — 언어 배지 앞으로 올린다 */
+body.shelf-a .sh-meta .sh-ar{order:-1}
+body.shelf-a .sh-cnt{grid-column:2;grid-row:2;margin-top:0;align-self:baseline;min-width:max-content;
+  font-size:10.5px;line-height:1.2;white-space:nowrap;letter-spacing:-.1px}
+body.shelf-a .sh-cnt::before{content:'·';margin-right:3px;color:#C6C0B1;font-weight:700}
+body.shelf-a .sh-bar{grid-column:1/-1;grid-row:3;height:5px;margin-top:0}
+body.shelf-a .sh-acts{margin-top:0}
+body.shelf-a .sh-set .sh-acts{display:none}
+/* 낱권(전집 아님) 카드는 언어·지은이·출판사에 권수까지라 390px 한 줄에 다 들어가지 않는다.
+   게다가 오른쪽에 `+ 읽었어요` 단추가 자리를 차지한다 — 이 카드만 지금처럼 두 줄로 두고,
+   글자가 단추 밑으로 들어가지만 않게 한다(전집 카드는 한 줄). */
+body.shelf-a .sh-item:not(.sh-set) .sh-body{position:relative;padding-right:68px;row-gap:4px;
+  grid-template-columns:100%}
+body.shelf-a .sh-item:not(.sh-set) .sh-meta{grid-column:1/-1;grid-row:2;align-self:auto}
+body.shelf-a .sh-item:not(.sh-set) .sh-cnt{grid-column:1/-1;grid-row:3;justify-self:start;
+  min-width:0;align-self:auto}
+body.shelf-a .sh-item:not(.sh-set) .sh-cnt::before{content:none;margin:0}
+body.shelf-a .sh-item:not(.sh-set) .sh-bar{grid-row:4}
+body.shelf-a .sh-item:not(.sh-set) .sh-acts{position:absolute;right:0;top:50%;transform:translateY(-50%);
+  flex-wrap:nowrap;gap:0}
+body.shelf-a .sh-item:not(.sh-set) .sh-rd{display:none}
+body.shelf-a .sh-item:not(.sh-set) .sh-rec{padding:7px 9px;font-size:10.5px;border-radius:999px;
+  letter-spacing:-.3px;box-shadow:0 1px 5px rgba(30,41,59,.14)}
+body.shelf-a .sh-item.is-read:not(.sh-set) .sh-rec{background:#4E7C4E}
+/* 영어책 카드의 🔊 음원·🎬 주소 단추는 기록 시트에서 그대로 다룰 수 있으므로 이 줄에서 감춘다 */
+body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
+
+@media(max-width:360px){
+  #wishAddSheet .sheet{padding:0 15px calc(10px + env(safe-area-inset-bottom))}
+  .wa-row2{grid-template-columns:minmax(0,1fr) 112px}
+  .wa-duo .btn{font-size:12px}
+}
+</style>
 </head>
-<body>
+<body class="shelf-a">
 
 <div id="app">
   <header>
@@ -5143,7 +5319,7 @@ body:not(.kid-mode) #kidRoot{display:none}
   </div>
 </div>
 
-<!-- ===== 읽을 책 직접 추가 시트 ===== -->
+<!-- ===== 읽을 책 직접 추가 시트 (v2.8.42 — 컴팩트: 검색 한 줄 · 읽음 확인 · 표지 한 줄 · 선택 입력) ===== -->
 <div class="sheet-wrap" id="wishAddSheet" role="dialog" aria-modal="true" aria-labelledby="wishAddTitle">
   <div class="backdrop" data-close></div>
   <div class="sheet">
@@ -5152,71 +5328,84 @@ body:not(.kid-mode) #kidRoot{display:none}
       <h2 id="wishAddTitle">읽을 책 직접 추가</h2>
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
-    <!-- v2.8.0: 폴더 줄이 들어간 만큼 위 설명 줄은 덜고, 담기 직전 결정만 남긴다 -->
 
-    <div class="field">
-      <label for="waSearch">제목·지은이·ISBN으로 찾기 (선택)</label>
-      <div class="search-row">
-        <input class="input" id="waSearch" placeholder="예: 구름빵 · 백희나 · ISBN" autocomplete="off" enterkeyhint="search">
-        <button class="btn dark" id="btnWaSearch" type="button">검색</button>
-        <button class="btn scan" id="btnWaScan" type="button" aria-label="책 뒤 바코드를 카메라로 찍어 찾기">📷 바코드</button>
-      </div>
-      <div class="scan-note hidden" id="waScanNotice"></div>
-      <div class="results hidden" id="waResults"></div>
+    <!-- ① 제목·지은이·ISBN 찾기 + 바코드 한 줄 -->
+    <div class="wa-qrow">
+      <input class="input wa-q" id="waSearch" placeholder="제목 · 지은이 · ISBN으로 찾기" autocomplete="off" enterkeyhint="search">
+      <button class="wa-qbtn" id="btnWaSearch" type="button">검색</button>
+      <button class="wa-scan" id="btnWaScan" type="button" aria-label="책 뒤 바코드를 카메라로 찍어 찾기">📷</button>
+    </div>
+    <div class="scan-note hidden" id="waScanNotice"></div>
+    <div class="results hidden" id="waResults"></div>
+
+    <!-- ② 담기 전에 읽은 적이 있는지 — 이미 읽은 책 / 아직 안 읽은 책 -->
+    <div class="wa-read" id="waRead" data-state="idle" role="status" aria-live="polite">
+      <span class="wa-read-ic" aria-hidden="true">·</span>
+      <span class="wa-read-tx"><b>읽은 기록 확인</b><span>제목을 넣으면 읽은 적이 있는지 바로 보여 드려요</span></span>
     </div>
 
-    <div class="rec-hero hidden" id="waHero"></div>
+    <!-- ③ 표지 한 줄 — 작은 썸네일 + 다른 표지 찾기 -->
+    <div class="wa-cover">
+      <span class="wa-thumb" id="waThumb" aria-hidden="true"><span class="ph">📕</span></span>
+      <button class="wa-findcover" id="btnWaCoverFind" type="button" aria-label="다른 표지 찾기">
+        <span class="fc-i" aria-hidden="true">🔍</span>
+        <span class="fc-t">다른 표지 찾기</span>
+        <span class="fc-c" aria-hidden="true">›</span>
+      </button>
+    </div>
+    <div class="wa-badges" id="waBadges"></div>
+    <div class="wa-match" id="waMatch" hidden>
+      <span class="ic" aria-hidden="true">✓</span><span class="tx" id="waMatchTx"></span>
+    </div>
 
+    <!-- ④ 책 정보 — 제목 + (지은이 · 구분) -->
     <div class="field">
       <label for="waTitle">책 제목 <span style="color:#C98B77">*</span></label>
       <input class="input" id="waTitle" placeholder="예: 이상한 엄마" maxlength="80" autocomplete="off">
     </div>
-
-    <div class="field">
-      <label for="waAuthor">지은이 (선택)</label>
-      <input class="input" id="waAuthor" placeholder="예: 백희나" maxlength="60" autocomplete="off">
-    </div>
-
-    <div class="field">
-      <label>구분 <span style="color:#C98B77">*</span></label>
-      <div class="lang-toggle" id="waLang">
-        <button class="lang-btn on" data-lang="ko" type="button">한글책</button>
-        <button class="lang-btn" data-lang="en" type="button">영어책</button>
+    <div class="wa-row2">
+      <div class="field">
+        <label for="waAuthor">지은이 <span class="opt">(선택)</span></label>
+        <input class="input" id="waAuthor" placeholder="예: 백희나" maxlength="60" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>구분</label>
+        <div class="lang-toggle wa-lang" id="waLang" role="group" aria-label="한글책·영어책 고르기">
+          <button class="lang-btn on" data-lang="ko" type="button">한글책</button>
+          <button class="lang-btn" data-lang="en" type="button">영어책</button>
+        </div>
       </div>
     </div>
 
-    <!-- v2.8.13: 읽을 목록에 담을 때도 영어책이면 잠수네 단계를 불러오거나 직접 고른다 (기록 시트와 같은 칩) -->
-    <div class="field hidden" id="waJLevelField">
-      <label>잠수네 단계 <span class="opt">(선택)</span></label>
-      <div class="jl-note wait" id="waJLevelNote"></div>
-      <div class="jl-chips" id="waJLevelChips" role="group" aria-label="잠수네 단계 고르기"></div>
-    </div>
-
-    <!-- v2.8.0: 담을 때 사용자 폴더를 고른다 (폴더가 1개 이상일 때만 보임) -->
-    <div class="field hidden" id="waFolderField">
-      <label>폴더 (선택)</label>
-      <div class="wa-folders" id="waFolders"></div>
-      <div class="hint">폴더에 담은 책은 <b>전체</b> 탭과 그 폴더에서 보여요.</div>
-    </div>
-
-    <!-- v2.8.8: 읽을 목록에도 책 메모를 적어 둔다 (읽은 것으로 기록할 때 그대로 이어진다) -->
-    <div class="field memo-field" id="waMemoField">
-      <label for="waMemo"><span>메모 <span class="opt">(선택)</span></span><span class="memo-cnt" id="waMemoCnt">0/300</span></label>
-      <div class="memo-wrap">
-        <textarea class="input memo-ta" id="waMemo" rows="2" maxlength="300" autocomplete="off"
-          placeholder="왜 읽고 싶은지 적어 두면 + 읽었어요 할 때 그대로 넘어가요"></textarea>
+    <!-- ⑤ 선택 입력 — 폴더 · (영어책) 잠수네 단계 (v2.8.13의 칸을 접어 둔다) -->
+    <div class="wa-more" id="waMore">
+      <button class="wa-mbtn" id="btnWaMore" type="button" aria-expanded="false" aria-controls="waMBody">
+        <span class="wa-mplus" aria-hidden="true">＋</span>
+        <span class="wa-mtx"><b>선택 입력</b><span id="waMoreSum">폴더 · 잠수네 단계</span></span>
+        <span class="wa-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="wa-mbody" id="waMBody" hidden>
+        <div class="field hidden" id="waFolderField">
+          <label>폴더 (선택)</label>
+          <div class="wa-folders" id="waFolders"></div>
+        </div>
+        <div class="field hidden" id="waJLevelField">
+          <label>잠수네 단계 <span class="opt">(선택)</span></label>
+          <div class="jl-note wait" id="waJLevelNote"></div>
+          <div class="jl-chips" id="waJLevelChips" role="group" aria-label="잠수네 단계 고르기"></div>
+        </div>
       </div>
     </div>
 
+    <!-- ⑥ 담기 -->
     <div class="save-bar">
-      <!-- v2.8.0: 폴더 줄이 들어간 만큼 상호대차·도서관 버튼을 한 줄로 나란히 -->
-      <div class="save-row2">
+      <div class="wa-duo">
         <!-- v2.6.32: 담을 때 바로 상호대차 여부를 켜 둔다 -->
-        <button class="btn ill-toggle" id="waIll" type="button" aria-pressed="false" style="width:100%;padding:12px;border-radius:16px">🏫 상호대차</button>
+        <button class="btn ill-toggle" id="waIll" type="button" aria-pressed="false">🏫 상호대차</button>
         <!-- v2.6.26: 담기 전에 도서관 소장·청구기호를 먼저 본다 -->
-        <button class="btn line" id="btnWishLib" type="button" style="width:100%;padding:12px;border-radius:16px;font-size:13px">🏛️ 도서관에서 찾기</button>
+        <button class="btn line" id="btnWishLib" type="button">🏛️ 도서관에서 찾기</button>
       </div>
-      <button class="btn dark" id="btnWishAdd" type="button" style="width:100%;padding:15px;border-radius:16px;margin-top:8px">읽을 목록에 담기</button>
+      <button class="btn dark" id="btnWishAdd" type="button">읽을 목록에 담기</button>
     </div>
   </div>
 </div>
@@ -5928,6 +6117,8 @@ function save(){
   elReadStamp = (Number(elReadStamp) || 0) + 1;
   /* v2.6.27: 읽음 판정·책장 색인도 함께 비운다 */
   jamReadMemo = null;
+  /* v2.8.42: 담기 전 읽음 확인 색인(횟수·최근 날짜)도 비운다 */
+  readStatReset();
   jamWarmKick();
 
   let text = '';
@@ -9114,17 +9305,8 @@ function shelfSetCard(group){
   fill.style.width = Math.round((read / Math.max(1, total)) * 100) + '%';
   bar.appendChild(fill);
 
-  const acts = document.createElement('div');
-  acts.className = 'sh-acts';
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'sh-rec';
-  open.textContent = '낱권 ' + total + '권 보기';
-  open.setAttribute('aria-label', group.name + ' 낱권 ' + total + '권 보기');
-  open.onclick = () => openSeriesView(group.name);
-  acts.appendChild(open);
-
-  body.appendChild(nm); body.appendChild(meta); body.appendChild(cnt); body.appendChild(bar); body.appendChild(acts);
+  /* v2.8.42: 큰 보라색 `낱권 N권 보기` 단추를 뺐다 — 카드(표지·제목·빈 곳)를 누르면 그대로 낱권 보기가 열린다 */
+  body.appendChild(nm); body.appendChild(meta); body.appendChild(cnt); body.appendChild(bar);
   item.appendChild(cov); item.appendChild(body);
   /* 카드 빈 곳을 눌러도 낱권 목록이 열린다 (안쪽 버튼은 따로 동작) */
   item.addEventListener('click', e => {
@@ -13489,6 +13671,7 @@ let waLang = 'ko';
 let waIll = false;       /* v2.6.32: 담을 때 상호대차로 표시 */
 let waFolder = '';       /* v2.8.0: 담을 사용자 폴더 id ('' = 기본) */
 let waCover = '';        /* v2.6.8: 검색·바코드로 고른 표지 주소 */
+let waCoverFor = '';     /* v2.8.42: 그 표지가 어느 책(제목·지은이)의 것인지 — 제목을 딴 책으로 고치면 같이 비운다 */
 let waIsbn = '';
 /* v2.7.9: 고른 책의 잠수네 단계·AR(BL)과, 그 값을 알아낸 제목·지은이의 열쇠 */
 let waJlevel = '';
@@ -13568,36 +13751,179 @@ function waLiveAr(){
   if(waPickKey === waKeyOf(waLang, title, author)) return waAr;
   return waLang === 'en' ? wishArFromCache(title, author) : '';
 }
+/* v2.8.42: 담기 시트의 배지 줄(영어 · 잠수네 단계 · AR)과 매칭 줄 — 표지 옆 46×64 한 줄 아래에 붙는다 */
 function paintWaBadges(){
-  const box = $('#waHero');
-  if(!box || box.classList.contains('hidden')) return;
-  const meta = box.querySelector('.wa-meta');
-  if(!meta) return;
-  meta.innerHTML = '';
-  const tg = document.createElement('span');
-  tg.className = 'tg ' + (waLang === 'en' ? 'en' : 'ko');
-  tg.textContent = waLang === 'en' ? '영어' : '한글';
-  meta.appendChild(tg);
-  /* v2.8.13: 영어책에서 단계 칩을 직접 골랐으면 미리보기 배지도 그 값으로 보여 준다 */
-  const lv = (waLang === 'en' && waJlTouched) ? jlevelNorm(waJlSel) : waLiveLevel();
-  if(lv){
-    const b = document.createElement('span');
-    b.className = 'jl-rd';
-    b.textContent = lv;
-    b.title = '잠수네 ' + (waLang === 'en' ? '영어' : '한글') + ' 단계';
-    meta.appendChild(b);
+  const box = $('#waBadges');
+  if(!box) return;
+  box.innerHTML = '';
+  const title = String((($('#waTitle') || {}).value) || '').trim();
+  if(title){
+    const en = waLang === 'en';
+    const tg = document.createElement('span');
+    tg.className = 'tg ' + (en ? 'en' : 'ko');
+    tg.textContent = en ? '영어' : '한글';
+    box.appendChild(tg);
+    /* v2.8.13: 영어책에서 단계 칩을 직접 골랐거나 영어도서관·잠수네에서 찾았으면 그 값을 보여 준다
+       v2.8.42: 담길 값(waJlChipValue)과 배지를 같은 값으로 맞춘다 */
+    const lv = en ? waJlChipValue() : waLiveLevel();
+    if(lv){
+      const b = document.createElement('span');
+      b.className = 'bd jl';
+      b.textContent = lv;
+      b.title = '잠수네 ' + (en ? '영어' : '한글') + ' 단계';
+      box.appendChild(b);
+    }
+    const ar = en ? waLiveAr() : '';
+    if(ar){
+      const a = document.createElement('a');
+      a.className = 'bd ar';
+      a.href = 'https://www.arbookfind.com/default.aspx?q=' + encodeURIComponent(title);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.title = 'arbookfind.com에서 보기';
+      a.textContent = 'AR ' + ar;
+      box.appendChild(a);
+    }
   }
-  const ar = waLang === 'en' ? waLiveAr() : '';
-  if(ar){
-    const a = document.createElement('a');
-    a.className = 'ar-rd';
-    a.href = 'https://www.arbookfind.com/default.aspx?q=' + encodeURIComponent($('#waTitle').value.trim());
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.title = 'arbookfind.com에서 보기';
-    a.textContent = 'AR ' + ar;
-    meta.appendChild(a);
+  paintWaMatch();
+}
+/* 어디서 찾았는지 한 줄 — 영어책이고, 선택 입력을 펼치면 그 안의 안내와 겹치므로 감춘다 */
+function paintWaMatch(){
+  const m = $('#waMatch'), tx = $('#waMatchTx'), body = $('#waMBody');
+  if(!m || !tx) return;
+  const title = String((($('#waTitle') || {}).value) || '').trim();
+  const note = $('#waJLevelNote');
+  let txt = '';
+  if(waLang === 'en' && title && note && !(body && !body.hidden)){
+    txt = String(note.textContent || '').replace(/^[^\s가-힣A-Za-z0-9(]+/, '').trim();
   }
+  m.hidden = !txt;
+  tx.textContent = txt;
+}
+/* v2.8.42: 표지 한 줄의 46×64 썸네일 */
+function paintWaThumb(){
+  const box = $('#waThumb');
+  if(!box) return;
+  const src = String(waCover || '');
+  const cur = box.querySelector('img');
+  if(src){
+    if(!cur || cur.getAttribute('src') !== src){
+      box.innerHTML = '';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = src;
+      img.onerror = () => {
+        img.remove();
+        if(!box.querySelector('.ph')){ const ph = document.createElement('span'); ph.className = 'ph'; ph.textContent = '📕'; box.appendChild(ph); }
+      };
+      box.appendChild(img);
+    }
+    return;
+  }
+  if(!box.querySelector('.ph')) box.innerHTML = '<span class="ph">📕</span>';
+}
+/* v2.8.42: 선택 입력 요약줄 — 펼치지 않아도 무엇이 들어갈지 보인다 */
+function syncWaMoreSummary(){
+  const el = $('#waMoreSum');
+  if(!el) return;
+  const parts = [];
+  if(waLang === 'en') parts.push('잠수네 단계');
+  const nf = (db.wishFolders || []).length;
+  if(nf) parts.push('폴더 ' + nf + '개');
+  el.textContent = parts.length ? parts.join(' · ') : '지금은 넣을 게 없어요';
+}
+function waMoreSet(open){
+  const box = $('#waMore'), body = $('#waMBody'), btn = $('#btnWaMore');
+  if(!body || !btn) return;
+  body.hidden = !open;
+  if(box) box.classList.toggle('open', !!open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  paintWaMatch();
+  /* v2.8.42: 펼친 잠수네 단계 칩이 아래 고정된 담기 단추에 가리지 않게 그만큼만 시트를 올린다 */
+  if(open) setTimeout(waJLevelKeepVisible, 90);
+}
+/* v2.8.42: 담기 전 읽음 확인 — 앱의 읽음 판정(isBookRead)과 같은 규칙으로 횟수·최근 날짜까지 센다.
+   ① 기록 색인은 제목 키 → 그 책을 읽은 기록들(제목 정규화 값·지은이·잠수네 급수 포함)
+   ② isBookRead 와 같은 readRecHit 으로 걸러 같은 책만 센다(같은 기록이 여러 키에 걸려도 한 번만)
+   ③ 횟수는 같은 날 여러 번 읽어 묶인 기록의 count 를 더한다(앱이 카드에 N회로 보여 주는 그 횟수) */
+var readStatIdx = null;   /* v2.8.42: 담기 전 읽음 확인 색인 (db.books가 바뀌면 save()가 비운다) */
+function readStatReset(){ readStatIdx = null; }
+function readStatIndexOf(){
+  if(readStatIdx) return readStatIdx;
+  const m = new Map();
+  (db.books || []).forEach(b => {
+    const t = b && b.title;
+    if(!t) return;
+    const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author),
+      lv: jamRecLv(b), tn: jamNorm(t), tb: jamNorm(jamBase(t)),
+      date: String(b.date || ''), id: b.id || '', cnt: Math.max(1, Math.min(99, Number(b.count) || 1)) };
+    jamKeysFor(t).forEach(k => {
+      let a = m.get(k);
+      if(!a){ a = []; m.set(k, a); }
+      a.push(rec);
+    });
+  });
+  readStatIdx = m;
+  return m;
+}
+function bookReadStat(title, author, itemJlevel){
+  const it = readMatchOf(title, author, itemJlevel);
+  if(!it.t.trim()) return { n: 0, last: '', id: '' };
+  const m = readStatIndexOf();
+  const seen = new Set();
+  let n = 0, last = '', id = '';
+  jamKeysFor(it.t).forEach(k => {
+    const arr = m.get(k);
+    if(!arr) return;
+    arr.forEach(r => {
+      if(seen.has(r) || !readRecHit(r, it)) return;
+      seen.add(r);
+      n += r.cnt;
+      if(r.date && r.date > last){ last = r.date; id = r.id; }
+    });
+  });
+  return { n: n, last: last, id: id };
+}
+function waMd(dateStr){
+  const p = String(dateStr || '').split('-');
+  return p.length === 3 ? (Number(p[1]) + '/' + p[2]) : '';
+}
+function paintWaRead(){
+  const box = $('#waRead');
+  if(!box) return;
+  const ic = box.querySelector('.wa-read-ic'), b = box.querySelector('.wa-read-tx b'), sp = box.querySelector('.wa-read-tx span');
+  if(!ic || !b || !sp) return;
+  const old = box.querySelector('.wa-read-go');
+  if(old) old.remove();
+  const title = String((($('#waTitle') || {}).value) || '').trim();
+  const author = String((($('#waAuthor') || {}).value) || '').trim();
+  if(!title){
+    box.setAttribute('data-state', 'idle');
+    ic.textContent = '·';
+    b.textContent = '읽은 기록 확인';
+    sp.textContent = '제목을 넣으면 읽은 적이 있는지 바로 보여 드려요';
+    return;
+  }
+  const st = bookReadStat(title, author);
+  if(st.n > 0){
+    box.setAttribute('data-state', 'read');
+    ic.textContent = '✓';
+    b.textContent = '이미 읽은 책';
+    sp.textContent = ' · ' + st.n + '번 읽음' + (st.last ? ' · 최근 ' + waMd(st.last) : '');
+    if(st.id){
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'wa-read-go';
+      go.textContent = '기록 보기';
+      go.onclick = () => { openDetail(st.id); };
+      box.appendChild(go);
+    }
+    return;
+  }
+  box.setAttribute('data-state', 'new');
+  ic.textContent = '○';
+  b.textContent = '아직 안 읽은 책';
+  sp.textContent = ' · 읽을 목록에 담아 두면 좋아요';
 }
 /* v2.8.13: 읽을 목록 담기 시트의 잠수네 단계 칸 — 기록 시트(syncFormJLevel)와 같은 규칙을 쓴다.
    ① 영어책일 때만 펼친다 ② 제목·지은이가 채워지면 잠수네 목록(또는 고른 검색 결과)에서 단계를 찾아 골라 둔다
@@ -13679,8 +14005,8 @@ function renderWishAddLang(){
   /* v2.8.13: 구분을 바꾸거나 책을 새로 고르면 직접 고른 칩을 풀고 그 책의 단계를 다시 찾는다 */
   waJlTouched = false;
   waJlSel = '';
+  syncWaJLevel();   /* v2.8.42: 안내줄(#waJLevelNote)을 먼저 맞춘 뒤 매칭 줄·배지를 그린다 */
   syncWaHero();
-  syncWaJLevel();
 }
 /* v2.8.0: 담을 때 사용자 폴더를 고르는 칩 (폴더가 1개 이상일 때만 보인다) */
 function renderWishAddFolders(){
@@ -13705,6 +14031,7 @@ function renderWishAddFolders(){
   mk('', '기본 (한글/영어)', '');
   db.wishFolders.forEach(f => mk(f.id, f.name, ''));
   /* v2.8.0: 새 폴더는 읽을 목록 탭의 ＋ 폴더에서 만든다(칩 줄이 넘치지 않게) */
+  syncWaMoreSummary();   /* v2.8.42: 접힌 선택 입력의 요약줄도 폴더 수를 따라간다 */
 }
 /* v2.6.32: 상호대차 토글의 켬·끔 표시 */
 function renderWishAddIll(){
@@ -13714,30 +14041,18 @@ function renderWishAddIll(){
   b.setAttribute('aria-pressed', waIll === true ? 'true' : 'false');
   b.textContent = waIll === true ? '🏫 상호대차 ✓' : '🏫 상호대차';
 }
-/* 고른 책 미리보기(표지·제목·지은이) */
+/* 고른 책 미리보기 — v2.8.42: 표지 썸네일 한 줄 + 배지·매칭 줄 + 읽음 확인 배너 */
+function waBookKeyNow(){
+  return jamNorm(String((($('#waTitle') || {}).value) || '').trim()) + '|' +
+    jamNormAuthor(String((($('#waAuthor') || {}).value) || '').trim());
+}
 function renderWaHero(){
-  const box = $('#waHero');
-  if(!box) return;
-  const title = $('#waTitle').value.trim();
-  const author = $('#waAuthor').value.trim();
-  if(!title && !waCover){ box.innerHTML = ''; box.classList.add('hidden'); return; }
-  box.classList.remove('hidden');
-  box.innerHTML = '';
-  box.appendChild(buildRecCover({ title: title, cover: waCover }, 'rec-cov'));
-  const body = document.createElement('div');
-  body.className = 'rec-body';
-  const nm = document.createElement('div');
-  nm.className = 'rec-nm wa-nm';
-  nm.textContent = title || '표지를 골랐어요';
-  const au = document.createElement('div');
-  au.className = 'rec-auth wa-au';
-  au.textContent = author || (waLang === 'en' ? '영어책' : '한글책');
-  /* v2.7.9: 구분 · 잠수네 단계 · AR 배지 줄 */
-  const meta = document.createElement('div');
-  meta.className = 'rec-meta wa-meta';
-  body.appendChild(nm); body.appendChild(au); body.appendChild(meta);
-  box.appendChild(body);
+  /* v2.8.42: 표지는 그것을 고른 책에만 붙는다 — 제목을 다른 책으로 바꾸면 옛 표지를 남기지 않는다 */
+  if(waCover && waCoverFor && waCoverFor !== waBookKeyNow()){ waCover = ''; waCoverFor = ''; }
+  paintWaThumb();
   paintWaBadges();
+  paintWaRead();
+  syncWaMoreSummary();
 }
 /* v2.8.13: 칩 줄이 아래 고정된 담기 단추에 완전히 가리면 그만큼만 시트를 올린다(가릴 때만) */
 function waJLevelKeepVisible(){
@@ -13753,18 +14068,7 @@ function waJLevelKeepVisible(){
   if(need > 0) sheet.scrollTop += Math.ceil(need);
 }
 function syncWaHero(){
-  const box = $('#waHero');
-  const wasHidden = !!box && box.classList.contains('hidden');
-  if(!box || wasHidden){ renderWaHero(); }
-  else{
-    const nm = box.querySelector('.wa-nm'), au = box.querySelector('.wa-au');
-    const title = $('#waTitle').value.trim(), author = $('#waAuthor').value.trim();
-    if(nm) nm.textContent = title || '표지를 골랐어요';
-    if(au) au.textContent = author || (waLang === 'en' ? '영어책' : '한글책');
-    paintWaBadges();   /* v2.7.9: 제목을 고치면 그 제목으로 단계를 다시 찾는다 */
-  }
-  /* v2.8.13: 제목을 넣어 미리보기(표지) 줄이 새로 생기면 칸이 아래로 밀리므로 다시 보이게 맞춘다 */
-  if(wasHidden && box && !box.classList.contains('hidden') && waLang === 'en') setTimeout(waJLevelKeepVisible, 60);
+  renderWaHero();   /* v2.8.42: 제목·표지·구분이 바뀔 때마다 그 자리만 다시 그린다 */
 }
 function waReset(){
   $('#waTitle').value = '';
@@ -13774,12 +14078,11 @@ function waReset(){
   $('#waResults').classList.add('hidden');
   $('#waScanNotice').textContent = '';
   $('#waScanNotice').classList.add('hidden');
-  $('#waHero').innerHTML = '';
-  $('#waHero').classList.add('hidden');
   waLang = 'ko';
   waIll = false;
   waFolder = '';
   waCover = '';
+  waCoverFor = '';
   waIsbn = '';
   waJlevel = '';
   waAr = '';
@@ -13787,7 +14090,7 @@ function waReset(){
   waJlTouched = false;
   waJlSel = '';
   waBusy = false;
-  memoFill('waMemo', '');
+  waMoreSet(false);
   renderWishAddLang();
 }
 /* 검색 결과에서 고른 책을 시트에 채운다 */
@@ -13797,6 +14100,7 @@ function waPick(r){
   $('#waAuthor').value = String(r.author || '');
   if(r.lang === 'en' || r.lang === 'ko') waLang = r.lang;
   waCover = r.cover ? String(r.cover) : '';
+  waCoverFor = waCover ? (jamNorm(String(r.title || '')) + '|' + jamNormAuthor(String(r.author || ''))) : '';
   waIsbn = cleanIsbn(r.isbn || '');
   /* v2.7.9: 고른 책의 잠수네 단계·AR을 미리보기에 함께 보여 준다 */
   waSetBadges(r.lang === 'en' ? 'en' : 'ko', r.title, r.author, r.jlevel);
@@ -13965,8 +14269,11 @@ $('#waIll').onclick = () => {
   waIll = !waIll;
   renderWishAddIll();
 };
-$('#waTitle').addEventListener('input', () => { syncWaHero(); syncWaJLevel(); });
-$('#waAuthor').addEventListener('input', () => { syncWaHero(); syncWaJLevel(); });
+$('#waTitle').addEventListener('input', () => { syncWaJLevel(); syncWaHero(); });
+$('#waAuthor').addEventListener('input', () => { syncWaJLevel(); syncWaHero(); });
+/* v2.8.42: 선택 입력 접기/펴기 · 다른 표지 찾기(읽을목록도 실제로 연다) */
+$('#btnWaMore').onclick = () => waMoreSet(!!($('#waMBody') && $('#waMBody').hidden));
+$('#btnWaCoverFind').onclick = () => openCoverPicker('wish');
 /* v2.8.13: 잠수네 단계 칩 — 이미 고른 칩을 다시 누르면 비우고(미정), 자동으로 찾은 칩은 한 번 눌러 확정한다 */
 $('#waJLevelChips').addEventListener('click', e => {
   const b = e.target.closest('.jl-chip');
@@ -13999,8 +14306,8 @@ $('#btnWishAdd').onclick = () => {
   if(!title){ toast('책 제목을 입력해 주세요'); $('#waTitle').focus(); return; }
   const w = addToWish({ title: title, author: $('#waAuthor').value.trim(), lang: waLang,
     cover: waCover, isbn: waIsbn, interlibrary: waIll === true,
-    /* v2.8.8: 담을 때 적어 둔 메모도 함께 */
-    memo: (($('#waMemo') || {}).value || ''),
+    /* v2.8.42: 담기 시트에서 메모 칸을 없앴다 — 빈 메모로 넘겨 저장·백업 구조는 그대로 둔다 */
+    memo: '',
     /* v2.8.0: 고른 사용자 폴더에 함께 담는다 */
     folderId: waFolder,
     /* v2.8.13: 영어책이면 위에서 부른 단계 칸의 값(직접 고른 값·미정 포함)을 그대로 담는다 */
@@ -14498,7 +14805,7 @@ function coverCandsPaint(list){
   const box = $('#coverCands');
   if(!box) return;
   box.innerHTML = '';
-  const cur = coverKeyOf(draft && draft.cover);
+  const cur = coverKeyOf(coverPickCtx === 'wish' ? waCover : (draft && draft.cover));
   list.forEach(c => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -14523,14 +14830,27 @@ function coverCandsPaint(list){
     box.appendChild(b);
   });
 }
-async function openCoverPicker(){
-  if(!draft) return;
+/* v2.8.42: 표지 찾기를 기록 시트(form)와 읽을목록 담기 시트(wish)가 함께 쓴다 */
+let coverPickCtx = 'form';
+async function openCoverPicker(ctx){
+  coverPickCtx = (ctx === 'wish') ? 'wish' : 'form';
+  const wish = coverPickCtx === 'wish';
+  if(!wish && !draft) return;
   const sheet = $('#coverSheet');
   if(!sheet) return;
   const note = $('#coverPickNote'), hint = $('#coverPickHint'), box = $('#coverCands');
-  const title = String((($('#fTitle') || {}).value) || draft.title || '').trim();
-  const author = String((($('#fAuthor') || {}).value) || draft.author || '').trim();
-  const publisher = String((($('#fPublisher') || {}).value) || draft.publisher || '').trim();
+  const title = wish ? String((($('#waTitle') || {}).value) || '').trim()
+    : String((($('#fTitle') || {}).value) || (draft ? draft.title : '') || '').trim();
+  const author = wish ? String((($('#waAuthor') || {}).value) || '').trim()
+    : String((($('#fAuthor') || {}).value) || (draft ? draft.author : '') || '').trim();
+  const publisher = wish ? '' : String((($('#fPublisher') || {}).value) || (draft ? draft.publisher : '') || '').trim();
+  const lang = wish ? waLang : (draft ? draft.lang : '');
+  const curCover = wish ? waCover : (draft ? (draft.cover || draft.coverData) : '');
+  /* 읽을목록에서는 아직 담기 전이라 내 사진 올리기는 감춘다(기록 시트의 #coverInput 은 그대로) */
+  const gal = $('#btnCoverGallery');
+  if(gal) gal.classList.toggle('hidden', wish);
+  const wipe = $('#btnCoverWipe');
+  if(wipe) wipe.classList.toggle('hidden', !curCover);
   if(box) box.innerHTML = '';
   if(hint) hint.textContent = '✓ 표시된 표지를 쓰고 있어요';
   if(!title){
@@ -14549,13 +14869,13 @@ async function openCoverPicker(){
     const tasks = [
       kakaoSearch(title, sig).catch(() => []),
       kakaoSearch(author ? title + ' ' + author : title, sig).catch(() => []),
-      googleSearch(title, draft.lang, sig).catch(() => []),
+      googleSearch(title, lang, sig).catch(() => []),
       openLibrarySearch(title, sig).catch(() => [])
     ];
     parts = await Promise.all(tasks);
   }catch(e){ parts = []; }
   finally{ clearTimeout(killer); }
-  if(seq !== coverSeq || !draft) return;
+  if(seq !== coverSeq || coverPickCtx !== (wish ? 'wish' : 'form') || (!wish && !draft)) return;
   const list = coverPickList(parts, title, author, publisher);
   if(!list.length){
     if(note) note.textContent = '다른 표지를 찾지 못했어요. 표지를 직접 찍거나 갤러리 사진으로 올릴 수 있어요.';
@@ -14565,7 +14885,17 @@ async function openCoverPicker(){
   if(note) note.innerHTML = '‘' + escXML(title.slice(0, 22)) + (title.length > 22 ? '…' : '') + '’ 표지를 <b>' + list.length + '장</b> 찾았어요. 마음에 드는 표지를 누르면 바로 바뀝니다.';
 }
 function applyCoverUrl(url, srcName){
-  if(!draft || !url) return;
+  if(!url) return;
+  /* v2.8.42: 읽을목록 담기 시트의 표지도 같은 후보 시트에서 고른다 */
+  if(coverPickCtx === 'wish'){
+    waCover = url;
+    waCoverFor = waBookKeyNow();
+    paintWaThumb();
+    closeSheet($('#coverSheet'));
+    toast('표지를 바꿨어요 · 담으면 그 표지로 들어가요');
+    return;
+  }
+  if(!draft) return;
   draft.cover = url;
   draft.coverData = '';
   draft.noCover = false;
@@ -14791,6 +15121,15 @@ $('#btnCoverGallery').onclick = () => {
   setTimeout(() => { const f = $('#coverInput'); if(f) f.click(); }, 180);
 };
 $('#btnCoverWipe').onclick = () => {
+  /* v2.8.42: 읽을목록 담기 시트에서는 담기 전 표지를 비운다 */
+  if(coverPickCtx === 'wish'){
+    waCover = '';
+    waCoverFor = '';
+    paintWaThumb();
+    closeSheet($('#coverSheet'));
+    toast('표지를 지웠어요');
+    return;
+  }
   clearCoverDraft();
   closeSheet($('#coverSheet'));
   toast('표지를 지웠어요');
@@ -14809,7 +15148,7 @@ $('#fAudioUrl').addEventListener('input', syncMoreSummary);
 $('#coverInput').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
-  if(!f) return;
+  if(!f || !draft) return;
   try{
     const data = await compressImage(f, 520, 0.8);
     draft.coverData = data;
@@ -18865,24 +19204,53 @@ function jamSettleCurrent(){
    한쪽이라도 지은이가 비어 있으면(지은이 없이 적은 기록 등) 제목만으로 본다.
    v2.6.5: 잠수네 목록 항목에 급수가 있으면(itemJlevel) 기록의 급수와 크게 다를 때(2단계 이상)
    다른 책으로 본다 — '차일드 명작 동화 JK3' 축약본을 읽었다고 초6 JK8 완역본을 읽음으로 잡지 않는다. */
-function isBookRead(title, author, itemJlevel){
+/* v2.8.42: 읽음 판정의 ‘이 책’ 조건 — isBookRead 와 담기 전 읽음 확인(bookReadStat)이 같은 규칙을 쓴다.
+   v2.8.39의 규칙(지은이 없음·영문 제목·성/이름 뒤바뀜·한영 표기·잠수네 급수)을 한 곳에 모았다. */
+function readMatchOf(title, author, itemJlevel){
   const t = String(title == null ? '' : title);
-  if(!t.trim()) return false;
-  const m = jamReadIdx();
-  const itA = jamNormAuthor(author);
-  /* v2.8.35: 이름 순서가 다른 같은 사람, 한글↔영문으로 갈린 같은 사람을 함께 본다 */
   const itRaw = String(author == null ? '' : author).trim();
-  const itTok = jamAuthorTok(itRaw);
   const itKo = /[가-힣]/.test(itRaw), itEn = /[A-Za-z]/.test(itRaw) && !itKo;
-  const titleEnOnly = /[A-Za-z]/.test(t) && !/[가-힣]/.test(t);
-  const itLv = jamLvNum(itemJlevel);
-  /* v2.8.39: 제목을 원래대로 정규화한 값 — 지은이가 비어 있는 쪽이 있을 때 엄격 매칭에 쓴다 */
-  const itn = jamNorm(t);
-  const itb = jamNorm(jamBase(t));
-  const ck = 'i|' + t;
+  return {
+    t: t,
+    itA: jamNormAuthor(author),
+    itRaw: itRaw,
+    itTok: jamAuthorTok(itRaw),
+    itKo: itKo, itEn: itEn,
+    titleEnOnly: /[A-Za-z]/.test(t) && !/[가-힣]/.test(t),
+    itLv: jamLvNum(itemJlevel),
+    itn: jamNorm(t),
+    itb: jamNorm(jamBase(t))
+  };
+}
+/* 기록 하나(r)가 이 책(it)을 읽은 기록인지 */
+function readRecHit(r, it){
+  if(!r) return false;
+  const ra = r.author;
+  let same = !ra || !it.itA || ra.indexOf(it.itA) >= 0 || it.itA.indexOf(ra) >= 0;
+  /* ① 성·이름 순서만 바뀐 같은 지은이 (Kitamura Satoshi ↔ Satoshi Kitamura) */
+  if(!same && it.itTok && r.tok && it.itTok === r.tok) same = true;
+  /* ② 영어 원서의 한·영 지은이 표기 차이 (칼 뉴슨 ↔ Karl Newson) */
+  if(!same && it.titleEnOnly && it.itRaw && r.raw){
+    const rKo = /[가-힣]/.test(r.raw), rEn = /[A-Za-z]/.test(r.raw) && !rKo;
+    if((rKo && !rEn && it.itEn) || (rEn && !rKo && it.itKo)) same = true;
+  }
+  if(!same) return false;
+  /* v2.8.39: 어느 한쪽이라도 지은이가 비어 있으면 원래 정규화 제목이 정확히 같을 때만 같은 책 */
+  if(!ra || !it.itA){
+    const strict = (!!it.itn && (it.itn === r.tn || it.itn === r.tb)) || (!!it.itb && (it.itb === r.tn || it.itb === r.tb));
+    if(!strict) return false;
+  }
+  if(it.itLv > 0 && r.lv > 0 && Math.abs(it.itLv - r.lv) >= 2) return false;
+  return true;
+}
+function isBookRead(title, author, itemJlevel){
+  const it = readMatchOf(title, author, itemJlevel);
+  if(!it.t.trim()) return false;
+  const m = jamReadIdx();
+  const ck = 'i|' + it.t;
   let keys = jamKeyCache.get(ck);
   if(!keys){
-    keys = jamKeysFor(t);
+    keys = jamKeysFor(it.t);
     if(jamKeyCache.size > 20000) jamKeyCache.clear();
     jamKeyCache.set(ck, keys);
   }
@@ -18890,31 +19258,7 @@ function isBookRead(title, author, itemJlevel){
     const rec = m.get(keys[i]);
     if(!rec) continue;
     let hit = false;
-    rec.forEach(r => {
-      if(hit) return;
-      const ra = r.author;
-      let same = !ra || !itA || ra.indexOf(itA) >= 0 || itA.indexOf(ra) >= 0;
-      /* ① 성·이름 순서만 바뀐 같은 지은이 (Kitamura Satoshi ↔ Satoshi Kitamura) */
-      if(!same && itTok && r.tok && itTok === r.tok) same = true;
-      /* ② 영어 원서의 한·영 지은이 표기 차이 (칼 뉴슨 ↔ Karl Newson)
-         책 제목이 영문만이고, 두 지은이의 문자가 한글과 영문으로 갈릴 때만 같은 책으로 본다.
-         둘 다 같은 언어인데 이름이 다르면 예전처럼 불일치 */
-      if(!same && titleEnOnly && itRaw && r.raw){
-        const rKo = /[가-힣]/.test(r.raw), rEn = /[A-Za-z]/.test(r.raw) && !rKo;
-        if((rKo && !rEn && itEn) || (rEn && !rKo && itKo)) same = true;
-      }
-      if(!same) return;
-      /* v2.8.39: 기록이나 대상 중 **어느 한쪽이라도 지은이가 비어 있으면**
-         괄호·관사를 떼어낸 느슨한 키로는 읽음으로 잡지 않는다 —
-         원래 정규화 제목(jamNorm·jamBase)이 정확히 같을 때만 같은 책으로 본다.
-         ('(Percy ' s friends) the Ducks' ↔ 지은이 없는 'Ducks!' 오매칭 차단) */
-      if(!ra || !itA){
-        const strict = (!!itn && (itn === r.tn || itn === r.tb)) || (!!itb && (itb === r.tn || itb === r.tb));
-        if(!strict) return;
-      }
-      if(itLv > 0 && r.lv > 0 && Math.abs(itLv - r.lv) >= 2) return;
-      hit = true;
-    });
+    rec.forEach(r => { if(!hit && readRecHit(r, it)) hit = true; });
     if(hit) return true;
   }
   return false;
@@ -25082,7 +25426,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.41',
+  version: '2.8.42',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -25476,12 +25820,22 @@ window.__rc = {
       title: ($('#waTitle') || {}).value || '',
       author: ($('#waAuthor') || {}).value || '',
       lang: waLang, cover: waCover, isbn: waIsbn, interlibrary: waIll === true,
-      hero: !!($('#waHero') && !$('#waHero').classList.contains('hidden')),
+      hero: !!($('#waThumb') && !!$('#waThumb').querySelector('img')),
       results: $$('#waResults .res').length,
-      heroSrc: (() => { const i = $('#waHero') && $('#waHero').querySelector('img'); return i ? i.getAttribute('src') : ''; })(),
+      heroSrc: (() => { const i = $('#waThumb') && $('#waThumb').querySelector('img'); return i ? i.getAttribute('src') : ''; })(),
       /* v2.7.9: 고른 책의 잠수네 단계·AR과 미리보기 배지 */
       jlevel: waJlevel, ar: waAr,
-      heroBadges: $('#waHero') ? $$('#waHero .jl-rd, #waHero .ar-rd').map(e => e.textContent) : [],
+      heroBadges: $('#waBadges') ? $$('#waBadges .bd.jl, #waBadges .bd.ar').map(e => e.textContent) : [],
+      /* v2.8.42: 담기 전 읽음 확인 배너 */
+      readBanner: (() => {
+        const r = $('#waRead');
+        if(!r) return null;
+        const go = r.querySelector('.wa-read-go');
+        return { state: r.getAttribute('data-state') || '',
+          head: (r.querySelector('.wa-read-tx b') || {}).textContent || '',
+          text: (r.querySelector('.wa-read-tx span') || {}).textContent || '',
+          go: go ? go.textContent : '' };
+      })(),
       /* v2.8.13: 담기 시트의 잠수네 단계 칸 */
       jlField: (() => {
         const f = $('#waJLevelField');
@@ -25504,7 +25858,7 @@ window.__rc = {
         ar: (r.querySelector('.rbadge.ar') || {}).textContent || '',
         lang: (r.querySelector('.rbadge.en, .rbadge.ko') || {}).textContent || ''
       })),
-      hero: $('#waHero') ? $$('#waHero .jl-rd, #waHero .ar-rd').map(e => e.textContent) : []
+      hero: $('#waBadges') ? $$('#waBadges .bd.jl, #waBadges .bd.ar').map(e => e.textContent) : []
     }),
     wishBadges: () => $$('#wishList .wish-item').map(item => ({
       title: (item.querySelector('.rec-nm') || {}).textContent || '',
