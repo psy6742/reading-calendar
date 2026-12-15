@@ -8,6 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.46: ① 🔍 책 찾기 「내가 읽은 책」 표지–제목 8px 간격 복구(gap:0 이 column-gap 을 지우던 것)
+     ② 잠수네 5종을 한 파일(jamsune-5in1.txt)로 묶고 설정·잠수네 탭의 불러오기를 「📂 잠수네 전체 불러오기」 하나로
+        (예전 낯개 파일 1종도 구조로 알아봐 그 종류만 담는 하위 호환 유지)
+     ③ 영어책분석 종류별 표 — 오른쪽 끝까지 넘기면 흰 흐림(atright)을 꺼 마지막 열이 선명하게
+     ④ 연간 요약 #yearSub 을 두 줄로 — ① 한글 N권 · 영어 M권 ② 쪽수 한글 X쪽 · 영어 Y쪽
+     ⑤ 읽음 카드 B안 — 바탕 #E8F3E1 · 테두리 1.5px #B6D3A5 · 왼쪽 포인트 바 5px #3C7A47 · ✓ 읽음 배지 흰 글씨/#3C7A47
+        (도서관 · 잠수네 · 추천 · 읽을목록 · 내 책장 · 🔍 책 찾기 조회 카드) -->
 <!-- v2.8.45: ☁️ 클라우드 백업 안전장치 — 잠수네 탭을 열지 않아도 IndexedDB 에서 목록을 직접 읽어 백업하고,
      목록이 무거우면 목록만 빼고 기록을 곧바로 다시 보내며, 목록을 확인하지 못해도 기록 백업을 멈추지 않고,
      빈 목록으로 클라우드를 덮어쓰지 않으며, 이 기기 기록이 더 최근·많으면 자동으로 합친다.
@@ -173,6 +180,10 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 .month-nav button:disabled{opacity:.28;color:#B7B1A3}
 .month-sub{margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;flex-wrap:wrap}
 .month-sub .dot{opacity:.5}
+/* v2.8.46: 연간 요약은 두 줄 — ① 권수 ② 쪽수 (숫자가 줄 중간에서 쪼개지지 않게 한 줄씩) */
+#yearSub{flex-direction:column;align-items:flex-start;gap:1px}
+#yearSub .ysub-l{display:block;max-width:100%}
+#yearSub .ysub-l.nw{white-space:nowrap}
 
 .weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .weekdays span{text-align:center;font-size:11.5px;font-weight:700;color:#A8A296}
@@ -1345,6 +1356,8 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .enk-c.zero .qn{color:#DAD4C4}
 .enk-edge{position:absolute;top:0;bottom:0;right:0;width:22px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,0),#fff 62%);display:none}
 .enk-wrap.ovf .enk-edge{display:block}
+/* v2.8.46: 오른쪽 끝까지 넘겨 보면 흰 그라데이션을 끈다 — 마지막 열(종류미정)이 흐리게 덮이지 않게 */
+.enk-wrap.ovf.atright .enk-edge{display:none}
 .enk-hint{margin-top:6px;font-size:10px;font-weight:700;color:#BCB5A4;letter-spacing:-.1px;display:none;text-align:right}
 .enk-wrap.ovf + .enk-hint{display:block}
 .enk-dist{margin-top:4px}
@@ -4458,7 +4471,7 @@ body.shelf-a .sh-item:not(.sh-set) .sh-acts{position:absolute;right:0;top:50%;tr
 body.shelf-a .sh-item:not(.sh-set) .sh-rd{display:none}
 body.shelf-a .sh-item:not(.sh-set) .sh-rec{padding:7px 9px;font-size:10.5px;border-radius:999px;
   letter-spacing:-.3px;box-shadow:0 1px 5px rgba(30,41,59,.14)}
-body.shelf-a .sh-item.is-read:not(.sh-set) .sh-rec{background:#4E7C4E}
+body.shelf-a .sh-item.is-read:not(.sh-set) .sh-rec{background:#3C7A47}   /* v2.8.46: B안 진초록에 맞춤 */
 /* 영어책 카드의 🔊 음원·🎬 주소 단추는 기록 시트에서 그대로 다룰 수 있으므로 이 줄에서 감춘다 */
 body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
 
@@ -4567,7 +4580,7 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
 /* 내가 읽은 책 — 기존 .find-res 줄을 한 장 카드로 다듬는다 */
 #findResults[hidden]{display:none!important}
 #findResults .lk-rrow{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;
-  align-items:start;gap:0;padding:4px 8px 4px 4px;border-radius:12px}
+  align-items:start;row-gap:0;padding:4px 8px 4px 4px;border-radius:12px}   /* v2.8.46: gap:0 이 표지–제목 8px 간격까지 지우던 것 수정 */
 #findResults .lk-rrow .lk-cov{width:40px;height:56px;border-radius:7px;overflow:hidden;
   background:var(--lav-soft);box-shadow:0 1px 4px rgba(30,41,59,.12)}
 #findResults .lk-rrow .lk-cov img{width:100%;height:100%;object-fit:cover;display:block}
@@ -4645,6 +4658,21 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
   .lk-meta .tg,.lk-meta .ar-rd,.lk-meta .jl-rd,.lk-meta .pg,.lk-meta .na,.lk-meta .when{font-size:8.6px;padding:1px 5px}
   #findResults .lk-rrow .lk-meta span{font-size:8.6px;padding:1px 5px}
 }
+</style>
+<style id="v2846Read">
+/* ═════════════════════════════════════════════════════════════════
+   v2.8.46 (2026-12-15) — 읽음 카드 B안
+   바탕 #E8F3E1 · 테두리 1.5px #B6D3A5 · 왼쪽 포인트 바 5px #3C7A47
+   ✓ 읽음 배지 — 흰 글씨 · #3C7A47 바탕
+   적용: 도서관 · 잠수네 · 추천 · 읽을목록 · 내 책장(낱권·전집) · 🔍 책 찾기 조회 카드
+   ══════════════════════════════════════════════════════════════════ */
+.rec-item.read,.jam-item.read,.wish-item.read,
+.el-item.read,.sh-item.is-read,.sh-set.is-read,.sv-row.is-read,.lk-card.read{
+  background:#E8F3E1;
+  border:1.5px solid #B6D3A5;
+  border-left:5px solid #3C7A47;
+}
+.rec-rd,.lk-rd{color:#FFFFFF;background:#3C7A47;border:1px solid #3C7A47}
 </style>
 </head>
 <body class="shelf-a">
@@ -4847,14 +4875,11 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
         </button>
         <div class="jam-imp-body hidden" id="jamImpBody">
           <div class="jam-imp-btns">
-            <button class="jam-ib" id="jamPickKo" type="button" data-imp="ko">한글책 플랜 <em id="jamStKo">없음</em></button>
-            <button class="jam-ib" id="jamPickKb" type="button" data-imp="kobest">한글 베스트 <em id="jamStKb">없음</em></button>
-            <button class="jam-ib" id="jamPickEn" type="button" data-imp="en">영어 베스트 <em id="jamStEn">없음</em></button>
-            <button class="jam-ib" id="jamPickKc" type="button" data-imp="kocl">우리 고전 <em id="jamStKc">없음</em></button>
-            <button class="jam-ib" id="jamPickEc" type="button" data-imp="encl">외국 고전 <em id="jamStEc">없음</em></button>
+            <!-- v2.8.46: 잠수네 5종을 한 파일로 묶어 버튼 하나로 — 한글 플랜·한글 베스트·영어 베스트·우리 고전·외국 고전 -->
+            <button class="jam-ib jam-ib-all" id="jamPickAll" type="button" data-imp="all">📂 잠수네 전체 불러오기 <em id="jamAllSt">없음</em></button>
             <button class="jam-ib" id="jamPickWorm" type="button" data-imp="worm">책벌레 기록</button>
           </div>
-          <p class="jam-priv">불러온 파일은 <b>이 기기에만</b> 저장되고 어디로도 보내지 않아요. 브라우저 데이터를 지우면 함께 사라져요.</p>
+          <p class="jam-priv">한 파일에 담긴 5종을 한 번에 담아요. 예전에 종류별로 받은 파일 하나를 넣어도 무슨 자료인지 알아서 골라 담아요. 불러온 파일은 <b>이 기기에만</b> 저장되고 어디로도 보내지 않아요. 브라우저 데이터를 지우면 함께 사라져요.</p>
         </div>
       </div>
 
@@ -5949,11 +5974,8 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
       <h3>잠수네 자료</h3>
       <p id="menuJamSt">아직 불러오지 않았어요</p>
       <div class="jam-imp-btns" style="margin-top:9px">
-        <button class="jam-ib" id="menuJamKo" type="button" data-imp="ko">한글책 플랜</button>
-        <button class="jam-ib" id="menuJamKb" type="button" data-imp="kobest">한글 베스트</button>
-        <button class="jam-ib" id="menuJamEn" type="button" data-imp="en">영어 베스트</button>
-        <button class="jam-ib" id="menuJamKc" type="button" data-imp="kocl">우리 고전</button>
-        <button class="jam-ib" id="menuJamEc" type="button" data-imp="encl">외국 고전</button>
+        <!-- v2.8.46: 잠수네 5종 한 파일을 버튼 하나로 -->
+        <button class="jam-ib" id="menuJamAll" type="button" data-imp="all">📂 잠수네 전체 불러오기</button>
         <button class="jam-ib" id="menuJamWorm" type="button" data-imp="worm">책벌레 기록</button>
       </div>
       <button class="jam-reset" id="menuJamReset" type="button">잠수네 데이터 초기화</button>
@@ -6157,6 +6179,7 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
 <input type="file" id="coverInput" accept="image/*" class="hidden">
 <input type="file" id="shelfCoverInput" accept="image/*" class="hidden">
 <input type="file" id="importInput" accept="application/json,.json" class="hidden">
+<input type="file" id="jamFileAll" accept=".txt,.json,application/json,text/plain" class="hidden">
 <input type="file" id="jamFileKo" accept=".txt,.json,application/json,text/plain" class="hidden">
 <input type="file" id="jamFileKb" accept=".txt,.json,application/json,text/plain" class="hidden">
 <input type="file" id="jamFileEn" accept=".txt,.json,application/json,text/plain" class="hidden">
@@ -7879,19 +7902,22 @@ function renderYear(){
   const koP = sumP(scoped.filter(b => b.lang === 'ko'));
   const enP = sumP(scoped.filter(b => b.lang === 'en'));
   const sub = [];
-  sub.push('한글 ' + koN + '권 <span class="dot">·</span> 영어 ' + enN + '권');
+  /* v2.8.46: 권수 줄과 쪽수 줄을 따로 — '영어'만 윗줄에 남고 숫자가 아랫줄로 떨어지지 않게 */
+  sub.push('<span class="ysub-l nw">한글 ' + koN + '권 <span class="dot">·</span> 영어 ' + enN + '권</span>');
   if(koP || enP){
-    sub.push('쪽수 한글 <b style="color:#2563EB">' + fmtNum(koP) + '쪽</b> <span class="dot">·</span> 영어 <b style="color:#E11D48">' + fmtNum(enP) + '쪽</b>');
+    sub.push('<span class="ysub-l nw">쪽수 한글 <b style="color:#2563EB">' + fmtNum(koP) + '쪽</b> <span class="dot">·</span> 영어 <b style="color:#E11D48">' + fmtNum(enP) + '쪽</b></span>');
   }
+  const tail = [];
   if(view.child === 'all' && db.children.length > 1){
     const per = db.children.map(c => {
       const n = yearBooks.filter(b => (b.childIds || []).indexOf(c.id) >= 0).length;
       return '<b style="color:' + c.color + '">' + escXML(c.name) + ' ' + n + '권</b>';
     });
-    sub.push(per.join(' <span class="dot">·</span> '));
+    tail.push(per.join(' <span class="dot">·</span> '));
   }
-  if(view.filter !== 'all') sub.push('지금은 <b style="color:#5B6270">' + (view.filter === 'ko' ? '한글책' : '영어책') + '</b>만 보는 중');
-  $('#yearSub').innerHTML = sub.join(' <span class="dot">·</span> ');
+  if(view.filter !== 'all') tail.push('지금은 <b style="color:#5B6270">' + (view.filter === 'ko' ? '한글책' : '영어책') + '</b>만 보는 중');
+  if(tail.length) sub.push('<span class="ysub-l">' + tail.join(' <span class="dot">·</span> ') + '</span>');
+  $('#yearSub').innerHTML = sub.join('\n');
 
   const counts = new Array(12).fill(0);
   const nBooks = new Array(12).fill(0);
@@ -9066,6 +9092,7 @@ function enkAfterRender(){
   const upd = () => {
     const atRight = sc.scrollWidth - sc.clientWidth - sc.scrollLeft < 2;
     wr.classList.toggle('ovf', sc.scrollWidth > sc.clientWidth + 1);
+    wr.classList.toggle('atright', atRight);      /* v2.8.46: 끝까지 넘기면 오른쪽 흐림을 끈다 */
     wr.classList.toggle('scrolled', sc.scrollLeft > 2);
     const hint = wr.nextElementSibling;
     if(hint && hint.classList.contains('enk-hint')){
@@ -21063,7 +21090,7 @@ function jamCoerceWorm(json){
 
 /* ---------- 파일 고르기·가져오기 ---------- */
 function jamPickFile(kind){
-  const map = { ko: '#jamFileKo', en: '#jamFileEn', worm: '#jamFileWorm', kobest: '#jamFileKb', kocl: '#jamFileKc', encl: '#jamFileEc' };
+  const map = { all: '#jamFileAll', ko: '#jamFileKo', en: '#jamFileEn', worm: '#jamFileWorm', kobest: '#jamFileKb', kocl: '#jamFileKc', encl: '#jamFileEc' };
   const el = $(map[kind] || '#jamFileKo');
   if(!el) return;
   el.value = '';
@@ -21121,6 +21148,95 @@ function jamImportList(key, file){
       cloudCatChanged();         /* v2.8.39: 목록이 바뀌었으니 ☁️ 2분 뒤 백업 */
       toast(M.nm + ' ' + fmtNum(items.length) + '권을 불러왔어요' + (ok ? '' : ' · 이번에만 남아요'));
       return items.length;
+    });
+  }).catch(e => {
+    console.warn(e);
+    toast('파일을 읽지 못했어요. 잠수네에서 받은 .txt 파일인지 확인해 주세요.');
+    return 0;
+  });
+}
+/* ---------- v2.8.46: 잠수네 5종을 한 파일로 ----------
+   파일 모양을 보고 ① 통합 번들({jamsuneBundle:1, ko…}) ② 예전 낯개 파일 1종을 알아서 담는다.
+   통합 번들은 ko·kobest·en·kocl·encl 을 한 번에 파싱해 IndexedDB 에 담고 화면·백업을 함께 갱신한다. */
+function jamBundleKinds(json){
+  if(!json || typeof json !== 'object' || Array.isArray(json)) return null;
+  const K = ['ko', 'kobest', 'en', 'kocl', 'encl'];
+  const have = K.filter(k => Array.isArray(json[k]) && json[k].length);
+  if(!have.length) return null;
+  return have;
+}
+/* 예전 낯개 파일 — 어떤 자료인지 구조로 알아본다 */
+function jamGuessKind(json, name){
+  if(!Array.isArray(json)) return '';
+  const rows = json.filter(o => o && typeof o === 'object' && String(o.title == null ? '' : o.title).trim()).slice(0, 300);
+  if(!rows.length) return '';
+  const has = k => rows.some(o => o[k] !== undefined && o[k] !== null && o[k] !== '');
+  if(has('plan') || has('week') || has('month')) return 'ko';                       /* 한글 위클리 플랜 — 플랜·월·주차가 있다 */
+  if(has('audio') || rows.some(o => typeof o.ko === 'string' && o.ko.trim())) return 'en';   /* 영어 베스트 — 음원 표시·한글 제목 문자열 */
+  /* 우리 고전·외국 고전은 구조가 거의 같다 — 파일 이름을 먼저 보고, 이름에 힌트가 없으면 원제(orig) 유무로 가른다 */
+  const n = String(name || '').toLowerCase();
+  if(n.indexOf('foreign') >= 0 || n.indexOf('외국') >= 0) return 'encl';
+  if(n.indexOf('classic') >= 0 || n.indexOf('고전') >= 0) return 'kocl';
+  if(n.indexOf('best') >= 0 || n.indexOf('베스트') >= 0) return 'kobest';
+  if(has('orig')) return 'kobest';   /* 한글 베스트에만 원제(orig)가 들어 있다 */
+  return 'kocl';
+}
+function jamCoerceOf(kind, json){
+  return kind === 'ko' ? jamCoerceKo(json) : (kind === 'en' ? jamCoerceEn(json) : jamCoerceList(json));
+}
+function jamImportAny(file){
+  toast('잠수네 자료를 읽고 있어요…');
+  return jamReadFile(file).then(text => {
+    const json = jamParse(text);
+    const name = String(file && file.name ? file.name : '');
+    const parts = [];
+    const bundle = jamBundleKinds(json);
+    if(bundle){
+      bundle.forEach(k => {
+        const items = jamCoerceOf(k, json[k]);
+        if(items.length) parts.push({ k: k, items: items });
+      });
+    }else{
+      const k = jamGuessKind(json, name);
+      if(!k) throw new Error('shape');
+      parts.push({ k: k, items: jamCoerceOf(k, json) });
+    }
+    const live = parts.filter(p => p.items.length);
+    if(!live.length) throw new Error('empty');
+    const nm = name.slice(0, 80);
+    return Promise.all(live.map(p => {
+      const val = { v: 1, name: nm, at: Date.now(), count: p.items.length, items: p.items };
+      return jamPut(p.k, val).then(ok => ({ k: p.k, ok: ok, n: p.items.length, val: val }));
+    })).then(res => {
+      let okAll = true, total = 0, dest = '';
+      res.forEach(r => {
+        if(!r.ok) okAll = false;
+        total += r.n;
+        if(r.k === 'ko'){
+          jam.ko = r.val; jam.built.ko = false; jam.key.ko = 0;
+          Object.keys(jam.f.ko).forEach(x => { jam.f.ko[x] = ''; });
+          if(!dest) dest = 'ko';
+        }else if(r.k === 'en'){
+          jam.en = r.val; jam.built.en = false; jam.key.en = 0;
+          Object.keys(jam.f.en).forEach(x => { jam.f.en[x] = ''; });
+          if(!dest) dest = 'en';
+        }else{
+          jam.lists[r.k] = r.val; jam.lbuilt[r.k] = false; jam.lkey[r.k] = 0;
+          const f = jam.lf[r.k];
+          if(f) Object.keys(f).forEach(x => { f[x] = ''; });
+          if(!dest) dest = r.k === 'kobest' ? 'kb' : (r.k === 'kocl' ? 'kc' : 'ec');
+        }
+      });
+      jam.sub = dest || jam.sub;
+      jam.impOpen = false;
+      jamSyncImp();
+      jamAutoFilter();         /* v2.6.26: 아이 급수·이번 달 필터를 새로 맞춘다 */
+      jamListAutoFilter(true); /* 한글 세 목록도 아이의 지금 급수로 걸러 준다 */
+      if(view.ymode === 'jam') renderJam();
+      jamWarmKick();           /* v2.6.27: 읽음 판정을 미리 세어 둔다 */
+      cloudCatChanged();       /* v2.8.39: 목록이 바뀌었으니 ☁️ 2분 뒤 백업 */
+      toast((res.length > 1 ? '잠수네 ' + res.length + '종 ' : '') + '총 ' + fmtNum(total) + '권을 불러왔어요' + (okAll ? '' : ' · 이번에만 남아요'));
+      return total;
     });
   }).catch(e => {
     console.warn(e);
@@ -21325,18 +21441,10 @@ function jamBuildPane(kind){
   const cat = kind === 'ko' ? jam.ko : jam.en;
   const nm = kind === 'ko' ? '한글책 위클리 플랜' : '영어책 베스트';
   if(!cat){
+    /* v2.8.46: 바로 위 「잠수네 자료」에 단추가 하나 있으니 여기서 또 늘어놓지 않는다 */
     host.innerHTML = '<div class="jam-onb">' +
-      '<h3>' + nm + ' 파일을 한 번만 불러오면 돼요</h3>' +
-      '<p>잠수네에서 받은 파일(.txt)을 고르면 ' + (kind === 'ko' ? '단계·플랜·월·주차' : '분류·단계·음원') + '로 골라 볼 수 있어요.</p>' +
-      '<div class="jam-imp-btns" style="margin-top:12px">' +
-        '<button class="jam-ib" type="button" data-imp="ko">한글책 플랜</button>' +
-        '<button class="jam-ib" type="button" data-imp="kobest">한글 베스트</button>' +
-        '<button class="jam-ib" type="button" data-imp="en">영어 베스트</button>' +
-        '<button class="jam-ib" type="button" data-imp="kocl">우리 고전</button>' +
-        '<button class="jam-ib" type="button" data-imp="encl">외국 고전</button>' +
-        '<button class="jam-ib" type="button" data-imp="worm">책벌레 기록</button>' +
-      '</div>' +
-      '<p class="jam-priv">불러온 파일은 이 기기에만 저장되고 어디로도 보내지 않아요.</p>' +
+      '<h3>잠수네 자료를 한 번만 불러오면 돼요</h3>' +
+      '<p>위의 <b>📂 잠수네 전체 불러오기</b>로 잠수네에서 받은 파일(.txt)을 고르면 ' + (kind === 'ko' ? '단계·플랜·월·주차' : '분류·단계·음원') + '로 골라 볼 수 있어요.</p>' +
       '</div>';
     jam.built[kind] = false;
     jam.key[kind] = 0;
@@ -23167,46 +23275,37 @@ function jamSeriesBadgeSync(kind, title){
   }
 }
 
+/* v2.8.46: 5종 이름 — 상태 줄에 어떤 자료가 빠졌는지 짧게 적는다 */
+const JAM_5NM = { ko: '한글 플랜', en: '영어 베스트', kobest: '한글 베스트', kocl: '우리 고전', encl: '외국 고전' };
 function jamSyncImp(){
-  const ko = jam.ko, en = jam.en;
-  const sk = $('#jamStKo'), se = $('#jamStEn');
-  if(sk){
-    sk.textContent = ko ? fmtNum(ko.count) + '권' : '없음';
-    sk.parentElement.classList.toggle('done', !!ko);
-  }
-  if(se){
-    se.textContent = en ? fmtNum(en.count) + '권' : '없음';
-    se.parentElement.classList.toggle('done', !!en);
-  }
-  /* v2.6.25: 한글 베스트·우리 고전·외국 고전 단추의 상태 */
-  const stId = { kobest: '#jamStKb', kocl: '#jamStKc', encl: '#jamStEc' };
-  let anyList = false;
-  JAM_LISTS.forEach(L => {
-    const el = $(stId[L.k]);
-    const cat = jam.lists[L.k];
-    if(cat) anyList = true;
-    if(!el) return;
-    el.textContent = cat ? fmtNum(cat.count) + '권' : '없음';
-    if(el.parentElement) el.parentElement.classList.toggle('done', !!cat);
+  const cat5 = { ko: jam.ko, en: jam.en, kobest: jam.lists.kobest, kocl: jam.lists.kocl, encl: jam.lists.encl };
+  let have = 0, total = 0;
+  const missing = [];
+  Object.keys(cat5).forEach(k => {
+    if(cat5[k]){ have++; total += cat5[k].count || 0; }
+    else missing.push(JAM_5NM[k]);
   });
-  const listTxt = JAM_LISTS.map(L => {
-    const cat = jam.lists[L.k];
-    return L.nm + ' ' + (cat ? fmtNum(cat.count) + '권' : '없음');
-  }).join(' · ');
-  const txt = (ko ? '한글 ' + fmtNum(ko.count) + '권' : '한글 없음') + ' · ' + (en ? '영어 ' + fmtNum(en.count) + '권' : '영어 없음');
+  /* 불러오기 단추 안의 짧은 상태 — 5종 중 몇 종, 총 몇 권 */
+  const allSt = $('#jamAllSt');
+  if(allSt) allSt.textContent = have ? (have + '/5종 · ' + fmtNum(total) + '권') : '없음';
+  const head = have
+    ? ('총 ' + fmtNum(total) + '권 · ' + (have >= 5 ? '5종 모두' : have + '/5종' + (missing.length ? ' (' + missing.join('·') + ' 없음)' : '')))
+    : '아직 불러오지 않았어요';
+  /* 자리① 잠수네 탭 위의 「잠수네 자료」 줄 */
   const st = $('#jamImpSt');
-  if(st) st.textContent = txt + (anyList ? ' · ' + listTxt : '');
+  if(st) st.textContent = head;
+  /* 자리② 설정 창의 「잠수네 자료」 */
   const ms = $('#menuJamSt');
   if(ms){
     let w = 0;
     db.books.forEach(b => { if(b.imp && b.imp.indexOf('jamsune_') === 0) w++; });
-    ms.textContent = txt + ' · ' + listTxt + ' · 책벌레 기록 ' + fmtNum(w) + '권';
+    ms.textContent = head + ' · 책벌레 기록 ' + fmtNum(w) + '권';
   }
-  if(!ko && !en && !anyList) jam.impOpen = true;
+  if(!have) jam.impOpen = true;
   /* v2.6.8: 자료가 들어온 뒤에는 탭 위의 불러오기 카드를 감춘다 — 같은 기능은 설정 창에만 남긴다.
      아직 아무것도 없을 때만 탭 안 안내 카드가 불러오기 버튼을 대신한다. */
   const box = $('#jamImp');
-  if(box) box.classList.toggle('hidden', !!ko || !!en || anyList);
+  if(box) box.classList.toggle('hidden', !!have);
   jamSyncImpOpen();
 }
 function jamSyncImpOpen(){
@@ -23367,6 +23466,11 @@ $('#jamSeriesUnread').onclick = () => {
   jamSeriesRenderList();
 };
 $('#btnJamSeriesClose').onclick = () => closeSheet($('#jamSeriesSheet'));
+$('#jamFileAll').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(f) jamImportAny(f);
+});
 $('#jamFileKo').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
@@ -23390,9 +23494,8 @@ $('#jamFileWorm').addEventListener('change', e => {
   e.target.value = '';
   if(f) jamReadWormFile(f);
 });
-$('#menuJamKo').onclick = () => jamPickFile('ko');
-$('#menuJamEn').onclick = () => jamPickFile('en');
-[['menuJamKb','kobest'],['menuJamKc','kocl'],['menuJamEc','encl']].forEach(pair => {
+/* v2.8.46: 예전 낯개 단추는 화면에서 뺐다 — 남아 있다면 그대로 동작하게만 둔다(없으면 건너뜀) */
+[['menuJamKo','ko'],['menuJamEn','en'],['menuJamKb','kobest'],['menuJamKc','kocl'],['menuJamEc','encl']].forEach(pair => {
   const el = $('#' + pair[0]);
   if(el) el.onclick = () => jamPickFile(pair[1]);
 });
@@ -26512,7 +26615,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.45',
+  version: '2.8.46',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -27321,6 +27424,9 @@ window.__rc = {
     },
     seriesWish: (t, a) => { jamSeriesWish({ title: String(t || ''), author: String(a || '') }, null); return true; },
     importCatalog: (kind, file) => jamImportCatalog(kind, file),
+    importAll: (file) => jamImportAny(file),
+    kinds: () => ({ ko: jam.ko ? jam.ko.count : 0, kobest: jam.lists.kobest ? jam.lists.kobest.count : 0,
+      en: jam.en ? jam.en.count : 0, kocl: jam.lists.kocl ? jam.lists.kocl.count : 0, encl: jam.lists.encl ? jam.lists.encl.count : 0 }),
     openWorm: (file) => jamReadWormFile(file),
     saveWorm: () => { const el = $('#btnJamWormSave'); if(el) el.click(); },
     pickFile: (kind) => jamPickFile(kind),
