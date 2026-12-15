@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.47: ① 영어책 기록 시트 — 잠수네 목록·영어도서관 장서 표에 단계가 없을 때 내 책장(db.shelf)의 같은 책 단계를 끌어와 채운다
+        (ISBN → 제목 맞춤 키 + 지은이 확인, 지은이가 다르면 잇지 않음 · 안내줄도 「내 책장에 저장된 단계」로)
+     ② 저장 직전 확인 팝업 — 잠수네 · 영어도서관 · 내 책장의 단계(jlevel)·종류(kind)가 서로 다르면
+        출처별 비교표 + 칩 고르기로 한 번에 정리(단계만/종류만 다를 때는 한 칸 표) · `내 책장 정보도 함께 고치기`
+        · `다시 보기`는 시트로 그대로 · `이 값으로 저장`은 기록과 책장을 함께 저장 -->
 <!-- v2.8.46: ① 🔍 책 찾기 「내가 읽은 책」 표지–제목 8px 간격 복구(gap:0 이 column-gap 을 지우던 것)
      ② 잠수네 5종을 한 파일(jamsune-5in1.txt)로 묶고 설정·잠수네 탭의 불러오기를 「📂 잠수네 전체 불러오기」 하나로
         (예전 낯개 파일 1종도 구조로 알아봐 그 종류만 담는 하위 호환 유지)
@@ -4674,6 +4679,84 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
 }
 .rec-rd,.lk-rd{color:#FFFFFF;background:#3C7A47;border:1px solid #3C7A47}
 </style>
+<style id="v2847Conflict">
+/* ═════════════════════════════════════════════════════════════════
+   v2.8.47 (2026-12-15) — 잠수네 · 영어도서관 · 내 책장 「단계·종류가 서로 달라요」 확인 팝업
+   앱의 색·모서리·글꼴을 그대로 쓰고, 팝업만 새로 얹는다.
+   시트(60)·스캔(80)보다 위에 뜨도록 z-index 120.
+   ══════════════════════════════════════════════════════════════════ */
+#jlCfWrap{position:fixed;inset:0;z-index:120;display:none}
+#jlCfWrap.open{display:flex;align-items:center;justify-content:center;padding:14px}
+.jlcf-scrim{position:absolute;inset:0;background:rgba(30,41,59,.46);
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);animation:jlcfFade .18s ease}
+@keyframes jlcfFade{from{opacity:0}to{opacity:1}}
+.jlcf-card{
+  position:relative;width:100%;max-width:362px;max-height:calc(100dvh - 28px);overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  background:#fff;border-radius:24px;box-shadow:0 18px 48px rgba(30,41,59,.3);
+  padding:17px 16px 14px;
+  animation:jlcfIn .26s cubic-bezier(.2,.9,.3,1);
+}
+.jlcf-card:focus{outline:none}   /* 카드에 초점을 주되 검은 테두리는 그리지 않는다 */
+@keyframes jlcfIn{from{transform:translateY(14px) scale(.98);opacity:.5}to{transform:none;opacity:1}}
+.jlcf-head{display:flex;align-items:flex-start;gap:10px}
+.jlcf-ic{flex:0 0 auto;width:36px;height:36px;border-radius:12px;background:#FDEDE1;
+  border:1px solid #EFC9AC;display:grid;place-items:center;font-size:17px;line-height:1}
+.jlcf-tt{min-width:0;padding-top:1px}
+.jlcf-tt h2{font-size:16.5px;font-weight:800;letter-spacing:-.45px;color:#1E293B;line-height:1.3}
+.jlcf-book{margin-top:3px;font-size:11.5px;font-weight:700;color:#9A958A;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 출처별 비교 표 */
+.jlcf-tbl{margin-top:13px;background:#FBFAF6;border:1px solid #EFEBDF;border-radius:14px;padding:2px 4px 3px}
+.jlcf-tr{display:grid;align-items:center;gap:5px;padding:6px 7px}
+.jlcf-tr.head{padding:5px 7px 3px}
+.jlcf-tr + .jlcf-tr{box-shadow:inset 0 1px 0 #F2EEE4}
+.jlcf-tr.two{grid-template-columns:minmax(0,1fr) 84px}
+.jlcf-tr.three{grid-template-columns:minmax(0,1fr) 56px 96px}
+.jlcf-th{font-size:10px;font-weight:800;color:#B7B2A5;letter-spacing:.2px}
+.jlcf-th.c{text-align:center}
+.jlcf-src{display:flex;align-items:center;gap:6px;min-width:0;font-size:11.5px;font-weight:800;color:#5B6270;letter-spacing:-.2px}
+.jlcf-src i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.jlcf-v{display:flex;align-items:center;justify-content:center;justify-self:center;min-width:46px;min-height:23px;
+  font-size:12.5px;font-weight:800;letter-spacing:-.3px;color:#B7B2A5;border-radius:8px;padding:0 10px}
+.jlcf-v.auto{min-width:66px}
+.jlcf-v.diff{background:#FDEDE1;border:1px solid #EFC9AC;color:#A2461B}
+/* 고르기 */
+.jlcf-pick{margin-top:11px}
+.jlcf-plabel{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.jlcf-plabel b{font-size:12.5px;font-weight:800;color:#5B6270;letter-spacing:-.2px}
+.jlcf-plabel em{font-style:normal;font-size:10.5px;font-weight:700;color:#B7B2A5;text-align:right}
+.jlcf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.jlcf-chip{height:40px;min-width:56px;padding:0 13px;border-radius:12px;border:1.5px solid #E8E3D7;
+  background:#FBFAF6;color:#7C8291;font-size:13px;font-weight:800;letter-spacing:-.3px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.jlcf-chip.on{border-color:#6B5CA5;background:#6B5CA5;color:#fff;box-shadow:0 3px 9px rgba(107,92,165,.28)}
+.jlcf-chip.more{border-style:dashed;border-color:#DCD5C4;color:#A8A294;font-size:12px}
+.jlcf-chip.more.on{border-style:solid;border-color:#CFC9B8;background:#F1EFEA;color:#6C7280;box-shadow:none}
+.jlcf-chip:active{transform:translateY(1px)}
+.jlcf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
+.jlcf-grid[hidden]{display:none}   /* hidden 속성이 display:grid 에 늘리지 않게 */
+.jlcf-grid .jlcf-chip{height:34px;min-width:0;padding:0;font-size:12px}
+/* 한 항목이 모두 같을 때 — 고르기 대신 한 줄 확인 */
+.jlcf-ok{display:flex;align-items:flex-start;gap:6px;margin-top:11px;padding:9px 11px;
+  background:#EFF4EC;border:1px solid #D7E4CE;border-radius:12px;
+  font-size:11.5px;font-weight:800;color:#4F6B3B;letter-spacing:-.2px;line-height:1.45}
+/* 내 책장 함께 고치기 */
+.jlcf-opt{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:10px 11px;
+  background:#F7F5EE;border:1px solid #EDE8DB;border-radius:13px}
+.jlcf-opt input{width:19px;height:19px;accent-color:#3C7A47;margin:0;flex:0 0 auto}
+.jlcf-opt .tx{flex:1;min-width:0}
+.jlcf-opt b{display:block;font-size:12px;font-weight:800;color:#3F4A3A;letter-spacing:-.2px;line-height:1.35}
+.jlcf-opt .sub{display:block;margin-top:1px;font-size:10.5px;font-weight:700;color:#9A958A;line-height:1.4}
+/* 단추 */
+.jlcf-btns{display:grid;grid-template-columns:1fr 1.32fr;gap:8px;margin-top:13px}
+.jlcf-btn{height:47px;border-radius:15px;font-size:14px;font-weight:800;letter-spacing:-.3px;
+  display:grid;place-items:center;white-space:nowrap}
+.jlcf-btn.ghost{background:#fff;border:1.5px solid #E8E3D7;color:#5B6270}
+.jlcf-btn.ghost:active{background:#FBFAF6}
+.jlcf-btn.main{background:#1E293B;color:#fff;box-shadow:0 8px 18px rgba(30,41,59,.18)}
+.jlcf-btn:active{transform:translateY(1px)}
+</style>
 </head>
 <body class="shelf-a">
 
@@ -5086,6 +5169,13 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
       <button class="btn dark" id="btnSave" type="button" style="width:100%;padding:15px;border-radius:16px">저장하기</button>
     </div>
   </div>
+</div>
+
+<!-- ===== v2.8.47: 단계·종류 불일치 확인 팝업 (저장하기 직전 · 잠수네·영어도서관·내 책장) =====
+     팝업 내용은 jlCfPaint()가 그린다 — 시트·스캔보다 위(z-index 120)에 뜨는 한 장. -->
+<div id="jlCfWrap" hidden>
+  <div class="jlcf-scrim"></div>
+  <div class="jlcf-card" id="jlcfCard" role="dialog" aria-modal="true" aria-labelledby="jlcfTitle" aria-describedby="jlcfBook" tabindex="-1"></div>
 </div>
 
 <!-- ===== 다른 표지 찾기 (v2.8.40) — 기록 시트를 올린 채 한 단계 더 올라오는 작은 시트 ===== -->
@@ -15507,6 +15597,16 @@ function syncFormJLevel(reset){
   const pickLv = (jlPick && jlPick.t === jamNorm(title)) ? jlPick.lv : '';
   /* v2.8.17: 영어도서관 장서 표에 있는 책이면 그 단계를, 없으면 잠수네 목록 단계를 골라 둔다 */
   jlSrc = jlSources(title, author, draft.isbn, pickLv || jamNoteJLevel(draft.note));
+  /* v2.8.47: 잠수네 목록·영어도서관 장서 표에 단계가 없으면 내 책장(db.shelf)의 같은 책 단계를 끌어온다 */
+  const shelfHit = shelfForBook(title, author, draft.isbn, draft.shelfId, 'en');
+  jlSrc.shelf = shelfHit
+    ? { id: shelfHit.id, jlevel: jlevelNorm(shelfHit.jlevel), kind: shelfKindNorm(shelfHit.kind) }
+    : null;
+  jlSrc.fromShelf = false;
+  if(jlSrc.shelf && jlSrc.shelf.jlevel && !jlSrc.jam && !jlSrc.el){
+    jlSrc.lv = jlSrc.shelf.jlevel;
+    jlSrc.fromShelf = true;
+  }
   jlAuto = own ? '' : jlSrc.lv;
   const val = jlChipValue();
   /* 미정은 '직접 미정을 골랐거나, 자동으로 찾은 단계가 있을 때'만 채워 보인다.
@@ -15528,6 +15628,10 @@ function syncFormJLevel(reset){
   }else if(jlSrc.mismatch){
     cls = 'warn';
     txt = ic('⚠️') + '<span>잠수네 ' + escXML(jlSrc.jam) + ' ↔ 영어도서관 ' + escXML(jlSrc.el) + ' — 영어도서관 값으로 골랐어요 · 다르면 직접 눌러 주세요</span>';
+  }else if(jlAuto && jlSrc.fromShelf){
+    /* v2.8.47: 내 책장에서 끌어온 단계 */
+    cls = 'auto';
+    txt = ic('✓') + '<span>내 책장에 저장된 단계(' + escXML(jlAuto) + ')를 불러왔어요 · 잠수네 목록·도서관엔 없어요</span>';
   }else if(jlAuto){
     cls = 'auto';
     txt = jlSrc.el
@@ -15998,6 +16102,14 @@ $('#btnSave').onclick = () => {
     return;
   }
 
+  /* v2.8.47: 영어책은 저장하기 전에 잠수네·영어도서관·내 책장의 단계·종류를 견준다.
+     서로 다르면 확인 팝업을 띄우고, 팝업의 「이 값으로 저장」이 jlCfSkip 을 켜고 다시 부른다. */
+  if(draft.lang === 'en' && !jlCfSkip){
+    const cf = jlCfCollect(title, $('#fAuthor').value.trim());
+    if(cf){ openJlCf(cf); return; }
+  }
+  jlCfSkip = false;
+
   const prevRec = draft.id ? db.books.find(x => x.id === draft.id) : null;
   const rec = sanitize({
     id: draft.id || uid(),
@@ -16071,6 +16183,255 @@ $('#btnSave').onclick = () => {
   toast((i >= 0 ? '수정했어요' : '기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일') + (shelfAdded ? ' · 책장에도 담았어요' : '') + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''));
   if(i < 0) nextVolAfterRecord(rec);
 };
+
+/* ============================================================
+   v2.8.47 — 저장하기 직전 「단계·종류가 서로 달라요」 확인 팝업
+   세 출처: 잠수네 목록(jam) · 영어도서관 장서 표(el) · 내 책장(db.shelf)
+   · 단계(jlevel)·종류(kind)를 각각 모아 값이 2개 이상 있는데 서로 다를 때만 띄운다
+   · 하나만 다르면 그 항목만 묻고, 같은 항목은 「세 곳 모두 J4 — 따로 묻지 않을게요」 한 줄
+   · 칩은 출처에서 나온 값만, `직접 고르기`로 J0~J10 · 7종류를 펼친다
+   · `다시 보기`는 시트로 그대로, `이 값으로 저장`은 기록(과 체크 시 책장)을 함께 저장
+   ============================================================ */
+let jlCfSkip = false;    /* 팝업의 「이 값으로 저장」이 저장하기를 다시 부를 때 한 번만 견주기를 건너뛰는 표 */
+let jlCf = null;         /* 지금 띄운 팝업의 내용 */
+const JLCF_SRCS = ['잠수네 목록', '영어도서관', '내 책장'];
+const JLCF_DOTS = { '잠수네 목록': '#6B5CA5', '영어도서관': '#48627F', '내 책장': '#A28B62' };
+const JLCF_MAIN_KINDS = ['그림책', '리더스북', '챕터북'];
+
+/* 세 출처의 단계·종류를 한 번에 모은다 (기록 시트가 고른 값과 같은 순서) */
+function jlCfSources(title, author, isbn){
+  const t = String(title == null ? '' : title).trim();
+  const a = String(author == null ? '' : author).trim();
+  const pickLv = (jlPick && jlPick.t === jamNorm(t)) ? jlPick.lv : '';
+  const jamLv = jlevelNorm(pickLv || jamNoteJLevel(draft && draft.note) || '') || jlevelNorm(jamLevelForBook('en', t, a)) || '';
+  const elLv = jlevelNorm(elLevelInfo(t, a, isbn).lv) || '';
+  const sh = shelfForBook(t, a, isbn, draft && draft.shelfId, 'en');
+  return {
+    jamLv: jamLv,
+    elLv: elLv,
+    shLv: jlevelNorm(sh && sh.jlevel) || '',
+    jamKd: shelfKindNorm(kindLookupIn(jamKindIndex(), t, a)) || '',
+    elKd: shelfKindNorm(elKindInfo(t, a, isbn).kd) || '',
+    shKd: shelfKindNorm(sh && sh.kind) || '',
+    shelf: sh || null
+  };
+}
+/* 값별로 어느 출처에서 나왔는지 모은다 — { vals: [값…], by: { 값: [출처…] } } */
+function jlCfDistinct(rows){
+  const vals = [], by = {};
+  rows.forEach(x => {
+    if(!x.v) return;
+    if(!by[x.v]){ by[x.v] = []; vals.push(x.v); }
+    if(by[x.v].indexOf(x.name) < 0) by[x.v].push(x.name);
+  });
+  return { vals: vals, by: by };
+}
+/* 기본 선택 — 두 곳 이상이 같은 값(다수)을 먼저, 모두 다르면 지금 앱처럼 영어도서관 값 */
+function jlCfDefault(d){
+  let best = '', bestN = 0;
+  d.vals.forEach(v => { const n = d.by[v].length; if(n > bestN){ best = v; bestN = n; } });
+  if(bestN >= 2) return best;
+  for(let i = 0; i < d.vals.length; i++){ if(d.by[d.vals[i]].indexOf('영어도서관') >= 0) return d.vals[i]; }
+  return d.vals[0] || '';
+}
+/* 지금 시트의 책으로 팝업 내용을 만든다 — 다를 것이 없으면 null */
+function jlCfCollect(title, author){
+  const s = jlCfSources(title, author, (draft && draft.isbn) || '');
+  const levels = [['잠수네 목록', s.jamLv], ['영어도서관', s.elLv], ['내 책장', s.shLv]]
+    .filter(x => !!x[1]).map(x => ({ name: x[0], v: x[1] }));
+  const kinds = [['잠수네 목록', s.jamKd], ['영어도서관', s.elKd], ['내 책장', s.shKd]]
+    .filter(x => !!x[1]).map(x => ({ name: x[0], v: x[1] }));
+  const lvD = jlCfDistinct(levels), kdD = jlCfDistinct(kinds);
+  const lvConflict = lvD.vals.length >= 2, kdConflict = kdD.vals.length >= 2;
+  if(!lvConflict && !kdConflict) return null;
+  return {
+    title: String(title || '').trim(), author: String(author || '').trim(),
+    levels: levels, kinds: kinds, lvD: lvD, kdD: kdD,
+    lvConflict: lvConflict, kdConflict: kdConflict,
+    lvPick: lvConflict ? jlCfDefault(lvD) : (lvD.vals[0] || ''),
+    kdPick: kdConflict ? jlCfDefault(kdD) : (kdD.vals[0] || ''),
+    lvMore: false, kdMore: false,
+    shelf: s.shelf, shelfFix: !!s.shelf
+  };
+}
+function jlCfNum(n){ return n === 3 ? '세' : (n === 2 ? '두' : String(n)); }
+function jlCfChip(which, v, on){
+  return '<button type="button" class="jlcf-chip' + (on ? ' on' : '') + '" data-jlcfpick="' + which +
+    '" data-v="' + escXML(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escXML(v) + '</button>';
+}
+/* 출처별 비교표 — 다른 값만 경고 톤으로 채운다 */
+function jlCfRowsHtml(cf){
+  const both = cf.lvConflict && cf.kdConflict;
+  const cls = both ? 'three' : 'two';
+  const lvOf = {}, kdOf = {};
+  cf.levels.forEach(x => { lvOf[x.name] = x.v; });
+  cf.kinds.forEach(x => { kdOf[x.name] = x.v; });
+  const names = JLCF_SRCS.filter(n => both ? !!(lvOf[n] || kdOf[n]) : (cf.lvConflict ? !!lvOf[n] : !!kdOf[n]));
+  return names.map(n => {
+    const lv = lvOf[n] || '', kd = kdOf[n] || '';
+    const lvCell = '<span class="jlcf-v' + (lv && lv !== cf.lvPick ? ' diff' : '') + '">' + (lv ? escXML(lv) : '—') + '</span>';
+    const kdCell = '<span class="jlcf-v auto' + (kd && kd !== cf.kdPick ? ' diff' : '') + '">' + (kd ? escXML(kd) : '—') + '</span>';
+    return '<div class="jlcf-tr ' + cls + '" role="row">' +
+      '<span class="jlcf-src"><i style="background:' + (JLCF_DOTS[n] || '#B7B2A5') + '"></i>' + n + '</span>' +
+      (both || cf.lvConflict ? lvCell : '') +
+      (both || cf.kdConflict ? kdCell : '') +
+    '</div>';
+  }).join('');
+}
+/* 같은 항목 한 줄 — 종류가 같을 때는 종류를, 단계가 같을 때는 단계를 알린다 */
+function jlCfOkHtml(cf, which){
+  const d = which === 'kd' ? cf.kdD : cf.lvD;
+  if(!d.vals.length) return '';
+  const v = d.vals[0], srcs = d.by[v];
+  const who = srcs.length >= 2 ? jlCfNum(srcs.length) + ' 곳 모두' : srcs[0] + '의';
+  return '<div class="jlcf-ok"><span aria-hidden="true">✓</span><span><b>' +
+    (which === 'kd' ? '종류' : '단계') + '는 ' + who + ' ' + escXML(v) + '</b> — 따로 묻지 않을게요</span></div>';
+}
+function jlCfWhyText(d, pick, total){
+  if(!pick || !d.by[pick]) return '';
+  const srcs = d.by[pick];
+  /* 두 곳 이상이 같은 값이면 그 출처를 밝히고, 모두 다르면 그렇게 적는다(시안 01) */
+  if(srcs.length < 2 && total >= 2) return jlCfNum(total) + ' 곳이 모두 달라요';
+  return srcs.join('·') + '은 ' + pick;
+}
+/* 팝업 내용을 그린다 */
+function jlCfPaint(){
+  const cf = jlCf, card = $('#jlcfCard');
+  if(!cf || !card) return;
+  const both = cf.lvConflict && cf.kdConflict;
+  const head = '<div class="jlcf-head">' +
+      '<span class="jlcf-ic" aria-hidden="true">⚠️</span>' +
+      '<div class="jlcf-tt"><h2 id="jlcfTitle">' +
+        (both ? '단계·종류가 서로 달라요' : (cf.lvConflict ? '단계가 서로 달라요' : '종류가 서로 달라요')) +
+      '</h2><p class="jlcf-book" id="jlcfBook">' +
+        escXML([cf.title, cf.author].filter(Boolean).join(' · ') || '이 책') +
+      '</p></div></div>';
+  const table = '<div class="jlcf-tbl" role="table" aria-label="출처별 단계·종류">' +
+      '<div class="jlcf-tr ' + (both ? 'three' : 'two') + ' head" role="row">' +
+        '<span class="jlcf-th" role="columnheader">출처</span>' +
+        '<span class="jlcf-th c" role="columnheader">단계</span>' +
+        (both ? '<span class="jlcf-th c" role="columnheader">종류</span>' : '') +
+      '</div>' + jlCfRowsHtml(cf) + '</div>';
+
+  let lvSec = '';
+  if(cf.lvConflict){
+    const vals = cf.lvD.vals.slice().sort((a, b) => JL_CHIPS.indexOf(a) - JL_CHIPS.indexOf(b));
+    lvSec = '<div class="jlcf-pick">' +
+      '<div class="jlcf-plabel"><b>단계 고르기</b><em>' + escXML(jlCfWhyText(cf.lvD, cf.lvPick, cf.levels.length)) + '</em></div>' +
+      '<div class="jlcf-chips" role="group" aria-label="잠수네 단계 고르기">' +
+        vals.map(v => jlCfChip('lv', v, v === cf.lvPick)).join('') +
+        '<button type="button" class="jlcf-chip more' + (cf.lvMore ? ' on' : '') +
+          '" data-jlcfpick="lv-more" aria-expanded="' + (cf.lvMore ? 'true' : 'false') + '">' +
+          (cf.lvMore ? '접기 ▴' : '직접 고르기') + '</button>' +
+      '</div>' +
+      '<div class="jlcf-grid" id="jlcfLvGrid"' + (cf.lvMore ? '' : ' hidden') + '>' +
+        JL_CHIPS.map(v => jlCfChip('lv', v, v === cf.lvPick)).join('') +
+      '</div>' +
+    '</div>';
+  }else if(cf.kdConflict){
+    lvSec = jlCfOkHtml(cf, 'lv');
+  }
+
+  let kdSec = '';
+  if(cf.kdConflict){
+    /* 시안처럼 「직접 고르기」를 누르면 앱의 7가지 분류가 한 줄에 다 붙는다(같은 칩을 두 번 그리지 않게) */
+    const vals = cf.kdMore
+      ? SHELF_KINDS.slice()
+      : SHELF_KINDS.filter(v => JLCF_MAIN_KINDS.indexOf(v) >= 0 || (cf.kdD.by[v] || []).length);
+    kdSec = '<div class="jlcf-pick">' +
+      '<div class="jlcf-plabel"><b>종류 고르기</b><em>' + escXML(jlCfWhyText(cf.kdD, cf.kdPick, cf.kinds.length)) + '</em></div>' +
+      '<div class="jlcf-chips" role="group" aria-label="책 종류 고르기">' +
+        vals.map(v => jlCfChip('kd', v, v === cf.kdPick)).join('') +
+        '<button type="button" class="jlcf-chip more' + (cf.kdMore ? ' on' : '') +
+          '" data-jlcfpick="kd-more" aria-expanded="' + (cf.kdMore ? 'true' : 'false') + '">' +
+          (cf.kdMore ? '접기 ▴' : '직접 고르기') + '</button>' +
+      '</div>' +
+    '</div>';
+  }else{
+    kdSec = jlCfOkHtml(cf, 'kd');
+  }
+
+  const opt = cf.shelf
+    ? '<label class="jlcf-opt" for="jlcfShelfFix">' +
+        '<input type="checkbox" id="jlcfShelfFix"' + (cf.shelfFix ? ' checked' : '') + '>' +
+        '<span class="tx"><b>내 책장 정보도 이 값으로 함께 고치기</b>' +
+          '<span class="sub">내 책장의 같은 책 ' +
+            (cf.lvConflict && cf.kdConflict ? '단계·종류도' : (cf.lvConflict ? '단계도' : '종류도')) +
+            ' 이 값으로 함께 바뀌어요</span></span>' +
+      '</label>'
+    : '';
+
+  card.innerHTML = head + table + lvSec + kdSec + opt +
+    '<div class="jlcf-btns">' +
+      '<button type="button" class="jlcf-btn ghost" id="jlcfLater">다시 보기</button>' +
+      '<button type="button" class="jlcf-btn main" id="jlcfSave">이 값으로 저장</button>' +
+    '</div>';
+}
+function jlCfWire(){
+  const wrap = $('#jlCfWrap');
+  if(!wrap || wrap.dataset.wired) return;
+  wrap.dataset.wired = '1';
+  wrap.addEventListener('click', e => {
+    const b = e.target.closest ? e.target.closest('[data-jlcfpick]') : null;
+    if(b && jlCf){
+      const which = b.dataset.jlcfpick, v = b.dataset.v || '';
+      if(which === 'lv-more'){ jlCf.lvMore = !jlCf.lvMore; jlCfPaint(); return; }
+      if(which === 'kd-more'){ jlCf.kdMore = !jlCf.kdMore; jlCfPaint(); return; }
+      if(which === 'lv'){ jlCf.lvPick = v; jlCfPaint(); return; }
+      if(which === 'kd'){ jlCf.kdPick = v; jlCfPaint(); return; }
+    }
+    if(e.target.closest && e.target.closest('#jlcfLater')){ closeJlCf(); return; }
+    if(e.target.closest && e.target.closest('.jlcf-scrim')){ closeJlCf(); return; }
+    if(e.target.closest && e.target.closest('#jlcfSave')){ jlCfApply(); }
+  });
+  wrap.addEventListener('change', e => {
+    if(jlCf && e.target && e.target.id === 'jlcfShelfFix') jlCf.shelfFix = !!e.target.checked;
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && jlCf) closeJlCf();
+  });
+}
+function openJlCf(cf){
+  if(!cf) return false;
+  jlCf = cf;
+  jlCfWire();
+  if(!jam.ready) jamInit();     /* 잠수네 목록이 늦게 들어와도 다음 저장 때 다시 견준다 */
+  jlCfPaint();
+  const wrap = $('#jlCfWrap');
+  if(!wrap) return false;
+  wrap.hidden = false;
+  wrap.classList.add('open');
+  const card = $('#jlcfCard');
+  if(card) setTimeout(() => { try{ card.focus({ preventScroll: true }); }catch(e){} }, 60);
+  return true;
+}
+function closeJlCf(){
+  jlCf = null;
+  const wrap = $('#jlCfWrap');
+  if(wrap){ wrap.classList.remove('open'); wrap.hidden = true; }
+}
+/* 「이 값으로 저장」 — 고른 단계·종류를 기록에 넣고(체크 시 내 책장도), 저장하기를 다시 부른다 */
+function jlCfApply(){
+  const cf = jlCf;
+  if(!cf || !draft) return null;
+  const lv = cf.lvPick || '', kd = cf.kdPick || '';
+  if(lv){ draft.jlevel = jlevelNorm(lv); jlTouched = true; }
+  if(kd){ draft.kind = shelfKindNorm(kd); kindAuto = null; }
+  let shelfFixed = null;
+  if(cf.shelfFix && cf.shelf && (lv || kd)){
+    const s = cf.shelf;
+    if(lv) s.jlevel = jlevelNorm(lv);
+    if(kd) s.kind = shelfKindNorm(kd);
+    shelfFixed = { id: s.id, name: s.name, jlevel: s.jlevel || '', kind: s.kind || '' };
+  }
+  closeJlCf();
+  syncFormJLevel(false);
+  syncFormKind();
+  jlCfSkip = true;
+  const btn = $('#btnSave');
+  if(btn) btn.click();
+  return { lv: draft.jlevel || '', kd: shelfKindNorm(draft.kind), shelf: shelfFixed };
+}
 
 $('#fPages').addEventListener('input', e => {
   const v = String(e.target.value || '').replace(/[^\d]/g, '').slice(0, 5);
@@ -17121,6 +17482,43 @@ function shelfAsBookRow(s){
     lang: s.lang === 'en' ? 'en' : 'ko', jlevel: jlevelNorm(s.jlevel), kind: shelfKindNorm(s.kind),
     shelfId: String(s.id || ''), src: '내 책장', srcKey: 'shelf'
   };
+}
+/* v2.8.47: 내 책장에서 이 책 한 권 찾기 — 단계·종류를 끌어오거나 함께 고칠 때 쓴다.
+   ① 책장 id가 이어져 있으면 그 항목   ② ISBN이 같으면 그 항목
+   ③ 제목 맞춤 키(jamKeysFor)로 찾되, 지은이가 둘 다 적혀 있는데 다른 사람이면 잇지 않는다
+      (자동 표지와 같은 규칙 jamCovAuthorHit — v2.8.37·v2.8.44). 한쪽 지은이가 비어 있으면
+      느슨한 키가 아니라 제목이 정확히 같을 때만 잇는다(v2.8.39). */
+function shelfForBook(title, author, isbn, shelfId, lang){
+  if(shelfId){ const own = shelfById(shelfId); if(own) return own; }
+  const byIsbn = shelfByIsbn(isbn);
+  if(byIsbn) return byIsbn;
+  const t = String(title == null ? '' : title).trim();
+  if(!t) return null;
+  const keys = jamKeysFor(t);
+  if(!keys.length) return null;
+  const a = String(author == null ? '' : author).trim();
+  const nT = jamNorm(t), nB = jamNorm(jamStripParensKeepHead(t));
+  const shelf = Array.isArray(db.shelf) ? db.shelf : [];
+  let loose = null;
+  for(let i = 0; i < shelf.length; i++){
+    const s = shelf[i];
+    if(!s || !s.name) continue;
+    if(lang && s.lang !== lang) continue;
+    const sKeys = jamKeysFor(s.name);
+    let hit = false;
+    for(let k = 0; k < sKeys.length && !hit; k++){ if(keys.indexOf(sKeys[k]) >= 0) hit = true; }
+    if(!hit) continue;
+    const sa = String(s.author == null ? '' : s.author).trim();
+    if(a && sa){
+      if(!jamCovAuthorHit(a, sa)) continue;     /* 지은이가 다른 책에는 잇지 않는다 */
+      return s;
+    }
+    if(!loose){
+      const sN = jamNorm(s.name);
+      if(sN === nT || sN === nB || jamNorm(jamStripParensKeepHead(s.name)) === nT) loose = s;
+    }
+  }
+  return loose;
 }
 
 /* 카카오 책 검색을 ISBN으로 직접 조회 (target=isbn) */
@@ -26615,7 +27013,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.46',
+  version: '2.8.47',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -27329,7 +27727,36 @@ window.__rc = {
       if(!b) return false;
       b.click();
       return true;
-    }
+    },
+    /* v2.8.47: 내 책장에서 끌어온 단계 확인용 — { id, jlevel, kind } */
+    shelfSrc: () => jlSrc && jlSrc.shelf ? { id: jlSrc.shelf.id, jlevel: jlSrc.shelf.jlevel, kind: jlSrc.shelf.kind, fromShelf: !!jlSrc.fromShelf } : null,
+    /* v2.8.47: 불일치 확인 팝업 상태 */
+    conflict: () => {
+      const w = $('#jlCfWrap');
+      const rows = $$('#jlcfCard .jlcf-tr').filter(tr => !tr.classList.contains('head')).map(tr => ({
+        src: ((tr.querySelector('.jlcf-src') || {}).textContent || '').trim(),
+        cells: $$('.jlcf-v', tr).map(v => ({ v: String(v.textContent || '').trim(), diff: v.classList.contains('diff') }))
+      }));
+      return {
+        open: !!(w && w.classList.contains('open')),
+        title: ($('#jlcfTitle') || {}).textContent || '',
+        book: ($('#jlcfBook') || {}).textContent || '',
+        rows: rows,
+        lvPick: ($$('#jlcfCard .jlcf-chips [data-jlcfpick="lv"].on')[0] || {}).textContent || '',
+        kdPick: (($$('#jlcfCard .jlcf-chips [data-jlcfpick="kd"].on')[0] || {}).textContent || ''),
+        pick: jlCf ? { lv: jlCf.lvPick, kd: jlCf.kdPick } : null,
+        opt: { shown: !!$('#jlcfShelfFix'), checked: !!($('#jlcfShelfFix') && $('#jlcfShelfFix').checked) },
+        ok: ($('.jlcf-ok') || {}).textContent || '',
+        later: !!$('#jlcfLater'), save: !!$('#jlcfSave')
+      };
+    },
+    pickConflict: (which, v) => {
+      const b = $$('#jlcfCard [data-jlcfpick="' + which + '"][data-v]').find(x => x.dataset.v === v);
+      if(!b) return false;
+      b.click();
+      return true;
+    },
+    conflictFirst: !!$('#jlcfWrap'),
   },
   /* v2.5 잠수네 탭·기기 저장 확인용 */
   jamApi: {
