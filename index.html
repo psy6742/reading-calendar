@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.45: ☁️ 클라우드 백업 안전장치 — 잠수네 탭을 열지 않아도 IndexedDB 에서 목록을 직접 읽어 백업하고,
+     목록이 무거우면 목록만 빼고 기록을 곧바로 다시 보내며, 목록을 확인하지 못해도 기록 백업을 멈추지 않고,
+     빈 목록으로 클라우드를 덮어쓰지 않으며, 이 기기 기록이 더 최근·많으면 자동으로 합친다.
+     못 올린 기록이 남으면 헤더 ⋮ 에 빨간 점 + 설정에 빨간 안내.
+     · 🔍 책 찾기 — 탭 없이 한 창에서 `📖 최근·내가 읽은 책` + `🔎 레벨·종류 조회`(AR·잠수네·종류·쪽수·✓ 읽음) -->
 <!-- v2.8.44: 영어책의 한·영 지은이 표기를 발음(자음 뼈대)으로 비교 — 'Look!'(제프 맥)과 'Look'(Fiona Woodcock)이 한 책으로 묶이던 오매칭 수정
      (`jamAuthorPhoneticMatch` — 읽음 판정·자동 표지·도서관 읽음·읽을목록 자동 빼기에 함께 적용) -->
 <!-- v2.8.43: 잠수네·추천 카드를 슬림 리스트로 접음(표지 42·40px · 제목 줄 끝 ✓ 읽음 · 정보 한 줄 · 버튼 26px,
@@ -65,6 +70,16 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 }
 .icon-btn:active{transform:scale(.96)}
 .icon-btn svg{width:19px;height:19px}
+/* v2.8.45: 클라우드에 못 올린 기록이 남아 있으면 ⋮ 에 작은 빨간 점 */
+#btnMenu.cb-warn{position:relative;border-color:#F0C9C4}
+#btnMenu.cb-warn::after{content:'';position:absolute;top:4.5px;right:4.5px;width:9px;height:9px;
+  border-radius:50%;background:#E0453B;box-shadow:0 0 0 2px #fff;pointer-events:none}
+/* v2.8.45: 설정 시트 클라우드 칸의 미전송 안내 */
+.cb-warn-box{margin-top:8px;padding:9px 10px;border-radius:11px;background:#FDECEA;border:1.5px solid #F3C8C1;
+  display:flex;flex-direction:column;gap:2px}
+.cb-warn-box[hidden]{display:none!important}
+.cb-warn-box b{font-size:11.5px;font-weight:800;color:#C0392B;letter-spacing:-.3px;line-height:1.35}
+.cb-warn-box span{font-size:10.5px;font-weight:700;color:#B4574A;letter-spacing:-.2px;line-height:1.4}
 /* v2.8.23: 좁은 폰에서는 제목을 19~18px로 조금 줄여 한 줄을 지킨다 */
 @media(max-width:420px){
   .brand{gap:7px}
@@ -4524,6 +4539,112 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
 /* ── 추천 이유 한 줄(1안) — 길면 끝이 …로 줄어든다 ─────────────────── */
 .c-rec .rec-reason{font-size:10.3px;line-height:1.35;color:#948F82;letter-spacing:-.25px;
   margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ═══════════════════════════════════════════════════════════════
+   v2.8.45 — 🔍 책 찾기 (내가 읽은 책 + 레벨·종류 조회를 한 창에서)
+     앱이 이미 쓰는 색·모서리·배지 규칙만 쓴다.
+       AR .ar-rd(파랑) · 잠수네 .jl-rd(연보라) · 종류 .tg.cat(배지) ·
+       쪽수(초록) · ✓ 읽음(#EAF4EC/#3F7A52) — 시안(lk.css)의 값 그대로
+   ═══════════════════════════════════════════════════════════════ */
+#findSheet .sheet-head{padding:11px 0 10px}
+#findSheet .sheet-head h2{font-size:17.5px}
+#findSheet .field{margin-bottom:0}
+#findSheet .field .lk-hint{margin-top:5px;font-size:10.5px;font-weight:700;color:#A8A294;
+  letter-spacing:-.15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#findSheet .field .lk-hint b{color:#8A8577;font-weight:800}
+#findSheet .field .lk-hint.scan,#findSheet .field .lk-hint.scan b{color:#8A5A12}
+
+/* 구역 머리 — 📖 최근·내가 읽은 책 / 🔎 레벨·종류 조회 */
+.lk-sec-head{display:flex;align-items:center;gap:5px;padding:7px 3px 6px;
+  font-size:11px;font-weight:800;color:#5F6673;letter-spacing:-.2px;line-height:1.3}
+.lk-sec-head[hidden]{display:none!important}
+.lk-sec-head .cnt{flex:0 0 auto;font-size:9px;font-weight:800;color:#9A958A;background:#F0ECE1;
+  border-radius:999px;padding:1px 6px;letter-spacing:-.1px}
+.lk-sec-head .rd-n{margin-left:auto;flex:0 0 auto;font-size:9px;font-weight:800;color:#3F7A52;
+  background:#EAF4EC;border-radius:999px;padding:1px 6px;letter-spacing:-.1px}
+#lkLookHead{border-top:1px solid #F0ECE1;margin-top:3px;padding-top:10px}
+
+/* 내가 읽은 책 — 기존 .find-res 줄을 한 장 카드로 다듬는다 */
+#findResults[hidden]{display:none!important}
+#findResults .lk-rrow{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;
+  align-items:start;gap:0;padding:4px 8px 4px 4px;border-radius:12px}
+#findResults .lk-rrow .lk-cov{width:40px;height:56px;border-radius:7px;overflow:hidden;
+  background:var(--lav-soft);box-shadow:0 1px 4px rgba(30,41,59,.12)}
+#findResults .lk-rrow .lk-cov img{width:100%;height:100%;object-fit:cover;display:block}
+#findResults .lk-rrow .rt{min-width:0;display:flex;flex-direction:column;gap:0}
+#findResults .lk-rrow .rt b.lk-nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;font-size:12.5px;font-weight:800;line-height:1.26;color:#2C3444;
+  letter-spacing:-.3px;word-break:keep-all;margin:0}
+#findResults .lk-rrow .lk-top{display:flex;align-items:flex-start;gap:5px;min-width:0;min-height:16px}
+#findResults .lk-rrow .lk-top b{flex:1 1 auto;min-width:0}
+#findResults .lk-rrow .rbadge{flex:0 0 auto;margin:2px 0 0;font-size:8.6px;font-weight:800;
+  line-height:1.3;padding:1px 5px;border-radius:5px}
+#findResults .lk-rrow .lk-meta{display:flex;align-items:center;gap:3px;min-width:0;padding:1px 0;
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#findResults .lk-rrow .lk-meta::-webkit-scrollbar{display:none}
+#findResults .lk-rrow .lk-meta span{display:inline-block;margin:0;flex:0 0 auto;
+  font-size:8.7px;font-weight:800;line-height:1.3;letter-spacing:-.2px;padding:1px 5px;
+  border-radius:5px;white-space:nowrap}
+#findResults .lk-rrow .lk-meta .when{background:#F0F6EC;color:#5F8A66}
+#findResults .lk-rrow .lk-meta .auth{max-width:112px;overflow:hidden;text-overflow:ellipsis;
+  font-size:9px;font-weight:700;color:#8B9099;padding:0 1px}
+#findResults .lk-rrow .lk-meta .who{font-size:8.6px;font-weight:700;color:#A8A294;padding:0 1px}
+#findResults .lk-rrow .lk-gorow{display:flex;justify-content:flex-end;min-width:0}
+#findResults .lk-rrow .find-go{margin-top:1px;font-size:9px;font-weight:800;line-height:1.3;
+  color:#8C8676;letter-spacing:-.2px;white-space:nowrap;gap:1px}
+
+/* 레벨·종류 조회 카드 */
+.lk-look[hidden]{display:none!important}
+.lk-list{display:flex;flex-direction:column;gap:5px;padding-bottom:2px}
+.lk-card{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;align-items:start;
+  padding:5px 8px 5px 5px;border-radius:12px;background:#FBFAF6;border:1px solid #EEEAE0}
+.lk-card.read{background:#FBFDF8;border-color:#E3EDDA}
+.lk-cov{width:40px;height:56px;border-radius:7px;overflow:hidden;flex:0 0 auto;
+  background:var(--lav-soft);box-shadow:0 1px 4px rgba(30,41,59,.12)}
+.lk-cov img{width:100%;height:100%;object-fit:cover;display:block}
+.lk-body{min-width:0;display:flex;flex-direction:column;gap:1px}
+.lk-top{display:flex;align-items:flex-start;gap:5px;min-width:0;min-height:16px}
+.lk-nm{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.28;font-weight:800;letter-spacing:-.3px;
+  color:#2C3444;word-break:keep-all;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lk-rd,.lk-un{flex:0 0 auto;font-size:9px;font-weight:800;line-height:1.3;letter-spacing:-.2px;
+  padding:1px 5px;border-radius:999px;white-space:nowrap;margin-top:1px}
+.lk-rd{background:#EAF4EC;color:#3F7A52}
+.lk-un{background:#F1EFEA;color:#9A958A;font-weight:700}
+.lk-meta{display:flex;align-items:center;gap:3px;min-width:0;padding:1px 0;
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.lk-meta::-webkit-scrollbar{display:none}
+.lk-meta .tg,.lk-meta .ar-rd,.lk-meta .jl-rd,.lk-meta .pg,.lk-meta .na,.lk-meta .when{
+  flex:0 0 auto;font-size:8.7px;font-weight:800;line-height:1.3;letter-spacing:-.2px;
+  padding:1px 5px;border-radius:5px;white-space:nowrap}
+.lk-meta .auth{flex:0 1 auto;min-width:0;font-size:9px;font-weight:700;color:#8B9099;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-meta .ar-rd,.lk-meta .jl-rd{border-radius:999px}
+.lk-meta .tg.cat{max-width:78px;overflow:hidden;text-overflow:ellipsis}
+.lk-meta .pg{background:#EDF2E6;color:#4E6B3A}
+.lk-meta .na{background:#F4F1E8;color:#A8A294;border:1px dashed #DFD9C9}
+.lk-meta .when{background:#F0F6EC;color:#5F8A66}
+.lk-acts{display:flex;gap:4px;margin-top:2px;min-width:0}
+.lk-bt{flex:1 1 0;min-width:0;height:23px;padding:0 4px;border-radius:7px;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  font-size:9px;font-weight:800;line-height:1;letter-spacing:-.4px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;border:1.3px solid #E4DFD2;background:#fff;color:#5F6673}
+.lk-bt:active{transform:translateY(1px)}
+.lk-bt.ws{border-color:#F0D9CF;background:#FBF0EC;color:#A8563F}
+.lk-bt.ws.on{border-color:#E8C3B6;background:#F7E4DD;color:#9C4C36}
+.lk-bt.rd{border-color:#D9E8CB;background:#F4F9EE;color:#4F6B3B}
+.lk-bt.rd.on{border-color:#4E8C50;background:#4E8C50;color:#fff;box-shadow:0 1px 4px rgba(78,140,80,.28)}
+.lk-bt i{font-style:normal;font-size:10.5px;line-height:1}
+.lk-none{padding:14px 12px;border-radius:12px;background:#FBFAF5;border:1px dashed #E5E0D2;
+  text-align:center;display:flex;flex-direction:column;gap:3px}
+.lk-none b{font-size:12px;font-weight:800;color:#6C7280;letter-spacing:-.2px}
+.lk-none span{font-size:10.5px;font-weight:600;color:#A8A294;line-height:1.45;letter-spacing:-.1px}
+.lk-load{padding:10px 6px;font-size:10.5px;font-weight:700;color:#A8A294;letter-spacing:-.2px}
+@media (max-width:374px){
+  .lk-bt{font-size:9px;letter-spacing:-.5px}
+  .lk-meta .tg,.lk-meta .ar-rd,.lk-meta .jl-rd,.lk-meta .pg,.lk-meta .na,.lk-meta .when{font-size:8.6px;padding:1px 5px}
+  #findResults .lk-rrow .lk-meta span{font-size:8.6px;padding:1px 5px}
+}
 </style>
 </head>
 <body class="shelf-a">
@@ -4547,7 +4668,7 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
             <path d="M3 6v12M6.4 6v12M9.6 6v8M12.6 6v12M15.8 6v8M19 6v12M21.4 6v12"/>
           </svg>
         </button>
-        <button class="icon-btn" id="btnFindRead" aria-label="읽은 책 찾기" title="읽은 책 찾기">
+        <button class="icon-btn" id="btnFindRead" aria-label="책 찾기" title="책 찾기">
           <svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round">
             <circle cx="10.5" cy="10.5" r="6.6"/>
             <path d="M15.4 15.4 21 21"/>
@@ -4963,25 +5084,30 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
   </div>
 </div>
 
-<!-- ===== 읽은 책 찾기 (v2.6.2) ===== -->
+<!-- ===== 🔍 책 찾기 (v2.6.2 · v2.8.45 통합) ===== -->
 <div class="sheet-wrap" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="backdrop" data-close></div>
   <div class="sheet">
     <div class="grab"></div>
     <div class="sheet-head">
-      <h2 id="findTitle">🔍 읽은 책 찾기</h2>
+      <h2 id="findTitle">🔍 책 찾기</h2>
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
 
     <div class="field">
       <div class="search-row">
-        <input class="input" id="findQ" placeholder="책 제목·지은이로 찾기" autocomplete="off" enterkeyhint="search">
+        <input class="input" id="findQ" placeholder="책 제목 · 지은이 · ISBN" autocomplete="off" enterkeyhint="search">
         <button class="btn scan" id="btnFindScan" type="button" aria-label="책 뒤 바코드를 카메라로 찍어 읽었는지 찾기">📷 바코드</button>
       </div>
       <div class="hint" id="findHint"></div>
     </div>
 
+    <div class="lk-sec-head" id="lkReadHead" hidden></div>
     <div class="results find-res-list" id="findResults"></div>
+    <div class="lk-look" id="lkLook" hidden>
+      <div class="lk-sec-head" id="lkLookHead"><span class="tt">🔎 레벨·종류 조회</span></div>
+      <div class="lk-list" id="lkList"></div>
+    </div>
   </div>
 </div>
 
@@ -5888,7 +6014,8 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
         <button class="btn sm line cb-rep" id="btnCbPull" type="button">☁️ 불러오기</button>
       </div>
       <div class="key-state" id="cbState" style="display:block;margin-top:8px">아직 클라우드에 백업한 적이 없어요</div>
-      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>2분 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>잠수네 목록(IndexedDB)은 백업에 담기지 않아요</b>. 앱을 열거나 화면으로 다시 돌아오면 <b>클라우드가 더 최신일 때 알아서 받아와요</b>(이 기기에 아직 못 올린 변경이 있으면 지우지 않고 합쳐요). <b>☁️ 불러오기</b>는 클라우드 백업 그대로 이 기기 기록을 덮어쓰니, 이 기기에만 있던 기록은 사라져요(대출증·API 키·도서관 장서 표는 그대로 남아요).</div>
+      <div class="cb-warn-box" id="cbWarn" hidden></div>
+      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>2분 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>v2.8.45부터 잠수네 5종·도서관 장서(IndexedDB)도 함께 담깁니다</b>(목록이 20MB를 넘으면 기록만). 앱을 열거나 화면으로 다시 돌아오면 <b>클라우드가 더 최신일 때 알아서 받아와요</b>(이 기기에 아직 못 올린 변경이 있거나 이 기기 기록이 더 최근·많으면 지우지 않고 합쳐요). <b>☁️ 불러오기</b>는 클라우드 백업 그대로 이 기기 기록을 덮어쓰니, 이 기기에만 있던 기록은 사라져요(대출증·API 키·도서관 장서 표는 그대로 남아요).</div>
     </div>
     <p class="sheet-note" style="margin-top:14px">기록·내 책장·읽을 목록은 이 브라우저(localStorage)에 저장되고, JSON 백업에도 함께 담겨요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 주세요.</p>
   </div>
@@ -6236,6 +6363,9 @@ const CLOUD_KEY = 'readingCalendar.cloudBackup.v1';
 const CLOUD_DIRTY_KEY = 'readingCalendar.cloudDirty';
 const CLOUD_APP = 'reading';
 const CLOUD_DELAY_DEFAULT = 120000;   /* v2.8.26: 2분 */
+/* v2.8.45: 요청이 답 없이 끝나지 않게 — 목록을 함께 보내는 백업은 오래 걸릴 수 있어 따로 둔다 */
+const CLOUD_TIMEOUT = 15000;
+const CLOUD_TIMEOUT_CAT = 45000;
 let cloudDelay = CLOUD_DELAY_DEFAULT;
 let cloudCfg = null, cloudTimer = 0, cloudBusy = false;   /* cloudCfg: v2.8.26부터 쓰지 않는 옛 캐시 자리 */
 /* 저장이 일어날 때마다 하나씩 늘리는 번호 — 업로드 중에 또 바뀌었는지 가른다 */
@@ -6249,6 +6379,56 @@ function cloudDirtySet(on){
     if(on) localStorage.setItem(CLOUD_DIRTY_KEY, '1');
     else localStorage.removeItem(CLOUD_DIRTY_KEY);
   }catch(e){}
+  cloudWarnSync();
+}
+/* ---------- v2.8.45: 마지막 백업 실패 기록 + 눈에 띄는 경고 ----------
+   서연 님이 자동 백업만 믿었다가 5일치 기록을 잃은 뒤 넣었다.
+   ① 마지막 실패(시각·까닭)를 기기에 남기고  ② 아직 못 올린 변경(cloudDirty)이 있거나
+   ③ 그 실패가 마지막 성공보다 뒤면 헤더 ⋮ 에 빨간 점과 설정 시트 빨간 안내를 띄운다.
+   백업이 성공해 cloudDirty 가 꺼지면 점은 바로 사라진다. */
+const CLOUD_FAIL_KEY = 'readingCalendar.cloudFail';
+function cloudFailGet(){
+  try{ const v = JSON.parse(localStorage.getItem(CLOUD_FAIL_KEY) || 'null'); return (v && typeof v === 'object') ? v : {}; }catch(e){ return {}; }
+}
+function cloudFailSet(msg){
+  try{ localStorage.setItem(CLOUD_FAIL_KEY, JSON.stringify({ at: new Date().toISOString(), msg: String(msg || '') })); }catch(e){}
+}
+function cloudFailClear(){ try{ localStorage.removeItem(CLOUD_FAIL_KEY); }catch(e){} }
+function cloudWarnOn(){
+  if(!cloudReady()) return false;
+  if(cloudDirtyGet()) return true;
+  const f = cloudFailGet();
+  if(!f || !f.at) return false;
+  const ok = new Date(String(cloudGet().at || '')).getTime();
+  const bad = new Date(String(f.at)).getTime();
+  if(isNaN(bad)) return false;
+  return isNaN(ok) || bad > ok;          /* 마지막 성공보다 뒤에 실패가 있으면 아직 밀린 기록이 있다 */
+}
+function cloudWarnSync(){
+  let on = false;
+  try{ on = cloudWarnOn(); }catch(e){ on = false; }
+  const m = $('#btnMenu');
+  if(m){
+    m.classList.toggle('cb-warn', on);
+    m.setAttribute('aria-label', on ? '백업 및 설정 — 백업하지 못한 기록이 있어요' : '백업 및 설정');
+    m.title = on ? '백업하지 못한 기록이 있어요 · 지금 백업해 주세요' : '';
+  }
+  const box = $('#cbWarn');
+  if(!box) return on;
+  box.textContent = '';
+  box.hidden = !on;
+  if(!on) return false;
+  const b = document.createElement('b');
+  b.textContent = '미전송 기록이 있어요 · 지금 백업해 주세요';
+  box.appendChild(b);
+  const f = cloudFailGet();
+  const why = f && f.msg ? cloudMsg(f.msg) : '';
+  const s = document.createElement('span');
+  s.textContent = (why ? '마지막 백업 실패 · ' + why : '아직 클라우드에 올리지 못한 변경이 있어요') +
+    (f && f.at ? ' (' + cloudFmt(f.at) + ')' : '') +
+    (cloudGet().at ? ' · 마지막 성공 ' + cloudFmt(cloudGet().at) : '');
+  box.appendChild(s);
+  return true;
 }
 
 function cloudStore(){
@@ -6291,9 +6471,11 @@ function cloudFmt(iso){
 function cloudMsg(e){
   const m = String((e && e.message) || e || '');
   if(/failed to fetch|networkerror|load failed/i.test(m)) return 'Worker 주소를 확인해 주세요 (연결 안 됨)';
+  if(/^timeout/i.test(m)) return '응답이 없어 끊었어요 · 연결을 확인해 주세요';
   if(m === 'unauthorized') return '백업 코드가 달라요';
   if(m === 'no_code_configured') return 'Worker에 백업 코드(secret)가 없어요';
   if(m === 'empty') return '저장된 백업이 없어요';
+  if(/too_large/i.test(m)) return '백업이 너무 커요(24MB 한도)';
   return m || '알 수 없는 오류';
 }
 function cloudSummary(){
@@ -6309,6 +6491,7 @@ function cloudShow(msg, bad){
   if(!el) return;
   el.textContent = msg;
   el.className = 'key-state' + (bad ? ' bad' : (cloudReady() ? ' ok' : ''));
+  try{ cloudWarnSync(); }catch(e){}     /* v2.8.45: 설정을 열 때마다 미전송 경고를 함께 맞춘다 */
 }
 async function cloudFetch(path, init){
   const url = cloudUrl();
@@ -6316,10 +6499,26 @@ async function cloudFetch(path, init){
   if(!cloudCode()) throw new Error('백업 코드를 먼저 넣어 주세요');
   const opt = Object.assign({ cache: 'no-store' }, init || {});
   opt.headers = Object.assign({ 'X-Backup-Code': cloudCode() }, (init && init.headers) || {});
-  const res = await fetch(url + path, opt);
-  let data = null;
-  try{ data = await res.json(); }catch(e){ data = null; }
-  return { status: res.status, data: data };
+  /* v2.8.45: 답이 없을 때 영원히 기다리지 않는다 — 기본 15초, 목록을 함께 보내는 요청은 45초 */
+  const ms = Math.max(3000, Number(opt.timeout) || CLOUD_TIMEOUT);
+  delete opt.timeout;
+  let ctrl = null, timer = 0;
+  if(!opt.signal && typeof AbortController === 'function'){
+    try{ ctrl = new AbortController(); opt.signal = ctrl.signal; }catch(e){ ctrl = null; }
+  }
+  if(opt.signal) timer = setTimeout(() => { try{ if(ctrl) ctrl.abort(); }catch(e){} }, ms);
+  try{
+    const res = await fetch(url + path, opt);
+    let data = null;
+    try{ data = await res.json(); }catch(e){ data = null; }
+    return { status: res.status, data: data };
+  }catch(e){
+    if(e && (e.name === 'AbortError' || /abort/i.test(String(e.message || ''))))
+      throw new Error('timeout (' + Math.round(ms / 1000) + '초 응답 없음)');
+    throw e;
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
 }
 /* 화면의 두 칸을 설정으로 삼는다(저장 버튼 없이 바꾸는 즉시 반영) */
 function cloudReadInputs(){
@@ -6356,39 +6555,73 @@ async function cloudSend(sig, quiet){
     const summary = cloudSummary();
     const savedAt = new Date().toISOString();
     const payload = exportPayload();
-    /* v2.8.39: 잠수네·도서관 목록도 함께 — 이 기기에 하나도 없으면 클라우드의 것을 살려 덮어쓰지 않는다 */
-    let cat = cloudCatalog();
+    /* v2.8.45: 잠수네·도서관 목록 — 잠수네 탭을 열지 않아 메모리(jam.ko …)가 비어 있으면
+       IndexedDB 에서 직접 읽어 싣는다(기록만 고쳐도 목록이 백업에서 빠지지 않게). */
+    let cat = await cloudCatalogDeep();
+    let catMode = cat ? 'in' : 'none';      /* in 실음 · kept 클라우드 것을 살림 · cleared 지운 것 · unverified 확인 못함 */
     if(!cat){
-      const keep = await cloudCatKeep();
-      if(!keep.ok){ cloudShow('클라우드 목록을 확인하지 못해 백업을 잠시 미뤘어요', true); return null; }
-      cat = keep.cat;
+      if(cloudCatCleared()){
+        catMode = 'cleared';                /* 사용자가 설정에서 목록을 지운 것이 확실하다 — 빈 목록을 그대로 보낸다 */
+      }else{
+        const keep = await cloudCatKeep();
+        if(keep.ok && keep.cat){ cat = keep.cat; catMode = 'kept'; }   /* 클라우드 목록을 살려 함께 보낸다 */
+        else catMode = 'unverified';        /* v2.8.45: 목록을 확인하지 못해도 기록 백업은 멈추지 않는다 */
+      }
     }
     if(cat) payload.catalog = cat;
-    let body = JSON.stringify({ savedAt: savedAt, summary: summary, payload: payload });
-    if(cat && body.length > CLOUD_CATALOG_MAX){
+    const base = { savedAt: savedAt, summary: summary, payload: payload };
+    const bodyOf = () => JSON.stringify(base);
+    let dropped = '';                        /* 목록을 빼고 보낸 까닭: size · fail */
+    if(cat && bodyOf().length > CLOUD_CATALOG_MAX){
       /* Worker(KV) 24MB를 넘기지 않게 — 목록만 빼고 기록은 그대로 보낸다 */
-      console.warn('[v2.8.39] 카탈로그가 너무 커(' + body.length + '자) 클라우드 백업에서 뺐어요');
+      console.warn('[v2.8.45] 카탈로그가 너무 커(' + bodyOf().length + '자) 클라우드 백업에서 뺐어요');
       delete payload.catalog;
       cat = null;
-      body = JSON.stringify({ savedAt: savedAt, summary: summary, payload: payload });
+      dropped = 'size';
     }
-    const r = await cloudFetch('/backup?app=' + CLOUD_APP, {
+    const send = () => cloudFetch('/backup?app=' + CLOUD_APP, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: body
+      body: bodyOf(),
+      timeout: payload.catalog ? CLOUD_TIMEOUT_CAT : CLOUD_TIMEOUT
     });
+    let r = null, err = null;
+    try{ r = await send(); }catch(e){ err = e; }
+    const failed = !!err || !(r && r.status === 200 && r.data && r.data.ok === true);
+    const heavyFail = !!err || (r && (r.status === 413 || r.status >= 500 || /too_large/i.test(String((r.data && r.data.error) || ''))));
+    if(failed && heavyFail && payload.catalog && catMode !== 'cleared'){
+      /* v2.8.45: 목록(수MB) 때문에 막혔을 수 있다 — 목록만 빼고 가벼운 기록을 골바로 다시 보낸다.
+         책 기록 백업이 며칠씩 밀리는 것보다, 목록은 다음 백업에서 다시 싣는 편이 낫다. */
+      console.warn('[v2.8.45] 목록을 포함한 백업이 실패해 기록만 다시 보냅니다', (err && err.message) || (r && r.status));
+      delete payload.catalog;
+      cat = null;
+      dropped = 'fail';
+      err = null;
+      try{ r = await send(); }catch(e){ err = e; }
+    }
+    if(err) throw err;
     if(r.status === 401) throw new Error('unauthorized');
     if(r.status !== 200 || !r.data || r.data.ok !== true) throw new Error((r.data && r.data.error) || ('HTTP ' + r.status));
-    cloudWrite({ sig: sig, at: r.data.savedAt || new Date().toISOString(), summary: summary, cat: cat ? '1' : '' });
+    cloudWrite({ sig: sig, at: r.data.savedAt || new Date().toISOString(), summary: summary,
+      cat: payload.catalog ? '1' : '', catDrop: dropped || '' });
     /* v2.8.14: 보내는 사이에 또 바뀌지 않았으면 미전송 표시를 지운다(바뀌었으면 그대로 둔다) */
     cloudDirtySet(seq !== cloudSeq);
-    cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at), false);
+    cloudFailClear();
+    if(dropped){
+      cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at) +
+        (dropped === 'size' ? ' · 목록은 용량이 커서 기록만 백업했어요' : ' · 목록은 빼고 기록만 백업했어요'), false);
+    }else if(catMode === 'unverified' && !cat){
+      cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at) + ' · 목록은 확인하지 못해 이번에는 기록만', false);
+    }else{
+      cloudShow('☁️ 마지막 백업 ' + cloudFmt(cloudGet().at), false);
+    }
     return r.data;
   }catch(e){
+    cloudFailSet((e && e.message) || e);       /* v2.8.45: 실패를 기기에 남겨 ⋮ 빨간 점으로 알린다 */
     cloudShow('클라우드 백업 실패 · ' + cloudMsg(e), true);
     if(!quiet) toast('클라우드 백업에 실패했어요 · ' + cloudMsg(e));
     return null;
-  }finally{ cloudBusy = false; }
+  }finally{ cloudBusy = false; cloudWarnSync(); }
 }
 function cloudTouch(text){
   if(!cloudReady()) return;
@@ -6435,7 +6668,9 @@ function syncCloudUI(){
   if(u) u.value = cloudUrl();
   if(c) c.value = cloudCode();
   const at = cloudGet().at;
-  cloudShow(at ? ('☁️ 마지막 백업 ' + cloudFmt(at)) : '아직 클라우드에 백업한 적이 없어요', false);
+  const drop = String(cloudGet().catDrop || '');
+  const tail = drop ? (drop === 'size' ? ' · 목록은 용량이 커서 기록만 백업했어요' : ' · 목록은 빼고 기록만 백업했어요') : '';
+  cloudShow(at ? ('☁️ 마지막 백업 ' + cloudFmt(at) + tail) : '아직 클라우드에 백업한 적이 없어요', false);
 }
 /* ---------- v2.8.25 · v2.8.26: ☁️ 불러오기 = 클라우드와 완전히 같게 (덮어쓰기) ----------
    v2.8.26부터 단추는 [연결 확인] [지금 백업] [☁️ 불러오기] 3개만 두고,
@@ -6483,7 +6718,9 @@ async function cloudReplace(){
     const payload = g.data.payload;
     const n = Array.isArray(payload.books) ? payload.books.length : 0;
     const when = cloudFmt(g.data.savedAt);
-    if(!confirm('☁️ 클라우드 백업(' + when + ' · 기록 ' + n + '권)으로 이 기기 기록을 완전히 덮어쓸까요?\n\n이 기기에만 있던 기록(삭제한 책 포함)은 사라지고, 클라우드와 100% 똑같아져요.')){
+    const ahead = cloudLocalAhead(payload);
+    if(!confirm('☁️ 클라우드 백업(' + when + ' · 기록 ' + n + '권)으로 이 기기 기록을 완전히 덮어쓸까요?\n\n이 기기에만 있던 기록(삭제한 책 포함)은 사라지고, 클라우드와 100% 똑같아져요.' +
+      (ahead ? '\n\n⚠️ 이 기기 기록이 더 최근이거나 더 많아요(이 기기 ' + db.books.length + '권). 그래도 덮어쓸까요?' : ''))){
       syncCloudUI();
       return;
     }
@@ -6554,15 +6791,56 @@ function cloudCatStamp(){
 const CLOUD_CAT_SEEN = 'readingCalendar.catSeen';
 function cloudCatSeenMark(){ try{ localStorage.setItem(CLOUD_CAT_SEEN, '1'); }catch(e){} }
 function cloudCatSeen(){ try{ return localStorage.getItem(CLOUD_CAT_SEEN) === '1'; }catch(e){ return false; } }
+/* v2.8.45: 사용자가 설정에서 목록을 지웠다는 표시 — 이때만 "목록이 비었다"를 일부러 지운 것으로 본다 */
+const CLOUD_CAT_CLEARED = 'readingCalendar.catCleared';
+function cloudCatClearedMark(){ try{ localStorage.setItem(CLOUD_CAT_CLEARED, new Date().toISOString()); }catch(e){} }
+function cloudCatCleared(){ try{ return !!localStorage.getItem(CLOUD_CAT_CLEARED); }catch(e){ return false; } }
+function cloudCatClearedClear(){ try{ localStorage.removeItem(CLOUD_CAT_CLEARED); }catch(e){} }
+/* 목록이 정말 하나도 남지 않았는지 확인하고, 그때만 '일부러 지움'으로 표시한다.
+   (잠수네만 지우고 도서관 장서는 남은 경우에는 표시하지 않는다) */
+async function cloudCatClearedCheck(){
+  try{
+    let hasEg = false;
+    try{ const v = await jamGet('englib'); hasEg = !!(v && Array.isArray(v.items) && v.items.length); }catch(e){}
+    const memJ = !!(jam.ko || jam.en || (jam.lists && (jam.lists.kobest || jam.lists.kocl || jam.lists.encl)));
+    if(!hasEg && !memJ) cloudCatClearedMark();
+  }catch(e){}
+}
+/* v2.8.45: 메모리(jam·elS)에 없는 목록은 IndexedDB 에서 직접 읽어 카탈로그를 만든다.
+   잠수네 탭을 열지 않아 jamInit() 이 돌지 않은 기기에서도 백업에 목록이 실린다.
+   IndexedDB 읽기가 실패해도 기록 백업은 그대로 진행한다(null 로 돌려준다).
+   한 번 읽은 결과는 5분간 기억해 두고, 목록이 바뀌면(cloudCatChanged) 버린다 —
+   백업이 2분마다 돌 때 수MB를 되풀이 읽지 않게. */
+let cloudCatDeepCache = null, cloudCatDeepAt = 0;
+function cloudCatDeepForget(){ cloudCatDeepCache = null; cloudCatDeepAt = 0; }
+async function cloudCatalogDeep(){
+  const api = cloudCatApi();
+  if(!api) return null;
+  let cat = null;
+  try{ cat = (typeof api.payload === 'function') ? api.payload() : null; }catch(e){ cat = null; }
+  if(cloudCatDeepCache && Date.now() - cloudCatDeepAt < 300000){
+    const merged = Object.assign({}, cloudCatDeepCache);
+    if(cat) Object.keys(cat).forEach(k => { merged[k] = cat[k]; });   /* 메모리에 있는 값이 더 새롭다 */
+    cat = merged;
+  }
+  if(typeof api.payloadDeep === 'function'){
+    try{
+      const deep = await api.payloadDeep(cat ? Object.assign({}, cat) : null);
+      if(deep){ cat = deep; cloudCatDeepCache = deep; cloudCatDeepAt = Date.now(); }
+    }catch(e){ /* 목록을 못 읽어도 기록은 보낸다 */ }
+  }
+  if(cat){ cloudCatSeenMark(); cloudCatClearedClear(); }
+  return cat;
+}
 /* 이 기기에 카탈로그가 없는데 클라우드에는 있으면(초기 상태의 새 기기) 클라우드 것을 그대로 살려 싣는다.
-   못 가져오면(false) 백업을 미룬다 — 목록을 빈 값으로 덮어쓰지 않기 위해서. */
+   v2.8.45: 확인하지 못해도(false) 백업을 미루지 않는다 — 기록을 며칠씩 밀리는 것보다 낫다(cloudSend 가 판단). */
 async function cloudCatKeep(){
-  if(cloudCatSeen()) return { ok: true, cat: null };        /* 이 기기에 목록이 있었으니 지운 것이든 그대로 간다 */
+  if(cloudCatCleared()) return { ok: true, cat: null };     /* 사용자가 목록을 지운 것이 확실하다 */
   let has = '';
   try{ has = String(cloudGet().cat || ''); }catch(e){}
   if(!has) return { ok: true, cat: null };                  /* 클라우드에도 목록이 없다 */
   try{
-    const g = await cloudFetch('/backup?app=' + CLOUD_APP);
+    const g = await cloudFetch('/backup?app=' + CLOUD_APP, { timeout: CLOUD_TIMEOUT_CAT });
     if(g.status !== 200 || !g.data || !g.data.payload) return { ok: false, cat: null };
     const cat = g.data.payload.catalog;
     if(!cat || typeof cat !== 'object') return { ok: true, cat: null };
@@ -6572,6 +6850,7 @@ async function cloudCatKeep(){
 }
 /* 이 기기에 목록이 바뀌면(새로 불러오기·지우기) 2분 뒤 백업이 돈다 */
 function cloudCatChanged(){
+  cloudCatDeepForget();
   try{ if(cloudReady()) cloudTouch(JSON.stringify(db)); }catch(e){}
 }
 function cloudPayload(){
@@ -6588,6 +6867,9 @@ function cloudFlushOnHide(){
        (카탈로그가 있으면 본문이 MB단위라 keepalive 를 쓸 수 없다 — 일반 fetch 로 한 번 시도) */
     const payload = exportPayload();
     const cat = cloudCatalog();
+    /* v2.8.45: 이 기기 메모리에 목록이 없는데 클라우드에는 있는 경우, 목록 없이 보내면
+       클라우드 목록이 지워지므로 화면을 닫을 때의 급한 전송은 미룬다(다음 실행의 본 백업이 목록까지 싣는다). */
+    if(!cat && String(cloudGet().cat || '') === '1' && !cloudCatCleared()) return;
     if(cat) payload.catalog = cat;
     body = JSON.stringify({ savedAt: new Date().toISOString(), summary: cloudSummary(), payload: payload });
     if(cat && body.length > CLOUD_CATALOG_MAX){
@@ -6628,6 +6910,21 @@ function cloudNewer(remoteIso){
   if(isNaN(l)) return true;                    /* 이 기기에 기록한 동기화 시각이 없으면 클라우드가 최신 */
   return r > l + 1500;                         /* 기기 간 시계 오차를 감안해 1.5초 이상 새로울 때만 */
 }
+/* v2.8.45: 이 기기 기록이 클라우드보다 더 최근이거나 더 많으면 덮어쓰지 않는다.
+   클라우드 savedAt 이 더 새로워도(다른 기기의 예전 백업이 늦게 올라간 경우 등)
+   이 기기에만 있는 날짜의 기록이 있으면 합치기로 가 안전하게 보존한다. */
+function cloudLocalAhead(payload){
+  const rb = (payload && Array.isArray(payload.books)) ? payload.books : [];
+  const lb = Array.isArray(db.books) ? db.books : [];
+  if(lb.length > rb.length) return true;
+  const last = arr => {
+    let m = '';
+    for(let i = 0; i < arr.length; i++){ const d = String((arr[i] && arr[i].date) || ''); if(d > m) m = d; }
+    return m;
+  };
+  const lLast = last(lb), rLast = last(rb);
+  return !!(lLast && rLast && lLast > rLast);
+}
 async function cloudAutoPull(force){
   if(cloudSyncing || cloudBusy) return false;
   if(!cloudReady()) return false;
@@ -6642,7 +6939,9 @@ async function cloudAutoPull(force){
     if(!cloudNewer(g.data.savedAt)) return false;
     const payload = g.data.payload;
     const when = cloudFmt(g.data.savedAt);
-    const merge = cloudDirtyGet() || !cloudGet().at;   /* 미전송 변경이 있거나, 이 기기가 아직 한 번도 동기화한 적이 없으면 지우지 않고 합친다 */
+    const merge = cloudDirtyGet() || !cloudGet().at || cloudLocalAhead(payload);
+    /* 미전송 변경이 있거나, 이 기기가 아직 한 번도 동기화한 적이 없거나,
+       이 기기 기록이 클라우드보다 최근·많으면 지우지 않고 합친다(v2.8.45) */
     let got = 0;
     if(merge){
       importJson(JSON.stringify(payload));      /* 없는 것만 더하기 — 이 기기 기록은 그대로 */
@@ -6669,6 +6968,7 @@ if(typeof document !== 'undefined'){
     if(document.hidden){ cloudFlushOnHide(); return; }
     cloudResume();                              /* 못 올린 변경이 있으면 먼자 올린다 */
     cloudAutoPull();                            /* 클라우드가 더 최신이면 받아온다 */
+    cloudWarnSync();                            /* v2.8.45: 미전송 표시를 화면에 다시 잠근다 */
   });
 }
 if(typeof window !== 'undefined'){
@@ -6676,13 +6976,18 @@ if(typeof window !== 'undefined'){
   window.addEventListener('focus', () => cloudAutoPull());
   /* 앱을 심을 때 — 첫 화면이 그려진 뒤 한 번 확인한다 */
   setTimeout(() => cloudAutoPull(), 1800);
+  /* v2.8.45: 지난 실행에서 못 올린 기록이 남아 있으면 열자마자 ⋮ 에 빨간 점 */
+  setTimeout(() => { try{ cloudWarnSync(); }catch(e){} }, 400);
 }
 
 window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: cloudTouch, now: cloudNow, pull: cloudPull, check: cloudCheck,
   replace: cloudReplace, applyReplace: cloudReplaceApply, autoPull: cloudAutoPull, newer: cloudNewer, syncGap: () => CLOUD_SYNC_GAP,
   dirty: cloudDirtyGet, flush: cloudFlushOnHide, resume: cloudResume, delay: () => cloudDelay, setDelay: ms => { cloudDelay = Math.max(0, Number(ms) || 0); },
   /* v2.8.39: 확인용 — 잠수네·도서관 목록이 백업 payload에 실리는지 */
-  payload: cloudPayload, catalog: cloudCatalog, catStamp: cloudCatStamp, applyCatalog: cloudCatalogApply, catSeen: cloudCatSeen };
+  payload: cloudPayload, catalog: cloudCatalog, catStamp: cloudCatStamp, applyCatalog: cloudCatalogApply, catSeen: cloudCatSeen,
+  /* v2.8.45: 목록 직접 읽기·미전송 경고·보호 판단 */
+  catalogDeep: cloudCatalogDeep, localAhead: cloudLocalAhead, warn: cloudWarnOn, warnSync: cloudWarnSync,
+  fail: cloudFailGet, send: cloudSend };
 
 function sanitize(b){
   if(!b || typeof b !== 'object') return null;
@@ -12364,6 +12669,547 @@ async function onFindScanIsbn(isbn){
   if(input) input.value = title;
   renderFind();
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v2.8.45: 🔍 책 찾기 — 한 창에서 ①내가 읽은 책 ②레벨·종류 조회
+   · 입력 전에는 `최근 읽은 책`, 검색어(또는 📷 바코드)가 있으면
+     위(기록) + 아래(잠수네 5종 · 영어도서관 · 도서 검색 API · AR)를 한 번에 보여 준다.
+   · 읽음 판정은 v2.8.44 의 bookReadStat(제목+지은이 · 한·영 발음 비교) 그대로 쓴다.
+   ══════════════════════════════════════════════════════════════ */
+const LK_HINT = '내 기록과 AR·잠수네·종류를 한 번에 찾아요';
+const LK_MAX = 8;
+let lkState = { q: '', isbn: '', key: '', seq: 0, rows: [], busy: false };
+let lkBootP = null, lkTimer = 0, lkWebCache = new Map();
+
+function lkNode(tag, cls, txt){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(txt != null) e.textContent = txt;
+  return e;
+}
+function lkBare(s){ return jamNorm(s).replace(/[!?.,'"\u2019\u2018\u201c\u201d:;]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function lkMd(d){ return waMd(d); }
+function lkSeed(s){ let n = 0; const t = String(s || ''); for(let i = 0; i < t.length; i++) n = (n * 31 + t.charCodeAt(i)) % 9973; return Math.abs(n); }
+function lkAuthorTok(a){ const w = jamNorm(a).split(' ').filter(Boolean); return w.length ? w[w.length - 1] : ''; }
+function lkTry(fn){
+  try{ return fn(); }catch(e){ console.warn('[v2.8.45] 책 찾기', e); return []; }
+}
+async function lkTryP(fn){
+  try{ return await fn(); }catch(e){ console.warn('[v2.8.45] 책 찾기(바깥)', e); return []; }
+}
+/* 잠수네·영어도서관 목록은 처음 한 번만 읽는다(잠수네 탭을 열지 않은 기기도 여기서 읽힌다) */
+function lkBoot(){
+  if(lkBootP) return lkBootP;
+  lkBootP = Promise.all([
+    (typeof jamInit === 'function' ? jamInit().catch(() => {}) : Promise.resolve()),
+    (typeof elBoot === 'function' ? elBoot().catch(() => {}) : Promise.resolve())
+  ]).catch(() => {});
+  return lkBootP;
+}
+/* 한 책의 표지 — 내 기록 · 책장 · 읽을목록에 있으면 그것, 없으면 앱식 파스텔 */
+function lkRecOf(t, a){
+  const tn = jamNorm(t), an = jamNorm(a);
+  let out = null;
+  (db.books || []).forEach(b => {
+    if(!b || jamNorm(b.title) !== tn) return;
+    const ba = jamNorm(b.author);
+    if(an && ba && ba !== an && ba.indexOf(an) < 0 && an.indexOf(ba) < 0) return;
+    if(!out || String(b.date || '') > String(out.date || '')) out = b;
+  });
+  return out;
+}
+function lkCoverOf(t, a){
+  const rec = lkRecOf(t, a);
+  if(rec && rec.cover) return String(rec.cover);
+  const tn = jamNorm(t);
+  let hit = '';
+  (db.shelf || []).forEach(s => { if(!hit && s.cover && jamNorm(s.name) === tn) hit = String(s.cover); });
+  if(hit) return hit;
+  (db.wishlist || []).forEach(w => { if(!hit && w.cover && jamNorm(w.title) === tn) hit = String(w.cover); });
+  return hit;
+}
+function lkPaintCover(el, t, a, cover){
+  if(!el) return;
+  const img = lkNode('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.src = cover || lkCoverOf(t, a) || coverFromTitle(String(t || ''), lkSeed(t));
+  img.onerror = () => { img.onerror = null; img.src = coverFromTitle(String(t || ''), lkSeed(t)); };
+  el.appendChild(img);
+}
+
+/* ── ① 잠수네 5종(한글 · 영어 · 한글베스트 · 우리고전 · 외국고전) — 제목·지은이·낱권 ── */
+function lkFromJam(qn){
+  const out = [];
+  const add = o => { if(o && o.title) out.push(o); };
+  const hit = (t, a) => {
+    const T = jamNorm(t), A = jamNorm(a);
+    return (!!T && T.indexOf(qn) >= 0) || (!!A && A.indexOf(qn) >= 0);
+  };
+  if(jam.ko && Array.isArray(jam.ko.items)) jam.ko.items.forEach(it => {
+    const t = String(it[KO_T] || ''), a = String(it[KO_A] || '');
+    if(!hit(t, a) && !hit(it[KO_O], '') && !hit(it[KO_Q], '')) return;
+    add({ title: t, author: a, lang: 'ko', level: String(it[KO_L] || ''), kind: shelfKindNorm(it[KO_C]), src: '잠수네' });
+  });
+  if(jam.en && Array.isArray(jam.en.items)) jam.en.items.forEach(it => {
+    const t = String(it[EN_T] || ''), a = String(it[EN_A] || '');
+    if(!hit(t, a) && !hit(it[EN_K], '')) return;
+    add({ title: t, author: a, lang: 'en', level: String(it[EN_L] || ''), kind: shelfKindNorm(it[EN_C]), src: '잠수네' });
+  });
+  JAM_LISTS.forEach(L => {
+    const c = jam.lists ? jam.lists[L.k] : null;
+    if(!c || !Array.isArray(c.items)) return;
+    c.items.forEach(it => {
+      const t = String(it[L_T] || ''), a = String(it[L_A] || '');
+      if(!hit(t, a)) return;
+      add({ title: t, author: a, publisher: String(it[L_P] || ''), lang: 'ko',
+        level: String(it[L_L] || ''), kind: '', src: L.nm });
+    });
+  });
+  /* 전집의 낱권 — 잠수네에 전집으로만 올라 있는 책도 찾는다 */
+  try{
+    jamVolSearch(qn, 6).forEach(v => add({ title: v.title, author: v.author, publisher: v.publisher || '',
+      lang: v.lang, level: v.level, kind: shelfKindNorm(v.cat), src: '잠수네 · ' + (v.series || '낱권') }));
+  }catch(e){}
+  return out;
+}
+/* ── ② 영어도서관 장서(용두·답십리) ── */
+function lkFromEl(it){
+  return { title: elTitleOf(it), author: elAuthorOf(it), publisher: String(it[2] || ''),
+    isbn: cleanIsbn(it[3]), lang: 'en', level: elLevelOf(it), kind: shelfKindNorm(elKindOf(it)),
+    src: '영어도서관 · ' + elLibName(elLibOf(it)) };
+}
+function lkFromEngLib(qn, isbn){
+  const out = [];
+  const items = elS.items || [];
+  if(!items.length) return out;
+  const code = cleanIsbn(isbn || '');
+  if(code && elS.byIsbn && elS.byIsbn.has(code)){
+    const i = elS.byIsbn.get(code);
+    if(items[i]) out.push(lkFromEl(items[i]));
+    return out;
+  }
+  if(!qn) return out;
+  const hay = elS.hay || [];
+  for(let i = 0; i < items.length && out.length < 24; i++){
+    const h = hay[i] || '';
+    if(!h || h.indexOf(qn) < 0) continue;
+    out.push(lkFromEl(items[i]));
+  }
+  return out;
+}
+/* ── ③ 도서 검색(카카오 · Open Library · Google Books / ISBN이면 ISBN 검색) ── */
+function lkWebRow(r){
+  const t = String((r && r.title) || '');
+  return { title: t, author: String(r.author || ''), publisher: String(r.publisher || ''),
+    isbn: cleanIsbn(r.isbn || ''), pages: r.pages || null, cover: String(r.cover || ''),
+    lang: r.lang === 'ko' ? 'ko' : (r.lang === 'en' ? 'en' : (/[\uAC00-\uD7A3]/.test(t) ? 'ko' : 'en')),
+    level: '', kind: '', ar: '', src: String(r.src || '검색') };
+}
+async function lkWeb(q, isbn){
+  const key = 'w:' + (isbn ? cleanIsbn(isbn) : jamNorm(q));
+  if(lkWebCache.has(key)) return lkWebCache.get(key);
+  let rows = [];
+  if(isbn){
+    const l = await lkTryP(() => isbnLookupList(isbn));
+    rows = (l || []).map(lkWebRow);
+  }else{
+    const parts = await Promise.all([
+      lkTryP(() => kakaoSearch(q)),
+      lkTryP(() => openLibrarySearch(q)),
+      lkTryP(() => googleSearch(q, ''))
+    ]);
+    rows = [].concat(parts[0] || [], parts[1] || [], parts[2] || []).map(lkWebRow).filter(r => r.title);
+  }
+  if(lkWebCache.size > 40) lkWebCache.clear();
+  lkWebCache.set(key, rows);
+  return rows;
+}
+/* ── ④ 합치기·차례 정하기 ── */
+function lkLocal(q, isbn){
+  const qn = jamNorm(q);
+  const code = cleanIsbn(isbn || '');
+  if(!qn && !code) return [];
+  let out = [];
+  if(qn) out = out.concat(lkTry(() => lkFromJam(qn)) || []);
+  out = out.concat(lkTry(() => lkFromEngLib(qn, code)) || []);
+  return lkMerge(out, []);      /* 잠수네와 도서관에 같이 있는 책은 한 장으로 */
+}
+/* 같은 책인가 — 제목이 같으면 지은이까지 본다(지은이가 비면 같은 책으로 본다).
+   `Look!`(제프 맥)과 `Look`(피오나 우드콕)은 제목이 같아도 지은이가 달라 따로 남는다(v2.8.44 규칙). */
+function lkSameBook(x, r){
+  if(!x || !r) return false;
+  if(lkBare(x.title) !== lkBare(r.title)) return false;
+  const ax = String(x.author || '').trim(), ar = String(r.author || '').trim();
+  if(!ax || !ar) return true;
+  if(jamNorm(ax) === jamNorm(ar)) return true;
+  try{ return jamAuthorPhoneticMatch(ax, ar); }catch(e){ return false; }
+}
+function lkMerge(local, web){
+  const out = [];
+  const put = r => {
+    if(!r || !r.title) return;
+    const same = out.find(x => lkSameBook(x, r));
+    if(same){
+      ['publisher', 'isbn', 'pages', 'cover', 'level', 'kind', 'ar'].forEach(f => { if(!same[f] && r[f]) same[f] = r[f]; });
+      return;
+    }
+    out.push(r);
+  };
+  (local || []).forEach(put);
+  (web || []).forEach(put);
+  return out;
+}
+function lkRank(rows){
+  const qn = jamNorm(lkState.q);
+  const code = cleanIsbn(lkState.isbn || '');
+  const score = r => {
+    let s = 0;
+    const T = lkBare(r.title);
+    if(code && r.isbn && cleanIsbn(r.isbn) === code) s += 100;
+    if(T && qn){
+      if(T === qn) s += 40;
+      else if(T.indexOf(qn) === 0) s += 30;
+      else if(T.indexOf(qn) > 0) s += 20;
+      else if(qn.indexOf(T) === 0) s += 10;
+    }
+    if(r.level) s += 6;
+    if(r.kind) s += 4;
+    if(r.ar) s += 2;
+    if(r.pages) s += 1;
+    return s;
+  };
+  return rows.slice().sort((a, b) => score(b) - score(a)).slice(0, LK_MAX);
+}
+function lkMarkStats(){
+  lkState.rows.forEach(r => {
+    try{ r.stat = bookReadStat(r.title, r.author, r.level); }catch(e){ r.stat = { n: 0, last: '', id: '' }; }
+  });
+}
+
+/* ── ⑤ 그리기 ── */
+function lkCard(r){
+  const st = r.stat || { n: 0, last: '', id: '' };
+  const read = st.n > 0;
+  const card = lkNode('div', 'lk-card' + (read ? ' read' : ''));
+  const cov = lkNode('div', 'lk-cov');
+  lkPaintCover(cov, r.title, r.author, r.cover);
+  card.appendChild(cov);
+  const body = lkNode('div', 'lk-body');
+  const top = lkNode('div', 'lk-top');
+  top.appendChild(lkNode('div', 'lk-nm', r.title));
+  const when = lkMd(st.last);
+  top.appendChild(lkNode('span', read ? 'lk-rd' : 'lk-un',
+    read ? ('✓ 읽음' + (when ? ' ' + when : '') + (st.n > 1 ? ' · ' + st.n + '회' : '')) : '안 읽음'));
+  body.appendChild(top);
+  const meta = lkNode('div', 'lk-meta');
+  if(r.ar && !isNaN(Number(r.ar))) meta.appendChild(lkNode('span', 'ar-rd', 'AR ' + Number(r.ar).toFixed(1)));
+  else if(r.arDone) meta.appendChild(lkNode('span', 'na', 'AR 없음'));
+  if(r.level) meta.appendChild(lkNode('span', 'jl-rd', r.level));
+  if(r.author) meta.appendChild(lkNode('span', 'auth', r.author));
+  if(r.kind) meta.appendChild(lkNode('span', 'tg cat', r.kind));
+  if(r.pages) meta.appendChild(lkNode('span', 'pg', r.pages + '쪽'));
+  body.appendChild(meta);
+  const acts = lkNode('div', 'lk-acts');
+  const inWish = !!wishFind({ title: r.title, author: r.author, lang: r.lang });
+  const ws = lkNode('button', 'lk-bt ws' + (inWish ? ' on' : ''));
+  ws.type = 'button';
+  ws.setAttribute('aria-pressed', inWish ? 'true' : 'false');
+  ws.setAttribute('aria-label', r.title + ' 읽을 목록');
+  ws.appendChild(lkNode('i', '', inWish ? '✓' : '＋'));
+  ws.appendChild(document.createTextNode(inWish ? '담았어요' : '읽을목록'));
+  ws.onclick = e => { e.stopPropagation(); lkWishToggle(r); };
+  const rd = lkNode('button', 'lk-bt rd' + (read ? ' on' : ''));
+  rd.type = 'button';
+  rd.setAttribute('aria-pressed', read ? 'true' : 'false');
+  rd.setAttribute('aria-label', read ? r.title + ' 읽은 기록 보기' : r.title + ' 오늘 읽음으로 기록');
+  rd.title = read ? '이미 읽음 · 기록 보기' : '오늘 읽음으로 기록';
+  rd.appendChild(lkNode('i', '', '✓'));
+  rd.appendChild(document.createTextNode('읽음'));
+  rd.onclick = e => {
+    e.stopPropagation();
+    if(read && st.id){ openFindDetail(st.id); return; }
+    if(read){ toast('이미 읽은 책이에요' + (when ? ' · ' + when : '')); return; }
+    lkLogRead(r);
+  };
+  acts.appendChild(ws); acts.appendChild(rd);
+  body.appendChild(acts);
+  card.appendChild(body);
+  return card;
+}
+function lkPaintLook(){
+  const box = $('#lkList'), look = $('#lkLook'), head = $('#lkLookHead');
+  if(!box || !look) return;
+  if(!lkState.q && !lkState.isbn){ look.hidden = true; return; }
+  look.hidden = false;
+  const rows = lkState.rows || [];
+  const readN = rows.filter(r => r.stat && r.stat.n > 0).length;
+  if(head){
+    head.textContent = '';
+    head.appendChild(lkNode('span', 'tt', '🔎 레벨·종류 조회'));
+    if(rows.length) head.appendChild(lkNode('span', 'cnt', rows.length + '권'));
+    if(readN) head.appendChild(lkNode('span', 'rd-n', '이 중 읽음 ' + readN + '권'));
+  }
+  box.textContent = '';
+  if(!rows.length){
+    if(lkState.busy){ box.appendChild(lkNode('div', 'lk-load', '찾는 중…')); return; }
+    const e = lkNode('div', 'lk-none');
+    e.appendChild(lkNode('b', '', 'AR·잠수네 표에서 찾지 못했어요'));
+    e.appendChild(lkNode('span', '', '제목을 조금만 줄여 보거나, 책 뒤 바코드를 찍어 보세요.'));
+    box.appendChild(e);
+    return;
+  }
+  rows.forEach(r => box.appendChild(lkCard(r)));
+}
+/* 영어책 AR 지수 — 화면에 보이는 앞의 3권까지만 묻는다(중계 부담) */
+async function lkArFill(seq){
+  if(!arEnabled()) { lkArCachePaint(); return; }
+  let n = 0;
+  for(const r of lkState.rows){
+    if(!r || r.lang !== 'en' || r.ar) continue;
+    const c = arHas(r.title, r.author);
+    if(c){ r.ar = (c && c.bl) ? c.bl : ''; r.arDone = !r.ar; continue; }
+    if(n >= 3) break;
+    n++;
+    const v = await arLookup(r.title, r.author).catch(() => null);
+    if(seq !== lkState.seq) return;
+    if(v && !v.fail){
+      r.ar = v.bl || '';
+      /* 중계가 다른 책을 돌려줘 지수가 없으면(제목이 다름) 'AR 없음'이라고 단정하지 않는다 */
+      if(!v.bl) r.arDone = !v.t || (typeof arTitleMatches === 'function' ? arTitleMatches(r.title, v.t) : true);
+      if(v.cover && !r.cover) r.cover = String(v.cover);
+    }
+    lkPaintLook();
+  }
+  lkPaintLook();
+}
+function lkArCachePaint(){
+  (lkState.rows || []).forEach(r => {
+    if(r.lang !== 'en' || r.ar) return;
+    const c = arHas(r.title, r.author);
+    if(c){ r.ar = c.bl || ''; r.arDone = !c.bl; }
+  });
+  lkPaintLook();
+}
+
+/* ── ⑥ 검색 흐름 ── */
+function lkQuery(q){
+  const isbn = cleanIsbn((findScan && findScan.isbn) || isbnQueryOf(q) || '');
+  const key = jamNorm(q) + '|' + isbn;
+  if(key === lkState.key){ lkPaintLook(); return; }
+  lkState.key = key;
+  lkState.q = q;
+  lkState.isbn = isbn;
+  lkState.rows = [];
+  lkState.busy = true;
+  lkPaintLook();
+  if(lkTimer) clearTimeout(lkTimer);
+  lkTimer = setTimeout(() => { lkTimer = 0; lkRun(key, q, isbn); }, 220);
+}
+async function lkRun(key, q, isbn){
+  const seq = ++lkState.seq;
+  let local = lkTry(() => lkLocal(q, isbn));
+  lkState.rows = lkRank(local || []);
+  lkMarkStats();
+  lkPaintLook();
+  await lkBoot();
+  if(seq !== lkState.seq) return;
+  local = lkTry(() => lkLocal(q, isbn));
+  lkState.rows = lkRank(local || []);
+  lkMarkStats();
+  lkPaintLook();
+  if((local || []).length < 4 && (isbn || jamNorm(q).length >= 2)){
+    const web = await lkWeb(q, isbn);
+    if(seq !== lkState.seq) return;
+    lkState.rows = lkRank(lkMerge(local, web));
+    lkMarkStats();
+  }
+  lkState.busy = false;
+  lkPaintLook();
+  lkArFill(seq);
+}
+
+/* ── ⑦ 내가 읽은 책 줄을 한 장 카드로 다듬기 ── */
+function lkDecorate(row){
+  if(row.getAttribute('data-lk')) return;
+  row.setAttribute('data-lk', '1');
+  row.classList.add('lk-rrow');
+  const rt = row.querySelector('.rt');
+  if(!rt) return;
+  const tEl = rt.querySelector('b');
+  const ph = row.querySelector('.cov-ph');
+  const title = tEl ? tEl.textContent : '';
+  const au = rt.querySelector('span:not([class])');
+  const dt = rt.querySelector('.find-dates');
+  const cnt = rt.querySelector('.find-cnt');
+  const go = rt.querySelector('.find-go');
+  const authorTxt = au ? String(au.textContent).split(' · ')[0].trim() : '';
+  if(ph){
+    const cov = lkNode('div', 'lk-cov');
+    lkPaintCover(cov, title, authorTxt);
+    ph.replaceWith(cov);
+  }
+  const top = lkNode('div', 'lk-top');
+  rt.insertBefore(top, rt.firstChild);
+  if(tEl){ tEl.className = 'lk-nm'; tEl.removeAttribute('style'); top.appendChild(tEl); }
+  const lang = row.querySelector('.rbadge');
+  if(lang) top.appendChild(lang);
+  const rec = lkRecOf(title, authorTxt);
+  const meta = lkNode('div', 'lk-meta');
+  /* AR — findRowEl 이 만든 자리를 정보 한 줄 앞쪽으로 옮긴다(값은 arWatchCard 가 채운다) */
+  const slot = row.querySelector('.ar-slot[data-ar-slot]');
+  if(slot) meta.appendChild(slot);
+  if(rec && rec.jlevel) meta.appendChild(lkNode('span', 'jl-rd', rec.jlevel));
+  if(rec && rec.kind) meta.appendChild(lkNode('span', 'tg cat', rec.kind));
+  const dates = dt ? String(dt.textContent).replace(/^읽은 날\s*/, '').split(',').map(s => lkMd(s.trim())).filter(Boolean) : [];
+  const times = cnt ? ((String(cnt.textContent).match(/(\d+)\s*회/) || [])[1] || '') : '';
+  if(dates.length){
+    meta.appendChild(lkNode('span', 'when', '읽은 날 ' + dates[0] + (dates.length > 1 ? ' 외' : '') + (times ? ' · ' + times + '회' : '')));
+  }
+  if(authorTxt) meta.appendChild(lkNode('span', 'auth', authorTxt));
+  const kids = cnt ? String(cnt.textContent).split('·').slice(1).join('·').trim() : '';
+  if(kids && (db.children || []).length > 1) meta.appendChild(lkNode('span', 'who', kids));
+  if(au) au.remove();
+  if(dt) dt.remove();
+  if(cnt) cnt.remove();
+  rt.appendChild(meta);
+  const gr = lkNode('div', 'lk-gorow');
+  if(go) gr.appendChild(go);
+  rt.appendChild(gr);
+}
+
+/* ── ⑧ 눈에 보이는 상태 맞추기 (renderFind 뒤에 늘 이어 붙는다) ── */
+function lkPaintHint(){
+  const hint = $('#findHint');
+  if(!hint) return;
+  const code = findScan && findScan.isbn ? cleanIsbn(findScan.isbn) : '';
+  if(code){
+    hint.className = 'hint lk-hint scan';
+    hint.textContent = '📷 바코드 ' + code + (findScan.title ? ' · ' + findScan.title + ' 확인' : ' 확인 중…');
+    return;
+  }
+  hint.className = 'hint lk-hint';
+  hint.textContent = LK_HINT;
+}
+function lkSync(){
+  const box = $('#findResults');
+  if(!box) return;
+  const q = String((($('#findQ') || {}).value) || '').trim();
+  const readHead = $('#lkReadHead'), look = $('#lkLook');
+  const rows = Array.prototype.slice.call(box.querySelectorAll('.res.find-res'));
+  rows.forEach(r => { try{ lkDecorate(r); }catch(e){} });
+  lkPaintHint();
+  if(!q){
+    if(readHead) readHead.hidden = true;
+    box.hidden = false;
+    if(look) look.hidden = true;
+    const grp = box.querySelector('.find-group');
+    if(grp && !grp.getAttribute('data-lk')){
+      grp.setAttribute('data-lk', '1');
+      grp.className = 'lk-sec-head';
+      grp.textContent = '';
+      grp.appendChild(lkNode('span', 'tt', '📖 최근 읽은 책'));
+    }
+    return;
+  }
+  if(readHead){
+    readHead.textContent = '';
+    if(rows.length){
+      readHead.hidden = false;
+      readHead.appendChild(lkNode('span', 'tt', '📖 내가 읽은 책'));
+      readHead.appendChild(lkNode('span', 'cnt', rows.length + '권'));
+    }else readHead.hidden = true;
+  }
+  box.hidden = rows.length === 0;
+  lkQuery(q);
+}
+/* renderFind 는 그대로 두고 뒤에 통합 조회를 이어 붙인다 */
+const lkRenderFindBase = renderFind;
+renderFind = function(){
+  lkRenderFindBase.apply(this, arguments);
+  try{ lkSync(); }catch(e){ console.warn('[v2.8.45] 책 찾기 화면', e); }
+};
+/* 잠수네 낱권 줄은 아래 🔎 레벨·종류 조회에서 단계·종류·읽음까지 갖춰 보여 주므로 위 구역에는 그리지 않는다 */
+renderFindJamVols = function(){ return 0; };
+
+/* ── ⑨ 읽을목록 담기 · 오늘 읽음 기록 ── */
+function lkWishToggle(r){
+  const o = { title: r.title, author: r.author, lang: r.lang };
+  const hit = wishFind(o);
+  if(hit){
+    removeFromWish(hit.id);
+    save(); render();
+    toast('읽을 목록에서 뺐어요');
+    lkRefresh();
+    return;
+  }
+  const w = addToWish(Object.assign({}, o, { cover: r.cover || lkCoverOf(r.title, r.author) || '',
+    isbn: r.isbn || '', jlevel: r.level || '', kind: r.kind || '', ar: r.ar || '',
+    pages: r.pages || null, memo: '', folderId: '' }));
+  if(!w){ toast('이미 읽을 목록에 있는 책이에요'); return; }
+  save(); render();
+  toast('읽을 목록에 담았어요', '되돌리기', () => { removeFromWish(w.id); save(); render(); lkRefresh(); });
+  lkRefresh();
+}
+function lkLogRead(r){
+  const title = String(r.title || '').trim();
+  if(!title) return;
+  const kids = (view.child !== 'all' && kidById(view.child)) ? [view.child] : (db.children[0] ? [db.children[0].id] : []);
+  if(!kids.length){ toast('아이를 먼저 등록해 주세요'); return; }
+  const rec = sanitize({
+    id: uid(), date: todayISO, title: title, author: String(r.author || ''),
+    lang: r.lang === 'en' ? 'en' : 'ko',
+    jlevel: r.lang === 'en' ? jlevelNorm(r.level) : '',
+    kind: r.lang === 'en' ? shelfKindNorm(r.kind) : '',
+    pages: r.pages || null, cover: r.cover || lkCoverOf(title, r.author) || '', coverData: '',
+    childIds: kids, createdAt: Date.now()
+  });
+  if(!rec){ toast('기록하지 못했어요'); return; }
+  db.books.push(rec);
+  const dropped = wishDropRecorded(rec);
+  save();
+  try{ render(); }catch(e){}
+  const md = todayISO.slice(5, 7).replace(/^0/, '') + '월 ' + todayISO.slice(8, 10).replace(/^0/, '') + '일';
+  toast('오늘(' + md + ') 기록에 담았어요' + (dropped ? ' · 읽을 목록에서 뺐어요' : ''), '되돌리기', () => {
+    const i = db.books.findIndex(b => b.id === rec.id);
+    if(i >= 0) db.books.splice(i, 1);
+    if(dropped) dropped.restore();
+    save(); render();
+    lkRefresh();
+  });
+  lkRefresh();
+}
+/* 기록·읽을목록이 바뀌면 이 창의 판정·단추를 다시 그린다 */
+function lkRefresh(){
+  try{
+    const box = $('#findResults');
+    if(!box) return;
+    const sheet = $('#findSheet');
+    if(!sheet || !sheet.classList.contains('open')) return;
+    lkState.key = '';                 /* 같은 검색어라도 읽음 판정·단추를 다시 그린다 */
+    renderFind();
+  }catch(e){}
+}
+/* 확인용 (앱 동작에는 영향 없음) */
+window.__rcLook = {
+  open: () => { openFind(); return true; },
+  title: () => ($('#findTitle') || {}).textContent || '',
+  hint: () => ($('#findHint') || {}).textContent || '',
+  setQ: q => { const el = $('#findQ'); if(el){ el.value = String(q == null ? '' : q); el.dispatchEvent(new Event('input', { bubbles: true })); } renderFind(); return lkState.rows.length; },
+  rows: () => (lkState.rows || []).map(r => ({ title: r.title, author: r.author, level: r.level, kind: r.kind,
+    ar: r.ar, arDone: !!r.arDone, pages: r.pages, isbn: r.isbn, src: r.src, read: r.stat ? r.stat.n : 0, last: r.stat ? r.stat.last : '' })),
+  busy: () => lkState.busy,
+  readRows: () => Array.prototype.slice.call(document.querySelectorAll('#findResults .res.find-res')).length,
+  cards: () => Array.prototype.slice.call(document.querySelectorAll('#lkList .lk-card')).map(c => ({
+    title: (c.querySelector('.lk-nm') || {}).textContent || '',
+    badge: (c.querySelector('.lk-rd, .lk-un') || {}).textContent || '',
+    acts: Array.prototype.map.call(c.querySelectorAll('.lk-bt'), b => b.textContent.trim())
+  })),
+  wish: t => { const r = (lkState.rows || []).find(x => x.title === t); if(r){ lkWishToggle(r); return true; } return false; },
+  read: t => { const r = (lkState.rows || []).find(x => x.title === t); if(r){ lkLogRead(r); return true; } return false; },
+  scan: isbn => { onFindScanIsbn(String(isbn || '')).catch(() => {}); return true; },
+  readRowClick: i => { const rows = document.querySelectorAll('#findResults .res.find-res'); const r = rows[Number(i) || 0]; if(!r) return ''; r.click(); return true; }
+};
 
 function renderAgeChips(){
   const box = $('#ageChips');
@@ -20459,7 +21305,7 @@ function jamClearAll(){
   closeSheet($('#menuSheet'));
   save();
   render();
-  Promise.all([jamDel('ko'), jamDel('en'), jamDel('kobest'), jamDel('kocl'), jamDel('encl')]).then(() => { jamSyncImp(); cloudCatChanged(); });
+  Promise.all([jamDel('ko'), jamDel('en'), jamDel('kobest'), jamDel('kocl'), jamDel('encl')]).then(() => { jamSyncImp(); cloudCatClearedCheck(); cloudCatChanged(); });
   jam.ko = null; jam.en = null;
   JAM_LISTS.forEach(L => { jam.lists[L.k] = null; jam.lbuilt[L.k] = false; jam.lkey[L.k] = 0; });
   if(view.ymode === 'jam') renderJam();
@@ -24925,6 +25771,8 @@ function catApplyOf(cat){
   const eg = (cat.englib && Array.isArray(cat.englib.items) && cat.englib.items.length) ? cat.englib : null;
   const keys = Object.keys(vals);
   if(!keys.length && !eg) return Promise.resolve(0);
+  cloudCatClearedClear();      /* v2.8.45: 목록을 되살렸으니 '지움' 표시를 지운다 */
+  cloudCatDeepForget();
   let total = 0;
   const jobs = [];
   keys.forEach(k => { total += vals[k].items.length; jobs.push(jamPut(k, vals[k])); });
@@ -24961,7 +25809,34 @@ function catApplyOf(cat){
     });
   });
 }
-window.__cloudCat = { stamp: catStampOf, payload: catPayloadOf, apply: catApplyOf, get: (k) => jamGet(k) };
+/* v2.8.45: 메모리(jam·elS)에 없는 목록만 IndexedDB 에서 직접 읽어 카탈로그에 더한다.
+   잠수네 탭을 한 번도 열지 않은 기기(그래서 jamInit() 이 안 돈 기기)에서
+   월간에서 기록만 고쳐도 잠수네 5종·도서관 장서가 백업에 빠지지 않게 하려는 것이다.
+   읽지 못한 것은 조용히 건너뜀다 — 기록 백업이 이 때문에 멈추면 안 된다. */
+async function catPayloadDeep(base){
+  const out = (base && typeof base === 'object') ? base : {};
+  const memOf = k => (k === 'ko' ? jam.ko : (k === 'en' ? jam.en : (jam.lists ? jam.lists[k] : null)));
+  const jobs = CLOUD_CAT_KEYS.map(async k => {
+    if(out[k]) return;                                   /* 메모리에서 이미 담았다 */
+    const m = memOf(k);
+    if(m && Array.isArray(m.items) && m.items.length){ out[k] = m; return; }
+    let v = null;
+    try{ v = await jamGet(k); }catch(e){ v = null; }
+    if(v && Array.isArray(v.items) && v.items.length) out[k] = v;
+  });
+  if(!out.englib && !(Array.isArray(elS.items) && elS.items.length)){
+    try{
+      const v = await jamGet('englib');
+      if(v && Array.isArray(v.items) && v.items.length){
+        out.englib = { v: 1, at: Number(v.at) || Date.now(), rows: Number(v.rows) || 0,
+          skipped: Number(v.skipped) || 0, files: Array.isArray(v.files) ? v.files : [], items: v.items };
+      }
+    }catch(e){ /* 도서관 장서를 못 읽어도 잠수네 목록은 보낸다 */ }
+  }
+  try{ await Promise.all(jobs); }catch(e){}
+  return Object.keys(out).length ? out : null;
+}
+window.__cloudCat = { stamp: catStampOf, payload: catPayloadOf, payloadDeep: catPayloadDeep, apply: catApplyOf, get: (k) => jamGet(k) };
 
 function elExposeHooks(){
   if(!window.__rc) return false;
@@ -25043,7 +25918,7 @@ function elExposeHooks(){
     resetList: elResetList,
     item: i => (elS.items[i] ? { title: elS.items[i][0], author: elS.items[i][1], isbn: elS.items[i][3], level: elS.items[i][4], kind: elS.items[i][5], rec: elS.items[i][6] } : null),
     recordsFor: i => (elS.items[i] ? elRecordsFor(elS.items[i]) : []),
-    clear: () => { elS.items = []; elS.files = []; elS.rows = 0; elS.skipped = 0; elReindex(); elSaveData(); cloudCatChanged(); renderEngLib(); return true; }
+    clear: () => { elS.items = []; elS.files = []; elS.rows = 0; elS.skipped = 0; elReindex(); elSaveData(); cloudCatClearedCheck(); cloudCatChanged(); renderEngLib(); return true; }
   };
   window.__rc.libPopup = {
     open: libHoldingsOpen,
@@ -25637,7 +26512,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.44',
+  version: '2.8.45',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -26762,6 +27637,8 @@ window.__rc = {
   }
 };
 /* v2.8.0: 읽을 목록 사용자 폴더 확인·시험용 훅을 최상위에도 둔다 */
+/* v2.8.45: 🔍 책 찾기 확인용 훅 */
+if(window.__rcLook) window.__rc.look = window.__rcLook;
 window.__rc.wishFolders = () => db.wishFolders.map(f => ({ id: f.id, name: f.name, count: db.wishlist.filter(w => w.folderId === f.id).length }));
 window.__rc.addWishFolder = (name) => wishFolderCreate(name);
 window.__rc.renameWishFolder = (id, name) => wishFolderRename(id, name);
