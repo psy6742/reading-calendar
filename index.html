@@ -16309,7 +16309,8 @@ function jlCfPaint(){
   const table = '<div class="jlcf-tbl" role="table" aria-label="출처별 단계·종류">' +
       '<div class="jlcf-tr ' + (both ? 'three' : 'two') + ' head" role="row">' +
         '<span class="jlcf-th" role="columnheader">출처</span>' +
-        '<span class="jlcf-th c" role="columnheader">단계</span>' +
+        /* 한 칸만 비교할 때는 그 항목 이름을 그대로 — 종류만 다를 때 단계라고 적히지 않게 */
+        '<span class="jlcf-th c" role="columnheader">' + (cf.lvConflict ? '단계' : '종류') + '</span>' +
         (both ? '<span class="jlcf-th c" role="columnheader">종류</span>' : '') +
       '</div>' + jlCfRowsHtml(cf) + '</div>';
 
@@ -27742,6 +27743,7 @@ window.__rc = {
         title: ($('#jlcfTitle') || {}).textContent || '',
         book: ($('#jlcfBook') || {}).textContent || '',
         rows: rows,
+        headers: $$('#jlcfCard .jlcf-tr.head .jlcf-th').map(x => String(x.textContent || '').trim()),
         lvPick: ($$('#jlcfCard .jlcf-chips [data-jlcfpick="lv"].on')[0] || {}).textContent || '',
         kdPick: (($$('#jlcfCard .jlcf-chips [data-jlcfpick="kd"].on')[0] || {}).textContent || ''),
         pick: jlCf ? { lv: jlCf.lvPick, kd: jlCf.kdPick } : null,
