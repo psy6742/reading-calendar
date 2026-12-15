@@ -8,6 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.48: ① 📊 구글 시트·드라이브 백업 — 설정(⋮)에서 웹 앱 URL·백업 코드·기기 이름을 넣으면
+        시트(`읽은기록 · 읽을목록 · 내책장`)와 양방향 동기화(reading_sync, 책별 updatedAt + 삭제 tombstone),
+        드라이브에 하루 1회 전체 JSON(kind: daily) · 잠수네·도서관 목록(kind: catalog) · 복원 직전 안전본(kind: safety)
+        · 앱을 열 때 자동 동기화 · 1분 디바운스 · 화면을 닫을 때 미전송분 전송 · 실패는 ⋮ 빨간 점
+     ② 내 책장 상단 버튼 정리 — `+ 전집/책 등록` 을 없애고 `📚 전집 찾아 담기` 를 제목 줄 오른쪽 끝으로
+     ③ 자동 백업 대기 2분 → 1분(CLOUD_DELAY_DEFAULT 60000) -->
 <!-- v2.8.47: ① 영어책 기록 시트 — 잠수네 목록·영어도서관 장서 표에 단계가 없을 때 내 책장(db.shelf)의 같은 책 단계를 끌어와 채운다
         (ISBN → 제목 맞춤 키 + 지은이 확인, 지은이가 다르면 잇지 않음 · 안내줄도 「내 책장에 저장된 단계」로)
      ② 저장 직전 확인 팝업 — 잠수네 · 영어도서관 · 내 책장의 단계(jlevel)·종류(kind)가 서로 다르면
@@ -997,14 +1003,31 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .shelf-sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;justify-content:center}
 .shelf-sug .pill{padding:8px 12px;font-size:12px;font-weight:700}
 
+/* ---------- v2.8.48: 📊 구글 시트·드라이브 백업 카드 ---------- */
+.gb-acts2{grid-template-columns:1fr 1fr}
+.gbd-note{font-size:11.5px;font-weight:700;color:#8E897C;line-height:1.55;margin:2px 2px 10px}
+.gbd-note.bad{color:#B4574A}
+#gbDriveBody{display:flex;flex-direction:column;gap:8px}
+.gbd-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;
+  padding:11px 13px;border-radius:13px;background:#F7FAF5;border:1.5px solid #DCE8D8}
+.gbd-row b{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.gbd-row span{font-size:11px;font-weight:700;color:#8E897C}
+.gbd-row.cat{background:#FBFAF6;border-color:#EEEAE0}
+.gbd-row:active{background:#EDF5E9}
+
 /* ---------- 전집 한꺼번에 찾아 담기 (v2.6.9) ---------- */
 .shelf-head{flex-wrap:wrap}
+/* v2.8.48: 단추가 하나뿐이라 좁은 화면에서도 줄을 바꾸지 않고 제목 줄 오른쪽 끝에 붙인다
+   (아래 전집 카드가 한 줄이라도 더 보이게) */
 .shelf-btns{display:flex;gap:6px;align-items:center;margin-left:auto;flex:0 0 auto}
 .shelf-btns .mini-add{font-size:12px;padding:8px 11px;letter-spacing:-.3px}
 .shelf-btns .mini-add.ghost{background:#fff;border:1.4px solid #E8E3D7;color:#6C7280}
 @media(max-width:430px){
-  .shelf-btns{width:100%;margin:10px 0 0;display:grid;grid-template-columns:1.15fr 1fr;gap:6px}
-  .shelf-btns .mini-add{padding:10px 6px;font-size:12px;text-align:center}
+  .shelf-head{gap:6px;flex-wrap:nowrap}
+  .shelf-title{gap:6px}
+  .shelf-btns .mini-add{padding:7px 9px;font-size:11.5px;letter-spacing:-.45px}
+  .shelf-title h2{font-size:17px}
+  .shelf-title .badge{font-size:10.5px;padding:2px 6px;white-space:nowrap}
 }
 .series-note{font-size:11.5px;font-weight:700;color:#8E897C;margin-top:8px;line-height:1.5}
 .series-note.err{color:#B4574A}
@@ -4881,9 +4904,9 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
           <h2>내 책장</h2>
           <span class="badge" id="shelfBadge">0종</span>
         </div>
+        <!-- v2.8.48: `+ 전집/책 등록` 은 없애고 `📚 전집 찾아 담기` 만 제목 줄 오른쪽 끝에 -->
         <div class="shelf-btns">
           <button class="mini-add" id="btnSeriesFind" type="button">📚 전집 찾아 담기</button>
-          <button class="mini-add ghost" id="btnShelfAdd" type="button">+ 전집/책 등록</button>
         </div>
       </div>
       <p class="shelf-note">전집이나 자주 읽는 책을 담아 두면, 읽을 때마다 <b>+ 읽었어요</b> 한 번으로 바로 남길 수 있어요.</p>
@@ -6127,9 +6150,39 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
       </div>
       <div class="key-state" id="cbState" style="display:block;margin-top:8px">아직 클라우드에 백업한 적이 없어요</div>
       <div class="cb-warn-box" id="cbWarn" hidden></div>
-      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>2분 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>v2.8.45부터 잠수네 5종·도서관 장서(IndexedDB)도 함께 담깁니다</b>(목록이 20MB를 넘으면 기록만). 앱을 열거나 화면으로 다시 돌아오면 <b>클라우드가 더 최신일 때 알아서 받아와요</b>(이 기기에 아직 못 올린 변경이 있거나 이 기기 기록이 더 최근·많으면 지우지 않고 합쳐요). <b>☁️ 불러오기</b>는 클라우드 백업 그대로 이 기기 기록을 덮어쓰니, 이 기기에만 있던 기록은 사라져요(대출증·API 키·도서관 장서 표는 그대로 남아요).</div>
+      <div class="hint">책을 추가·수정·삭제하거나 읽을 목록·내 책장이 바뀌면 <b>1분 뒤</b> 이 브라우저의 기록을 통째로 클라우드에 자동 저장해요. 주소와 코드를 넣은 기기에서만 동작하고, <b>v2.8.45부터 잠수네 5종·도서관 장서(IndexedDB)도 함께 담깁니다</b>(목록이 20MB를 넘으면 기록만). 앱을 열거나 화면으로 다시 돌아오면 <b>클라우드가 더 최신일 때 알아서 받아와요</b>(이 기기에 아직 못 올린 변경이 있거나 이 기기 기록이 더 최근·많으면 지우지 않고 합쳐요). <b>☁️ 불러오기</b>는 클라우드 백업 그대로 이 기기 기록을 덮어쓰니, 이 기기에만 있던 기록은 사라져요(대출증·API 키·도서관 장서 표는 그대로 남아요).</div>
     </div>
-    <p class="sheet-note" style="margin-top:14px">기록·내 책장·읽을 목록은 이 브라우저(localStorage)에 저장되고, JSON 백업에도 함께 담겨요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 주세요.</p>
+    <!-- v2.8.48: 📊 구글 시트 · 드라이브 백업 (Apps Script 웹 앱) -->
+    <div class="field" id="gbBox" style="margin-top:16px;background:#EFF8F0;border:1.5px solid #CDE6CE;border-radius:14px;padding:12px 12px 6px">
+      <label for="fGbUrl" style="margin-bottom:8px">📊 구글 시트·드라이브 백업</label>
+      <input class="input" id="fGbUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false" inputmode="url">
+      <input class="input" id="fGbCode" type="password" placeholder="백업 코드" autocomplete="new-password" spellcheck="false" style="margin-top:8px">
+      <input class="input" id="fGbDevice" placeholder="이 기기 이름 (예: 폰·아이패드)" autocomplete="off" spellcheck="false" maxlength="12" style="margin-top:8px">
+      <div class="cb-acts">
+        <button class="btn sm dark" id="btnGbCheck" type="button">연결 확인</button>
+        <button class="btn sm line" id="btnGbNow" type="button">지금 시트·드라이브 백업</button>
+      </div>
+      <div class="cb-acts gb-acts2">
+        <button class="btn sm line" id="btnGbPull" type="button">시트에서 불러오기</button>
+        <button class="btn sm line" id="btnGbDrive" type="button">드라이브 날짜별 복원</button>
+      </div>
+      <div class="key-state" id="gbState" style="display:block;margin-top:8px">웹 앱 URL과 백업 코드를 넣어 주세요</div>
+      <div class="hint">구글 스프레드시트(<b>읽은기록 · 읽을목록 · 내책장</b>)와 양방향으로 맞추고, 구글 드라이브에 <b>하루 1회</b> 전체 백업(신문 기록·설정 포함)을 쌓아요. 책을 고치면 <b>1분 뒤</b> Cloudflare와 구글에 함께 올라가고, 앱을 열 때 시트와 한 번 맞추며, 화면을 닫을 때 못 올린 변경을 바로 보내요. <b>드라이브 날짜별 복원</b>은 되돌리기 전에 지금 상태를 <b>안전본</b>으로 먼저 저장해요. 주소·코드·기기 이름은 <b>이 기기에만</b> 저장되고 백업 파일에는 안 담겨요.</div>
+    </div>
+    <p class="sheet-note" style="margin-top:14px">기록·내 책장·읽을 목록은 이 브라우저(localStorage)에 저장되고, JSON 백업에도 함께 담겨요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 주세요.</p>  </div>
+</div>
+
+<!-- ===== v2.8.48: 드라이브 날짜별 복원 (구글 시트·드라이브 백업) ===== -->
+<div class="sheet-wrap" id="gbDriveSheet" role="dialog" aria-modal="true" aria-labelledby="gbDriveTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="gbDriveTitle">드라이브 날짜별 복원</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="gbd-note">구글 드라이브에 쌓인 백업 파일이에요. 하나를 고르면 <b>지금 상태를 안전본으로 먼저 저장</b>한 뒤 그날 기록으로 되돌려요.</p>
+    <div id="gbDriveBody"></div>
   </div>
 </div>
 
@@ -6299,6 +6352,8 @@ const escXML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 /* ---------- 상태 ---------- */
 /* v2.7.5: enxBase = 잠수네에서 받은 과거 분기 통계(영어책). 기기 저장소에만 남는다 */
 let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], wishFolders: [], audioMap: {}, enxBase: {},
+  /* v2.8.48: 구글 시트 동기화용 삭제 표시 — 지운 책이 다른 기기에서 되살아나지 않게 {id, deleted:true, updatedAt} 를 남긴다 */
+  deletedBooks: [], deletedWishlist: [], deletedShelf: [],
   /* v2.8.17: 영어도서관 카드의 '표시용 수정값' — 표에서 온 원본 제목·지은이·단계는 건드리지 않고 여기에만 남긴다.
      기기 저장소(localStorage)와 JSON·클라우드 백업에 함께 담긴다 */
   engLibEdits: {},
@@ -6410,6 +6465,10 @@ function load(){
         if(Array.isArray(p.children)) db.children = p.children.map(sanitizeChild).filter(Boolean);
         if(Array.isArray(p.shelf)) db.shelf = p.shelf.map(sanitizeShelf).filter(Boolean);
         if(Array.isArray(p.wishlist)) db.wishlist = p.wishlist.map(sanitizeWish).filter(Boolean);
+        /* v2.8.48: 지운 책·읽을목록·책장 표시도 기기에 남아 있으면 그대로 되살린다 */
+        db.deletedBooks = sanitizeTombs(p.deletedBooks);
+        db.deletedWishlist = sanitizeTombs(p.deletedWishlist);
+        db.deletedShelf = sanitizeTombs(p.deletedShelf);
         /* v2.8.0: 읽을 목록 사용자 폴더 — 구버전 저장분엔 없으므로 빈 배열로 둔다 */
         db.wishFolders = Array.isArray(p.wishFolders) ? p.wishFolders.map(sanitizeWishFolder).filter(Boolean) : [];
         wishFolderPrune();
@@ -6423,8 +6482,12 @@ function load(){
       }
     }
   }catch(e){ console.warn('저장된 기록을 읽지 못했어요', e); }
+  /* v2.8.48: 불러온 그대로를 기준으로 잡아 둔다 — 다음 저장부터 바뀐 항목에만 updatedAt 을 찍는다 */
+  stampInit();
 }
 function save(){
+  /* v2.8.48: 내용이 바뀐 책·책장·읽을목록에만 수정 시각(updatedAt)을 새로 찍는다(구글 시트가 이 시각으로 견준다) */
+  stampApply();
   /* v2.6.26: 기록·책장이 바뀌면 읽은 책 색인을 비워 새 기록이 바로 반영되게 한다 */
   jamIdx = null;
   /* v2.8.34: 종류 자동 채움 색인(내 책장·잠수네)도 비운다 */
@@ -6447,6 +6510,8 @@ function save(){
   }
   /* v2.8.12: 내용이 실제로 바뀐 저장만 8초 뒤 클라우드로 (같은 내용이면 보내지 않는다) */
   if(text) cloudTouch(text);
+  /* v2.8.48: 같은 박자(1분)로 구글 시트에도 — Cloudflare를 안 쓰는 기기에서도 돈다 */
+  if(text) ggbTouch(text);
   /* v2.8.24: 저장이 끝나면 아이 모드 화면도 최신 db.books 로 다시 그린다
      (아이 모드가 열려 있지 않으면 renderKid 가 스스로 아무 일도 하지 않는다) */
   kidRefresh();
@@ -6466,8 +6531,8 @@ function uid(){
 /* ---------- ☁️ 클라우드 자동 백업 (v2.8.12 · v2.8.14 · v2.8.26) ----------
    Cloudflare Worker(downloads/cloud-backup-worker.js)의 /backup 으로 이 브라우저의 기록을 통째로 보낸다.
    · 주소·개인 백업 코드는 db.settings가 아닌 기기 저장소의 별도 키에 둔다 — JSON 백업 파일에 코드가 섞이지 않게.
-   · v2.8.14: 데이터가 바뀌면 **마지막 변경으로부터 2분 뒤**(v2.8.26에서 5분→2분) 한 번만 보낸다(그사이 더 바뀌면 2분을 다시 센다).
-   · 2분이 지나기 전에 창을 닫거나 앱을 옮기면(pagehide·hidden) 미전송 표시가 있을 때 keepalive 로 바로 보낸다.
+   · v2.8.14: 데이터가 바뀌면 **마지막 변경으로부터 1분 뒤**(v2.8.48에서 2분→1분) 한 번만 보낸다(그사이 더 바뀌면 1분을 다시 센다).
+   · 1분이 지나기 전에 창을 닫거나 앱을 옮기면(pagehide·hidden) 미전송 표시가 있을 때 keepalive 로 바로 보낸다.
    · 강제 종료·오프라인으로 못 보내고 미전송 표시가 남으면 다음 실행에서 바로 한 번 올린다.
    · v2.8.26: 앱을 열거나 화면이 다시 보일 때(visibilitychange·focus, 아이 모드 포함) 클라우드 savedAt 이
      이 기기의 마지막 동기화·백업 시각보다 새로우면 자동으로 받아와 화면을 갱신한다(cloudAutoPull). */
@@ -6475,7 +6540,7 @@ const CLOUD_KEY = 'readingCalendar.cloudBackup.v1';
 /* 미전송 표시 — true 인 동안은 클라우드에 아직 올리지 못한 변경이 있다는 뜻 */
 const CLOUD_DIRTY_KEY = 'readingCalendar.cloudDirty';
 const CLOUD_APP = 'reading';
-const CLOUD_DELAY_DEFAULT = 120000;   /* v2.8.26: 2분 */
+const CLOUD_DELAY_DEFAULT = 60000;    /* v2.8.48: 2분 → 1분 (빨간 점이 오래 떠 있지 않게) */
 /* v2.8.45: 요청이 답 없이 끝나지 않게 — 목록을 함께 보내는 백업은 오래 걸릴 수 있어 따로 둔다 */
 const CLOUD_TIMEOUT = 15000;
 const CLOUD_TIMEOUT_CAT = 45000;
@@ -6518,8 +6583,11 @@ function cloudWarnOn(){
   return isNaN(ok) || bad > ok;          /* 마지막 성공보다 뒤에 실패가 있으면 아직 밀린 기록이 있다 */
 }
 function cloudWarnSync(){
-  let on = false;
-  try{ on = cloudWarnOn(); }catch(e){ on = false; }
+  /* v2.8.48: 구글 시트·드라이브 백업이 밀려도 같은 빨간 점·경고를 쓴다 */
+  let cloudBad = false, gbBad = false;
+  try{ cloudBad = cloudWarnOn(); }catch(e){ cloudBad = false; }
+  try{ gbBad = ggbWarnOn(); }catch(e){ gbBad = false; }
+  const on = cloudBad || gbBad;
   const m = $('#btnMenu');
   if(m){
     m.classList.toggle('cb-warn', on);
@@ -6534,13 +6602,24 @@ function cloudWarnSync(){
   const b = document.createElement('b');
   b.textContent = '미전송 기록이 있어요 · 지금 백업해 주세요';
   box.appendChild(b);
-  const f = cloudFailGet();
-  const why = f && f.msg ? cloudMsg(f.msg) : '';
-  const s = document.createElement('span');
-  s.textContent = (why ? '마지막 백업 실패 · ' + why : '아직 클라우드에 올리지 못한 변경이 있어요') +
-    (f && f.at ? ' (' + cloudFmt(f.at) + ')' : '') +
-    (cloudGet().at ? ' · 마지막 성공 ' + cloudFmt(cloudGet().at) : '');
-  box.appendChild(s);
+  if(cloudBad){
+    const f = cloudFailGet();
+    const why = f && f.msg ? cloudMsg(f.msg) : '';
+    const s = document.createElement('span');
+    s.textContent = (why ? '마지막 백업 실패 · ' + why : '아직 클라우드에 올리지 못한 변경이 있어요') +
+      (f && f.at ? ' (' + cloudFmt(f.at) + ')' : '') +
+      (cloudGet().at ? ' · 마지막 성공 ' + cloudFmt(cloudGet().at) : '');
+    box.appendChild(s);
+  }
+  if(gbBad){
+    const f = ggbFailGet();
+    const why = f && f.msg ? ggbMsg(f.msg) : '';
+    const s = document.createElement('span');
+    s.textContent = (why ? '구글 시트·드라이브 실패 · ' + why : '아직 구글 시트에 올리지 못한 변경이 있어요') +
+      (f && f.at ? ' (' + cloudFmt(f.at) + ')' : '') +
+      (ggbGet().at ? ' · 마지막 성공 ' + cloudFmt(ggbGet().at) : '');
+    box.appendChild(s);
+  }
   return true;
 }
 
@@ -6802,6 +6881,10 @@ async function cloudReplaceApply(payload){
   db.audioMap = audioMapClean(p.audioMap);
   db.enxBase = sanitizeEnxBase(p.enxBase);
   db.engLibEdits = sanitizeEngLibEdits(p.engLibEdits);
+  /* v2.8.48: 지운 표시도 백업 그대로 맞춘다 */
+  db.deletedBooks = sanitizeTombs(p.deletedBooks);
+  db.deletedWishlist = sanitizeTombs(p.deletedWishlist);
+  db.deletedShelf = sanitizeTombs(p.deletedShelf);
   /* v2.8.28: 아이 책장 자리(표지·책등·📌 고정)도 백업에 있으면 함께 맞춘다 */
   if(p.kidShelf) kidShelfRestore(p.kidShelf);
   /* v2.8.30: 신문 기록(읽은 기사·퀴즈·스크랩·1등 뉴스·생년월일)도 백업 그대로 맞춘다 */
@@ -7102,6 +7185,665 @@ window.__cloud = { ready: cloudReady, url: cloudUrl, state: cloudStore, touch: c
   catalogDeep: cloudCatalogDeep, localAhead: cloudLocalAhead, warn: cloudWarnOn, warnSync: cloudWarnSync,
   fail: cloudFailGet, send: cloudSend };
 
+/* ---------- v2.8.48: 📊 구글 시트 · 드라이브 백업 ----------
+   서연 님 구글 계정의 Apps Script 웹 앱(downloads/pickle-google-backup-apps-script.js) 하나와 주고받는다.
+   · 시트(`읽은기록 · 읽을목록 · 내책장`) — reading_sync 로 양방향 병합(id + 책별 updatedAt, 삭제 tombstone)
+   · 드라이브 — drive_save 로 날짜별 전체 JSON(kind: daily) · 잠수네·도서관 목록(kind: catalog) ·
+     복원 직전 안전본(kind: safety), drive_list·drive_load 로 날짜 골라 복원
+   · 주소·백업 코드·기기 이름은 **공개 저장소에 넣지 않고** 이 기기의 저장소(readingCalendar.googleBackup.v1)에만 둔다.
+     JSON·클라우드 백업(payload)에도 싣지 않는다.
+   · Cloudflare KV 백업과 나란히 2중으로 돈다 — 앱을 열 때 · 1분 디바운스 · 화면을 닫을 때 · 하루 1회 드라이브 스냅샷 */
+const GB_KEY = 'readingCalendar.googleBackup.v1';
+const GB_DIRTY_KEY = 'readingCalendar.googleDirty';
+const GB_FAIL_KEY = 'readingCalendar.googleFail';
+const GB_APP = 'reading';
+const GB_TIMEOUT = 20000;
+const GB_TIMEOUT_BIG = 60000;
+const GB_KEEPALIVE_MAX = 60000;
+let ggbTimer = 0, ggbBusy = false, ggbSeq = 0;
+
+function ggbStore(){
+  try{ return JSON.parse(localStorage.getItem(GB_KEY) || 'null') || {}; }catch(e){ return {}; }
+}
+function ggbGet(){ return ggbStore(); }
+function ggbWrite(patch){
+  const o = Object.assign({}, ggbStore(), patch || {});
+  try{ localStorage.setItem(GB_KEY, JSON.stringify(o)); }catch(e){}
+  return o;
+}
+function ggbNormUrl(v){
+  let s = String(v == null ? '' : v).trim().replace(/\s+/g, '');
+  if(!s) return '';
+  if(!/^https?:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+  return s.replace(/\/+$/, '');
+}
+function ggbUrl(){ return ggbNormUrl(ggbGet().url); }
+function ggbCode(){ return String(ggbGet().code || ''); }
+function ggbReady(){ return !!(ggbUrl() && ggbCode()); }
+/* 기기 이름 — 폰/아이패드를 저절로 알아보고, 설정에서 고칠 수 있다 */
+function ggbDeviceGuess(){
+  try{
+    const ua = String(navigator.userAgent || '');
+    const touch = (Number(navigator.maxTouchPoints) || 0) > 1;
+    if(/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch)) return '아이패드';
+    return '폰';
+  }catch(e){ return '폰'; }
+}
+function ggbDevice(){ return String(ggbGet().device || ggbDeviceGuess()).trim().slice(0, 12) || ggbDeviceGuess(); }
+function ggbDirtyGet(){
+  try{ return localStorage.getItem(GB_DIRTY_KEY) === '1'; }catch(e){ return false; }
+}
+function ggbDirtySet(on){
+  try{
+    if(on) localStorage.setItem(GB_DIRTY_KEY, '1');
+    else localStorage.removeItem(GB_DIRTY_KEY);
+  }catch(e){}
+  cloudWarnSync();
+}
+function ggbFailGet(){
+  try{ const v = JSON.parse(localStorage.getItem(GB_FAIL_KEY) || 'null'); return (v && typeof v === 'object') ? v : {}; }catch(e){ return {}; }
+}
+function ggbFailSet(msg){
+  try{ localStorage.setItem(GB_FAIL_KEY, JSON.stringify({ at: new Date().toISOString(), msg: String(msg || '') })); }catch(e){}
+}
+function ggbFailClear(){ try{ localStorage.removeItem(GB_FAIL_KEY); }catch(e){} }
+function ggbWarnOn(){
+  if(!ggbReady()) return false;
+  if(ggbDirtyGet()) return true;
+  const f = ggbFailGet();
+  if(!f || !f.at) return false;
+  const ok = new Date(String(ggbGet().at || '')).getTime();
+  const bad = new Date(String(f.at)).getTime();
+  if(isNaN(bad)) return false;
+  return isNaN(ok) || bad > ok;
+}
+function ggbMsg(e){
+  const m = String((e && e.message) || e || '');
+  if(/failed to fetch|networkerror|load failed|cors/i.test(m)) return '웹 앱 주소를 확인해 주세요 (연결 안 됨)';
+  if(/^timeout/i.test(m)) return '응답이 없어 끊었어요 · 잠시 뒤 다시';
+  if(/unauthorized/.test(m)) return '백업 코드가 웹 앱과 달라요';
+  if(/unknown_action/.test(m)) return '웹 앱 코드가 예전 판이에요 · Apps Script를 다시 붙여 넣어 주세요';
+  if(/invalid_json/.test(m)) return '드라이브 파일을 읽지 못했어요';
+  return m || '알 수 없는 오류';
+}
+function ggbFmt(iso){
+  const d = iso ? new Date(iso) : null;
+  if(!d || isNaN(d.getTime())) return '—';
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function ggbShow(msg, bad){
+  const el = $('#gbState');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'key-state' + (bad ? ' bad' : (ggbReady() ? ' ok' : ''));
+  try{ cloudWarnSync(); }catch(e){}
+}
+/* 요청 하나 — 답이 없을 때 영원히 기다리지 않는다 */
+async function ggbFetchJson(url, init, ms){
+  let ctrl = null, timer = 0;
+  const opt = Object.assign({ cache: 'no-store' }, init || {});
+  const limit = Math.max(3000, Number(ms) || GB_TIMEOUT);
+  if(!opt.signal && typeof AbortController === 'function'){
+    try{ ctrl = new AbortController(); opt.signal = ctrl.signal; }catch(e){ ctrl = null; }
+  }
+  if(opt.signal) timer = setTimeout(() => { try{ if(ctrl) ctrl.abort(); }catch(e){} }, limit);
+  try{
+    const res = await fetch(url, opt);
+    let data = null;
+    try{ data = await res.json(); }catch(e){ data = null; }
+    return { status: res.status, data: data };
+  }catch(e){
+    if(e && (e.name === 'AbortError' || /abort/i.test(String(e.message || ''))))
+      throw new Error('timeout (' + Math.round(limit / 1000) + '초 응답 없음)');
+    throw e;
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+}
+/* GET — ?action=…&code=… */
+async function ggbGetJson(action, params, ms){
+  const url = ggbUrl();
+  if(!url) throw new Error('웹 앱 URL을 먼저 넣어 주세요');
+  if(!ggbCode()) throw new Error('백업 코드를 먼저 넣어 주세요');
+  let q = '?action=' + encodeURIComponent(action) + '&code=' + encodeURIComponent(ggbCode());
+  const extra = params || {};
+  Object.keys(extra).forEach(k => { q += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(extra[k] == null ? '' : extra[k])); });
+  const r = await ggbFetchJson(url + q, { method: 'GET' }, ms);
+  if(r.status !== 200 || !r.data) throw new Error('HTTP ' + r.status);
+  if(r.data.ok !== true) throw new Error(String(r.data.error || 'error'));
+  return r.data;
+}
+/* POST — Content-Type: text/plain 으로 보내 CORS 프리플라이트를 피한다(Apps Script 웹 앱의 표준 우회) */
+async function ggbPostJson(body, ms){
+  const url = ggbUrl();
+  if(!url) throw new Error('웹 앱 URL을 먼저 넣어 주세요');
+  if(!ggbCode()) throw new Error('백업 코드를 먼저 넣어 주세요');
+  const payload = Object.assign({ code: ggbCode() }, body || {});
+  const r = await ggbFetchJson(url, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload)
+  }, ms);
+  if(r.status !== 200 || !r.data) throw new Error('HTTP ' + r.status);
+  if(r.data.ok === false) throw new Error(String(r.data.error || 'error'));
+  return r.data;
+}
+/* 화면의 세 칸을 설정으로 삼는다(저장 단추 없이 바꾸는 즉시 반영) */
+function ggbReadInputs(){
+  const u = $('#fGbUrl'), c = $('#fGbCode'), d = $('#fGbDevice');
+  const url = u ? ggbNormUrl(u.value) : ggbUrl();
+  const code = c ? String(c.value || '').trim() : ggbCode();
+  const dev = d ? String(d.value || '').trim().slice(0, 12) : String(ggbGet().device || '');
+  if(u && u.value !== url) u.value = url;
+  const cur = ggbStore();
+  ggbWrite({ url: url, code: code, device: dev || cur.device || ggbDeviceGuess() });
+  const st = ggbGet();
+  ggbShow(st.at ? ('📊 마지막 동기화 ' + ggbFmt(st.at) + (st.driveAt ? ' · 드라이브 ' + ggbFmt(st.driveAt) : ''))
+    : (ggbReady() ? '아직 구글에 백업한 적이 없어요' : '웹 앱 URL과 백업 코드를 넣어 주세요'), false);
+  return { url: url, code: code };
+}
+function ggbSig(text){
+  let s = (typeof text === 'string' && text) ? text : '';
+  if(!s){ try{ s = JSON.stringify(db); }catch(e){ s = ''; } }
+  let h = 0x811c9dc5;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16) + '-' + s.length;
+}
+/* ---------- 보낼 모양 ---------- */
+function ggbCoverUrl(b){
+  const c = String((b && b.cover) || '');
+  return /^data:/i.test(c) ? '' : c;
+}
+function ggbBookOut(b){
+  const p = toPages(b.pages);
+  const o = {
+    id: String(b.id || ''),
+    date: String(b.date || '').slice(0, 10),
+    title: String(b.title || ''),
+    author: String(b.author || ''),
+    lang: b.lang === 'en' ? 'en' : 'ko',
+    pages: p,
+    totalPages: toPages(b.totalPages) || p,
+    readPages: (b.readPages === undefined || b.readPages === null || b.readPages === '') ? p : toPages(b.readPages),
+    status: b.status === 'reading' ? 'reading' : 'done',
+    kind: String(b.kind || ''),
+    jlevel: String(b.jlevel || ''),
+    publisher: String(b.publisher || ''),
+    isbn: String(b.isbn || ''),
+    cover: ggbCoverUrl(b),
+    childIds: Array.isArray(b.childIds) ? b.childIds.map(String) : [],
+    createdAt: Number(b.createdAt) || 0,
+    updatedAt: Number(b.updatedAt) || Number(b.createdAt) || 0
+  };
+  if(Number(b.count) > 1) o.count = Math.min(99, Math.floor(Number(b.count)));
+  return o;
+}
+function ggbWishOut(w){
+  return {
+    id: String(w.id || ''), lang: w.lang === 'en' ? 'en' : 'ko', title: String(w.title || ''),
+    author: String(w.author || ''), kind: String(w.kind || ''), jlevel: String(w.jlevel || ''),
+    isbn: String(w.isbn || ''), createdAt: Number(w.createdAt) || 0,
+    updatedAt: Number(w.updatedAt) || Number(w.createdAt) || 0
+  };
+}
+function ggbShelfOut(s){
+  return {
+    id: String(s.id || ''), series: String(s.series || ''), name: String(s.name || ''),
+    author: String(s.author || ''), pages: toPages(s.pages), lang: s.lang === 'en' ? 'en' : 'ko',
+    kind: String(s.kind || ''), jlevel: String(s.jlevel || ''), publisher: String(s.publisher || ''),
+    isbn: String(s.isbn || ''), readDone: s.readDone === true, createdAt: Number(s.createdAt) || 0,
+    updatedAt: Number(s.updatedAt) || Number(s.createdAt) || 0
+  };
+}
+function ggbTombsOut(name){
+  return tombArr(name).map(t => ({ id: String(t.id || ''), deleted: true, updatedAt: Number(t.updatedAt) || 0 }));
+}
+/* ---------- 받은 것을 이 기기에 합치기 (id + updatedAt) ----------
+   · deleted:true 인 줄 → 활성 배열에서 빼고 표시만 남긴다
+   · 같은 id 가 양쪽에 있으면 updatedAt 이 새 쪽이 이긴다(단, 시트가 담지 않는 메모·표지 사진 등은 이 기기 것을 남긴다)
+   · 이 기기에 없던 줄은 더한다 — 단, 이 기기에서 지운 표시가 더 새로우면 되살리지 않는다 */
+function ggbMergeBookLocal(local, r, id){
+  const out = Object.assign({}, local);
+  out.id = id;
+  if(r.date) out.date = String(r.date).slice(0, 10);
+  if(r.title) out.title = String(r.title);
+  if(r.author !== undefined) out.author = String(r.author || '');
+  out.lang = r.lang === 'en' ? 'en' : 'ko';
+  if(r.isbn !== undefined) out.isbn = String(r.isbn || '').replace(/[^0-9Xx]/g, '');
+  if(r.publisher !== undefined) out.publisher = String(r.publisher || '').slice(0, 60);
+  if(r.kind !== undefined) out.kind = shelfKindNorm(r.kind);
+  if(r.jlevel !== undefined) out.jlevel = jlevelNorm(r.jlevel);
+  if(!toPages(out.pages) && toPages(r.pages)) out.pages = toPages(r.pages);
+  const tp = Math.floor(Number(r.totalPages));
+  if(tp > 0) out.totalPages = Math.min(99999, tp);
+  const rp = Math.floor(Number(r.readPages));
+  if(Number.isFinite(rp) && rp >= 0 && String(r.readPages) !== '') out.readPages = Math.min(99999, rp);
+  if(r.status === 'reading' || r.status === 'done') out.status = r.status;
+  if(Number(r.count) > 1) out.count = Math.min(99, Math.floor(Number(r.count)));
+  if(Array.isArray(r.childIds) && r.childIds.length && r.childIds.every(k => kidById(String(k)))) out.childIds = r.childIds.map(String);
+  if(r.device) out.device = String(r.device).slice(0, 12);
+  if(!out.cover && r.cover && !/^data:/i.test(String(r.cover))) out.cover = String(r.cover);
+  if(!out.createdAt) out.createdAt = Number(r.createdAt) || Date.now();
+  out.updatedAt = Number(r.updatedAt) || Number(local.updatedAt) || Date.now();
+  return out;
+}
+function ggbMergeWishLocal(local, r, id){
+  const out = Object.assign({}, local);
+  out.id = id;
+  if(r.title) out.title = String(r.title).slice(0, 80);
+  if(r.author !== undefined) out.author = String(r.author || '').slice(0, 60);
+  out.lang = r.lang === 'en' ? 'en' : 'ko';
+  if(r.isbn !== undefined) out.isbn = String(r.isbn || '').replace(/[^0-9Xx]/g, '').slice(0, 14);
+  if(r.kind !== undefined) out.kind = out.lang === 'en' ? shelfKindNorm(r.kind) : '';
+  if(r.jlevel !== undefined) out.jlevel = wishLvClean(r.jlevel, out.lang);
+  if(!out.createdAt) out.createdAt = Number(r.createdAt) || Date.now();
+  out.updatedAt = Number(r.updatedAt) || Number(local.updatedAt) || Date.now();
+  return out;
+}
+function ggbMergeShelfLocal(local, r, id){
+  const out = Object.assign({}, local);
+  out.id = id;
+  if(r.name) out.name = String(r.name).slice(0, 60);
+  if(r.author !== undefined) out.author = String(r.author || '').slice(0, 40);
+  if(r.series !== undefined) out.series = String(r.series || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if(r.publisher !== undefined) out.publisher = String(r.publisher || '').slice(0, 40);
+  out.lang = r.lang === 'en' ? 'en' : 'ko';
+  if(r.isbn !== undefined) out.isbn = cleanIsbn(r.isbn || '');
+  if(r.kind !== undefined) out.kind = shelfKindNorm(r.kind);
+  if(r.jlevel !== undefined) out.jlevel = jlevelNorm(r.jlevel);
+  if(toPages(r.pages)) out.pages = toPages(r.pages);
+  if(r.readDone !== undefined) out.readDone = r.readDone === true;
+  if(!out.createdAt) out.createdAt = Number(r.createdAt) || Date.now();
+  out.updatedAt = Number(r.updatedAt) || Number(local.updatedAt) || Date.now();
+  return out;
+}
+function ggbMergeList(listName, tombName, rows, sanitizer, mergeFn){
+  const cur = Array.isArray(db[listName]) ? db[listName].slice() : [];
+  const idx = new Map();
+  cur.forEach((o, i) => { if(o && o.id) idx.set(String(o.id), i); });
+  const tombs = new Map(tombArr(tombName).map(t => [String(t.id), Number(t.updatedAt) || 0]));
+  let added = 0, upd = 0, del = 0;
+  (Array.isArray(rows) ? rows : []).forEach(r => {
+    if(!r || typeof r !== 'object') return;
+    const id = String(r.id || '').trim();
+    if(!id) return;
+    const rUpd = Number(r.updatedAt) || Number(r.createdAt) || 0;
+    const i = idx.has(id) ? idx.get(id) : -1;
+    if(r.deleted === true){
+      if(i >= 0 && cur[i]){ cur[i] = null; del++; }
+      if(!tombs.has(id) || (tombs.get(id) || 0) < rUpd){ tombAdd(tombName, id, rUpd || Date.now()); tombs.set(id, rUpd || Date.now()); }
+      return;
+    }
+    if(i >= 0 && cur[i]){
+      const local = cur[i];
+      if(rUpd > (Number(local.updatedAt) || 0)){ cur[i] = mergeFn(local, r, id); upd++; }
+      return;
+    }
+    if(tombs.has(id) && (tombs.get(id) || 0) >= rUpd) return;   /* 이 기기에서 지운 책 — 되살리지 않는다 */
+    const item = sanitizer(r);
+    if(!item) return;
+    item.id = id;
+    cur.push(item);
+    idx.set(id, cur.length - 1);
+    added++;
+  });
+  db[listName] = cur.filter(Boolean);
+  return { added: added, upd: upd, del: del };
+}
+function ggbMergeAll(r){
+  const a = ggbMergeList('books', 'deletedBooks', r && r.books, sanitize, ggbMergeBookLocal);
+  const b = ggbMergeList('wishlist', 'deletedWishlist', r && r.wishlist, sanitizeWish, ggbMergeWishLocal);
+  const c = ggbMergeList('shelf', 'deletedShelf', r && r.shelf, sanitizeShelf, ggbMergeShelfLocal);
+  return {
+    added: a.added + b.added + c.added,
+    upd: a.upd + b.upd + c.upd,
+    del: a.del + b.del + c.del,
+    books: a, wishlist: b, shelf: c,
+    changed: !!(a.added + b.added + c.added + a.upd + b.upd + c.upd + a.del + b.del + c.del)
+  };
+}
+/* ---------- 실제로 주고받기 ---------- */
+async function ggbSync(quiet){
+  if(ggbBusy) return null;
+  if(!ggbReady()) return null;
+  ggbBusy = true;
+  const seq = ggbSeq;
+  try{
+    tombPrune();
+    const dev = ggbDevice();
+    const r = await ggbPostJson({
+      action: 'reading_sync', device: dev,
+      books: db.books.map(ggbBookOut).concat(ggbTombsOut('deletedBooks')),
+      wishlist: db.wishlist.map(ggbWishOut).concat(ggbTombsOut('deletedWishlist')),
+      shelf: db.shelf.map(ggbShelfOut).concat(ggbTombsOut('deletedShelf'))
+    }, GB_TIMEOUT_BIG);
+    const m = ggbMergeAll(r);
+    let note = '';
+    if(m.changed){
+      stampInit();
+      save();
+      render();
+      kidRefresh();
+      note = ' · 더함 ' + m.added + ' · 고침 ' + m.upd + (m.del ? ' · 지움 ' + m.del : '');
+    }
+    ggbWrite({ at: new Date().toISOString(), sig: ggbSig(), device: dev, sheetAt: r && r.syncedAt ? r.syncedAt : Date.now() });
+    ggbDirtySet(seq !== ggbSeq);
+    ggbFailClear();
+    ggbShow('📊 시트와 맞췄어요 · ' + ggbFmt(ggbGet().at) + note + (ggbGet().driveAt ? ' · 드라이브 ' + ggbFmt(ggbGet().driveAt) : ''), false);
+    if(!quiet && m.changed) toast('구글 시트와 맞췄어요' + note);
+    return m;
+  }catch(e){
+    ggbFailSet((e && e.message) || e);
+    ggbShow('구글 시트 동기화 실패 · ' + ggbMsg(e), true);
+    if(!quiet) toast('구글 시트 동기화에 실패했어요 · ' + ggbMsg(e));
+    return null;
+  }finally{
+    ggbBusy = false;
+    cloudWarnSync();
+  }
+}
+/* 데이터가 바뀌면 1분 뒤 한 번만 — Cloudflare 백업과 같은 박자로 돈다 */
+function ggbTouch(text){
+  if(!ggbReady()) return;
+  try{ if(ggbSig(text) === String(ggbGet().sig || '')) return; }catch(e){}
+  ggbSeq++;
+  ggbDirtySet(true);
+  if(ggbTimer) clearTimeout(ggbTimer);
+  ggbTimer = setTimeout(() => { ggbTimer = 0; ggbAuto(); }, cloudDelay);
+}
+async function ggbAuto(){
+  if(ggbBusy || !ggbReady()) return;
+  if(ggbTimer){ clearTimeout(ggbTimer); ggbTimer = 0; }
+  const m = await ggbSync(true);
+  if(m) await ggbAfterSync(false);
+}
+/* 동기화가 끝나면 하루 1회 드라이브 스냅샷 + 목록이 바뀌었으면 catalog 파일 */
+async function ggbAfterSync(forceDaily){
+  try{
+    const st = ggbGet();
+    if(forceDaily || st.dailyAt !== todayISO){
+      await ggbDriveSave('daily', true);
+    }
+  }catch(e){ /* 드라이브 실패는 다음 기회에 */ }
+  try{
+    const stamp = cloudCatStamp();
+    const st = ggbGet();
+    if(stamp && String(st.catAt || '') !== stamp){
+      const ok = await ggbDriveSave('catalog', true);
+      if(ok) ggbWrite({ catAt: stamp });
+    }
+  }catch(e){}
+}
+/* 드라이브에 파일 하나 — kind: daily(날짜별 전체) · safety(복원 직전) · catalog(잠수네·도서관 목록) */
+async function ggbDriveSave(kind, quiet){
+  if(!ggbReady()) return null;
+  try{
+    let payload, summary;
+    if(kind === 'catalog'){
+      let cat = null;
+      try{ cat = await cloudCatalogDeep(); }catch(e){ cat = null; }
+      if(!cat) return null;                       /* 이 기기에 목록이 없으면 빈 파일을 만들지 않는다 */
+      payload = cat;
+      summary = '잠수네·도서관 목록';
+    }else{
+      payload = exportPayload();
+      summary = cloudSummary();
+    }
+    const body = {
+      action: 'drive_save', app: GB_APP, kind: kind, summary: summary, payload: payload
+    };
+    if(kind === 'daily' && Number(ggbGet().rev) > 0) body.expectedRev = Number(ggbGet().rev);
+    let r = null;
+    try{
+      r = await ggbPostJson(body, GB_TIMEOUT_BIG);
+    }catch(e){
+      /* 드라이브에 더 새 판이 있으면(다른 기기가 먼저 올림) 오늘 파일은 이 기기 상태로 한 번 덮어써 본다 */
+      if(/conflict/.test(String((e && e.message) || e))){
+        body.force = true;
+        r = await ggbPostJson(body, GB_TIMEOUT_BIG);
+      }else throw e;
+    }
+    const patch = { driveAt: new Date().toISOString(), fileName: (r && r.fileName) || '' };
+    if(kind === 'daily'){ patch.dailyAt = todayISO; patch.rev = Number(r && r.rev) || Number(ggbGet().rev) || 0; }
+    ggbWrite(patch);
+    if(kind !== 'safety'){
+      ggbShow('📊 ' + (kind === 'catalog' ? '드라이브에 목록을 저장했어요' : '드라이브에 오늘 백업을 저장했어요') + ' · ' + ggbFmt(ggbGet().driveAt), false);
+    }
+    return r;
+  }catch(e){
+    ggbFailSet((e && e.message) || e);
+    ggbShow('드라이브 백업 실패 · ' + ggbMsg(e), true);
+    if(!quiet) toast('드라이브 백업에 실패했어요 · ' + ggbMsg(e));
+    return null;
+  }
+}
+async function ggbCheck(){
+  try{
+    ggbReadInputs();
+    if(!ggbReady()){ ggbShow('웹 앱 URL과 백업 코드를 넣어 주세요', true); return; }
+    ggbShow('연결 확인 중…', false);
+    const h = await ggbGetJson('health', null, GB_TIMEOUT);
+    let tail = '';
+    try{
+      const meta = await ggbGetJson('drive_meta', { app: GB_APP }, GB_TIMEOUT);
+      if(meta && meta.exists) tail = ' · 드라이브 마지막 ' + ggbFmt(new Date(Number(meta.savedAt) || 0).toISOString()) + ' (rev ' + (meta.rev || 0) + ')';
+    }catch(e){}
+    ggbShow('연결됨 · 시트와 드라이브를 쓸 수 있어요' + tail, false);
+    ggbWrite({ okAt: new Date().toISOString(), sheetUrl: (h && h.sheetUrl) || ggbGet().sheetUrl || '' });
+    toast('구글 백업에 연결됐어요');
+  }catch(e){
+    ggbShow('연결 실패 · ' + ggbMsg(e), true);
+  }
+}
+/* 지금 시트·드라이브 백업 — 시트 동기화 + 오늘 드라이브 스냅샷 */
+async function ggbNow(){
+  ggbReadInputs();
+  if(!ggbReady()){ toast('웹 앱 URL과 백업 코드를 먼저 넣어 주세요'); return; }
+  if(ggbBusy){ toast('조금 전에 백업했어요 · 잠시 뒤 다시'); return; }
+  if(ggbTimer){ clearTimeout(ggbTimer); ggbTimer = 0; }
+  const m = await ggbSync(false);
+  if(!m) return;
+  const d = await ggbDriveSave('daily', false);
+  if(d) toast('📊 구글 시트·드라이브에 백업했어요 · ' + cloudSummary());
+}
+/* 시트에서 불러오기 — 시트에만 있는 줄을 이 기기에 더한다(지우지 않음) */
+async function ggbPull(){
+  ggbReadInputs();
+  if(!ggbReady()){ toast('웹 앱 URL과 백업 코드를 먼저 넣어 주세요'); return; }
+  try{
+    ggbShow('시트에서 불러오는 중…', false);
+    const r = await ggbGetJson('reading_pull', null, GB_TIMEOUT_BIG);
+    const n = Array.isArray(r.books) ? r.books.length : 0;
+    if(!n && !(r.wishlist || []).length && !(r.shelf || []).length){
+      ggbShow('시트가 아직 비어 있어요 · 먼저 「지금 시트·드라이브 백업」을 눌러 주세요', true);
+      return;
+    }
+    if(!confirm('📊 구글 시트(기록 ' + n + '권)를 이 기기에 합칠까요?\n\n지금 이 기기의 기록은 그대로 두고, 시트에만 있는 책을 더하고 더 새 기록으로 고쳐요.')){
+      syncGgbUI();
+      return;
+    }
+    const m = ggbMergeAll(r);
+    stampInit();
+    save();
+    render();
+    kidRefresh();
+    ggbWrite({ at: new Date().toISOString(), sig: ggbSig() });
+    ggbDirtySet(false);
+    ggbShow('📊 시트에서 불러왔어요 · 더함 ' + m.added + ' · 고침 ' + m.upd + (m.del ? ' · 지움 ' + m.del : ''), false);
+    toast('시트 기록을 합쳤어요 · 더함 ' + m.added + ' · 고침 ' + m.upd);
+  }catch(e){
+    ggbShow('시트에서 불러오기 실패 · ' + ggbMsg(e), true);
+    toast('시트에서 불러오지 못했어요 · ' + ggbMsg(e));
+  }
+}
+/* 드라이브 날짜별 복원 — 목록 창 */
+function ggbDriveRowLabel(it){
+  const k = String((it && it.kind) || 'daily');
+  const kind = k === 'safety' ? '복원 전 안전본' : (k === 'catalog' ? '잠수네·도서관 목록' : '하루 백업');
+  const d = String((it && it.date) || '');
+  const size = Number(it && it.size) || 0;
+  const kb = size > 1048576 ? (size / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(size / 1024)) + 'KB';
+  const t = new Date(Number(it && it.updatedAt) || 0);
+  const when = isNaN(t.getTime()) ? '' : (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+  return { code: k, kind: kind, date: d || when, size: kb, name: String((it && it.name) || ''), fileId: String((it && it.fileId) || '') };
+}
+async function ggbDriveOpen(){
+  ggbReadInputs();
+  if(!ggbReady()){ toast('웹 앱 URL과 백업 코드를 먼저 넣어 주세요'); return; }
+  const box = $('#gbDriveBody');
+  if(box){ box.innerHTML = '<p class="gbd-note">드라이브 목록을 불러오는 중…</p>'; }
+  openSheet('gbDriveSheet');
+  try{
+    const r = await ggbGetJson('drive_list', { app: GB_APP }, GB_TIMEOUT_BIG);
+    const items = (Array.isArray(r.items) ? r.items : []).map(ggbDriveRowLabel);
+    ggbDriveItems = items;
+    renderGbDriveList(items);
+    ggbShow('드라이브 파일 ' + items.length + '개', false);
+  }catch(e){
+    ggbDriveItems = [];
+    renderGbDriveList([]);
+    if(box) box.innerHTML = '<p class="gbd-note bad">드라이브 목록을 불러오지 못했어요 · ' + escXML(ggbMsg(e)) + '</p>';
+    ggbShow('드라이브 목록 실패 · ' + ggbMsg(e), true);
+  }
+}
+let ggbDriveItems = [];
+function renderGbDriveList(items){
+  const box = $('#gbDriveBody');
+  if(!box) return;
+  box.innerHTML = '';
+  if(!items.length){
+    const p = document.createElement('p');
+    p.className = 'gbd-note';
+    p.textContent = '드라이브에 백업 파일이 아직 없어요. 「지금 시트·드라이브 백업」을 한 번 눌러 주세요.';
+    box.appendChild(p);
+    return;
+  }
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gbd-row' + (it.code === 'catalog' ? ' cat' : '');
+    b.dataset.file = it.fileId;
+    const d = document.createElement('b');
+    d.textContent = it.date || it.name;
+    const s = document.createElement('span');
+    s.textContent = it.kind + ' · ' + it.size;
+    b.appendChild(d); b.appendChild(s);
+    b.onclick = () => ggbDriveRestore(it);
+    box.appendChild(b);
+  });
+}
+async function ggbDriveRestore(it){
+  if(!it || !it.fileId) return;
+  /* 목록 파일(reading-catalog.json)은 책 기록이 아니라 잠수네·도서관 장서만 담고 있다 —
+     책 기록에 그대로 씌우면 기록을 지우게 되므로, 목록만 되살린다 */
+  if(it.code === 'catalog'){
+    if(!confirm('📊 드라이브의 「잠수네·도서관 목록」(' + (it.date || it.name) + ')을 이 기기에 다시 담을까요?\n\n책 기록은 그대로 두고 목록만 바꿔요.')) return;
+    try{
+      ggbShow('드라이브 목록을 불러오는 중…', false);
+      const r = await ggbGetJson('drive_load', { app: GB_APP, fileId: it.fileId }, GB_TIMEOUT_BIG);
+      if(!r || r.ok !== true || !r.payload) throw new Error('백업 파일이 비어 있어요');
+      const n = await cloudCatalogApply(r.payload);
+      closeSheet($('#gbDriveSheet'));
+      ggbShow('📊 잠수네·도서관 목록을 되살렸어요', false);
+      toast('잠수네·도서관 목록을 되살렸어요' + (n ? ' · ' + n + '종' : ''));
+    }catch(e){
+      ggbShow('드라이브 복원 실패 · ' + ggbMsg(e), true);
+      toast('목록을 되살리지 못했어요 · ' + ggbMsg(e));
+    }
+    return;
+  }
+  if(!confirm('📊 드라이브 백업(' + (it.date || it.name) + ' · ' + it.kind + ')으로 이 기기 기록을 되돌릴까요?\n\n먼저 지금 상태를 드라이브에 안전본으로 저장한 뒤 되돌려요.')) return;
+  try{
+    ggbShow('복원 전 안전본을 저장하는 중…', false);
+    await ggbDriveSave('safety', true);
+    const r = await ggbGetJson('drive_load', { app: GB_APP, fileId: it.fileId }, GB_TIMEOUT_BIG);
+    if(!r || r.ok !== true || !r.payload) throw new Error('백업 파일이 비어 있어요');
+    if(!Array.isArray(r.payload.books)) throw new Error('이 파일은 책 기록 백업이 아니에요');
+    await cloudReplaceApply(r.payload);
+    stampInit();
+    save();
+    render();
+    kidRefresh();
+    ggbWrite({ sig: ggbSig(), at: new Date().toISOString() });
+    ggbDirtySet(false);
+    closeSheet($('#gbDriveSheet'));
+    ggbShow('📊 드라이브 백업으로 되돌렸어요 · 기록 ' + db.books.length + '권', false);
+    toast('드라이브 백업으로 되돌렸어요 · 기록 ' + db.books.length + '권');
+  }catch(e){
+    ggbShow('드라이브 복원 실패 · ' + ggbMsg(e), true);
+    toast('드라이브에서 되돌리지 못했어요 · ' + ggbMsg(e));
+  }
+}
+/* 화면을 닫거나 앱을 옮길 때 — 아직 못 보낸 변경이 있으면 바로 한 번 보낸다 */
+function ggbFlushOnHide(){
+  if(!ggbDirtyGet() || !ggbReady()) return;
+  let body = '';
+  try{
+    tombPrune();
+    body = JSON.stringify({
+      code: ggbCode(), action: 'reading_sync', device: ggbDevice(),
+      books: db.books.map(ggbBookOut).concat(ggbTombsOut('deletedBooks')),
+      wishlist: db.wishlist.map(ggbWishOut).concat(ggbTombsOut('deletedWishlist')),
+      shelf: db.shelf.map(ggbShelfOut).concat(ggbTombsOut('deletedShelf'))
+    });
+  }catch(e){ return; }
+  if(!body) return;
+  const keepalive = body.length <= GB_KEEPALIVE_MAX;
+  try{
+    const p = fetch(ggbUrl(), {
+      method: 'POST', keepalive: keepalive, cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body
+    });
+    if(p && p.then) p.then(() => {}).catch(() => {});
+    /* v2.8.48: 미전송 표시는 지우지 않는다 — 실제로 갔는지 알 수 없어, 다음 실행에서 한 번 더 맞춘다 */
+  }catch(e){ /* 다음 실행에서 보낸다 */ }
+}
+function syncGgbUI(){
+  const u = $('#fGbUrl'), c = $('#fGbCode'), d = $('#fGbDevice');
+  if(u) u.value = String(ggbGet().url || '');
+  if(c) c.value = String(ggbGet().code || '');
+  if(d && !d.value) d.value = String(ggbGet().device || ggbDeviceGuess());
+  const st = ggbGet();
+  if(!ggbReady()){ ggbShow('웹 앱 URL과 백업 코드를 넣어 주세요', false); return; }
+  ggbShow(st.at ? ('📊 마지막 동기화 ' + ggbFmt(st.at) + (st.driveAt ? ' · 드라이브 ' + ggbFmt(st.driveAt) : ''))
+    : '아직 구글에 백업한 적이 없어요', false);
+}
+if($('#btnGbCheck')) $('#btnGbCheck').onclick = ggbCheck;
+if($('#btnGbNow')) $('#btnGbNow').onclick = ggbNow;
+if($('#btnGbPull')) $('#btnGbPull').onclick = ggbPull;
+if($('#btnGbDrive')) $('#btnGbDrive').onclick = ggbDriveOpen;
+['#fGbUrl', '#fGbCode', '#fGbDevice'].forEach(function(sel){
+  const el = $(sel);
+  if(!el) return;
+  el.addEventListener('change', ggbReadInputs);
+  el.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); ggbReadInputs(); } });
+});
+if(typeof document !== 'undefined'){
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ ggbFlushOnHide(); return; }
+    if(ggbDirtyGet()) ggbAuto(); else if(ggbReady()) ggbAutoPullQuiet();
+  });
+}
+if(typeof window !== 'undefined'){
+  window.addEventListener('pagehide', ggbFlushOnHide);
+  /* 앱을 열 때 — 구글 백업이 설정돼 있으면 시트와 한 번 맞춘다 */
+  setTimeout(function(){ try{ if(ggbReady()) ggbAuto(); }catch(e){} }, 2200);
+}
+/* 화면이 다시 보일 때 조용히 한 번(변경이 없어도 시트의 새 기록을 받아 온다) — 30초 쿨다운 */
+let ggbPullAt = 0;
+function ggbAutoPullQuiet(){
+  if(!ggbReady() || ggbBusy) return;
+  const now = Date.now();
+  if(now - ggbPullAt < 30000) return;
+  ggbPullAt = now;
+  ggbAuto();
+}
+window.__gb = {
+  ready: ggbReady, url: ggbUrl, state: ggbStore, device: ggbDevice, deviceGuess: ggbDeviceGuess,
+  check: ggbCheck, now: ggbNow, pull: ggbPull, sync: ggbSync, touch: ggbTouch, auto: ggbAuto,
+  afterSync: ggbAfterSync, driveSave: ggbDriveSave, driveOpen: ggbDriveOpen, driveItems: () => ggbDriveItems,
+  driveRestore: ggbDriveRestore, dirty: ggbDirtyGet, flush: ggbFlushOnHide, warn: ggbWarnOn,
+  fail: ggbFailGet, merge: ggbMergeAll, sig: ggbSig, setUrl: (u, c) => { ggbWrite({ url: ggbNormUrl(u), code: String(c || '') }); return ggbUrl(); }
+};
+
 function sanitize(b){
   if(!b || typeof b !== 'object') return null;
   const title = String(b.title || '').trim();
@@ -7144,6 +7886,18 @@ function sanitize(b){
   /* v2.8.41: 도서관에서 같은 제목·ISBN 줄 여러 개를 한 줄로 묶은 책 — 그 권수를 기록에도 남긴다 */
   const dcn = Math.floor(Number(b.dupCount));
   if(Number.isFinite(dcn) && dcn > 1) out.dupCount = Math.min(99, dcn);
+  /* ---------- v2.8.48: 구글 시트 동기화용 책별 시각 · 중간 읽기 대비 필드 ----------
+     · updatedAt — 기기 사이에 같은 책을 견줄 때 쓰는 수정 시각(없으면 만든 시각)
+     · totalPages · readPages · status — 아직 화면에는 없지만 「책 중간까지 읽었을 때 읽은 쪽수만큼 기록」
+       기능을 나중에 넣어도 잃지 않게 저장·복원·동기화에서 그대로 지고 간다. */
+  out.updatedAt = Number(b.updatedAt) || out.createdAt;
+  const tp = Math.floor(Number(b.totalPages));
+  if(Number.isFinite(tp) && tp > 0) out.totalPages = Math.min(99999, tp);
+  const rp = Math.floor(Number(b.readPages));
+  if(Number.isFinite(rp) && rp >= 0) out.readPages = Math.min(99999, rp);
+  if(b.status === 'reading' || b.status === 'done') out.status = b.status;
+  const dev = String(b.device == null ? '' : b.device).trim().slice(0, 12);
+  if(dev) out.device = dev;
   return out;
 }
 
@@ -7153,7 +7907,7 @@ function sanitizeShelf(s){
   if(!s || typeof s !== 'object') return null;
   const name = String(s.name || '').trim().slice(0, 60);
   if(!name) return null;
-  return {
+  const out = {
     id: s.id ? String(s.id) : uidS(),
     name: name,
     author: String(s.author || '').trim().slice(0, 40),
@@ -7178,6 +7932,101 @@ function sanitizeShelf(s){
     kind: shelfKindNorm(s.kind),
     createdAt: Number(s.createdAt) || Date.now()
   };
+  /* v2.8.48: 구글 시트와 견줄 때 쓰는 수정 시각 */
+  out.updatedAt = Number(s.updatedAt) || out.createdAt;
+  return out;
+}
+
+/* ---------- v2.8.48: 구글 시트 동기화용 — 삭제 표시(tombstone) · 수정 시각(updatedAt) ----------
+   시트와 주고받을 때 「지운 책」이 다른 기기에서 되살아나지 않게 지운 id 를 남긴다.
+   · { id, deleted: true, updatedAt } 를 db.deletedBooks · deletedWishlist · deletedShelf 에 각각 최근 500건까지
+   · JSON · Cloudflare 백업(payload)에도 함께 실려 다른 기기로 옮겨 간다
+   · 지금 남아 있는 항목의 표시는 뜻이 없다 — 보내기 직전에 걸러 낸다(tombPrune) */
+const TOMB_MAX = 500;
+function sanitizeTombs(arr){
+  const out = [], seen = {};
+  if(!Array.isArray(arr)) return out;
+  arr.forEach(x => {
+    if(!x || typeof x !== 'object') return;
+    const id = String(x.id || '').trim();
+    if(!id || seen[id]) return;
+    seen[id] = 1;
+    out.push({ id: id, deleted: true, updatedAt: Number(x.updatedAt) || 0 });
+  });
+  out.sort((a, b) => a.updatedAt - b.updatedAt);
+  return out.slice(-TOMB_MAX);
+}
+function tombArr(name){
+  if(!Array.isArray(db[name])) db[name] = [];
+  return db[name];
+}
+function tombAdd(name, id, at){
+  const key = String(id || '').trim();
+  if(!key) return;
+  const arr = tombArr(name);
+  const now = Number(at) || Date.now();
+  const hit = arr.find(x => x && x.id === key);
+  if(hit) hit.updatedAt = Math.max(Number(hit.updatedAt) || 0, now);
+  else arr.push({ id: key, deleted: true, updatedAt: now });
+  if(arr.length > TOMB_MAX){
+    arr.sort((a, b) => (Number(a.updatedAt) || 0) - (Number(b.updatedAt) || 0));
+    db[name] = arr.slice(-TOMB_MAX);
+  }
+}
+function tombClear(name, id){
+  const arr = db[name];
+  if(!Array.isArray(arr) || !arr.length) return;
+  const key = String(id || '');
+  db[name] = arr.filter(x => x && x.id !== key);
+}
+function tombPrune(){
+  [['deletedBooks', 'books'], ['deletedWishlist', 'wishlist'], ['deletedShelf', 'shelf']].forEach(pair => {
+    const arr = db[pair[0]];
+    if(!Array.isArray(arr) || !arr.length) return;
+    const live = new Set((db[pair[1]] || []).map(x => x && x.id).filter(Boolean));
+    db[pair[0]] = arr.filter(x => x && x.id && !live.has(x.id));
+  });
+}
+/* 저장하면서 내용이 바뀐 항목에만 updatedAt 을 새로 찍는다.
+   (편집 경로가 수십 군데라, save() 직전에 지난 저장과 견주어 바뀐 것만 찍는다) */
+let stampSnap = null, stampLive = null;
+function stampSig(o){
+  if(!o) return '';
+  return [o.date, o.title, o.name, o.author, o.pages, o.lang, o.isbn, o.publisher, o.series,
+    o.jlevel, o.kind, o.memo, o.note, o.reason, o.best ? 1 : 0, o.count || 0, o.readDone ? 1 : 0,
+    o.readPages, o.totalPages, o.status, o.interlibrary ? 1 : 0,
+    Array.isArray(o.childIds) ? o.childIds.join(',') : ''].join('\u0001');
+}
+function stampApply(){
+  if(!stampSnap) stampSnap = new Map();
+  if(!stampLive) stampLive = new Set();
+  const live = new Set();
+  [['books', db.books], ['shelf', db.shelf], ['wishlist', db.wishlist]].forEach(pair => {
+    (Array.isArray(pair[1]) ? pair[1] : []).forEach(o => {
+      if(!o || !o.id) return;
+      const key = pair[0] + ':' + o.id, sig = stampSig(o);
+      live.add(key);
+      /* 내용이 바뀌었거나, 지웠다가 되돌려 다시 들어온 항목이면 수정 시각을 새로 찍는다
+         (되돌린 책이 시트의 「삭제」 줄보다 새로워야 되살아난다) */
+      if(!stampLive.has(key) || (stampSnap.has(key) && stampSnap.get(key) !== sig)) o.updatedAt = Date.now();
+      if(!o.updatedAt) o.updatedAt = Number(o.createdAt) || Date.now();
+      stampSnap.set(key, sig);
+    });
+  });
+  stampLive = live;
+}
+/* 불러오기·가져오기 직후 — 기준만 다시 잡고 updatedAt 은 건드리지 않는다 */
+function stampInit(){
+  stampSnap = new Map();
+  stampLive = new Set();
+  [['books', db.books], ['shelf', db.shelf], ['wishlist', db.wishlist]].forEach(pair => {
+    (Array.isArray(pair[1]) ? pair[1] : []).forEach(o => {
+      if(!o || !o.id) return;
+      if(!o.updatedAt) o.updatedAt = Number(o.createdAt) || Date.now();
+      stampSnap.set(pair[0] + ':' + o.id, stampSig(o));
+      stampLive.add(pair[0] + ':' + o.id);
+    });
+  });
 }
 
 /* ---------- 영어책 유튜브 읽어 주기 음원 (v2.6.20 · v2.6.21) ----------
@@ -9873,6 +10722,7 @@ function svDeleteSeries(){
   const n = seriesShelfItems(name).length;
   svResetDelete();
   if(!n){ toast('지울 낱권이 없어요'); return false; }
+  db.shelf.filter(s => seriesKeyOf(s.series) === key).forEach(s => tombAdd('deletedShelf', s.id));
   db.shelf = db.shelf.filter(s => seriesKeyOf(s.series) !== key);
   save();
   closeSheet($('#seriesViewSheet'));
@@ -10525,6 +11375,7 @@ function deleteShelf(){
   }
   const n = shelfRecs(shelfDraft.id).length;
   const nm = shelfDraft.name;
+  tombAdd('deletedShelf', shelfDraft.id);
   db.shelf = db.shelf.filter(s => s.id !== shelfDraft.id);
   save();
   render();
@@ -10536,7 +11387,8 @@ function deleteShelf(){
   toast('‘' + nm + '’' + particle(nm, '을', '를') + ' 책장에서 지웠어요' + (n ? ' · 기록 ' + n + '권은 그대로예요' : ''));
 }
 
-$('#btnShelfAdd').onclick = () => openShelfForm();
+/* v2.8.48: 상단 `+ 전집/책 등록` 단추는 없앴다 — 단일 책은 기록 창의 「이 책을 내 책장에도 저장」으로 담는다 */
+if($('#btnShelfAdd')) $('#btnShelfAdd').onclick = () => openShelfForm();
 $('#sfLang').addEventListener('click', e => {
   const b = e.target.closest('.lang-btn');
   if(!b || !shelfDraft) return;
@@ -11461,13 +12313,42 @@ function shelfImportApply(list){
   const defPages = toPages(($('#pastePages') || {}).value) || 0;
   const defPublisher = String(($('#pastePublisher') || {}).value || '').replace(/\s+/g, ' ').trim();
   const added = [], sets = new Set();
-  let dupes = 0, bad = 0;
+  let dupes = 0, bad = 0, filled = 0;
   list.forEach((it, i) => {
     const name = String(it.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     if(!name){ bad++; return; }
     const lang = it.lang === 'en' ? 'en' : (it.lang === 'ko' ? 'ko' : defLang);
     const k = seriesNorm(name);
-    if(db.shelf.some(x => seriesNorm(x.name) === k && (x.lang === 'en' ? 'en' : 'ko') === lang)){ dupes++; return; }
+    const hit = db.shelf.find(x => seriesNorm(x.name) === k && (x.lang === 'en' ? 'en' : 'ko') === lang);
+    /* v2.8.48: 이미 책장에 있는 책은 건너뛰지 않고 **빈 칸만 보완**한다
+       (쪽수 열을 채운 엑셀을 다시 올리면 비어 있던 쪽수·단계·종류·ISBN·지은이·출판사·전집이 채워진다.
+        사용자가 직접 넣은 값·읽음표시·등록시각·id 는 그대로 두고, 보완된 항목만 updatedAt 을 새로 찍는다) */
+    if(hit){
+      dupes++;
+      let touched = false;
+      const put = (key, val, emptyFn) => {
+        if(val === '' || val === null || val === undefined) return;
+        if(!emptyFn(hit[key], val)) return;
+        hit[key] = val;
+        touched = true;
+      };
+      const isBlank = (cur) => cur === '' || cur === null || cur === undefined;
+      put('pages', toPages(it.pages) || defPages || 0, (cur, val) => val > 0 && !(toPages(cur) > 0));
+      put('author', String(it.author || '').trim().slice(0, 40), (cur, val) => !String(cur || '').trim());
+      put('publisher', String(it.publisher || defPublisher || '').trim().slice(0, 40), (cur, val) => !String(cur || '').trim());
+      put('isbn', cleanIsbn(it.isbn || ''), (cur, val) => !String(cur || '').trim());
+      put('series', String(it.series || '').replace(/\s+/g, ' ').trim().slice(0, 60), (cur, val) => !String(cur || '').trim());
+      if(lang === 'en'){
+        put('jlevel', jlevelNorm(it.jlevel) || jlevelNorm(pasteLevel), (cur, val) => !String(cur || '').trim());
+        put('kind', shelfKindNorm(it.kind) || shelfKindNorm(pasteKind), (cur, val) => !String(cur || '').trim());
+      }
+      if(touched){
+        hit.updatedAt = Date.now();
+        filled++;
+        if(hit.series) sets.add(seriesKeyOf(hit.series));
+      }
+      return;
+    }
     const item = sanitizeShelf({
       id: uidS(), name: name, author: it.author || '', lang: lang,
       publisher: it.publisher || defPublisher, pages: it.pages || defPages || null,
@@ -11481,15 +12362,16 @@ function shelfImportApply(list){
     added.push(item);
     if(item.series) sets.add(seriesKeyOf(item.series));
   });
-  if(!added.length){
+  if(!added.length && !filled){
     toast(dupes ? '이미 책장에 있는 책이에요' : '파일에서 담을 책을 찾지 못했어요');
-    return { added: 0, dupes: dupes, series: 0, bad: bad };
+    return { added: 0, dupes: dupes, series: 0, bad: bad, filled: 0 };
   }
   save();
   render();
   closeSheet($('#seriesSheet'));
-  toast(added.length + '권' + (sets.size ? '(' + sets.size + '개 전집)' : '') + '을 책장에 담았어요');
-  return { added: added.length, dupes: dupes, series: sets.size, bad: bad };
+  toast((added.length ? added.length + '권' + (sets.size ? '(' + sets.size + '개 전집)' : '') + '을 책장에 담았어요' : '책장을 그대로 두었어요') +
+    (filled ? ' · ' + filled + '권 정보 보완' : ''));
+  return { added: added.length, dupes: dupes, series: sets.size, bad: bad, filled: filled };
 }
 function shelfImportText(text){
   const list = shelfImportList(text);
@@ -12225,7 +13107,7 @@ function sanitizeWish(w){
   if(!w || typeof w !== 'object') return null;
   const title = String(w.title || '').trim().slice(0, 80);
   if(!title) return null;
-  return {
+  const out = {
     id: w.id ? String(w.id) : uidW(),
     title: title,
     author: String(w.author || '').trim().slice(0, 60),
@@ -12250,6 +13132,9 @@ function sanitizeWish(w){
     folderId: String(w.folderId || '').slice(0, 24),
     createdAt: Number(w.createdAt) || Date.now()
   };
+  /* v2.8.48: 구글 시트와 견줄 때 쓰는 수정 시각 */
+  out.updatedAt = Number(w.updatedAt) || out.createdAt;
+  return out;
 }
 function wishFind(o){
   if(!o) return null;
@@ -12310,6 +13195,8 @@ function removeFromWish(id){
   const i = db.wishlist.findIndex(w => w.id === id);
   if(i < 0) return null;
   const item = db.wishlist.splice(i, 1)[0];
+  /* v2.8.48: 구글 시트에 「지움」을 알린다 (기록하며 저절로 빠지는 것도 포함) */
+  tombAdd('deletedWishlist', id);
   save();
   return { item: item, index: i };
 }
@@ -12355,6 +13242,7 @@ function wishDropRecorded(rec, alsoId){
     return true;
   });
   if(!back.length) return null;
+  back.forEach(x => { if(x.item && x.item.id) tombAdd('deletedWishlist', x.item.id); });
   save();
   return {
     n: back.length,
@@ -15546,9 +16434,12 @@ function syncLangUI(){
 }
 function setLang(l){
   if(!draft) return;
+  const was = draft.lang;
   draft.lang = l;
   /* v2.7.13 시안: 영어책일 때만 잠수네 단계 칸을 펼치고, 그 책의 단계를 저절로 골라 둔다 */
   jlTouched = false;
+  /* v2.8.48: 한글↔영어를 바꾸면 종류도 다시 찾아 채운다(직접 고른 표시를 풀고) */
+  if(was !== l) kindTouched = false;
   syncLangUI();
 }
 /* v2.7.13 시안: 잠수네 단계 — 셀렉트 대신 J0~J10·미정 칩.
@@ -15559,6 +16450,40 @@ let jlSrc = { jam: '', el: '', lv: '', mismatch: false, hit: false };   /* v2.8.
 let jlTouched = false;  /* 사용자가 칩을 직접 눌렀는지 */
 /* v2.8.33: 종류가 비어 있을 때 찾아서 미리 골라 둔 값 — { v: 종류, src: '내 책장'|'영어도서관 장서 표' } */
 let kindAuto = null;
+/* v2.8.48: 사용자가 종류 칩을 직접 골랐는지 — 고른 뒤에는 찾은 값을 다시 밀어 넣지 않는다 */
+let kindTouched = false;
+/* v2.8.48: 사용자가 쪽수를 직접 적었는지 — 적은 뒤에는 내 책장 값으로 덮지 않는다 */
+let pagesTouched = false;
+/* v2.8.48: 책 기록하기 — 내 책장에 쪽수가 저장돼 있으면(한글·영어 모두) 빈 쪽수 칸을 채운다 */
+function pagesEnsure(hit){
+  if(!draft || pagesTouched) return false;
+  if(toPages(draft.pages)) return false;
+  const f = $('#fPages');
+  if(f && String(f.value || '').trim()) return false;
+  const t = String((($('#fTitle') || {}).value) || '').trim() || String(draft.title || '');
+  const a = String((($('#fAuthor') || {}).value) || '').trim() || String(draft.author || '');
+  const sHit = hit || shelfForBook(t, a, draft.isbn, draft.shelfId, draft.lang === 'en' ? 'en' : 'ko');
+  const pg = toPages(sHit && sHit.pages);
+  if(!pg) return false;
+  draft.pages = pg;
+  if(f) f.value = String(pg);
+  setPagesNote('내 책장에 저장된 ' + fmtNum(pg) + '쪽을 불러왔어요 · 다르면 직접 고쳐 주세요');
+  return true;
+}
+/* v2.8.48: 책 기록하기 — 내 책장에서 같은 책을 찾았으면 종류까지 함께 채운다
+   (단계만 채우고 종류 칩이 비어 있던 자리 · 영어도서관 장서 표·잠수네처럼 kindAuto 가 이미 있으면 그대로 둔다) */
+function kindEnsure(hit){
+  if(!draft || draft.lang !== 'en' || kindTouched) return false;
+  if(shelfKindNorm(draft.kind)) return false;
+  const t = String((($('#fTitle') || {}).value) || '').trim() || String(draft.title || '');
+  const a = String((($('#fAuthor') || {}).value) || '').trim() || String(draft.author || '');
+  const sHit = hit || shelfForBook(t, a, draft.isbn, draft.shelfId, 'en');
+  const k = shelfKindNorm(sHit && sHit.kind);
+  if(!k) return false;
+  draft.kind = k;
+  kindAuto = { v: k, src: '내 책장' };
+  return true;
+}
 /* v2.8.7: 검색 결과·잠수네 낱권이 단계를 함께 알려 준 경우 — 그 제목일 때만 쓴다 */
 let jlPick = null;      /* { t: 정리한 제목, lv: 단계 } */
 function jlPickSet(title, lv){
@@ -15607,6 +16532,10 @@ function syncFormJLevel(reset){
     jlSrc.lv = jlSrc.shelf.jlevel;
     jlSrc.fromShelf = true;
   }
+  /* v2.8.48: 단계를 내 책장에서 끌어왔으면 종류도 함께 골라 둔다(칩이 비어 있던 자리) */
+  if(jlSrc.shelf && kindEnsure(shelfHit)) syncFormKind();
+  /* v2.8.48: 내 책장의 쪽수도 빈 칸이면 함께 */
+  if(shelfHit) pagesEnsure(shelfHit);
   jlAuto = own ? '' : jlSrc.lv;
   const val = jlChipValue();
   /* 미정은 '직접 미정을 골랐거나, 자동으로 찾은 단계가 있을 때'만 채워 보인다.
@@ -15658,6 +16587,8 @@ function syncFormKind(){
   const en = !!(draft && draft.lang === 'en');
   box.classList.toggle('hidden', !en);
   if(!en){ syncMoreSummary(); return; }
+  /* v2.8.48: 아직 아무 종류도 없으면 내 책장의 같은 책 종류를 한 번 찾아 본다 */
+  kindEnsure();
   const cur = shelfKindNorm(draft.kind);
   const chips = $('#fKindChips');
   if(chips) chips.innerHTML = SHELF_KINDS.map(v =>
@@ -15678,6 +16609,7 @@ $('#fKindChips').addEventListener('click', e => {
   if(!b || !draft) return;
   const v = shelfKindNorm(b.dataset.fkind);
   kindAuto = null;   /* v2.8.33: 직접 고른 뒤로는 찾은 값을 다시 밀어 넣지 않는다 */
+  kindTouched = true; /* v2.8.48 */
   draft.kind = (v && v === shelfKindNorm(draft.kind)) ? '' : v;
   syncFormKind();
 });
@@ -15701,7 +16633,10 @@ $('#fJLevelChips').addEventListener('click', e => {
   const el = $(sel);
   if(!el) return;
   el.addEventListener('input', () => {
-    if(!draft || draft.lang !== 'en') return;
+    if(!draft) return;
+    /* v2.8.48: 한글·영어 모두 — 내 책장에 쪽수가 있으면 빈 칸을 채운다 */
+    pagesEnsure();
+    if(draft.lang !== 'en') return;
     if(!jlTouched) syncFormJLevel(false);
   });
 });
@@ -16028,6 +16963,8 @@ function openForm(dateStr, book, opts){
   /* v2.8.33: 종류가 비어 있는 영어책은 내 책장·영어도서관 장서 표에서 찾은 종류를 미리 골라 둔다
      (저장하면 그 값이 그대로 남는다 — 다르면 칩을 직접 눌러 바꾸면 된다) */
   kindAuto = null;
+  kindTouched = false;   /* v2.8.48: 새 기록 창 — 종류를 직접 고르기 전까지는 찾은 값을 채운다 */
+  pagesTouched = false;  /* v2.8.48: 쪽수도 마찬가지 */
   if(draft.lang === 'en' && !draft.kind){
     const t0 = String(draft.title || '').trim();
     const sHit = draft.shelfId ? shelfById(draft.shelfId)
@@ -16437,6 +17374,7 @@ function jlCfApply(){
 $('#fPages').addEventListener('input', e => {
   const v = String(e.target.value || '').replace(/[^\d]/g, '').slice(0, 5);
   if(v !== e.target.value) e.target.value = v;
+  pagesTouched = true;   /* v2.8.48: 직접 적은 쪽수는 내 책장 값으로 덮지 않는다 */
   if(draft) draft.pages = toPages(v);
   setPagesNote('');
 });
@@ -17861,6 +18799,7 @@ function fillFormFromBook(r, isbn){
   $('#fPages').value = pg ? String(pg) : '';
   draft.pages = pg || null;
   setPagesNote('');
+  pagesTouched = false;   /* v2.8.48: 다른 책을 골랐으니 쪽수도 다시 찾아도 된다 */
   if(!pg) autoPagesForDraft();
   /* v2.8.7: 잠수네 낱권처럼 결과에 단계가 실려 오면 그것을 그대로 고른다 */
   draft.jlevel = '';
@@ -17872,6 +18811,7 @@ function fillFormFromBook(r, isbn){
      (2) 없으면 영어책일 때 openForm 과 같은 순서(내 책장 → 영어도서관 장서 표)로 찾아 미리 골라 둔다 */
   draft.kind = '';
   kindAuto = null;
+  kindTouched = false;   /* v2.8.48: 다른 책을 골랐으니 종류를 다시 찾아도 된다 */
   const kd0 = shelfKindNorm(r.kind || r.cat);
   if(kd0){
     draft.kind = kd0;
@@ -19132,12 +20072,15 @@ function deleteBook(id){
   const i = db.books.findIndex(b => b.id === id);
   if(i < 0) return;
   lastDeleted = { book: db.books[i], index: i };
+  /* v2.8.48: 구글 시트에 「지움」을 알린다 */
+  tombAdd('deletedBooks', id);
   db.books.splice(i, 1);
   save();
   render();
   toast('삭제했어요', '되돌리기', () => {
     if(!lastDeleted) return;
     db.books.splice(Math.min(lastDeleted.index, db.books.length), 0, lastDeleted.book);
+    tombClear('deletedBooks', lastDeleted.book.id);
     lastDeleted = null;
     save();
     render();
@@ -19177,6 +20120,7 @@ function repSetCount(n){
   }else{
     /* 줄이기 — 최근 회차부터 지운다(1회 밑으로는 내려가지 않는다) */
     const drop = items.slice(Math.max(1, n)).map(x => x.id);
+    drop.forEach(id => tombAdd('deletedBooks', id));
     db.books = db.books.filter(x => drop.indexOf(x.id) < 0);
     repeatIds = repeatIds.filter(x => drop.indexOf(x) < 0);
   }
@@ -19246,6 +20190,7 @@ function renderRepeatSheet(){
         return;
       }
       const cnt = repeatIds.length;
+      repeatIds.forEach(id => tombAdd('deletedBooks', id));
       db.books = db.books.filter(x => repeatIds.indexOf(x.id) < 0);
       save(); render();
       closeSheet(el);
@@ -19559,7 +20504,7 @@ function removeKid(id, moveTo){
     db.books = db.books.filter(b => {
       if((b.childIds || []).indexOf(id) < 0) return true;
       b.childIds = b.childIds.filter(x => x !== id);
-      if(!b.childIds.length){ removed++; return false; }
+      if(!b.childIds.length){ removed++; tombAdd('deletedBooks', b.id); return false; }
       return true;
     });
   }
@@ -19676,6 +20621,10 @@ function exportPayload(){
     kidShelf: kidShelfPayload(),
     /* v2.8.30: 「오늘의 신문」 기록 — 읽은 기사·퀴즈·스크랩·1등 뉴스·생년월일 */
     news: newsPayload(),
+    /* v2.8.48: 지운 책·읽을목록·책장 표시 — 다른 기기에서 되살아나지 않게 백업에도 함께 담는다 */
+    deletedBooks: db.deletedBooks || [],
+    deletedWishlist: db.deletedWishlist || [],
+    deletedShelf: db.deletedShelf || [],
     books: db.books
   };
 }
@@ -19911,6 +20860,8 @@ function importJson(text){
   });
   /* v2.8.28: 백업에 아이 책장(표지·책등 자리·📌 고정)이 있으면 그대로 살린다 */
   const shelfRestored = (!Array.isArray(parsed) && parsed) ? kidShelfRestore(parsed.kidShelf) : 0;
+  /* v2.8.48: 가져온 그대로를 updatedAt 기준으로 잡아 둔다 */
+  stampInit();
   save();
   render();
   /* v2.8.24: 백업을 가져온 뒤 아이 모드가 열려 있으면 그 화면도 바로 최신 기록으로 */
@@ -19950,6 +20901,8 @@ $('#menuReset').onclick = () => {
   }
   resetArmed = false;
   $('#resetLabel').textContent = '모든 기록 지우기';
+  /* v2.8.48: 지운 기록이 구글 시트에서 되살아나지 않게 표시를 남긴다(최근 500건까지) */
+  db.books.forEach(b => { if(b && b.id) tombAdd('deletedBooks', b.id); });
   db.books = [];
   lastDeleted = null;
   save();
@@ -20114,6 +21067,7 @@ function openMenu(){
   syncNlKeyState();
   syncLibSettings();
   syncCloudUI();
+  syncGgbUI();
   jamSyncImp();
   if(!jam.ready) jamInit();
   /* v2.8.24: 설정의 「도서관 목록 관리」 상태(담은 권수)도 지금 값으로 */
@@ -27014,7 +27968,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.47',
+  version: '2.8.48',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -27075,6 +28029,7 @@ window.__rc = {
       return s.id;
     },
     remove: (id) => {
+      tombAdd('deletedShelf', id);
       db.shelf = db.shelf.filter(s => s.id !== id);
       save(); render();
     },
@@ -27225,6 +28180,8 @@ window.__rc = {
       }),
       add: () => addPasteBooks(),
       importText: t => shelfImportText(t),
+      /* v2.8.48: 엑셀·CSV 다시 올리기(빈 칸 보완) 확인용 — 파일 없이 같은 길을 부른다 */
+      importCsv: t => shelfImportApply(shelfRowsToList(shelfCsvRows(t), pasteLang === 'en' ? 'en' : 'ko')),
       parseFile: t => shelfImportList(t)
     },
     view: {
