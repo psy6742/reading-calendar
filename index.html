@@ -8,6 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.50: 🖼️ 아이 모드 책장 — ① 표지가 없거나 빈/깨진 표지는 그 자리에서 책등으로
+        (coverOf 가 비면 pickState 에 '표지'로 있어도 poseOf 가 '책등' · .k-book img 의 error/load 와
+         complete 상태를 검사해 1px 이하 · placeholder 주소 · CORS 허용 이미지의 흰 단색(16×16 샘플)은
+         spineHTML(b, idx, false) 책등으로 교체) ② 📌 고정하지 않은 책은 새 책을 읽으면 밀려난다
+        (shelfBooks 가 숨긴 책만 빼고 최신 읽은 순 후보를 모아 고정 책 먼저 · 나머지 칸은 최신순으로 채우고
+         pickState 의 cover/spine 선택은 poseOf 의 자세 선택으로만 존중) -->
 <!-- v2.8.49: 🔒 긴급 핫픽스 — 구글 시트에서 손으로 채운 `쪽수`·`단계`·`종류`·`지은이`·`출판사`·`ISBN`이
         앱을 열 때의 2.2초 자동 동기화(reading_sync)에 의해 옛 빈 값으로 덮어쓰이던 문제를 원천 차단
      ① 방어 A — 자동 동기화가 **먼저 `reading_pull` 로 시트를 읽어** 이 기기의 빈 칸만 채운 뒤(ggbFillBookBlank·
@@ -28133,7 +28139,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.49',
+  version: '2.8.50',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -29864,17 +29870,34 @@ function addKidDirect(name, emoji, color, birth){
   /* ---------- 책장 ---------- */
   function shelfBooks(){
     var ps = pickState(), st = shelfState();
-    var seen = {}, out = [];
+    var seen = {}, all = [];
+    /* v2.8.50: 숨긴 책만 빼고 모든 읽은 책을 최신 읽은 순으로 모은다 */
     books().slice().sort(byNewest).forEach(function(b){
       var k = titleKey(b.title);
       if (!k || seen[k]) return;
       seen[k] = 1;
-      if (ps){                                    /* v2.8.28: 아이가 고른 책만 책장에 꽂힌다 */
-        if (ps.cover.indexOf(k) < 0 && ps.spine.indexOf(k) < 0) return;
-      } else if (isHidden(b.title, st)) return;
-      out.push(b);
+      if (isHidden(b.title, st)) return;
+      all.push(b);
     });
-    return out;
+    var cap = SLOT_CAP.cover + SLOT_CAP.spine;   /* 책장 16권 */
+    var pinned = {};
+    if (ps) ps.pinned.forEach(function(k){ pinned[k] = 1; });
+    var picked = [], has = {};
+    /* 1) 📌 고정한 책은 먼저 확보한다 */
+    all.forEach(function(b){
+      var k = titleKey(b.title);
+      if (pinned[k] && !has[k] && picked.length < cap){ picked.push(b); has[k] = 1; }
+    });
+    /* 2) 남은 칸은 최신 읽은 책부터 채운다 — 고정하지 않은 책은 새 책을 읽으면 자연스럽게 밀려난다 */
+    all.forEach(function(b){
+      if (picked.length >= cap) return;
+      var k = titleKey(b.title);
+      if (has[k]) return;
+      picked.push(b); has[k] = 1;
+    });
+    /* 책장은 '최근 읽은 책' — 고정한 책도 제 날짜 자리에 두고 최신순으로 보여 준다 */
+    picked.sort(byNewest);
+    return picked;
   }
 
   var SPINE_COLORS = [
@@ -29952,6 +29975,71 @@ function addKidDirect(name, emoji, color, birth){
       (cnt >= 2 ? '<span class="k-mult" title="' + cnt + '번 읽었어요">×' + (cnt > 99 ? '99+' : cnt) + '</span>' : '') +
       '</div>';
   }
+  /* ---------- v2.8.50: 빈 표지·깨진 표지는 그 자리에서 책등으로 ----------
+     · 주소가 placeholder(noimage · no_image · blank · empty · default_cover …)면 바로 책등
+     · 깨졌거나 1px 이하(naturalWidth/Height ≤ 1)면 책등
+     · CORS 로 캔버스를 읽을 수 있는 이미지는 16×16 으로 훑어 거의 흰 단색(평균 240 이상 · 분산 극소)이면 책등 */
+  var BAD_COVER_URL = /(?:no[_\-]?image|no[_\-]?cover|noimg|blank|empty|default[_\-]?cover|placeholder)/i;
+  function badCoverUrl(src){
+    var s = String(src || '');
+    if (!s) return true;
+    if (/^data:/i.test(s)) return false;          /* data URL 은 base64 안 글자로 판단하지 않는다 */
+    return BAD_COVER_URL.test(s);
+  }
+  function blankCoverImg(img){
+    if (!img) return true;
+    if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth <= 1 || img.naturalHeight <= 1) return true;
+    try{
+      var c = document.createElement('canvas');
+      c.width = 16; c.height = 16;
+      var g = c.getContext('2d');
+      if (!g) return false;
+      g.drawImage(img, 0, 0, 16, 16);
+      var d = g.getImageData(0, 0, 16, 16).data;
+      var n = d.length / 4, sum = 0, sum2 = 0, bright = 0;
+      for (var i = 0; i < d.length; i += 4){
+        var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (d[i + 3] < 16) lum = 255;              /* 투명 픽셀은 흰 바탕처럼 본다 */
+        sum += lum; sum2 += lum * lum;
+        if (lum >= 235) bright++;
+      }
+      var mean = sum / n, vr = Math.max(0, sum2 / n - mean * mean);
+      return mean > 240 && vr < 20 && bright / n >= 0.97;
+    }catch(e){ return false; }                     /* CORS 로 캔버스가 막혔으면 픽셀 검사는 건너뛴다 */
+  }
+  function findShelfBook(title, lang){
+    var k = titleKey(title), hit = null;
+    books().slice().sort(byNewest).some(function(b){
+      if (titleKey(b.title) === k && (!lang || (b.lang || 'ko') === lang)){ hit = b; return true; }
+      return false;
+    });
+    return hit;
+  }
+  function guardShelfRow(rowEl){
+    if (!rowEl) return;
+    $$('.k-book', rowEl).forEach(function(el, idx){
+      var img = el.querySelector('img');
+      var b = findShelfBook(el.getAttribute('data-kbook'), el.getAttribute('data-kblang'));
+      if (!b) return;
+      var done = false;
+      function toSpine(){
+        if (done || !el.parentNode) return;
+        done = true;
+        var holder = document.createElement('div');
+        holder.innerHTML = spineHTML(b, idx, false);
+        var sp = holder.firstChild;
+        if (sp) el.parentNode.replaceChild(sp, el);   /* 같은 자리에서 책등으로 */
+      }
+      if (!img || badCoverUrl(img.getAttribute('src') || img.src)){ toSpine(); return; }
+      function checkLoaded(){
+        if (done || !el.parentNode) return;
+        if (blankCoverImg(img)) toSpine();
+      }
+      img.addEventListener('error', toSpine);
+      img.addEventListener('load', checkLoaded);
+      if (img.complete) checkLoaded();               /* 이미 받아 둔 이미지도 한 번 검사 */
+    });
+  }
   var PLANT = '<div class="k-prop"><div class="k-plant"><span class="leaf">🌿</span><div class="pot"></div></div>' +
     '<div class="k-stack"><i></i><i></i><i></i></div></div>';
   /* v2.8.24: 아랫줄 끝 소품은 화분·쌓인 책(PLANT)만 — 빨간 색연필(연필꽂이)은 없앴다 */
@@ -30003,6 +30091,7 @@ function addKidDirect(name, emoji, color, birth){
   }
   /* v2.8.28: 아이가 고른 자리를 그대로 따른다 — 안 고른 책만 예전 규칙으로 */
   function poseOf(b){
+    if (!coverOf(b)) return 'spine';              /* v2.8.50: 표지가 비면 고른 자리가 '표지'여도 무조건 책등 */
     var st = pickState();
     if (st){
       var k = titleKey(b.title);
@@ -30046,6 +30135,8 @@ function addKidDirect(name, emoji, color, birth){
     if (!r1 || !r2) return;
     r1.innerHTML = rowHTML(row1, PLANT, 0);
     r2.innerHTML = rowHTML(row2, PLANT, 1) + newsShelfHTML();
+    guardShelfRow(r1);
+    guardShelfRow(r2);
     var n = Math.min(16, list.length);
     var sn = $('#kShelfN');
     if (sn) sn.textContent = n ? '최근 ' + n + '권' : '';
@@ -31453,7 +31544,8 @@ function addKidDirect(name, emoji, color, birth){
     paintOrder: paintOrder,
     addRecord: addRecord,
     onScanned: onScanned,
-    seedShelfHidden: function(arr){ setShelfState({ hidden: arr || [] }); }
+    seedShelfHidden: function(arr){ setShelfState({ hidden: arr || [] }); },
+    shelfTitles: function(){ return shelfBooks().map(function(b){ return b.title; }); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
