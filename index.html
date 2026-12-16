@@ -8,6 +8,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.52 (2026-12-16): 📖 완독 / 중간 쪽수(읽는 중) 기록 · 📚 책장 동명 책·단계 매칭 · 상단 버튼 정리
+     ① 완독/읽는 중 — 기록 시트의 「✓ 다 읽었어요(기본) / 📖 읽는 중」 칩 + 「어디까지 읽었나요?」
+        (슬라이더·숫자 · 오늘 읽은 쪽수·남은 쪽 실시간). 읽는 중은 status='reading' · totalPages · readPages,
+        pages 에는 **그 날 실제로 읽은 쪽수**만 들어가 통계(권수·쪽수)가 그대로 맞는다.
+     ② 달력(날짜) 목록을 한 줄 카드로 — 완독은 초록(✓ 읽음 · 꼭 찬 바), 읽는 중은 보라(📖 읽는 중 ·
+        책갈피 리본 · 18/36쪽 · 50% 바 · 「이어 읽기 ▶」). 날짜 요약은 「2권 읽었어요 · 완독 1권 · 📖 읽는 중 1권」.
+     ③ 이어 읽기 시트 — 지난번 readPages 다음 쪽부터 오늘 끝 쪽까지, 「조금 더 읽을래요」 또는
+        「오늘 N쪽 읽고 완독하기 ✓」. 저장은 오늘 날짜의 새 기록(readPages 누적 · pages 오늘 읽은 양).
+     ④ 아이 모드 — 바코드·직접 입력 뒤 「🎉 다 읽었어요! / 📖 아직 읽는 중이에요」 큰 카드 →
+        책갈피 게이지(+5쪽 · +10쪽) → 「여기까지 읽었어요! 🔖」. 책장에는 책갈피 리본·게이지,
+        머리와 책 자세히에 「이어 읽기」(+5쪽 · +10쪽 · 🎉 끝까지 다 읽었어요!).
+     ⑤ 내 책장 — 서로 다른 전집(시리즈)의 같은 제목 책을 따로 담는다(seriesNorm + 전집 비교,
+        shelfSameTitle/shelfFindByName·shelfImportApply·붙여넣기·전집 검색·백업 복원·수정까지).
+     ⑥ 내 책장 매칭 통일 — 제목이 정확히 같은 책이 한 권뿐이면 지은이 칸에 출판사명이 들어와도
+        종류와 같이 단계·쪽수까지 끌어온다(shelfForBook 제목 한 권 풀백 · 지은이 일치 우선).
+     ⑦ 내 책장 상단은 「📚 전집 찾아 담기」만(빈 책장의 「+ 전집/책 등록」도 정리) -->
 <!-- v2.8.51: 🖼️ 아이 모드 책장 — 앱이 지어낸 임시 SVG 표지(파스텔 바탕 + 제목 카드)와 외부 "표지 없음"
         기본 이미지가 진짜 표지처럼 서던 것을 책등으로
      ① isGeneratedSvgCover — data:image/svg+xml 이면 가짜 표지(진짜 사진·도서 표지는 svg 가 아니다).
@@ -4800,6 +4816,247 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
 .jlcf-btn.main{background:#1E293B;color:#fff;box-shadow:0 8px 18px rgba(30,41,59,.18)}
 .jlcf-btn:active{transform:translateY(1px)}
 </style>
+<style id="v2852Read">
+/* ═════════════════════════════════════════════════════════════════
+   v2.8.52 (2026-12-16) — 완독 / 읽는 중(중간 쪽수) 기록
+   ① 기록 시트의 「✓ 다 읽었어요 / 📖 읽는 중」 칩 + 어디까지 읽었나요
+   ② 달력(날짜) 목록 한 줄 카드 — 완독(초록) · 읽는 중(보라 + 책갈피 + 게이지 + 이어 읽기)
+   ③ 다시 이어 읽기 시트
+   ④ 아이 모드 — 다 읽었어요/아직 읽는 중이에요 고르기 · 책장 책갈피·게이지 · 이어 읽기 팝업
+   보라 · 초록 색은 v2.8.46 읽음 카드 B안과 짝을 이룬다.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ① 기록 시트 — 완독 / 읽는 중 칩 */
+.f52-sts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.f52-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:48px;padding:5px 6px;border-radius:14px;border:1.5px solid #E8E3D7;background:#FBFAF6;
+  color:#7C8291;letter-spacing:-.3px;line-height:1.2}
+.f52-chip b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap}
+.f52-chip small{display:block;font-size:9.5px;font-weight:700;color:#A8A294;letter-spacing:-.2px;white-space:nowrap}
+.f52-chip.on{background:#1E293B;border-color:#1E293B;color:#fff;box-shadow:0 5px 14px rgba(30,41,59,.18)}
+.f52-chip.on small{color:#C9D3E0}
+.f52-chip.reading.on{background:#6B5CA5;border-color:#6B5CA5;box-shadow:0 5px 14px rgba(107,92,165,.26)}
+.f52-chip.reading.on small{color:#E6E0F7}
+.f52-chip:active{transform:translateY(1px)}
+/* 어디까지 읽었나요 — 읽는 중일 때만 펼쳐진다 */
+.f52-mid{margin-top:9px;padding:11px 12px 10px;border-radius:16px;background:#F8F5FD;border:1.5px solid #DAD2EE}
+.f52-mid[hidden]{display:none}
+.f52-midhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.f52-midhead .q{font-size:12.5px;font-weight:800;color:#5B4E96;letter-spacing:-.3px}
+.f52-midhead .tot{font-size:10.5px;font-weight:700;color:#9A93B5;white-space:nowrap}
+.f52-midhead .tot b{color:#6B5CA5}
+.f52-midrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.f52-num{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #6B5CA5;border-radius:12px;padding:4px 10px 4px 12px}
+.f52-num input{width:54px;border:0;background:transparent;padding:0;text-align:center;
+  font-size:19px;font-weight:800;color:#3F3562;letter-spacing:-.5px}
+.f52-num input:focus{outline:none}
+.f52-num span{font-size:11px;font-weight:800;color:#6B5CA5;white-space:nowrap}
+.f52-pct{text-align:right;line-height:1.1}
+.f52-pct b{display:block;font-size:19px;font-weight:800;color:#6B5CA5;letter-spacing:-.6px}
+.f52-pct span{display:block;font-size:10px;font-weight:700;color:#9A93B5;margin-top:1px}
+.f52-barwrap{position:relative;height:24px;margin-top:7px}
+.f52-bar{position:absolute;left:0;right:0;top:9px;height:6px;border-radius:999px;background:#E7E1F4}
+.f52-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#8172BD,#6B5CA5)}
+.f52-bar .knob{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;
+  background:#fff;border:1.5px solid #6B5CA5;display:grid;place-items:center;font-size:10px;line-height:1;
+  box-shadow:0 2px 6px rgba(107,92,165,.3)}
+.f52-range{position:absolute;left:0;top:0;width:100%;height:24px;margin:0;padding:0;opacity:0;
+  -webkit-appearance:none;appearance:none;background:transparent}
+.f52-range::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%}
+.f52-range::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:transparent}
+.f52-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.f52-add{font-size:10.5px;font-weight:800;color:#5B4E96;background:#fff;border:1px solid #DAD2EE;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.f52-add b{color:#6B5CA5}
+.f52-add span{color:#A9A2C0;font-weight:700}
+.f52-left{font-size:10.5px;font-weight:700;color:#8B84A8;white-space:nowrap}
+.f52-note{margin-top:7px;font-size:10.5px;font-weight:600;color:#9A93B5;line-height:1.45}
+.f52-note b{color:#6B5CA5;font-weight:800}
+
+/* ② 달력(날짜) 목록 — 한 줄 카드 */
+#dayBooks.day-list{display:flex;flex-direction:column;gap:9px}
+.day-list .book{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:10px;align-items:center;
+  width:100%;text-align:left;padding:9px 10px 9px 9px;border-radius:14px;
+  background:#FBFAF6;border:1.5px solid #EEEAE0;border-left:5px solid #DCD5C4;
+  box-shadow:0 1px 3px rgba(30,41,59,.05)}
+.day-list .book.with-go{grid-template-columns:46px minmax(0,1fr) auto}
+.day-list .book.read{background:#E8F3E1;border-color:#B6D3A5;border-left-color:#3C7A47}
+.day-list .book.reading{background:#F8F5FD;border-color:#DAD2EE;border-left-color:#6B5CA5}
+.day-list .book:active{transform:translateY(1px)}
+.day-list .book .cov-stack{width:46px;flex:0 0 auto}
+.day-list .book .cov{width:46px;height:64px;aspect-ratio:auto;border-radius:8px;box-shadow:0 2px 6px rgba(30,41,59,.14)}
+.day-list .book .cov img{border-radius:8px}
+.day-list .brow{min-width:0}
+.day-list .brow-top{display:flex;align-items:center;gap:6px;min-width:0}
+.day-list .book .btitle{flex:0 1 auto;min-width:0;margin:0;font-size:13px;font-weight:800;color:#1E293B;
+  line-height:1.3;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f52-badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;
+  letter-spacing:-.2px;border-radius:6px;padding:2px 6px;line-height:1.2;white-space:nowrap}
+.f52-badge.done{background:#3C7A47;color:#fff}
+.f52-badge.reading{background:#EDE8F8;color:#5B4E96;border:1px solid #D5CBEC}
+.day-list .book .book-meta{margin-top:4px;gap:3px 4px}
+.day-list .book .book-meta .tag{font-size:9px;padding:1px 5px}
+.f52-prog{display:flex;align-items:center;gap:7px;margin-top:6px;min-width:0}
+.f52-prog .bar{flex:1;min-width:30px;height:5px;border-radius:999px;background:#EFEAD9;overflow:hidden}
+.f52-prog .bar i{display:block;height:100%;width:0;border-radius:999px;background:#3C7A47}
+.book.reading .f52-prog .bar{background:#E7E1F4}
+.book.reading .f52-prog .bar i{background:#6B5CA5}
+.f52-prog .pg{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#6C7280;letter-spacing:-.2px;white-space:nowrap}
+.book.reading .f52-prog .pg{color:#5B4E96}
+.book.reading .f52-prog .pg b{color:#6B5CA5}
+.f52-go{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 11px;
+  border-radius:11px;background:#6B5CA5;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.3px;
+  box-shadow:0 3px 9px rgba(107,92,165,.3);white-space:nowrap}
+.f52-go i{font-style:normal;font-size:9px}
+.f52-go:active{transform:translateY(1px)}
+/* 표지 위 책갈피 리본 — 읽는 중인 책 */
+.f52-ribbon{position:absolute;top:-1px;right:7px;z-index:3;width:13px;height:23px;background:#6B5CA5;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+  box-shadow:0 1px 2px rgba(60,50,110,.3)}
+.f52-ribbon .em{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:7px;line-height:1;color:#fff}
+/* 날짜 목록 아래 한 줄 안내 */
+.f52-daynote{display:flex;align-items:flex-start;gap:6px;margin-top:9px;padding:8px 10px;
+  border-radius:11px;background:#F6F3FD;border:1px dashed #DAD2EE;
+  font-size:10.5px;font-weight:700;color:#6E6592;line-height:1.45}
+.f52-daynote b{color:#5B4E96}
+
+/* ③ 이어 읽기 시트 */
+.f52-cbook{display:flex;gap:11px;align-items:center;padding:10px;border-radius:14px;background:#F8F5FD;border:1px solid #DAD2EE}
+.f52-cbook .im{width:44px;height:62px;flex:0 0 auto;border-radius:8px;overflow:hidden;background:#EDE8F8}
+.f52-cbook .im img{width:100%;height:100%;object-fit:cover}
+.f52-cbook .tx{flex:1;min-width:0}
+.f52-cbook .tx > b{display:block;font-size:13.5px;font-weight:800;color:#1E293B;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f52-cbook .au{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#9A958A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f52-cbook .prev{display:flex;align-items:center;gap:7px;margin-top:6px}
+.f52-cbook .prev span{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#6B5CA5;white-space:nowrap}
+.f52-cbook .prev span b{display:inline;font-size:inherit;color:#5B4E96}
+.f52-cbook .prev .bar{flex:1;height:5px;border-radius:999px;background:#E7E1F4;overflow:hidden}
+.f52-cbook .prev .bar i{display:block;height:100%;border-radius:999px;background:#6B5CA5}
+.f52-range2{display:grid;grid-template-columns:1fr auto 1fr 1.06fr;align-items:stretch;gap:7px;margin-top:11px}
+.f52-rng{padding:7px 6px;border-radius:12px;background:#FBFAF6;border:1.5px solid #EEEAE0;text-align:center}
+.f52-rng .lb{display:block;font-size:9.5px;font-weight:800;color:#A8A294;letter-spacing:-.2px;white-space:nowrap}
+.f52-rng b{display:block;margin-top:1px;font-size:17px;font-weight:800;color:#1E293B;letter-spacing:-.5px}
+.f52-rng b i{font-style:normal;font-size:10px;font-weight:800;color:#8E897C;margin-left:1px}
+.f52-rng.arrow{display:grid;place-items:center;background:transparent;border:0;padding:0;font-size:14px;color:#C7C0B0}
+.f52-today{padding:7px 8px;border-radius:12px;background:#6B5CA5;color:#fff;text-align:center;box-shadow:0 4px 11px rgba(107,92,165,.26)}
+.f52-today b{display:block;font-size:18px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.f52-today span{display:block;font-size:9.5px;font-weight:700;color:#E6E0F7;margin-top:1px}
+.f52-crange{margin-top:10px}
+.f52-crange .f52-num{width:100%;justify-content:center}
+.f52-crange .f52-num input{width:62px}
+.f52-cnote{margin-top:8px;font-size:11px;font-weight:700;color:#8B84A8;line-height:1.45;text-align:center}
+.f52-cnote b{color:#6B5CA5}
+.f52-cbtns{display:grid;grid-template-columns:1fr 1.28fr;gap:8px;margin-top:11px}
+.f52-bt{min-height:50px;padding:6px 8px;border-radius:15px;font-size:13px;font-weight:800;letter-spacing:-.3px;
+  display:grid;place-items:center;line-height:1.25;text-align:center}
+.f52-bt.ghost{background:#fff;border:1.5px solid #E8E3D7;color:#5B6270}
+.f52-bt.main{background:#3C7A47;color:#fff;box-shadow:0 6px 15px rgba(60,122,71,.24)}
+.f52-bt.main.mid{background:#6B5CA5;box-shadow:0 6px 15px rgba(107,92,165,.26)}
+.f52-bt:active{transform:translateY(1px)}
+
+/* ④ 아이 모드 — 완독/읽는 중 */
+.k-rhead{display:flex;align-items:center;gap:12px;min-width:0}
+.k-rhead .im{width:56px;height:76px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:#F1E7D6;box-shadow:0 2px 7px rgba(74,58,40,.16)}
+.k-rhead .im img{width:100%;height:100%;object-fit:cover}
+.k-rhead .tag{display:inline-block;font-size:11px;font-weight:800;color:#7C6A50;background:#F6EEDF;border:1px solid #E7D9C1;
+  border-radius:999px;padding:2px 8px;letter-spacing:-.2px}
+.k-rhead h2{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:24px;font-weight:400;color:#5B4632;margin-top:4px;line-height:1.2}
+.k-rhead p{font-size:12.5px;font-weight:700;color:#9A8A72;margin-top:2px}
+.k-rq{margin:4px 0 12px;text-align:center;font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:23px;color:#5B4632;line-height:1.25}
+.k-rcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.k-rcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:118px;padding:12px 10px;border-radius:20px;border:2.5px solid #E7DCC8;background:#FFFDF8;text-align:center;
+  transition:transform .1s,border-color .12s,background .12s}
+.k-rcard .ic{font-size:30px;line-height:1}
+.k-rcard b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:21px;font-weight:400;color:#7A6A52;letter-spacing:-.3px}
+.k-rcard .sub{font-size:12px;font-weight:700;color:#A99A82}
+.k-rcard .ck{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;background:#6B5CA5;color:#fff;
+  display:none;place-items:center;font-size:13px;font-weight:800}
+.k-rcard.done.on{background:#EFF6E8;border-color:#8FB178}
+.k-rcard.done.on b{color:#4E6B39}
+.k-rcard.reading.on{background:#F3EFFB;border-color:#6B5CA5}
+.k-rcard.reading.on b{color:#5B4E96}
+.k-rcard.on .ck{display:grid}
+.k-rcard:active{transform:translateY(1px)}
+.k-rsec{margin-top:14px;padding:12px 14px;border-radius:18px;background:#FFFBF2;border:1.5px solid #EFE5D2}
+.k-rsec[hidden]{display:none}
+.k-rqrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.k-rqrow b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:18px;font-weight:400;color:#5B4632}
+.k-rqrow span{font-size:11.5px;font-weight:700;color:#A99A82}
+.k-rgauge{display:flex;align-items:center;gap:14px;margin-top:10px}
+.k-rgnum{flex:0 0 auto;line-height:1}
+.k-rgnum b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:34px;color:#6B5CA5;letter-spacing:-1px}
+.k-rgnum span{font-size:13px;font-weight:800;color:#A99A82;margin-left:1px}
+.k-rbarwrap{flex:1;min-width:0;position:relative;height:34px}
+.k-rbar{position:absolute;left:0;right:0;top:12px;height:9px;border-radius:999px;background:#EDE2CE}
+.k-rbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#8B7BC6,#6B5CA5)}
+.k-rbar .knob{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:29px;height:29px;border-radius:50%;
+  background:#fff;border:2px solid #6B5CA5;display:grid;place-items:center;font-size:13px;line-height:1;
+  box-shadow:0 2px 7px rgba(107,92,165,.3)}
+.k-rrange{position:absolute;left:0;top:0;width:100%;height:34px;margin:0;padding:0;opacity:0;-webkit-appearance:none;appearance:none;background:transparent}
+.k-rrange::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%}
+.k-rrange::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:transparent}
+.k-rplus{display:flex;gap:7px}
+.k-rplus button{min-width:68px;padding:7px 9px;border-radius:12px;background:#fff;border:1.5px solid #D9CBEF;
+  display:flex;flex-direction:column;align-items:center;gap:1px}
+.k-rplus b{font-size:14px;font-weight:800;color:#5B4E96;letter-spacing:-.3px}
+.k-rplus small{font-size:9.5px;font-weight:700;color:#A99A82}
+.k-rplus button:active{transform:translateY(1px)}
+.k-rsum{margin-top:8px;text-align:center;font-size:13px;font-weight:800;color:#6B5CA5;letter-spacing:-.3px}
+.k-rhint{font-size:11px;font-weight:700;color:#A99A82;line-height:1.4;text-align:center;margin-top:9px}
+.k-rhint b{color:#7C6A50}
+#kReadModal .k-done{background:linear-gradient(180deg,#EC8266,#DE6E52);color:#fff}
+/* 책장 — 읽는 중 책의 리본·게이지, 머리의 이어 읽기 */
+.k-ribbon{position:absolute;top:-2px;right:9px;z-index:4;width:20px;height:38px;background:#6B5CA5;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);box-shadow:0 2px 4px rgba(60,50,110,.3)}
+.k-ribbon .tx{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:8px;line-height:1.1;color:#fff;font-weight:800}
+.k-bgauge{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:4;
+  display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:999px;background:#6B5CA5;color:#fff;
+  font-size:9px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 2px 6px rgba(60,50,110,.3)}
+.k-bgauge .bar{display:block;width:26px;height:3px;border-radius:999px;background:rgba(255,255,255,.42);overflow:hidden}
+.k-bgauge .bar i{display:block;height:100%;width:0;border-radius:999px;background:#fff}
+.k-spinerib{position:absolute;top:-2px;right:5px;z-index:4;width:7px;height:16px;background:#6B5CA5;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.k-shelfcont{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.k-shelfcont .who{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#5B4E96;
+  letter-spacing:-.2px;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-shelfcont .who b{color:#6B5CA5}
+.k-contbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px;border-radius:12px;
+  background:linear-gradient(180deg,#EC8266,#DE6E52);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.3px;
+  box-shadow:0 3px 9px rgba(222,110,82,.28);white-space:nowrap}
+.k-contbtn:active{transform:translateY(1px)}
+.k-contbig{width:100%;height:46px;margin-top:12px;justify-content:center;font-size:14.5px;border-radius:14px}
+/* 읽는 중 — 총 쪽수를 모를 때 그 자리에서 한 번 적을 수 있게 */
+.k-rneed{display:flex;align-items:center;gap:7px;margin-top:8px}
+.k-rneed input{width:88px;height:38px;border:2px solid #D9CBEF;border-radius:11px;background:#fff;text-align:center;
+  font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:19px;color:#5B4E96;padding:0 8px}
+.k-rneed input:focus{outline:none;border-color:#6B5CA5}
+.k-rneed span{font-size:12.5px;font-weight:800;color:#9A8A72}
+.k-k4book{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:#F3EFFB;border:1.5px solid #DCD3F0}
+.k-k4book .im{width:46px;height:64px;flex:0 0 auto;border-radius:9px;overflow:hidden;background:#E9E2F7}
+.k-k4book .im img{width:100%;height:100%;object-fit:cover}
+.k-k4book .tx{flex:1;min-width:0}
+.k-k4book .now{font-size:14px;font-weight:800;color:#5B4E96;letter-spacing:-.3px}
+.k-k4book .now b{color:#6B5CA5}
+.k-k4book .bar{margin-top:7px;height:7px;border-radius:999px;background:#E1D9F2;overflow:hidden}
+.k-k4book .bar i{display:block;height:100%;border-radius:999px;background:#6B5CA5}
+.k-k4book .bmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;font-size:11px;font-weight:800;color:#8B84A8}
+.k-k4q{margin:14px 0 10px;text-align:center;font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:21px;color:#5B4632}
+.k-k4btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#kContModal{align-items:center;justify-content:flex-end;padding-right:34px}
+#kContModal .k-panel{width:min(620px, 56vw);max-width:620px}
+@media (max-width:900px){
+  #kContModal{justify-content:center;padding-right:0}
+  #kContModal .k-panel{width:min(620px, 94vw)}
+}
+.k-k4b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;padding:8px;
+  border-radius:16px;background:#fff;border:2px solid #E1D9F2;text-align:center}
+.k-k4b b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:19px;font-weight:400;color:#5B4E96;letter-spacing:-.3px}
+.k-k4b small{font-size:11px;font-weight:700;color:#A99A82}
+.k-k4b.all{grid-column:1 / -1;border-color:#F3C8B6;background:#FFF6F1;min-height:62px}
+.k-k4b.all b{color:#C4573A}
+.k-k4b.all small{color:#B98A78}
+.k-k4b:active{transform:translateY(1px)}
+</style>
 </head>
 <body class="shelf-a">
 
@@ -4888,7 +5145,8 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
         </div>
         <button class="mini-add" id="btnDayAdd">+ 추가</button>
       </div>
-      <div class="book-grid" id="dayBooks"></div>
+      <div class="day-list" id="dayBooks"></div>
+      <div id="dayNote"></div>
       <div id="dayEmpty"></div>
     </section>
 
@@ -5127,7 +5385,7 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
         <input class="input" id="fAuthor" placeholder="예: 백희나" autocomplete="off">
       </div>
       <div>
-        <label for="fPages">쪽수</label>
+        <label for="fPages">총 쪽수</label>
         <div class="pages-wrap">
           <input class="input" id="fPages" inputmode="numeric" placeholder="예: 32" maxlength="5" autocomplete="off">
           <span class="punit">쪽</span>
@@ -5135,6 +5393,38 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
       </div>
     </div>
     <div class="hint pages-note hidden" id="pagesNote"></div>
+
+    <!-- v2.8.52 ① 완독 / 읽는 중 — 기본은 「다 읽었어요」라서 지금처럼 바로 저장된다 -->
+    <div class="f52-sts" id="fReadSts" role="group" aria-label="다 읽었어요 / 읽는 중">
+      <button type="button" class="f52-chip done on" data-rsts="done" aria-pressed="true">
+        <b>✓ 다 읽었어요</b><small>완독 · 바로 저장돼요</small>
+      </button>
+      <button type="button" class="f52-chip reading" data-rsts="reading" aria-pressed="false">
+        <b>📖 읽는 중</b><small>중간 쪽수만 기록</small>
+      </button>
+    </div>
+    <div class="f52-mid" id="fReadMid" hidden>
+      <div class="f52-midhead">
+        <span class="q">어디까지 읽었나요?</span>
+        <span class="tot">총 <b id="f52Tot">0</b>쪽 중</span>
+      </div>
+      <div class="f52-midrow">
+        <label class="f52-num" for="f52UpTo">
+          <input id="f52UpTo" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="여기까지 읽은 쪽수">
+          <span>쪽까지</span>
+        </label>
+        <div class="f52-pct"><b id="f52Pct">0%</b><span id="f52PctTx">—</span></div>
+      </div>
+      <div class="f52-barwrap">
+        <div class="f52-bar"><i id="f52Fill"></i><span class="knob" id="f52Knob">📖</span></div>
+        <input type="range" class="f52-range" id="f52Range" min="1" max="36" step="1" value="1" aria-label="어디까지 읽었는지 고르기">
+      </div>
+      <div class="f52-foot">
+        <span class="f52-add" id="f52Add">오늘 읽은 것 <b>+0쪽</b></span>
+        <span class="f52-left" id="f52Left">남은 쪽 0쪽</span>
+      </div>
+      <p class="f52-note" id="f52Note">저장하면 통계에는 <b>오늘 읽은 쪽수</b>만 들어가고, 다음 날 <b>‘이어 읽기’</b>로 나머지를 바로 기록할 수 있어요.</p>
+    </div>
 
     <!-- ④ 표지 — 작은 썸네일 + 「다른 표지 찾기」 한 줄 -->
     <div class="f40-cover">
@@ -5211,6 +5501,19 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
     <div class="save-bar">
       <button class="btn dark" id="btnSave" type="button" style="width:100%;padding:15px;border-radius:16px">저장하기</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== v2.8.52 ③ 이어 읽기 시트 — 읽는 중인 책을 다음 날 이어서 기록 (19쪽부터 ~ 완독) ===== -->
+<div class="sheet-wrap" id="contSheet" role="dialog" aria-modal="true" aria-labelledby="contTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="contTitle">📖 이어 읽기</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div id="contBody"></div>
   </div>
 </div>
 
@@ -6470,6 +6773,67 @@ function toPages(v){
   return null;
 }
 function pagesOf(b){ return toPages(b && b.pages) || 0; }
+/* ---------- v2.8.52: 완독 / 읽는 중(중간 쪽수) ----------
+   · status 'reading' — 아직 다 읽지 않은 기록. totalPages(총 쪽수) · readPages(누적 마지막 쪽수)를 지니고,
+     pages 는 **그 날 실제로 읽은 쪽수**만 담는다(통계 · 연간 쪽수 합계가 그대로 맞는다)
+   · status 'done' (또는 없음) — 완독. pages = totalPages = readPages = 총 쪽수
+   · 이어 읽기는 readPages + 1쪽부터 시작해 새 기록(그 날 날짜)을 남긴다. */
+function readIsReading(b){ return !!(b && b.status === 'reading'); }
+function readTotalPages(b){
+  const tp = Math.floor(Number(b && b.totalPages));
+  if(Number.isFinite(tp) && tp > 0) return tp;
+  return pagesOf(b);
+}
+/* 누적 마지막 쪽(책갈피가 꿏힌 쪽) */
+function readEndPage(b){
+  const rp = Math.floor(Number(b && b.readPages));
+  if(Number.isFinite(rp) && rp > 0) return rp;
+  const tp = Math.floor(Number(b && b.totalPages));
+  if(Number.isFinite(tp) && tp > 0) return tp;
+  return pagesOf(b);
+}
+/* 이 기록에서 멈춘 책의 누적 시작점(이 날 읽기 전까지) — 수정할 때 오늘 읽은 양을 다시 계산한다 */
+function readStartPage(b){
+  const end = readEndPage(b);
+  const today = pagesOf(b);
+  if(!today) return 0;
+  return Math.max(0, end - today);
+}
+function readWho(t, n){ return Number(n).toLocaleString('ko-KR'); }
+/* 아직 이어 읽을 수 있는(그 책의 가장 마지막 기록이 읽는 중인) 기록 수 */
+function readOpenCount(list){
+  return (list || []).filter(b => readIsReading(b)).filter(b => {
+    const o = readOpenRec(b.title, b.lang);
+    return !!(o && o.id === b.id);
+  }).length;
+}
+/* 책갈피 % — 0~100 */
+function readPctNum(end, total){
+  const e = Math.max(0, Math.floor(Number(end) || 0));
+  const t = Math.max(0, Math.floor(Number(total) || 0));
+  if(!t || e <= 0) return 0;
+  return Math.max(1, Math.min(100, Math.round(e / t * 100)));
+}
+function readPctTx(p){
+  const n = Math.round(Number(p) || 0);
+  if(n >= 100) return '다 읽었어요';
+  if(n >= 88) return '거의 다 읽었어요';
+  if(n >= 62) return '많이 읽었어요';
+  if(n >= 38) return '반쯤 읽었어요';
+  if(n >= 15) return '조금 읽었어요';
+  return '이제 시작했어요';
+}
+/* 같은 책(제목+언어)에서 지금 읽고 있는 기록 — 가장 최근 기록이 'reading' 일 때만 이어 읽기 */
+function readOpenRec(title, lang){
+  const t = jamNorm(title);
+  if(!t) return null;
+  const lg = lang === 'en' ? 'en' : 'ko';
+  const same = (db.books || []).filter(b => b && b.title && (b.lang === 'en' ? 'en' : 'ko') === lg && jamNorm(b.title) === t);
+  if(!same.length) return null;
+  same.sort((a, b) => (String(b.date || '').localeCompare(String(a.date || '')) || ((b.createdAt || 0) - (a.createdAt || 0))));
+  const last = same[0];
+  return readIsReading(last) && readEndPage(last) > 0 ? last : null;
+}
 function fmtNum(n){ return Number(n || 0).toLocaleString('ko-KR'); }
 
 /* ---------- 저장 ---------- */
@@ -8817,6 +9181,9 @@ function renderMonth(){
   const enN = scoped.filter(b => b.lang === 'en').length;
   const sub = [];
   sub.push('한글 ' + koN + '권 <span class="dot">·</span> 영어 ' + enN + '권');
+  /* v2.8.52: 이번 달에 아직 읽는 중인 책이 있으면 따로 알려 준다 */
+  const rdN = readOpenCount(shown);
+  if(rdN) sub.push('<b style="color:#6B5CA5">📖 읽는 중 ' + rdN + '권</b>');
   if(view.child === 'all' && db.children.length > 1){
     const per = db.children.map(c => {
       const n = monthBooks.filter(b => (b.childIds || []).indexOf(c.id) >= 0).length;
@@ -10230,12 +10597,14 @@ function renderDay(){
   const shown = all.filter(b => view.filter === 'all' || b.lang === view.filter);
 
   const subEl = $('#daySub');
+  /* v2.8.52: 완독 · 읽는 중 권수를 나눠 보여 준다 (이어 읽을 수 있는 책만 ‘읽는 중’으로 센다) */
+  const readingN = readOpenCount(shown);
+  const doneN = shown.length - readingN;
   if(shown.length){
-    const ko = shown.filter(b => b.lang === 'ko').length;
-    const en = shown.filter(b => b.lang === 'en').length;
+    /* v2.8.52: 읽는 중인 책이 있을 때만 완독·읽는 중 권수를 나눠 보여 준다 */
     const parts = [];
-    if(ko) parts.push('한글 ' + ko + '권');
-    if(en) parts.push('영어 ' + en + '권');
+    if(readingN && doneN) parts.push('완독 ' + doneN + '권');
+    if(readingN) parts.push('📖 읽는 중 ' + readingN + '권');
     subEl.innerHTML = '<b>' + shown.length + '권</b> 읽었어요' + (parts.length ? ' · ' + parts.join(' · ') : '');
   }else{
     subEl.innerHTML = '';
@@ -10261,16 +10630,27 @@ function renderDay(){
     });
     groups.forEach(g => {
       const b = g.book, n = g.items.length;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'book';
-      btn.dataset.id = b.id;
+      /* v2.8.52: 이 날 묶인 기록 중 ‘읽는 중’이 있으면 그 기록으로 카드를 그린다
+         (묶인 기록 = 같은 날 같은 책을 여러 번 읽은 것 · 그날 가장 마지막 기록의 상태를 따른다) */
+      const r52 = g.items.slice().sort((x, y) => (Number(x.createdAt) || 0) - (Number(y.createdAt) || 0)).pop() || b;
+      const reading52 = readIsReading(r52);
+      const total52 = readTotalPages(r52);
+      const end52 = readEndPage(r52);
+      const pct52 = reading52 ? readPctNum(end52, total52) : 100;
+      const open52 = reading52 ? readOpenRec(r52.title, r52.lang) : null;
+      const canCont52 = !!(open52 && g.items.some(x => x.id === open52.id));
+      /* v2.8.52: 한 줄 카드 — 안쪽에 「이어 읽기」 단추가 들어가므로 div + role=button */
+      const btn = document.createElement('div');
+      btn.className = 'book ' + (reading52 ? 'reading' : 'read') + (canCont52 ? ' with-go' : '');
+      btn.setAttribute('role', 'button');
+      btn.tabIndex = 0;
+      btn.dataset.id = r52.id;
       btn.dataset.ids = g.items.map(x => x.id).join(',');
-      btn.setAttribute('aria-label', b.title + (n > 1 ? ' · 같은 날 ' + n + '번 읽음' : '') + ' 상세 보기');
+      btn.setAttribute('aria-label', r52.title + (n > 1 ? ' · 같은 날 ' + n + '번 읽음' : '') + ' 상세 보기');
 
       const cov = document.createElement('div');
       cov.className = 'cov';
-      const src = coverSrcOf(b);
+      const src = coverSrcOf(r52) || coverSrcOf(b);
       if(src){
         const img = document.createElement('img');
         img.src = src;
@@ -10285,6 +10665,15 @@ function renderDay(){
         ph.loading = 'lazy';
         ph.src = recFallback(b);
         cov.appendChild(ph);
+      }
+
+      /* v2.8.52: 읽는 중인 책은 표지 위에 보라 책갈피 리본 */
+      if(reading52){
+        const rib = document.createElement('span');
+        rib.className = 'f52-ribbon';
+        rib.setAttribute('aria-hidden', 'true');
+        rib.innerHTML = '<span class="em">📖</span>';
+        cov.appendChild(rib);
       }
 
       /* v2.8.11: 최고로 표시한 책은 표지 왼쪽 위에 작은 금색 ★ 배지
@@ -10311,17 +10700,29 @@ function renderDay(){
 
       const t = document.createElement('div');
       t.className = 'btitle';
-      t.textContent = b.title;
+      t.textContent = r52.title;
+
+      /* v2.8.52: 제목 줄 끝에 ✓ 읽음 / 📖 읽는 중 */
+      const badge52 = document.createElement('span');
+      badge52.className = 'f52-badge ' + (reading52 ? 'reading' : 'done');
+      badge52.textContent = reading52 ? '📖 읽는 중' : '✓ 읽음';
+
+      const top52 = document.createElement('div');
+      top52.className = 'brow-top';
+      top52.appendChild(t); top52.appendChild(badge52);
+
+      const brow = document.createElement('div');
+      brow.className = 'brow';
+      brow.appendChild(top52);
 
       const tag = document.createElement('span');
-      tag.className = 'tag ' + b.lang;
-      tag.textContent = b.lang === 'ko' ? '한글' : '영어';
+      tag.className = 'tag ' + r52.lang;
+      tag.textContent = r52.lang === 'ko' ? '한글' : '영어';
 
       /* v2.8.4: 여러 번 읽은 카드는 표지를 겹쳐 쌓은 느낌으로 */
       const stack = document.createElement('div');
       stack.className = 'cov-stack' + (n > 1 ? ' rep' : '');
       stack.appendChild(cov);
-      btn.appendChild(stack); btn.appendChild(t);
       /* v2.8.2: 언어·잠수네 단계·AR 배지를 한 메타 줄에 나란히 (자리가 모자라면 다음 줄로 접힌다) */
       const meta = document.createElement('div');
       meta.className = 'book-meta';
@@ -10334,16 +10735,16 @@ function renderDay(){
         rp.title = '같은 날 ' + n + '번 읽었어요';
         meta.appendChild(rp);
       }
-      const jl = bookJLevelBadge(b);
+      const jl = bookJLevelBadge(r52);
       if(jl){
         const jlb = document.createElement('span');
         jlb.className = 'jl-rd';
         jlb.textContent = jl;
-        jlb.title = '잠수네 ' + (b.lang === 'en' ? '영어' : '한글') + ' 단계';
+        jlb.title = '잠수네 ' + (r52.lang === 'en' ? '영어' : '한글') + ' 단계';
         meta.appendChild(jlb);
       }
       /* v2.8.41 ①: 도서관에서 같은 제목·ISBN 줄 여러 개를 한 줄로 묶은 책 — 읽은 기록에도 살짝 표시 */
-      const dupN = Math.floor(Number(b.dupCount));
+      const dupN = Math.floor(Number(r52.dupCount));
       if(Number.isFinite(dupN) && dupN > 1){
         const dp = document.createElement('span');
         dp.className = 'dup-rd';
@@ -10351,14 +10752,39 @@ function renderDay(){
         dp.title = '도서관 표의 같은 제목·ISBN ' + Math.min(99, dupN) + '줄을 한 줄로 묶은 책이에요 — 시리즈 안의 다른 책일 수 있어요';
         meta.appendChild(dp);
       }
-      btn.appendChild(meta);
+      brow.appendChild(meta);
       /* v2.6.7: 기록한 영어책은 카드 아래에 AR 지수를 붙인다(캐시가 있으면 바로, 없으면 화면에 들어올 때 조회) */
-      if(b.lang === 'en'){
+      if(r52.lang === 'en'){
         const arSlot = document.createElement('span');
         arSlot.className = 'ar-slot';
         arSlot.setAttribute('data-ar-slot', '1');
         meta.appendChild(arSlot);
-        arWatchCard(btn, b.title, b.author);
+        arWatchCard(brow, r52.title, r52.author);
+      }
+      /* v2.8.52: 쪽수 진행 — 완독은 꽉 찬 초록, 읽는 중은 보라 책갈피 */
+      const pg52 = reading52 ? (total52 > 0 || end52 > 0) : pagesOf(r52) > 0;
+      if(pg52){
+        const prog = document.createElement('div');
+        prog.className = 'f52-prog';
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const fill = document.createElement('i');
+        fill.style.width = (reading52 ? Math.max(3, pct52) : 100) + '%';
+        bar.appendChild(fill);
+        const pg = document.createElement('span');
+        pg.className = 'pg';
+        if(reading52){
+          pg.innerHTML = '<b>' + fmtNum(end52) + '</b>/' + (total52 > 0 ? fmtNum(total52) : '?') + '쪽' +
+            (total52 > 0 ? ' · ' + pct52 + '%' : '');
+        }else{
+          /* v2.8.52: 완독 카드는 책갈피가 끝까지 간 것으로 — 36/36쪽 */
+          const dpEnd = readEndPage(r52), dpTot = readTotalPages(r52);
+          pg.innerHTML = dpTot > 0
+            ? fmtNum(dpEnd) + '<span style="color:#7E9C72">/' + fmtNum(dpTot) + '</span>쪽'
+            : fmtNum(pagesOf(r52)) + '쪽';
+        }
+        prog.appendChild(bar); prog.appendChild(pg);
+        brow.appendChild(prog);
       }
 
       // 전체 보기에서는 어느 아이가 읽었는지 작은 배지로 표시
@@ -10380,12 +10806,34 @@ function renderDay(){
           s.appendChild(document.createTextNode(c.name));
           box.appendChild(s);
         });
-        if(box.children.length) btn.appendChild(box);
+        if(box.children.length) brow.appendChild(box);
+      }
+
+      btn.appendChild(stack);
+      btn.appendChild(brow);
+      /* v2.8.52: 읽는 중인 책 — 오른쪽 끝 「이어 읽기 ▶」 (누르면 이어 읽기 시트) */
+      if(canCont52){
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'f52-go';
+        go.dataset.cont = r52.id;
+        go.setAttribute('aria-label', r52.title + ' 이어 읽기');
+        go.innerHTML = '이어 읽기 <i>▶</i>';
+        btn.appendChild(go);
       }
 
       frag.appendChild(btn);
     });
     grid.appendChild(frag);
+    /* v2.8.52: 읽는 중인 책이 있으면 다음 날 이어 읽기 한 줄 안내 */
+    const noteEl = $('#dayNote');
+    if(noteEl){
+      noteEl.innerHTML = readingN
+        ? '<div class="f52-daynote"><span aria-hidden="true">📖</span><span>읽는 중인 책은 다음 날 <b>이어 읽기</b>로 <b>' +
+            fmtNum(Math.max(1, Math.max.apply(null, shown.filter(b => readIsReading(b)).map(b => readEndPage(b))) + 1)) +
+            '쪽부터</b> 바로 이어서 기록해요.</span></div>'
+        : '';
+    }
     /* v2.6.13: 표지가 없는 기록은 카드가 화면에 들어올 때만 찾아 채운다(책장과 같은 방식) */
     $$('#dayBooks .book').forEach(el => bkCovWatch(el, bookById(el.dataset.id || '')));
     grid.classList.remove('hidden');
@@ -10393,6 +10841,8 @@ function renderDay(){
   }
 
   grid.classList.add('hidden');
+  const noteEl0 = $('#dayNote');
+  if(noteEl0) noteEl0.innerHTML = '';      /* v2.8.52: 기록이 없는 날은 안내도 지운다 */
   const box = document.createElement('div');
   box.className = 'empty';
   const langName = view.filter === 'ko' ? '한글책' : '영어책';
@@ -10443,6 +10893,139 @@ function renderDay(){
     box.appendChild(row);
   }
   empty.appendChild(box);
+}
+
+/* ============================================================
+   v2.8.52 ③ 이어 읽기 — 읽는 중인 책을 다음 날 이어서 기록한다
+   · 지난번 readPages 다음 쪽(prev+1)부터 오늘 읽은 끝 쪽까지
+   · 저장은 **오늘 날짜의 새 기록** 하나 — pages 에는 오늘 읽은 양만, readPages 에는 누적 끝 쪽
+   · 「조금 더 읽을래요」는 읽는 중으로, 「완독하기 ✓」는 다 읽었어요로 남긴다
+   ============================================================ */
+let contCtx = null;
+function openContinue(idOrRec){
+  const src = (idOrRec && typeof idOrRec === 'object') ? idOrRec
+    : (db.books || []).find(b => b.id === String(idOrRec || ''));
+  let rec = null;
+  if(src && readIsReading(src)) rec = src;
+  else if(src) rec = readOpenRec(src.title, src.lang);
+  if(!rec){ toast('이어 읽을 책을 찾지 못했어요'); return; }
+  const prev = readEndPage(rec), total = readTotalPages(rec);
+  if(!total || prev >= total){ toast('이미 다 읽은 책이에요 · 완독으로 남아 있어요'); return; }
+  contCtx = { src: rec, prev: prev, total: total, end: total };
+  contPaint();
+  openSheet('contSheet');
+}
+function contPaint(){
+  const c = contCtx, body = $('#contBody');
+  if(!c || !body) return;
+  const prev = c.prev, total = c.total;
+  const end = Math.max(prev + 1, Math.min(total, Math.floor(Number(c.end) || total)));
+  c.end = end;
+  const today = Math.max(1, end - prev);
+  const cover = coverSrcOf(c.src) || recFallback(c.src);
+  body.innerHTML =
+    '<div class="f52-cbook">' +
+      '<div class="im"><img src="' + escXML(cover) + '" alt=""></div>' +
+      '<div class="tx"><b>' + escXML(c.src.title) + '</b>' +
+        '<span class="au">' + escXML([c.src.author || '', '총 ' + fmtNum(total) + '쪽'].filter(Boolean).join(' · ')) + '</span>' +
+        '<div class="prev"><span>지난번 <b>' + fmtNum(prev) + '쪽</b>까지</span>' +
+          '<div class="bar"><i style="width:' + readPctNum(prev, total) + '%"></i></div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="f52-range2">' +
+      '<div class="f52-rng"><span class="lb">오늘은 여기부터</span><b>' + fmtNum(prev + 1) + '<i>쪽</i></b></div>' +
+      '<div class="f52-rng arrow" aria-hidden="true">→</div>' +
+      '<div class="f52-rng"><span class="lb">여기까지</span><b><span id="contEndNum">' + fmtNum(end) + '</span><i>쪽</i></b></div>' +
+      '<div class="f52-today"><b id="contToday">+18쪽</b><span>오늘 읽은 양</span></div>' +
+    '</div>' +
+    '<div class="f52-crange"><label class="f52-num" for="contEnd">' +
+      '<input id="contEnd" inputmode="numeric" maxlength="5" value="' + end + '" aria-label="여기까지 읽은 쪽수">' +
+      '<span>쪽까지 읽었어요</span></label></div>' +
+    '<p class="f52-cnote" id="contNote"></p>' +
+    '<div class="f52-cbtns">' +
+      '<button type="button" class="f52-bt ghost" id="contKeep">조금 더 읽을래요</button>' +
+      '<button type="button" class="f52-bt main" id="contSave"></button>' +
+    '</div>';
+  contNumbers();
+  const inp = $('#contEnd');
+  if(inp){
+    inp.addEventListener('input', e => {
+      const v = String(e.target.value || '').replace(/[^\d]/g, '').slice(0, 5);
+      if(v !== e.target.value) e.target.value = v;
+      if(!contCtx) return;
+      contCtx.end = v ? Math.floor(Number(v)) : 0;
+      contNumbers();
+    });
+    inp.addEventListener('blur', () => {
+      if(!contCtx) return;
+      contCtx.end = Math.max(contCtx.prev + 1, Math.min(contCtx.total, contCtx.end || contCtx.total));
+      if(inp) inp.value = String(contCtx.end);
+      contNumbers();
+    });
+  }
+  const keep = $('#contKeep'), saveBtn = $('#contSave');
+  if(keep) keep.onclick = () => contSave(false);
+  if(saveBtn) saveBtn.onclick = () => contSave(true);
+}
+function contNumbers(){
+  const c = contCtx;
+  if(!c) return;
+  const prev = c.prev, total = c.total;
+  const end = Math.max(prev + 1, Math.min(total, Math.floor(Number(c.end) || total)));
+  c.end = end;
+  const today = Math.max(1, end - prev);
+  const done = end >= total;
+  const n1 = $('#contEndNum'), n2 = $('#contToday'), note = $('#contNote'), sv = $('#contSave');
+  if(n1) n1.textContent = fmtNum(end);
+  if(n2) n2.textContent = '+' + fmtNum(today) + '쪽';
+  if(note){
+    note.innerHTML = '저장하면 오늘 <b>' + fmtNum(today) + '쪽</b>이 기록되고, ' +
+      (done ? '<b>완독 ✓</b>으로 바뀌어요.' : '이 책은 <b>읽는 중</b>으로 남아요.');
+  }
+  if(sv){
+    sv.className = 'f52-bt main' + (done ? '' : ' mid');
+    sv.textContent = done ? '오늘 ' + fmtNum(today) + '쪽 읽고 완독하기 ✓' : '오늘 ' + fmtNum(today) + '쪽 읽고 이어 두기 🔖';
+  }
+}
+function contSave(done){
+  const c = contCtx;
+  if(!c || !c.src) return null;
+  const rec = readContinueSave(c.src, c.end, done === true);
+  contCtx = null;
+  closeSheet($('#contSheet'));
+  if(!rec){ toast('저장하지 못했어요'); return null; }
+  const end = readEndPage(rec), total = readTotalPages(rec);
+  const fin = !readIsReading(rec);
+  toast((fin ? '🎉 다 읽었어요' : '📖 이어서 기록했어요') + ' · ' + fmtNum(pagesOf(rec)) + '쪽 읽음' +
+    (total > 0 ? ' (' + fmtNum(end) + '/' + fmtNum(total) + '쪽)' : ''));
+  return rec;
+}
+/* 아이 모드·이어 읽기 시트가 함께 쓰는 저장 — 상대 기록의 책 정보를 그대로 이어받는다 */
+function readContinueSave(rec, endPage, done){
+  if(!rec) return null;
+  const prev = readEndPage(rec);
+  const total = readTotalPages(rec);
+  const end = Math.max(prev + 1, Math.min(total > 0 ? total : Number(endPage) || prev + 1, Math.floor(Number(endPage) || 0)));
+  const fin = done === true || (total > 0 && end >= total);
+  const out = sanitize({
+    id: uid(), date: todayISO, title: rec.title, author: rec.author, lang: rec.lang,
+    pages: Math.max(1, end - prev),
+    totalPages: total > 0 ? total : null,
+    readPages: end,
+    status: fin ? 'done' : 'reading',
+    isbn: rec.isbn || '', publisher: rec.publisher || '',
+    cover: rec.cover || '', coverData: rec.coverData || '', noCover: rec.noCover === true,
+    childIds: (rec.childIds || []).slice(), shelfId: rec.shelfId || '',
+    jlevel: rec.jlevel || '', kind: rec.kind || '', best: false,
+    createdAt: Date.now()
+  });
+  if(!out) return null;
+  db.books.push(out);
+  /* 그날 보던 날짜가 이 책의 기록을 가리키고 있으면 그 자리에서 이어 보여 준다 */
+  if(!view.sel || view.sel > out.date) view.sel = out.date;
+  save();
+  try{ render(); }catch(e){}
+  return out;
 }
 
 /* ---------- 내 책장 화면 ---------- */
@@ -10614,12 +11197,8 @@ function renderShelf(){
     find.textContent = '📚 전집 찾아 담기';
     find.onclick = () => openSeriesSheet();
     row.appendChild(find);
-    const add = document.createElement('button');
-    add.type = 'button';
-    add.className = 'pill';
-    add.textContent = '+ 전집/책 등록';
-    add.onclick = () => openShelfForm();
-    row.appendChild(add);
+    /* v2.8.52: 「+ 전집/책 등록」 단추는 비어 있는 책장에서도 없앴다 —
+       단일 책은 기록 창의 「이 책을 내 책장에도 저장」으로 담는다 */
     box.appendChild(row);
     const sug = document.createElement('div');
     sug.className = 'shelf-sug';
@@ -11510,7 +12089,7 @@ function saveShelf(){
     if($('#shAudioUrl')) $('#shAudioUrl').focus();
     return;
   }
-  const dup = db.shelf.find(s => s.id !== shelfDraft.id && s.name === name && s.lang === shelfDraft.lang);
+  const dup = db.shelf.find(s => s.id !== shelfDraft.id && shelfSameTitle(s, name, shelfDraft.lang, series));
   if(dup){ toast('이미 책장에 있는 이름이에요'); return; }
   const item = sanitizeShelf({
     id: shelfDraft.id || uidS(),
@@ -11803,11 +12382,26 @@ function seriesNorm(s){
     .replace(/\s+/g, ' ')
     .trim();
 }
-function seriesInShelf(title, lang){
+/* v2.8.52: 같은 제목이어도 전집(시리즈)이 다르면 다른 책으로 본다.
+   · 제목(seriesNorm)·언어가 같고
+   · 양쪽 모두 전집이 있으면 전집 이름까지 같아야 같은 책 — 다른 전집의 동명 책은 따로 담긴다
+   · 한쪽이라도 전집이 없으면(단행본) 지금처럼 같은 책으로 본다 */
+function shelfSameTitle(x, name, lang, series){
+  if(!x) return false;
+  if(seriesNorm(x.name) !== seriesNorm(name)) return false;
+  if((x.lang === 'en' ? 'en' : 'ko') !== (lang === 'en' ? 'en' : 'ko')) return false;
+  const a = seriesNorm(x.series), b = seriesNorm(series);
+  if(a && b && a !== b) return false;
+  return true;
+}
+function shelfFindByName(name, lang, series){
+  return (db.shelf || []).find(x => shelfSameTitle(x, name, lang, series)) || null;
+}
+function shelfInShelf(name, lang, series){ return !!shelfFindByName(name, lang, series); }
+function seriesInShelf(title, lang, series){
   const t = seriesNorm(title);
   if(!t) return false;
-  const lg = lang === 'en' ? 'en' : 'ko';
-  return db.shelf.some(s => seriesNorm(s.name) === t && (s.lang === 'en' ? 'en' : 'ko') === lg);
+  return shelfInShelf(title, lang, series);
 }
 function seriesSetNote(msg, bad){
   const el = $('#seriesNote');
@@ -11817,7 +12411,8 @@ function seriesSetNote(msg, bad){
   el.classList.toggle('err', !!bad);
 }
 
-/* 같은 제목은 한 권으로 (표지·쪽수·출판사가 있는 쪽을 남긴다) */
+/* 같은 제목은 한 권으로 (표지·쪽수·출판사가 있는 쪽을 남긴다)
+   v2.8.52: 한 파일 안에라도 전집이 다르면 다른 책이므로 전집까지 키에 넣는다 */
 function seriesDedupe(list){
   const out = [];
   const idx = new Map();
@@ -11825,9 +12420,10 @@ function seriesDedupe(list){
     const title = String((r && r.title) || '').replace(/\s+/g, ' ').trim();
     const k = seriesNorm(title);
     if(!k) return;
-    const i = idx.get(k);
+    const sk = k + '\u0001' + seriesNorm(r && r.series);
+    const i = idx.get(sk);
     if(i === undefined){
-      idx.set(k, out.length);
+      idx.set(sk, out.length);
       out.push({
         title: title, author: r.author || '', publisher: r.publisher || '',
         cover: r.cover || '', pages: toPages(r.pages) || 0,
@@ -12159,7 +12755,7 @@ async function runSeriesSearch(q){
   }
   if(seq !== seriesSeq || query !== seriesQuery || lang !== seriesLang) return seriesItems;   /* 그사이 다른 검색·언어 변경 */
   seriesItems = out.list.map(r => {
-    const already = seriesInShelf(r.title, lang);
+    const already = seriesInShelf(r.title, lang, String(($('#seriesName') || {}).value || ''));
     return {
       title: r.title, author: r.author || '', publisher: r.publisher || '',
       lang: lang, cover: r.cover || '', pages: toPages(r.pages) || 0,
@@ -12183,7 +12779,7 @@ function addSeriesSelected(){
   picked.forEach(it => {
     const name = String(it.title || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     if(!name) return;
-    if(db.shelf.some(s => seriesNorm(s.name) === seriesNorm(name) && (s.lang === 'en' ? 'en' : 'ko') === seriesLang)) return;
+    if(shelfInShelf(name, seriesLang, seriesName)) return;
     const item = sanitizeShelf({
       id: uidS(), name: name, author: it.author, lang: seriesLang,
       publisher: it.publisher, pages: it.pages, cover: it.cover || '',
@@ -12325,9 +12921,9 @@ function pasteParse(){
       jlevel: lang === 'en' ? jlevelNorm(pasteLevel) : '', kind: lang === 'en' ? shelfKindNorm(pasteKind) : '' });
   });
   const fresh = [], inShelf = [];
+  const seriesHere = String(($('#pasteSeries') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   items.forEach(it => {
-    const k = seriesNorm(it.name);
-    const hit = db.shelf.some(x => seriesNorm(x.name) === k && (x.lang === 'en' ? 'en' : 'ko') === it.lang);
+    const hit = shelfInShelf(it.name, it.lang, seriesHere);
     (hit ? inShelf : fresh).push(it);
   });
   return { items: items, fresh: fresh, dupes: dupInList + inShelf.length, raw: raw, lang: lang };
@@ -12496,8 +13092,8 @@ function shelfImportApply(list){
     const name = String(it.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     if(!name){ bad++; return; }
     const lang = it.lang === 'en' ? 'en' : (it.lang === 'ko' ? 'ko' : defLang);
-    const k = seriesNorm(name);
-    const hit = db.shelf.find(x => seriesNorm(x.name) === k && (x.lang === 'en' ? 'en' : 'ko') === lang);
+    /* v2.8.52: 제목이 같아도 전집이 다르면 다른 책 — 그 전집 자리에 따로 담긴다 */
+    const hit = shelfFindByName(name, lang, it.series || '');
     /* v2.8.48: 이미 책장에 있는 책은 건너뛰지 않고 **빈 칸만 보완**한다
        (쪽수 열을 채운 엑셀을 다시 올리면 비어 있던 쪽수·단계·종류·ISBN·지은이·출판사·전집이 채워진다.
         사용자가 직접 넣은 값·읽음표시·등록시각·id 는 그대로 두고, 보완된 항목만 updatedAt 을 새로 찍는다) */
@@ -16646,6 +17242,7 @@ function pagesEnsure(hit){
   draft.pages = pg;
   if(f) f.value = String(pg);
   setPagesNote('내 책장에 저장된 ' + fmtNum(pg) + '쪽을 불러왔어요 · 다르면 직접 고쳐 주세요');
+  f52Paint();    /* v2.8.52: 총 쪽수가 채워지면 책갈피 %·남은 쪽도 다시 */
   return true;
 }
 /* v2.8.48: 책 기록하기 — 내 책장에서 같은 책을 찾았으면 종류까지 함께 채운다
@@ -17105,6 +17702,90 @@ function clearCoverDraft(){
   syncCoverSrc();
 }
 
+/* v2.8.52: 기록 시트 — 「다 읽었어요 / 읽는 중」 칩과 「어디까지 읽었나요?」 칸.
+   · draft.readStatus  'done' | 'reading'
+   · draft.upTo        이 기록에서 멈춘 누적 쪽(책갈피)
+   · draft.prevRead    이 날 읽기 전까지의 누적 쪽(이어 읽기였으면 지난번 readPages) */
+function f52TotalNow(){
+  const f = $('#fPages');
+  const v = f ? toPages(f.value) : 0;
+  return v || toPages(draft && draft.pages) || 0;
+}
+function f52ClampUpTo(v){
+  const total = f52TotalNow();
+  const prev = Math.max(0, Math.floor(Number(draft && draft.prevRead) || 0));
+  let n = Math.floor(Number(v) || 0);
+  if(!Number.isFinite(n) || n < 1) n = prev + 1;
+  const hi = total > 0 ? total : 99999;
+  if(n > hi) n = hi;
+  if(n < 1) n = 1;
+  return n;
+}
+function f52DefaultUpTo(){
+  const total = f52TotalNow();
+  const prev = Math.max(0, Math.floor(Number(draft && draft.prevRead) || 0));
+  if(prev > 0){
+    /* 이어 읽기 — 지난번 다음 쪽부터 한 번에 다 읽는 쪽을 기본으로 */
+    return f52ClampUpTo(total > 0 ? total : prev + 1);
+  }
+  if(total > 0) return f52ClampUpTo(Math.max(1, Math.round(total * 0.5)));   /* 새 책은 반즈음에서 시작 */
+  return 1;
+}
+function f52Paint(){
+  if(!draft) return;
+  const reading = draft.readStatus === 'reading';
+  $$('#fReadSts .f52-chip').forEach(b => {
+    const on = (b.dataset.rsts === 'reading') === reading;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const mid = $('#fReadMid');
+  if(mid) mid.hidden = !reading;
+  if(!reading) return;
+  const total = f52TotalNow();
+  const prev = Math.max(0, Math.floor(Number(draft.prevRead) || 0));
+  const upTo = f52ClampUpTo(draft.upTo);
+  draft.upTo = upTo;
+  const pct = readPctNum(upTo, total);
+  const totEl = $('#f52Tot');
+  if(totEl) totEl.textContent = total > 0 ? String(total) : '?';
+  const num = $('#f52UpTo');
+  if(num && String(num.value) !== String(upTo)) num.value = String(upTo);
+  const pctEl = $('#f52Pct'), ptxEl = $('#f52PctTx');
+  if(pctEl) pctEl.textContent = total > 0 ? pct + '%' : '—';
+  if(ptxEl) ptxEl.textContent = total > 0 ? readPctTx(pct) : '총 쪽수를 넣어 주세요';
+  const fill = $('#f52Fill'), knob = $('#f52Knob'), range = $('#f52Range');
+  if(fill) fill.style.width = pct + '%';
+  if(knob) knob.style.left = pct + '%';
+  if(range){
+    range.max = String(total > 0 ? total : 999);
+    range.min = '1';
+    if(String(range.value) !== String(upTo)) range.value = String(upTo);
+    range.disabled = total <= 0;
+  }
+  const addEl = $('#f52Add'), leftEl = $('#f52Left');
+  const today = Math.max(0, upTo - prev);
+  if(addEl){
+    addEl.innerHTML = '오늘 읽은 것 <b>+' + fmtNum(today) + '쪽</b>' + (prev > 0
+      ? ' <span>(' + fmtNum(prev + 1) + '~' + fmtNum(upTo) + '쪽)</span>'
+      : ' <span>(1~' + fmtNum(upTo) + '쪽)</span>');
+  }
+  if(leftEl) leftEl.textContent = total > 0 ? '남은 쪽 ' + fmtNum(Math.max(0, total - upTo)) + '쪽' : '총 쪽수를 넣어 주세요';
+  const note = $('#f52Note');
+  if(note){
+    note.innerHTML = total > 0
+      ? '저장하면 통계에는 <b>오늘 읽은 ' + fmtNum(today) + '쪽</b>만 들어가고, 다음 날 <b>‘이어 읽기’</b>로 ' +
+        (upTo < total ? fmtNum(upTo + 1) + '~' + fmtNum(total) + '쪽을 ' : '') + '바로 기록할 수 있어요.'
+      : '총 쪽수까지 넣으면 <b>남은 쪽</b>과 <b>%</b>를 알려 줄게요. 총 쪽수가 없어도 <b>어디까지 읽었는지</b>는 남을 수 있어요.';
+  }
+}
+function f52SetStatus(st){
+  if(!draft) return;
+  draft.readStatus = st === 'reading' ? 'reading' : 'done';
+  if(draft.readStatus === 'reading' && !draft.upTo) draft.upTo = f52DefaultUpTo();
+  f52Paint();
+}
+
 /* v2.8.18: opts.scan — ‘책 기록하기’에서 곧바로 바코드 화면으로 들어갈 때는
    검색칸에 저절로 초점을 주지 않는다(카메라 화면 뒤에서 키보드가 올라오지 않게) */
 function openForm(dateStr, book, opts){
@@ -17125,6 +17806,21 @@ function openForm(dateStr, book, opts){
   $('#fAuthor').value = draft.author || '';
   $('#fPages').value = toPages(draft.pages) ? String(toPages(draft.pages)) : '';
   setPagesNote('');
+  /* v2.8.52: 완독 / 읽는 중 — 수정 중인 기록이 ‘읽는 중’이면 그 책갈피부터 시작한다
+     · 총 쪽수 칸에는 **총 쪽수(totalPages)** 를 넣는다 — 읽는 중 기록의 pages 는 그 날 읽은 양이다
+     · prevRead 는 이 기록이 시작하기 전까지의 누적 쪽(끝 쪽 − 오늘 읽은 양) */
+  const wasReading = !!(book && readIsReading(book));
+  draft.readStatus = wasReading ? 'reading' : 'done';
+  draft.prevRead = book ? readStartPage(book) : 0;
+  draft.upTo = book ? readEndPage(book) : 0;
+  if(book){
+    const bt = readTotalPages(book) || pagesOf(book);
+    if(bt > 0){
+      $('#fPages').value = String(bt);
+      draft.pages = bt;
+    }
+  }
+  f52Paint();
   draft.isbn = draft.isbn || '';
   draft.publisher = draft.publisher || '';
   /* v2.8.40: 선택 입력(출판사) 칸과 아코디언 — 한국책은 접힌 채로 시작한다 */
@@ -17226,12 +17922,31 @@ $('#btnSave').onclick = () => {
   jlCfSkip = false;
 
   const prevRec = draft.id ? db.books.find(x => x.id === draft.id) : null;
+  /* v2.8.52: 완독 / 읽는 중 — 쪽수 계산
+     · 다 읽었어요 : 끝 쪽 = 총 쪽수, pages = 끝 쪽 − 이 기록 전까지의 누적(readPages)
+       (그냥 새로 읽은 책이면 prev=0 이라 pages = 총 쪽수)
+     · 읽는 중     : 끝 쪽 = 책갈피(upTo), pages 에는 **오늘 읽은 양**만 넣는다 */
+  const f52Total = f52TotalNow();
+  const f52Reading = draft.readStatus === 'reading';
+  const f52Prev = Math.max(0, Math.floor(Number(draft.prevRead) || 0));
+  let f52End = 0, f52Pages = toPages($('#fPages').value);
+  if(f52Reading){
+    f52End = f52ClampUpTo(draft.upTo || f52DefaultUpTo());
+    f52Pages = Math.max(1, f52End - f52Prev);
+  }else if(f52Total > 0){
+    f52End = f52Total;
+    f52Pages = Math.max(1, f52Total - f52Prev);
+  }
   const rec = sanitize({
     id: draft.id || uid(),
     date: date,
     title: title,
     author: $('#fAuthor').value.trim(),
-    pages: $('#fPages').value,
+    pages: f52Pages,
+    /* v2.8.52: 완독/읽는 중 — 구글 시트·백업과 그대로 호환되는 필드 */
+    totalPages: f52Total > 0 ? f52Total : null,
+    readPages: f52End > 0 ? f52End : null,
+    status: f52Reading ? 'reading' : 'done',
     lang: draft.lang,
     isbn: draft.isbn || '',
     /* v2.6.13: 수정 창이 열려 있는 동안 자동으로 찾아 둔 표지를 지우지 않는다 */
@@ -17268,10 +17983,10 @@ $('#btnSave').onclick = () => {
   let shelfAdded = false;
   const chk = $('#chkSaveShelf');
   if(chk && chk.checked && !rec.shelfId && !draft.id){
-    if(!db.shelf.some(s => s.name === rec.title && s.lang === rec.lang)){
+    if(!shelfInShelf(rec.title, rec.lang, '')){
       const item = sanitizeShelf({
         id: uidS(), name: rec.title, author: rec.author, lang: rec.lang, publisher: draft.publisher || '',
-        pages: rec.pages,
+        pages: f52Total || rec.pages,
         cover: rec.cover, coverData: rec.coverData,
         /* v2.8.33: 새 책을 책장에도 담을 때 고른 잠수네 단계·종류를 책장에도 남긴다 */
         jlevel: rec.lang === 'en' ? jlevelNorm(rec.jlevel) : '',
@@ -17295,7 +18010,7 @@ $('#btnSave').onclick = () => {
   if(needKidReset) view.child = 'all';
   render();
   closeSheet($('#formSheet'));
-  toast((i >= 0 ? '수정했어요' : '기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일') + (shelfAdded ? ' · 책장에도 담았어요' : '') + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''));
+  toast((i >= 0 ? '수정했어요' : '기록했어요 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일') + (f52Reading ? ' · 📖 ' + fmtNum(f52End) + (f52Total > 0 ? '/' + fmtNum(f52Total) : '') + '쪽까지' : '') + (shelfAdded ? ' · 책장에도 담았어요' : '') + (droppedWish ? ' · 읽을 목록에서 뺐어요' : ''));
   if(i < 0) nextVolAfterRecord(rec);
 };
 
@@ -17555,6 +18270,31 @@ $('#fPages').addEventListener('input', e => {
   pagesTouched = true;   /* v2.8.48: 직접 적은 쪽수는 내 책장 값으로 덮지 않는다 */
   if(draft) draft.pages = toPages(v);
   setPagesNote('');
+  f52Paint();            /* v2.8.52: 총 쪽수를 고치면 책갈피 %·남은 쪽도 따라간다 */
+});
+
+/* v2.8.52: 완독 / 읽는 중 칩 · 어디까지 읽었나요 */
+$('#fReadSts').addEventListener('click', e => {
+  const b = e.target.closest('[data-rsts]');
+  if(!b || !draft) return;
+  f52SetStatus(b.dataset.rsts);
+});
+$('#f52Range').addEventListener('input', e => {
+  if(!draft) return;
+  draft.upTo = f52ClampUpTo(e.target.value);
+  f52Paint();
+});
+$('#f52UpTo').addEventListener('input', e => {
+  const v = String(e.target.value || '').replace(/[^\d]/g, '').slice(0, 5);
+  if(v !== e.target.value) e.target.value = v;
+  if(!draft) return;
+  draft.upTo = v ? Math.floor(Number(v)) : 0;
+  if(draft.upTo) f52Paint();
+});
+$('#f52UpTo').addEventListener('blur', () => {
+  if(!draft) return;
+  draft.upTo = f52ClampUpTo(draft.upTo);
+  f52Paint();
 });
 
 $('#btnCoverUpload').onclick = () => $('#coverInput').click();
@@ -18635,7 +19375,22 @@ function shelfForBook(title, author, isbn, shelfId, lang){
       if(sN === nT || sN === nB || jamNorm(jamStripParensKeepHead(s.name)) === nT) loose = s;
     }
   }
-  return loose;
+  /* v2.8.52: 제목이 정확히 같은 책이 내 책장에 한 권쁰이면, 지은이 표기가 달라도(검색·바코드가 지은이 칸에
+     출판사명을 넣어 오는 경우 등) 종류처럼 단계·쪽수까지 함께 끌어온다.
+     · 지은이까지 맞는 책은 위에서 이미 잡았다 — 지은이 일치가 언제나 먼저다
+     · 같은 제목이 여러 권이면 가를 수 없으니 잇지 않는다(권이 하나로 명확할 때만) */
+  let exact = null, exactN = 0;
+  for(let i = 0; i < shelf.length; i++){
+    const s = shelf[i];
+    if(!s || !s.name) continue;
+    if(lang && s.lang !== lang) continue;
+    const sN = jamNorm(s.name);
+    if(!(sN === nT || sN === nB || jamNorm(jamStripParensKeepHead(s.name)) === nT)) continue;
+    exact = s; exactN++;
+  }
+  if(loose) return loose;          /* 한쪽 지은이가 비어 있던 책 */
+  if(exactN === 1) return exact;   /* 제목이 정확히 같고 한 권쁰이 */
+  return null;
 }
 
 /* 카카오 책 검색을 ISBN으로 직접 조회 (target=isbn) */
@@ -18900,6 +19655,7 @@ async function autoPagesForDraft(){
   f2.value = String(found.pages);
   draft.pages = found.pages;
   setPagesNote(pagesFromLabel(found.from) + '에서 ' + fmtNum(found.pages) + '쪽을 찾았어요');
+  f52Paint();      /* v2.8.52: 총 쪽수가 채워지면 책갈피 %·남은 쪽도 다시 */
   return found.pages;
 }
 /* 여러 서점 결과를 합치고 같은 책(같은 ISBN)은 하나로 묶는다 */
@@ -18979,6 +19735,7 @@ function fillFormFromBook(r, isbn){
   setPagesNote('');
   pagesTouched = false;   /* v2.8.48: 다른 책을 골랐으니 쪽수도 다시 찾아도 된다 */
   if(!pg) autoPagesForDraft();
+  f52Paint();             /* v2.8.52 */
   /* v2.8.7: 잠수네 낱권처럼 결과에 단계가 실려 오면 그것을 그대로 고른다 */
   draft.jlevel = '';
   jlPickSet(r.title, r.jlevel || r.level);
@@ -20185,10 +20942,17 @@ function openDetail(id){
     t3.textContent = 'ISBN ' + b.isbn;
     tags.appendChild(t3);
   }
-  if(toPages(b.pages)){
+  if(toPages(b.pages) || readIsReading(b)){
     const t4 = document.createElement('span');
     t4.className = 'chip';
-    t4.textContent = fmtNum(toPages(b.pages)) + '쪽';
+    if(readIsReading(b)){
+      /* v2.8.52: 읽는 중인 기록의 pages 는 ‘그 날 읽은 양’ — 책갈피 위치를 함께 보여 준다 */
+      t4.textContent = '📖 ' + fmtNum(readEndPage(b)) + (readTotalPages(b) > 0 ? '/' + fmtNum(readTotalPages(b)) : '') + '쪽까지';
+      t4.style.background = '#EDE8F8';
+      t4.style.color = '#5B4E96';
+    }else{
+      t4.textContent = fmtNum(toPages(b.pages)) + '쪽';
+    }
     tags.appendChild(t4);
   }
   /* v2.6.7: 상세 시트에도 영어책 AR 지수 */
@@ -20209,6 +20973,17 @@ function openDetail(id){
   bkCovWatch(covBox, b);
   /* v2.8.11: 표지·배지 바로 아래에 최고 토글 — 한 번 누르면 켜고 끈다 */
   body.appendChild(bestPill(sameDayGroup(b)));
+  /* v2.8.52: 읽는 중인 책은 상세에서도 바로 이어 읽기 */
+  if(readIsReading(b)){
+    const cb = document.createElement('button');
+    cb.type = 'button';
+    cb.className = 'f52-bt main mid';
+    cb.style.marginTop = '10px';
+    cb.style.width = '100%';
+    cb.textContent = '📖 ' + fmtNum(readEndPage(b)) + '쪽부터 이어 읽기';
+    cb.onclick = () => { closeSheet($('#detailSheet')); openContinue(b.id); };
+    body.appendChild(cb);
+  }
   /* v2.8.41 ①: 도서관에서 같은 제목·ISBN 줄 여러 개를 한 줄로 묶은 책 — 상세에도 살짝 */
   const dcn = Math.floor(Number(b.dupCount));
   if(Number.isFinite(dcn) && dcn > 1){
@@ -20378,8 +21153,22 @@ function renderRepeatSheet(){
 }
 
 $('#dayBooks').addEventListener('click', e => {
+  /* v2.8.52: 카드 안 「이어 읽기 ▶」 — 이어 읽기 시트를 연다(상세 시트는 열지 않는다) */
+  const go = e.target.closest('[data-cont]');
+  if(go){ e.stopPropagation(); openContinue(go.dataset.cont); return; }
   const b = e.target.closest('.book');
   if(!b) return;
+  const ids = String(b.dataset.ids || '').split(',').filter(Boolean);
+  if(ids.length > 1) openRepeat(ids);
+  else openDetail(b.dataset.id);
+});
+/* v2.8.52: 한 줄 카드는 div + role=button 이라 Enter·Space 도 상세를 연다 */
+$('#dayBooks').addEventListener('keydown', e => {
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  if(e.target.closest('[data-cont]')) return;      /* 이어 읽기 단추는 제 일만 */
+  const b = e.target.closest('.book');
+  if(!b) return;
+  e.preventDefault();
   const ids = String(b.dataset.ids || '').split(',').filter(Boolean);
   if(ids.length > 1) openRepeat(ids);
   else openDetail(b.dataset.id);
@@ -20954,7 +21743,8 @@ function importJson(text){
     inShelf.forEach(raw => {
       const s = sanitizeShelf(raw);
       if(!s) return;
-      const hit = db.shelf.find(x => x.id === s.id || (x.name === s.name && x.lang === s.lang));
+      /* v2.8.52: 같은 제목이어도 전집이 다르면 다른 책 — 복원에서도 따로 살린다 */
+      const hit = db.shelf.find(x => x.id === s.id || shelfSameTitle(x, s.name, s.lang, s.series));
       if(hit) return;
       db.shelf.push(s);
       shelfAdded++;
@@ -28082,6 +28872,8 @@ function nvLater(){
 /* ── 기록 저장 뒤에 부르는 곳 ─────────────────────────────────────── */
 function nextVolAfterRecord(rec){
   if(!rec || !rec.title) return;
+  /* v2.8.52: 아직 읽는 중인 책은 다음 권을 권하지 않는다 */
+  if(readIsReading(rec)) return;
   clearTimeout(nvTimer);
   nvTimer = setTimeout(() => {
     if(nvBusy) return;
@@ -28140,13 +28932,20 @@ window.__rcBridge = {
   shelfLogRead: (id) => shelfLogRead(id),
   /* v2.8.30: 「오늘의 신문」 기록을 책장 설정의 JSON·☁️ 클라우드 백업에 함께 싣는다 */
   newsPayload: () => newsPayload(),
+  /* v2.8.52: 아이 모드 — 내 책장의 같은 책 쪽수·단계·종류 (바코드·직접 입력으로 담는 책의 총 쪽수) */
+  shelfInfo: (title, lang) => {
+    const s = shelfForBook(String(title || ''), '', '', '', lang === 'en' ? 'en' : 'ko');
+    return s ? { id: s.id, pages: toPages(s.pages) || 0, jlevel: jlevelNorm(s.jlevel), kind: shelfKindNorm(s.kind) } : null;
+  },
+  /* v2.8.52: 아이 모드 책장의 이어 읽기 — 오늘 읽은 쪽수만 새 기록으로 */
+  readContinue: (rec, end, done) => readContinueSave(rec, end, done),
   newsApply: (v, merge) => newsApply(v, merge),
   /* 신문 화면이 기록을 저장할 때마다 부른다 — 2분 뒤 클라우드로 (cloudTouch 가 신문 기록까지 서명에 넣는다) */
   newsChanged: () => { try{ cloudTouch(JSON.stringify(db)); }catch(e){} },
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.51',
+  version: '2.8.52',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -28796,6 +29595,54 @@ window.__rc = {
     baseSummary: () => enxBaseSummary(99),
     baseMerge: (raw) => { const n = enxBaseMerge(raw); if(n){ save(); render(); } return n; },
     baseClear: () => { const n = enxBaseClear(); save(); render(); return n; }
+  },
+  /* v2.8.52: 완독/읽는 중 확인용 */
+  readApi: {
+    status: () => (draft ? { status: draft.readStatus, upTo: draft.upTo, prev: draft.prevRead, total: f52TotalNow() } : null),
+    setStatus: (st) => { f52SetStatus(st); return draft ? draft.readStatus : ''; },
+    setUpTo: (v) => { if(!draft) return 0; draft.upTo = Math.floor(Number(v) || 0); f52Paint(); return draft.upTo; },
+    mid: () => ({
+      shown: !!($('#fReadMid') && !$('#fReadMid').hidden),
+      tot: ($('#f52Tot') || {}).textContent || '',
+      pct: ($('#f52Pct') || {}).textContent || '',
+      ptx: ($('#f52PctTx') || {}).textContent || '',
+      add: ($('#f52Add') || {}).textContent || '',
+      left: ($('#f52Left') || {}).textContent || '',
+      note: ($('#f52Note') || {}).textContent || '',
+      fill: ($('#f52Fill') || {}).style.width || '',
+      chips: $$('#fReadSts .f52-chip').map(b => ({ v: b.dataset.rsts, on: b.classList.contains('on') }))
+    }),
+    day: () => $$('#dayBooks .book').map(el => ({
+      title: (el.querySelector('.btitle') || {}).textContent || '',
+      cls: el.className,
+      badge: (el.querySelector('.f52-badge') || {}).textContent || '',
+      pg: (el.querySelector('.f52-prog .pg') || {}).textContent || '',
+      bar: el.querySelector('.f52-prog .bar i') ? el.querySelector('.f52-prog .bar i').style.width : '',
+      go: !!el.querySelector('[data-cont]'),
+      ids: el.dataset.ids || '', id: el.dataset.id || ''
+    })),
+    sub: () => ($('#daySub') || {}).textContent || '',
+    dayNote: () => ($('#dayNote') || {}).textContent || '',
+    continueOpen: () => {
+      const el = $('#contSheet');
+      if(!el || !el.classList.contains('open')) return null;
+      return {
+        end: ($('#contEnd') || {}).value || '',
+        note: ($('#contNote') || {}).textContent || '',
+        save: ($('#contSave') || {}).textContent || '',
+        title: (($('#contBody .f52-cbook .tx b') || {}).textContent) || ''
+      };
+    },
+    openContinue: (id) => { openContinue(id); return true; },
+    openRecord: (id) => {
+      const b = db.books.find(x => x.id === String(id || ''));
+      if(!b) return false;
+      openForm(b.date, b);
+      return true;
+    },
+    contSave: (done) => contSave(done === true),
+    records: () => db.books.map(b => ({ id: b.id, date: b.date, title: b.title, pages: pagesOf(b), total: readTotalPages(b), readPages: readEndPage(b), status: b.status || '' })),
+    monthSub: () => ($('#monthSub') || {}).textContent || ''
   },
   /* v2.7.0 책 기록 시트의 잠수네 단계 칸 확인용 */
   formApi: {
@@ -29626,7 +30473,9 @@ function addKidDirect(name, emoji, color, birth){
         '<main class="k-main">' +
           '<section class="k-pane" data-pane="home" aria-label="책장 홈">' +
             '<div class="k-shelfcard">' +
-              '<div class="k-shelfhead"><h2><span class="emo">🌈</span>최근 읽은 책</h2><span class="k-shelfn" id="kShelfN"></span></div>' +
+              '<div class="k-shelfhead"><h2><span class="emo">🌈</span>최근 읽은 책</h2>' +
+                '<span class="k-shelfcont" id="kShelfCont"></span>' +
+                '<span class="k-shelfn" id="kShelfN"></span></div>' +
               '<div class="k-cabinet">' +
                 '<div class="k-row" id="kRow1"></div>' +
                 '<div class="k-board"></div>' +
@@ -29711,12 +30560,49 @@ function addKidDirect(name, emoji, color, birth){
         '<div class="k-pbody" id="kBookBody"></div>' +
         '<div class="k-pfoot"><span class="cnt" id="kBookFoot"></span><button type="button" class="k-done" data-kclose>닫기</button></div>' +
       '</div></div>' +
+      /* v2.8.52: 오늘 읽은 책 — 다 읽었어요 / 아직 읽는 중이에요 */
+      '<div class="k-modal" id="kReadModal"><div class="k-back" data-kclose></div>' +
+        '<div class="k-panel" role="dialog" aria-modal="true" aria-label="오늘 읽은 책 마무리">' +
+        '<div class="k-phead">' +
+          '<div class="k-rhead"><div class="im" id="kReadCov"></div>' +
+            '<div><span class="tag">📖 오늘 읽은 책</span><h2 id="kReadTitle"></h2><p id="kReadSub"></p></div></div>' +
+          '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
+        '<div class="k-pbody" id="kReadBody"></div>' +
+        '<div class="k-pfoot"><span class="cnt" id="kReadFoot"></span>' +
+          '<button type="button" class="k-done" id="kReadSave">여기까지 읽었어요! 🔖</button></div>' +
+      '</div></div>' +
+      /* v2.8.52: 책장의 이어 읽기 팝업 */
+      '<div class="k-modal" id="kContModal"><div class="k-back" data-kclose></div>' +
+        '<div class="k-panel" role="dialog" aria-modal="true" aria-label="이어 읽기">' +
+        '<div class="k-phead"><div><h2 class="jua">📖 이어 읽기</h2><p id="kContSub"></p></div>' +
+          '<button type="button" class="k-x" data-kclose aria-label="닫기">✕</button></div>' +
+        '<div class="k-pbody" id="kContBody"></div>' +
+        '<div class="k-pfoot"><span class="cnt">누르면 오늘 읽은 쪽수로 바로 저장돼요</span>' +
+          '<button type="button" class="k-done" data-kclose>닫기</button></div>' +
+      '</div></div>' +
       '<div class="k-toast" id="kToast"></div>' +
       '<div class="k-confetti" id="kConfetti"></div>';
     document.body.appendChild(root);
 
     /* 이벤트 */
     root.addEventListener('click', onRootClick);
+    /* v2.8.52: 책갈피 슬라이더·총 쪽수 칸 */
+    root.addEventListener('input', function(e){
+      var t = e.target;
+      if (!t) return;
+      if (t.id === 'kRRange' && readDraft){
+        readDraft.upTo = Math.max(1, Math.floor(Number(t.value) || 1));
+        paintReadNums();
+        return;
+      }
+      if (t.id === 'kReadTotal'){
+        var v = String(t.value || '').replace(/[^\d]/g, '').slice(0, 5);
+        if (v !== t.value) t.value = v;
+      }
+    });
+    root.addEventListener('change', function(e){
+      if (e.target && e.target.id === 'kReadTotal') readDraftOpen();
+    });
     /* v2.8.27: 책장의 「오늘의 신문」 — 새 탭이 아니라 같은 창으로 (전체 화면 모드 유지) */
     root.addEventListener('click', function(e){
       var a = e.target.closest && e.target.closest('[data-knews]');
@@ -29757,6 +30643,18 @@ function addKidDirect(name, emoji, color, birth){
     if (cbt){ toggleBestAt(cbt); return; }            /* v2.8.24: 👑 원탭 — 책 자세히는 열지 않는다 */
     var bk = t.closest('[data-kbook]');
     if (bk){ openBook(bk.getAttribute('data-kbook'), bk.getAttribute('data-kblang')); return; }
+    /* v2.8.52: 마무리 고르기 · 책갈피 · 이어 읽기 */
+    var rst = t.closest('[data-krsts]');
+    if (rst){ setReadStatus(rst.getAttribute('data-krsts')); return; }
+    var rp = t.closest('[data-krplus]');
+    if (rp){ readPlus(Number(rp.getAttribute('data-krplus')) || 0); return; }
+    if (t.closest('#kReadSave')){ saveReadModal(); return; }
+    var cgo = t.closest('[data-kcontgo]');
+    if (cgo){ contGo(cgo.getAttribute('data-kcontgo')); return; }
+    var cbt2 = t.closest('[data-kcont]');
+    if (cbt2){ openContModal(cbt2.getAttribute('data-kcont'), cbt2.getAttribute('data-kcontlang') || 'ko'); return; }
+    var kcb = t.closest('[data-kcbook]');
+    if (kcb){ openContModal(kcb.getAttribute('data-kcbook'), kcb.getAttribute('data-kcblang') || 'ko'); return; }
     if (t.closest('#kBestToggle')){ toggleBest(); return; }
     if (t.closest('[data-kbuild]')){ demoBuild(); return; }
     if (t.closest('[data-kflame]')){ demoFlame(); return; }
@@ -29950,6 +30848,7 @@ function addKidDirect(name, emoji, color, birth){
       ' title="' + esc(b.title) + '" data-kbook="' + esc(b.title) + '" data-kblang="' + esc(b.lang || 'ko') + '"' +
       ' role="button" tabindex="0" aria-label="' + esc(b.title) + ' 자세히">' +
       (best ? '<span class="k-crown" title="최고로 표시한 책" aria-label="최고">👑</span>' : '') +
+      (kidReadingRec(b.title, b.lang) ? '<span class="k-spinerib" aria-hidden="true"></span>' : '') +
       inner +
       (recs.length >= 2 ? '<span class="k-mult" title="' + recs.length + '번 읽었어요">×' + (recs.length > 99 ? '99+' : recs.length) + '</span>' : '') +
       '</div>';
@@ -29976,6 +30875,15 @@ function addKidDirect(name, emoji, color, birth){
       ' aria-label="' + esc(b.title) + (best ? ' 최고 표시 해제' : ' 최고로 표시') + '">' +
       '<span class="em" aria-hidden="true">👑</span></button>';
   }
+  /* v2.8.52: 읽는 중인 책은 표지에 책갈피 리본 + 게이지 */
+  function readRibbonHTML(b){
+    var rec = kidReadingRec(b.title, b.lang);
+    if(!rec) return '';
+    var t = kidTotalOf(rec), e = kidEndOf(rec);
+    return '<span class="k-ribbon" aria-hidden="true"><span class="tx">읽는<br>중</span></span>' +
+      '<span class="k-bgauge"><b>🔖 ' + fmt(e) + '/' + (t > 0 ? fmt(t) : '?') + '쪽</b>' +
+      '<span class="bar"><i style="width:' + kidPct(e, t) + '%"></i></span></span>';
+  }
   function bookHTML(b, i){
     var sz = COVER_SIZE[i % COVER_SIZE.length];
     var tilt = COVER_TILT[i % COVER_TILT.length];
@@ -29987,6 +30895,7 @@ function addKidDirect(name, emoji, color, birth){
       '" data-kblang="' + esc(b.lang || 'ko') + '" role="button" tabindex="0" aria-label="' + esc(b.title) + ' 자세히">' +
       '<img src="' + esc(src) + '" alt="' + esc(b.title) + '" loading="eager">' +
       crownBtnHTML(b, best) +
+      readRibbonHTML(b) +
       (isPinned(titleKey(b.title)) ? '<span class="k-pinmark" title="📌 고정한 책 — 새 책을 읽어도 밀려나지 않아요" aria-hidden="true">📌</span>' : '') +
       (cnt >= 2 ? '<span class="k-mult" title="' + cnt + '번 읽었어요">×' + (cnt > 99 ? '99+' : cnt) + '</span>' : '') +
       '</div>';
@@ -30167,6 +31076,16 @@ function addKidDirect(name, emoji, color, birth){
     var n = Math.min(16, list.length);
     var sn = $('#kShelfN');
     if (sn) sn.textContent = n ? '최근 ' + n + '권' : '';
+    /* v2.8.52: 책장 머리 — 읽는 중인 책이 있으면 「📖 제목 · 18/36쪽」 + 이어 읽기 */
+    var cont = $('#kShelfCont');
+    if (cont){
+      var pick = null;
+      list.some(function(b){ var r = kidReadingRec(b.title, b.lang); if (r){ pick = r; return true; } return false; });
+      cont.innerHTML = pick
+        ? '<span class="who">📖 ' + esc(pick.title) + ' · <b>' + fmt(kidEndOf(pick)) + '</b>/' + fmt(kidTotalOf(pick)) + '쪽</span>' +
+          '<button type="button" class="k-contbtn" data-kcont="' + esc(pick.title) + '" data-kcontlang="' + esc(pick.lang || 'ko') + '">이어 읽기 ▶</button>'
+        : '';
+    }
     var dc = $('#kDeco');
     if (dc) dc.innerHTML = decoArt();
   }
@@ -30193,6 +31112,11 @@ function addKidDirect(name, emoji, color, birth){
           '<p class="k-bstat dim">마지막으로 읽은 날 ' + esc(last) + '</p>' +
         '</div>' +
       '</div>' +
+      /* v2.8.52: 아직 읽는 중인 책 — 여기서 바로 이어 읽기 */
+      (kidReadingRec(b.title, b.lang)
+        ? '<button type="button" class="k-contbtn k-contbig" data-kcbook="' + esc(b.title) + '" data-kcblang="' + esc(b.lang || 'ko') + '">' +
+            '📖 ' + fmt(kidEndOf(kidReadingRec(b.title, b.lang))) + '쪽부터 이어 읽기 ▶</button>'
+        : '') +
       '<button type="button" class="k-bestbtn' + (best ? ' on' : '') + '" id="kBestToggle" aria-pressed="' + best + '">' +
         '<span class="ic">👑</span>' +
         '<span class="tx"><b>' + (best ? '최고로 표시했어요' : '최고로 표시하기') + '</b>' +
@@ -31257,6 +32181,215 @@ function addKidDirect(name, emoji, color, birth){
   }
 
   /* ============================================================
+     v2.8.52: 다 읽었어요 / 아직 읽는 중이에요 — 아이가 고르는 마무리
+     · 바코드·직접 입력으로 책을 담기 전에 큰 카드 두 장으로 물어본다
+     · 읽는 중을 고르면 책갈피 게이지(+5쪽 · +10쪽)로 어디까지 읽었는지 꿂는다
+     · 책장에서는 읽는 중인 책에 리본·게이지가 붙고, 머리의 「이어 읽기」로 이어서 담는다
+     ============================================================ */
+  function kidPagesOf(b){ return Math.max(0, Math.floor(Number(b && b.pages) || 0)); }
+  function kidTotalOf(b){
+    var tp = Math.floor(Number(b && b.totalPages) || 0);
+    if(tp > 0) return tp;
+    return kidPagesOf(b);
+  }
+  function kidEndOf(b){
+    var rp = Math.floor(Number(b && b.readPages) || 0);
+    if(rp > 0) return rp;
+    var tp = Math.floor(Number(b && b.totalPages) || 0);
+    if(tp > 0) return tp;
+    return kidPagesOf(b);
+  }
+  function kidIsReading(b){ return !!(b && b.status === 'reading'); }
+  function kidLatestRec(title, lang){
+    var recs = titleRecs(title, lang);
+    if(!recs.length) return null;
+    return recs.slice().sort(byNewest)[0];
+  }
+  function kidReadingRec(title, lang){
+    var b = kidLatestRec(title, lang);
+    return (b && kidIsReading(b) && kidEndOf(b) > 0) ? b : null;
+  }
+  function kidPct(end, total){
+    var e = Math.max(0, Math.floor(Number(end) || 0)), t = Math.max(0, Math.floor(Number(total) || 0));
+    if(!t || e <= 0) return 0;
+    return Math.max(1, Math.min(100, Math.round(e / t * 100)));
+  }
+  function kidPctTx(p){
+    var n = Math.round(Number(p) || 0);
+    if(n >= 100) return '다 읽었어요';
+    if(n >= 88) return '거의 다 읽었어요';
+    if(n >= 62) return '많이 읽었어요';
+    if(n >= 38) return '반쯤 읽었어요';
+    if(n >= 15) return '조금 읽었어요';
+    return '이제 시작했어요';
+  }
+  var readDraft = null;
+  function openReadModal(o){
+    if(!o || !String(o.title || '').trim()) return;
+    var total = Math.floor(Number(o.totalPages) || 0) || kidPagesOf(o);
+    if(!total){
+      var b = B();
+      var info = (b && typeof b.shelfInfo === 'function') ? b.shelfInfo(o.title, o.lang) : null;
+      if(info && info.pages) total = Math.floor(Number(info.pages) || 0);
+    }
+    readDraft = { o: o, total: total, status: 'done', upTo: total > 0 ? Math.max(1, Math.round(total * 0.5)) : 0 };
+    paintReadModal();
+    openModal($('#kReadModal'));
+  }
+  function readDraftOpen(){
+    if(!readDraft) return;
+    if(readDraft.total > 0) return;                     /* 이탄 알면 바로 */
+    var inp = $('#kReadTotal');
+    var v = inp ? Math.floor(Number(String(inp.value || '').replace(/[^\d]/g, '')) || 0) : 0;
+    if(v > 0){
+      readDraft.total = Math.min(99999, v);
+      readDraft.upTo = Math.max(1, Math.round(readDraft.total * 0.5));
+      paintReadModal();
+      return;
+    }
+    var b = B();
+    var info = (b && typeof b.shelfInfo === 'function') ? b.shelfInfo(readDraft.o.title, readDraft.o.lang) : null;
+    if(info && info.pages) readDraft.total = Math.floor(Number(info.pages) || 0);
+  }
+  function paintReadModal(){
+    var d = readDraft;
+    if(!d) return;
+    var o = d.o, reading = d.status === 'reading';
+    var cov = $('#kReadCov');
+    if(cov) cov.innerHTML = o.cover ? '<img src="' + esc(o.cover) + '" alt="">' : '<span class="ph">📕</span>';
+    var tt = $('#kReadTitle'); if(tt) tt.textContent = o.title;
+    var sub = $('#kReadSub');
+    if(sub) sub.textContent = [o.author || '', d.total > 0 ? '총 ' + fmt(d.total) + '쪽' : '쪽수는 아직 몰라요'].filter(Boolean).join(' · ');
+    var body = $('#kReadBody');
+    if(!body) return;
+    body.innerHTML =
+      '<p class="k-rq">오늘 ' + esc(o.title) + ', 다 읽었어? 🤔</p>' +
+      '<div class="k-rcards">' +
+        '<button type="button" class="k-rcard done' + (reading ? '' : ' on') + '" data-krsts="done" aria-pressed="' + (reading ? 'false' : 'true') + '">' +
+          '<span class="ck">✓</span><span class="ic">🎉</span><b>다 읽었어요!</b><span class="sub">처음부터 끝까지 다 봤어요</span></button>' +
+        '<button type="button" class="k-rcard reading' + (reading ? ' on' : '') + '" data-krsts="reading" aria-pressed="' + (reading ? 'true' : 'false') + '">' +
+          '<span class="ck">✓</span><span class="ic">📖</span><b>아직 읽는 중이에요</b><span class="sub">오늘은 여기까지!</span></button>' +
+      '</div>' +
+      '<div class="k-rsec"' + (reading ? '' : ' hidden') + '>' +
+        '<div class="k-rqrow"><b>어디까지 읽었어?</b><span>책갈피를 여기까지 꿂아 볼까?</span></div>' +
+        (d.total > 0 ? '' : '<div class="k-rneed"><input id="kReadTotal" inputmode="numeric" maxlength="5" placeholder="36" aria-label="총 쪽수"><span>총 쪽수</span></div>') +
+        '<div class="k-rgauge">' +
+          '<div class="k-rgnum"><b id="kRNum">' + fmt(d.upTo || 0) + '</b><span>/ ' + (d.total > 0 ? fmt(d.total) : '?') + '쪽</span></div>' +
+          '<div class="k-rbarwrap"><div class="k-rbar"><i id="kRFill" style="width:' + kidPct(d.upTo, d.total) + '%"></i>' +
+            '<span class="knob" id="kRKnob" style="left:' + kidPct(d.upTo, d.total) + '%">🔖</span></div>' +
+            '<input type="range" class="k-rrange" id="kRRange" min="1" max="' + (d.total > 0 ? d.total : 1) + '" value="' +
+              Math.max(1, Math.min(d.total || 1, d.upTo || 1)) + '" aria-label="어디까지 읽었는지 고르기"></div>' +
+          '<div class="k-rplus">' +
+            '<button type="button" data-krplus="5"><b>+5쪽</b><small id="kR5"></small></button>' +
+            '<button type="button" data-krplus="10"><b>+10쪽</b><small id="kR10"></small></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="k-rsum" id="kRSum"></div>' +
+      '</div>';
+    paintReadNums();
+    var sv = $('#kReadSave'), foot = $('#kReadFoot');
+    if(sv) sv.textContent = reading ? '여기까지 읽었어요! 🔖' : '🎉 다 읽었어요!';
+    if(foot) foot.textContent = reading ? (d.total > 0 ? '🔖 꿂아 두면 다음에 이어서 읽을 수 있어요' : '총 쪽수를 알려 주면 책갈피를 꿂을 수 있어요') : '처음부터 끝까지 다 봤어요';
+  }
+  function paintReadNums(){
+    var d = readDraft;
+    if(!d) return;
+    var total = d.total, upTo = Math.max(1, Math.min(total || 1, Math.floor(Number(d.upTo) || 1)));
+    d.upTo = upTo;
+    var pct = kidPct(upTo, total);
+    var n = $('#kRNum'); if(n) n.textContent = fmt(upTo);
+    var fill = $('#kRFill'); if(fill) fill.style.width = pct + '%';
+    var knob = $('#kRKnob'); if(knob) knob.style.left = pct + '%';
+    var rng = $('#kRRange');
+    if(rng){ rng.max = String(total > 0 ? total : 1); if(String(rng.value) !== String(upTo)) rng.value = String(upTo); rng.disabled = total <= 0; }
+    var p5 = $('#kR5'), p10 = $('#kR10');
+    if(p5) p5.textContent = total > 0 ? Math.min(total, upTo + 5) + '쪽까지' : '—';
+    if(p10) p10.textContent = total > 0 ? Math.min(total, upTo + 10) + '쪽까지' : '—';
+    var sum = $('#kRSum');
+    if(sum){
+      sum.textContent = total > 0
+        ? '총 ' + fmt(total) + '쪽 중 ' + fmt(upTo) + '쪽 · ' + kidPctTx(pct) + '!'
+        : '총 쪽수를 먼저 알려 줘';
+    }
+  }
+  function setReadStatus(st){
+    if(!readDraft) return;
+    readDraft.status = st === 'reading' ? 'reading' : 'done';
+    if(readDraft.status === 'reading' && readDraft.total > 0 && !readDraft.upTo) readDraft.upTo = Math.max(1, Math.round(readDraft.total * 0.5));
+    paintReadModal();
+  }
+  function readPlus(n){
+    if(!readDraft) return;
+    if(readDraft.total <= 0){ toast('총 쪽수를 먼저 알려 줘'); return; }
+    readDraft.upTo = Math.max(1, Math.min(readDraft.total, (readDraft.upTo || 0) + n));
+    paintReadNums();
+  }
+  function saveReadModal(){
+    var d = readDraft;
+    if(!d) return null;
+    var o = d.o;
+    var reading = d.status === 'reading';
+    var total = d.total || 0;
+    if(reading && total <= 0){ toast('총 쪽수를 먼저 알려 줘야 책갈피를 꿂을 수 있어요'); return null; }
+    var end = reading ? Math.max(1, Math.min(total, d.upTo || 1)) : total;
+    var pages = reading ? end : total;
+    readDraft = null;
+    closeModal($('#kReadModal'));
+    addRecord({
+      title: o.title, author: o.author, lang: o.lang, cover: o.cover, isbn: o.isbn,
+      publisher: o.publisher, jlevel: o.jlevel, kind: o.kind,
+      pages: pages || 0, totalPages: total || 0, readPages: end || 0,
+      status: reading ? 'reading' : 'done'
+    });
+    return true;
+  }
+  /* ---------- 책장의 이어 읽기 팝업 ---------- */
+  var contKid = null;
+  function openContModal(title, lang){
+    var rec = kidReadingRec(title, lang);
+    if(!rec){ toast('이어 읽을 책을 찾지 못했어요'); return; }
+    contKid = { rec: rec };
+    paintContModal();
+    openModal($('#kContModal'));
+  }
+  function paintContModal(){
+    if(!contKid) return;
+    var rec = contKid.rec, t = kidTotalOf(rec), e = kidEndOf(rec);
+    var sub = $('#kContSub');
+    if(sub) sub.textContent = [rec.title, rec.author || ''].filter(Boolean).join(' · ');
+    var body = $('#kContBody');
+    if(!body) return;
+    var cv = coverOf(rec);
+    body.innerHTML =
+      '<div class="k-k4book">' +
+        '<div class="im">' + (cv ? '<img src="' + esc(cv) + '" alt="">' : '<span class="ph">📕</span>') + '</div>' +
+        '<div class="tx"><div class="now">오늘 <b>' + fmt(e) + '쪽</b>까지 읽었어!</div>' +
+          '<div class="bar"><i style="width:' + kidPct(e, t) + '%"></i></div>' +
+          '<div class="bmeta"><span>' + fmt(e) + ' / ' + fmt(t) + '쪽</span><span>' + kidPctTx(kidPct(e, t)) + '!</span></div></div>' +
+      '</div>' +
+      '<p class="k-k4q">오늘은 어디까지 읽을까?</p>' +
+      '<div class="k-k4btns">' +
+        '<button type="button" class="k-k4b" data-kcontgo="5"><b>+ 5쪽</b><small>' + fmt(Math.min(t, e + 5)) + '쪽까지</small></button>' +
+        '<button type="button" class="k-k4b" data-kcontgo="10"><b>+ 10쪽</b><small>' + fmt(Math.min(t, e + 10)) + '쪽까지</small></button>' +
+        '<button type="button" class="k-k4b all" data-kcontgo="all"><b>🎉 끝까지 다 읽었어요!</b><small>나머지 ' + fmt(Math.max(0, t - e)) + '쪽 읽고 완독!</small></button>' +
+      '</div>';
+  }
+  function contGo(kind){
+    if(!contKid) return;
+    var rec = contKid.rec, t = kidTotalOf(rec), e = kidEndOf(rec);
+    var end = kind === 'all' ? t : Math.min(t, e + (Number(kind) || 0));
+    var done = end >= t;
+    var b = B();
+    if(!b || typeof b.readContinue !== 'function'){ toast('지금은 이어 적을 수 없어요'); return; }
+    contKid = null;
+    closeModal($('#kContModal'));
+    var out = b.readContinue(rec, end, done);
+    if(!out){ toast('이어 적지 못했어요'); return; }
+    try{ renderKid(); }catch(err){}
+    toast(done ? '🎉 다 읽었어요! · ' + fmt(end - e) + '쪽 더 읽었어요' : '🔖 ' + fmt(end - e) + '쪽 더 읽었어요 · ' + fmt(end) + '/' + fmt(t) + '쪽');
+  }
+
+  /* ============================================================
      기록 넣기 (바코드 · 직접 입력)
      ============================================================ */
   function addRecord(o){
@@ -31269,14 +32402,19 @@ function addKidDirect(name, emoji, color, birth){
       coverData: '',
       isbn: String(o.isbn || '').replace(/[^0-9Xx]/g, ''),
       pages: o.pages || null,
+      /* v2.8.52: 완독 / 읽는 중(중간 쪽수) */
+      totalPages: Math.floor(Number(o.totalPages) || 0) || null,
+      readPages: Math.floor(Number(o.readPages) || 0) || null,
       publisher: o.publisher || '',
       childIds: (B() && B().kidIds) ? B().kidIds() : [],
       shelfId: '',
       jlevel: o.jlevel || '',
+      kind: o.kind || '',
       memo: '',
       best: false,
       createdAt: Date.now()
     };
+    if(o.status === 'reading' || o.status === 'done') rec.status = o.status;
     if (!rec.title) return null;
     var br = B();
     var clean = br ? br.sanitize(rec) : rec;
@@ -31298,6 +32436,7 @@ function addKidDirect(name, emoji, color, birth){
     if (crossed) celebrate(lang);
     else if (pushed && pushed.out) toast('🌿 나무에 물을 줬어요 · 📌 고정하지 않은 「' + pushed.out + '」 대신 새 책을 꽂았어요');
     else if (pushed && pushed.full) toast('🌿 나무에 물을 줬어요 · 📌 고정한 책이 16권이라 책장에 꽂을 자리가 없어요');
+    else if (clean.status === 'reading') toast('🔖 ' + fmt(kidEndOf(clean)) + '/' + fmt(kidTotalOf(clean)) + '쪽까지 꿂아 두었어요 · 다음에 이어서 읽어요');
     else toast('🌿 ' + (lang === 'ko' ? '한글' : '영어') + ' 나무에 물을 줬어요 · 오늘 기록에 담았어요');
     return clean;
   }
@@ -31380,8 +32519,9 @@ function addKidDirect(name, emoji, color, birth){
     if (!title){ toast('책 제목을 적어 주세요'); $('#kMTitle').focus(); return; }
     var lang = state.lang;
     if (lang === 'ko' && !/[가-힣]/.test(title) && /[A-Za-z]/.test(title)) lang = 'en';
-    addRecord({ title: title, author: $('#kMAuthor').value.trim(), lang: lang });
+    /* v2.8.52: 바로 담지 않고 「다 읽었어요 / 아직 읽는 중이에요」를 먼저 물어본다 */
     closeModal($('#kManualModal'));
+    openReadModal({ title: title, author: $('#kMAuthor').value.trim(), lang: lang, cover: '', isbn: '', pages: 0, publisher: '' });
   }
 
   /* 바코드 */
@@ -31474,9 +32614,11 @@ function addKidDirect(name, emoji, color, birth){
   }
   function saveFound(){
     if (!state.found) return;
-    addRecord(state.found);
+    var f = state.found;
     state.found = null;
     closeModal($('#kScanModal'));
+    /* v2.8.52: 바코드로 찾은 책도 다 읽었는지 먼저 묻는다(쪽수를 아니까 책갈피도 꿂을 수 있다) */
+    openReadModal({ title: f.title, author: f.author, lang: f.lang, cover: f.cover, isbn: f.isbn, pages: f.pages || 0, publisher: f.publisher || '' });
   }
 
   /* ============================================================
