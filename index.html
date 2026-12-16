@@ -1050,6 +1050,10 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .gbd-row span{font-size:11px;font-weight:700;color:#8E897C}
 .gbd-row.cat{background:#FBFAF6;border-color:#EEEAE0}
 .gbd-row:active{background:#EDF5E9}
+/* v2.8.53: 드라이브에 올린 원본 파일(.txt·.xlsx) 불러오기 */
+.gbd-row.sel{background:#F1F6EC;border-color:#C7DCC0}
+#gbRawBody{display:flex;flex-direction:column;gap:8px}
+#gbRawBody .gbd-note{margin:2px 2px 0}
 
 /* ---------- 전집 한꺼번에 찾아 담기 (v2.6.9) ---------- */
 .shelf-head{flex-wrap:wrap}
@@ -6489,8 +6493,11 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
         <button class="btn sm line" id="btnGbPull" type="button">시트에서 불러오기</button>
         <button class="btn sm line" id="btnGbDrive" type="button">드라이브 날짜별 복원</button>
       </div>
+      <div class="cb-acts" style="grid-template-columns:1fr">
+        <button class="btn sm line" id="btnGbRaw" type="button">📂 드라이브에 올린 파일(.txt·.xlsx) 불러오기</button>
+      </div>
       <div class="key-state" id="gbState" style="display:block;margin-top:8px">웹 앱 URL과 백업 코드를 넣어 주세요</div>
-      <div class="hint">구글 스프레드시트(<b>읽은기록 · 읽을목록 · 내책장</b>)와 양방향으로 맞추고, 구글 드라이브에 <b>하루 1회</b> 전체 백업(신문 기록·설정 포함)을 쌓아요. 책을 고치면 <b>1분 뒤</b> Cloudflare와 구글에 함께 올라가고, 앱을 열 때 시트와 한 번 맞추며, 화면을 닫을 때 못 올린 변경을 바로 보내요. <b>드라이브 날짜별 복원</b>은 되돌리기 전에 지금 상태를 <b>안전본</b>으로 먼저 저장해요. 주소·코드·기기 이름은 <b>이 기기에만</b> 저장되고 백업 파일에는 안 담겨요.</div>
+      <div class="hint">구글 스프레드시트(<b>읽은기록 · 읽을목록 · 내책장</b>)와 양방향으로 맞추고, 구글 드라이브에 <b>하루 1회</b> 전체 백업(신문 기록·설정 포함)을 쌓아요. 책을 고치면 <b>1분 뒤</b> Cloudflare와 구글에 함께 올라가고, 앱을 열 때 시트와 한 번 맞추며, 화면을 닫을 때 못 올린 변경을 바로 보내요. <b>드라이브 날짜별 복원</b>은 되돌리기 전에 지금 상태를 <b>안전본</b>으로 먼저 저장해요. <b>📂 드라이브에 올린 파일</b>은 구글 드라이브 <b>피클_앱_백업 › 독서캘린더</b> 폴더(하위 포함)에 직접 올린 <b>.txt(잠수네)·.xlsx·.csv(내 책장·영어도서관 장서 표)</b>를 골라 불러와요 — 파일을 고른 뒤 잠수네 목록·내 책장·영어도서관 장서 중 어디로 담을지 정해요(영어도서관 표는 지금 표 뒤에 더함). 주소·코드·기기 이름은 <b>이 기기에만</b> 저장되고 백업 파일에는 안 담겨요.</div>
     </div>
     <p class="sheet-note" style="margin-top:14px">기록·내 책장·읽을 목록은 이 브라우저(localStorage)에 저장되고, JSON 백업에도 함께 담겨요. 브라우저 데이터를 지우면 사라지니 가끔 JSON으로 백업해 주세요.</p>  </div>
 </div>
@@ -6506,6 +6513,20 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
     </div>
     <p class="gbd-note">구글 드라이브에 쌓인 백업 파일이에요. 하나를 고르면 <b>지금 상태를 안전본으로 먼저 저장</b>한 뒤 그날 기록으로 되돌려요.</p>
     <div id="gbDriveBody"></div>
+  </div>
+</div>
+
+<!-- ===== v2.8.53: 드라이브에 올린 원본 파일(.txt·.xlsx) 불러오기 ===== -->
+<div class="sheet-wrap" id="gbRawSheet" role="dialog" aria-modal="true" aria-labelledby="gbRawTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="gbRawTitle">드라이브에 올린 파일 불러오기</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="gbd-note">구글 드라이브 <b>피클_앱_백업 › 독서캘린더</b> 폴더(하위 폴더 포함)에 직접 올려 둔 <b>.txt · .xlsx · .csv</b> 파일이에요. 파일을 고르면 어디로 불러올지 물어봐요.</p>
+    <div id="gbRawBody"></div>
   </div>
 </div>
 
@@ -7649,6 +7670,11 @@ function ggbMsg(e){
   if(/unauthorized/.test(m)) return '백업 코드가 웹 앱과 달라요';
   if(/unknown_action/.test(m)) return '웹 앱 코드가 예전 판이에요 · Apps Script를 다시 붙여 넣어 주세요';
   if(/invalid_json/.test(m)) return '드라이브 파일을 읽지 못했어요';
+  /* v2.8.53: 드라이브에 올린 원본 파일 */
+  if(/outside_backup_folder/.test(m)) return '드라이브의 「피클_앱_백업/독서캘린더」 폴더에 올린 파일만 불러올 수 있어요';
+  if(/file_not_found/.test(m)) return '드라이브에서 그 파일을 찾지 못했어요 · 지워졌는지 확인해 주세요';
+  if(/unsupported_file_type/.test(m)) return '.txt · .xlsx · .csv 파일만 불러올 수 있어요';
+  if(/fileId_required/.test(m)) return '파일을 한 번 더 골라 주세요';
   return m || '알 수 없는 오류';
 }
 function ggbFmt(iso){
@@ -8302,6 +8328,215 @@ async function ggbDriveRestore(it){
     toast('드라이브에서 되돌리지 못했어요 · ' + ggbMsg(e));
   }
 }
+/* ---------- v2.8.53: 📂 드라이브에 올린 원본 파일(.txt·.xlsx·.csv) 불러오기 ----------
+   구글 드라이브 「피클_앱_백업/독서캘린더」 폴더(하위 포함)에 직접 올려 둔 파일을 골라,
+   브라우저에서 <input type="file"> 로 올렸을 때와 **똑같은 기존 파서**에 넘긴다.
+     · .txt  → 잠수네 목록(jamImportAny) 또는 내 책장 글자(shelfImportText)
+     · .xlsx·.csv → 내 책장 표(shelfImportSheet) 또는 영어도서관 장서 표(elTakeFiles + elDoImport)
+   받은 내용은 File 로 만들어 넘기므로 기존 함수는 파일이 어디서 왔는지 모른다(같은 경로). */
+let ggbRawFiles = [];
+let ggbRawPick = null;
+function ggbRawExt(name){
+  const m = /\.([A-Za-z0-9]+)$/.exec(String(name || ''));
+  return m ? m[1].toLowerCase() : '';
+}
+function ggbRawSize(size){
+  const n = Number(size) || 0;
+  if(n >= 1048576) return (n / 1048576).toFixed(1) + 'MB';
+  if(n >= 1024) return Math.round(n / 1024) + 'KB';
+  return n + 'B';
+}
+function ggbRawWhen(ms){
+  const t = new Date(Number(ms) || 0);
+  if(isNaN(t.getTime())) return '';
+  return (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+}
+function ggbRawDestList(ext){
+  if(ext === 'txt'){
+    return [
+      { k: 'jam', label: '잠수네 목록', note: '잠수네에서 받은 .txt 그대로 · 어떤 목록인지 알아서 가려 담아요' },
+      { k: 'shelf_text', label: '내 책장 (텍스트)', note: '한 줄에 한 권씩 적은 .txt 를 내 책장에 담아요' }
+    ];
+  }
+  return [
+    { k: 'shelf', label: '내 책장 (전집·개별책)', note: '표의 제목·지은이·출판사·쪽수·단계·종류 열을 읽어 담아요 · 이미 있는 책은 건너뜀' },
+    { k: 'englib', label: '영어도서관 장서 표', note: '지금 장서 표 뒤에 더해요 · ' + elLibName(elS.pickLib === 'dsn' ? 'dsn' : 'yelc') + ' 영어도서관' }
+  ];
+}
+async function ggbRawOpen(){
+  ggbReadInputs();
+  if(!ggbReady()){ toast('웹 앱 URL과 백업 코드를 먼저 넣어 주세요'); return; }
+  const box = $('#gbRawBody');
+  if(box) box.innerHTML = '<p class="gbd-note">드라이브 파일 목록을 불러오는 중…</p>';
+  openSheet('gbRawSheet');
+  try{
+    const r = await ggbGetJson('drive_raw_list', { app: GB_APP }, GB_TIMEOUT_BIG);
+    ggbRawFiles = (Array.isArray(r && r.files) ? r.files : []).map(f => ({
+      fileId: String((f && f.fileId) || ''),
+      name: String((f && f.name) || ''),
+      ext: ggbRawExt((f && f.name) || '') || String((f && f.ext) || '').toLowerCase(),
+      size: Number(f && f.size) || 0,
+      updatedAt: Number(f && f.updatedAt) || 0,
+      folder: String((f && f.folder) || '')
+    })).filter(f => f.fileId && f.name);
+    renderGbRawList();
+    ggbShow('드라이브에 올린 파일 ' + ggbRawFiles.length + '개', false);
+  }catch(e){
+    console.warn(e);
+    ggbRawFiles = [];
+    ggbRawPick = null;
+    const msg = ggbMsg(e);
+    if(box) box.innerHTML = '<p class="gbd-note bad">드라이브 목록을 불러오지 못했어요 · ' + escXML(msg) + '</p>';
+    ggbShow('드라이브 파일 목록 실패 · ' + msg, true);
+  }
+}
+function ggbRawIcon(ext){ return ext === 'xlsx' ? '📗 ' : (ext === 'csv' ? '📄 ' : '📄 '); }
+function renderGbRawList(){
+  const box = $('#gbRawBody');
+  if(!box) return;
+  box.innerHTML = '';
+  ggbRawPick = null;
+  if(!ggbRawFiles.length){
+    const p = document.createElement('p');
+    p.className = 'gbd-note';
+    p.textContent = '드라이브 「피클_앱_백업 › 독서캘린더」 폴더에 .txt·.xlsx·.csv 파일이 아직 없어요. 구글 드라이브에서 그 폴더에 파일을 올린 뒤 다시 눌러 주세요.';
+    box.appendChild(p);
+    return;
+  }
+  ggbRawFiles.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gbd-row';
+    b.dataset.raw = it.fileId;
+    const d = document.createElement('b');
+    d.textContent = ggbRawIcon(it.ext) + it.name;
+    const s = document.createElement('span');
+    s.textContent = it.ext.toUpperCase() + ' · ' + ggbRawSize(it.size) + ' · ' + ggbRawWhen(it.updatedAt) + (it.folder ? ' · ' + it.folder : '');
+    b.appendChild(d); b.appendChild(s);
+    b.onclick = () => renderGbRawPick(it);
+    box.appendChild(b);
+  });
+}
+function renderGbRawPick(it){
+  const box = $('#gbRawBody');
+  if(!box || !it) return;
+  ggbRawPick = it;
+  box.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'gbd-row sel';
+  head.id = 'gbRawSel';
+  const d = document.createElement('b');
+  d.textContent = ggbRawIcon(it.ext) + it.name;
+  const s = document.createElement('span');
+  s.textContent = it.ext.toUpperCase() + ' · ' + ggbRawSize(it.size) + ' · ' + (it.folder || '독서캘린더');
+  head.appendChild(d); head.appendChild(s);
+  box.appendChild(head);
+  const q = document.createElement('p');
+  q.className = 'gbd-note';
+  q.textContent = '어디로 불러올까요?';
+  box.appendChild(q);
+  ggbRawDestList(it.ext).forEach(dest => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gbd-row';
+    b.dataset.dest = dest.k;
+    const t = document.createElement('b');
+    t.textContent = dest.label;
+    const n = document.createElement('span');
+    n.textContent = dest.note;
+    b.appendChild(t); b.appendChild(n);
+    b.onclick = () => ggbRawImport(it, dest);
+    box.appendChild(b);
+  });
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'btn sm line';
+  back.id = 'gbRawBack';
+  back.style.marginTop = '2px';
+  back.textContent = '← 다른 파일 고르기';
+  back.onclick = () => renderGbRawList();
+  box.appendChild(back);
+}
+/* 드라이브에서 받은 내용 → 브라우저에서 고른 파일과 같은 File */
+function ggbRawMakeFile(it, r){
+  const name = String((r && r.name) || (it && it.name) || 'file');
+  const ext = ggbRawExt(name);
+  const at = Number((r && r.updatedAt) || (it && it.updatedAt)) || Date.now();
+  if(String((r && r.encoding) || '') === 'base64'){
+    const raw = atob(String((r && r.content) || '').replace(/\s+/g, ''));
+    const u8 = new Uint8Array(raw.length);
+    for(let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i) & 0xff;
+    const mime = String((r && r.mimeType) || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    try{ return new File([u8], name, { type: mime, lastModified: at }); }catch(e){}
+    const b = new Blob([u8], { type: mime });
+    try{ b.name = name; }catch(e){}
+    return b;
+  }
+  const text = String((r && r.content) == null ? '' : r.content);
+  const mime = ext === 'csv' ? 'text/csv' : 'text/plain';
+  try{ return new File([text], name, { type: mime, lastModified: at }); }catch(e){}
+  const b = new Blob([text], { type: mime });
+  try{ b.name = name; }catch(e){}
+  return b;
+}
+function ggbRawDone(msg){
+  closeSheet($('#gbRawSheet'));
+  ggbShow('📂 ' + msg, false);
+  toast('📂 ' + msg);
+}
+async function ggbRawImport(it, dest){
+  if(!it || !it.fileId || !dest) return;
+  const box = $('#gbRawBody');
+  if(box) box.innerHTML = '<p class="gbd-note">「' + escXML(it.name) + '」을(를) 드라이브에서 불러오는 중…</p>';
+  try{
+    ggbReadInputs();
+    if(!ggbReady()) throw new Error('웹 앱 URL과 백업 코드를 먼저 넣어 주세요');
+    const r = await ggbGetJson('drive_raw_load', { app: GB_APP, fileId: it.fileId }, GB_TIMEOUT_BIG);
+    if(!r || r.ok !== true) throw new Error(String((r && r.error) || 'error'));
+    if(r.content == null || r.content === '') throw new Error('파일 내용이 비어 있어요');
+    const file = ggbRawMakeFile(it, r);
+    await ggbRawApply(dest, file);
+  }catch(e){
+    console.warn(e);
+    const msg = ggbMsg(e);
+    if(box) box.innerHTML = '<p class="gbd-note bad">불러오지 못했어요 · ' + escXML(msg) + '</p>';
+    ggbShow('드라이브 파일 불러오기 실패 · ' + msg, true);
+    toast('불러오지 못했어요 · ' + msg);
+  }
+}
+async function ggbRawApply(dest, file){
+  const k = String((dest && dest.k) || '');
+  if(k === 'jam'){
+    const n = await jamImportAny(file);
+    if(!n) throw new Error('잠수네 목록으로 읽지 못했어요 — 잠수네에서 받은 .txt 인지 확인해 주세요');
+    ggbRawDone('잠수네 목록 ' + fmtNum(n) + '권을 불러왔어요');
+    return n;
+  }
+  if(k === 'shelf_text'){
+    const m = shelfImportText(await shelfReadFile(file)) || {};
+    if(!m.added && !m.dupes) throw new Error('파일에서 책을 찾지 못했어요');
+    ggbRawDone('내 책장에 ' + fmtNum(m.added || 0) + '권 담았어요' + (m.dupes ? ' · 이미 있던 ' + fmtNum(m.dupes) + '권' : ''));
+    return m.added || 0;
+  }
+  if(k === 'englib'){
+    const before = Array.isArray(elS.items) ? elS.items.length : 0;
+    elS.mode = 'append';                    /* 지금 장서 표 뒤에 더한다 — 덮어쓰지 않음 */
+    if(!elS.pickLib) elS.pickLib = 'yelc';
+    elS.picked = [];
+    await elTakeFiles([file]);
+    if(!elS.picked.length) throw new Error('표를 읽지 못했어요 — 첫 줄에 도서명·단계 칸이 있는지 확인해 주세요');
+    await elDoImport();
+    const total = Array.isArray(elS.items) ? elS.items.length : before;
+    ggbRawDone('영어도서관 장서 표에 ' + fmtNum(Math.max(0, total - before)) + '권 더했어요 · 표 ' + fmtNum(total) + '권');
+    return Math.max(0, total - before);
+  }
+  /* 내 책장 (엑셀·CSV 표) */
+  const m = await shelfImportSheet(file) || {};
+  if(!m.added && !m.dupes) throw new Error('표에서 책 제목을 찾지 못했어요 — 첫 줄에 제목 열이 있는지 확인해 주세요');
+  ggbRawDone('내 책장에 ' + fmtNum(m.added || 0) + '권 담았어요' + (m.dupes ? ' · 이미 있던 ' + fmtNum(m.dupes) + '권' : ''));
+  return m.added || 0;
+}
+
 /* 화면을 닫거나 앱을 옮길 때 — 아직 못 보낸 변경이 있으면 바로 한 번 보낸다
    v2.8.49: 이 세션에서 시트를 읽어(ggbPulledAt) 이 기기 값이 시트와 견주어진 뒤에만 보낸다.
    견주기 전에 보내면 시트가 채운 값이 빈 값으로 덮일 수 있어, 그때는 다음 실행의 시트 읽기에 맡긴다. */
@@ -8351,6 +8586,7 @@ if($('#btnGbCheck')) $('#btnGbCheck').onclick = ggbCheck;
 if($('#btnGbNow')) $('#btnGbNow').onclick = ggbNow;
 if($('#btnGbPull')) $('#btnGbPull').onclick = ggbPull;
 if($('#btnGbDrive')) $('#btnGbDrive').onclick = ggbDriveOpen;
+if($('#btnGbRaw')) $('#btnGbRaw').onclick = ggbRawOpen;
 ['#fGbUrl', '#fGbCode', '#fGbDevice'].forEach(function(sel){
   const el = $(sel);
   if(!el) return;
@@ -8381,6 +8617,8 @@ window.__gb = {
   ready: ggbReady, url: ggbUrl, state: ggbStore, device: ggbDevice, deviceGuess: ggbDeviceGuess,
   check: ggbCheck, now: ggbNow, pull: ggbPull, sync: ggbSync, touch: ggbTouch, auto: ggbAuto,
   afterSync: ggbAfterSync, driveSave: ggbDriveSave, driveOpen: ggbDriveOpen, driveItems: () => ggbDriveItems,
+  rawOpen: ggbRawOpen, rawFiles: () => ggbRawFiles, rawList: renderGbRawList, rawPick: renderGbRawPick,
+  rawImport: ggbRawImport, rawApply: ggbRawApply, rawFile: ggbRawMakeFile, rawDests: ggbRawDestList,
   driveRestore: ggbDriveRestore, dirty: ggbDirtyGet, flush: ggbFlushOnHide, warn: ggbWarnOn,
   fail: ggbFailGet, merge: ggbMergeAll, sig: ggbSig, need: ggbNeedsPush, pulledAt: () => ggbPulledAt,
   setUrl: (u, c) => { ggbWrite({ url: ggbNormUrl(u), code: String(c || '') }); return ggbUrl(); }
@@ -28945,7 +29183,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.52',
+  version: '2.8.53',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
