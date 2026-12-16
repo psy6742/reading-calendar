@@ -8,6 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.55 (2026-12-17): ✓ 읽음 기준 통일 · 수동 '안 읽음' · 되돌리기 막대 · 잠수네·추천 책 카드 수정 · 도서관 수정 시트 여백
+     ① 읽음 판정(readRecHit) — 목록 쪽 지은이 칸이 비어 있으면 **내 기록의 지은이도 비어 있을 때만** 같은 책.
+        '도깨비 감투'(지은이 정보 없음)가 최형미의 같은 제목 책 때문에 읽음이 되던 오매칭을 없앤다(잠수네·도서관·추천·책 찾기 공통).
+     ② 카드의 ✓ 읽음을 누르면 바로 안 읽음(회색 안 읽음 배지 · 요약 권수에서 제외 · 달력 기록은 그대로).
+        안 읽음 배지를 다시 누르면 읽음으로. 그 책을 새로 기록하면 저절로 다시 읽음. 상태는 db.unread 로 백업에 담긴다.
+     ③ 앱의 모든 [되돌리기] 알림을 한 줄 막대로 — 좌우 12px · #1E293B · 민트 #9CE3B8 단추.
+     ④ 잠수네·추천 카드의 표지·제목을 누르면 책 수정 시트 — 표지 주소·표지 찾기·제목·지은이·단계·종류(db.bookEdits).
+     ⑤ 영어도서관 책 수정 시트 — '본 제목 찾기' 위 12px · 단계 칩과 안내 상자 사이 11px. -->
 <!-- v2.8.54 (2026-12-17): 📖 월간 날짜별 읽은 목록을 원래 4열 표지 타일 그리드로 복원 · ✏️ 책 기록 시트 「다 읽었어요 / 읽는 중」과 표지 줄 사이 여백 16px
      ① 월간 — v2.8.52의 한 줄 카드를 걷어내고 원래 4열(480px 이상 5열) 표지 타일로 되돌렸다.
         읽는 중인 책만 표지 위 보라 책갈피 리본(📖 읽는 중) + 표지 아래쪽 「18/36쪽」 알약 + 타일 아래 「이어 읽기 ▶」로 구분한다.
@@ -2006,7 +2014,7 @@ select.input:focus{background-color:#fff}
   font-size:11px;font-weight:700;line-height:1.5;color:#8A8577;letter-spacing:-.2px;word-break:keep-all}
 .el-edit-orig b{color:#4B5262;font-weight:800}
 #elEditSheet .field{margin-bottom:12px}
-#elEditSheet .jl-note{margin-bottom:8px}
+#elEditSheet .jl-note{margin:11px 0 8px}
 #elEditSheet .el-chips{gap:5px;flex-wrap:wrap;overflow:visible}
 #elEditSheet .el-chip{padding:6px 10px;font-size:12px}
 #elEditSheet .jl-chips{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
@@ -3204,7 +3212,7 @@ body:not(.kid-mode) #kidRoot{display:none}
 #elAutoBtn:disabled{color:#9AA3B4;background:#F7F8FB;border-color:#E6EAF2}
 .el-auto .tx{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:#9A958A;letter-spacing:-.2px}
 /* ② 수정 시트 안 — 이 책만 ISBN으로 본 제목 찾기 */
-#elEdAuto{margin-top:7px;width:100%;padding:10px 8px;border-radius:12px;font-size:12px;letter-spacing:-.3px}
+#elEdAuto{margin-top:12px;width:100%;padding:10px 8px;border-radius:12px;font-size:12px;letter-spacing:-.3px}
 #elEdAuto.hidden{display:none}
 /* 달력 기록 카드의 ‘N권 묶음’ — 제목 밑 메타 줄, 작게 */
 .dup-rd{flex:0 0 auto;font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.3px;
@@ -5062,6 +5070,51 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
 .k-k4b.all small{color:#B98A78}
 .k-k4b:active{transform:translateY(1px)}
 </style>
+<style id="v2855Unread">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.55 (2026-12-17)
+   ① ✓ 읽음 / 안 읽음 배지를 눌러 그 자리에서 수동으로 바꾼다 (달력 기록은 그대로)
+   ② 되돌리기 알림은 알약 대신 한 줄 막대 — 좌우 12px · #1E293B · 오른쪽 민트 [되돌리기]
+   ③ 잠수네·추천 책 수정 시트 — 표지 주소·찾기 · 제목 · 지은이 · 단계 · 종류
+   ══════════════════════════════════════════════════════════════════ */
+/* ① 배지가 단추가 되어도 모양은 그대로 */
+button.rec-rd,button.lk-rd,button.lk-un{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rec-rd.off{color:#7C8291;background:#F1EFEA;border:1px solid #E4E0D4;font-weight:800}
+button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translateY(1px)}
+/* ② 되돌리기 알림 바 */
+#toast.bar{
+  left:12px;right:12px;max-width:none;text-align:left;gap:9px;
+  padding:11px 11px 11px 15px;border-radius:16px;
+  box-shadow:0 10px 26px rgba(30,41,59,.34);
+  font-size:12.6px;letter-spacing:-.3px;line-height:1.4;
+  bottom:calc(104px + env(safe-area-inset-bottom));
+  transform:translateY(8px);
+}
+#toast.bar.show{transform:translateY(0)}
+#toast.bar span{flex:1 1 auto;min-width:0;display:block;word-break:keep-all}
+#toast.bar button{
+  flex:0 0 auto;padding:8px 10px;border-radius:11px;text-decoration:none;
+  background:rgba(156,227,184,.16);border:1px solid rgba(156,227,184,.38);
+  color:#9CE3B8;font-size:12.5px;font-weight:800;letter-spacing:-.25px;white-space:nowrap;
+}
+/* ③ 잠수네·추천 책 수정 시트 */
+#bkEditSheet .bk-thumb-row{display:flex;align-items:center;gap:11px;margin:0 0 12px}
+#bkEditSheet .bk-thumb{flex:0 0 auto;width:46px;height:64px;border-radius:9px;overflow:hidden;
+  background:#F4F1E8;border:1px solid #E7E2D5;box-shadow:0 2px 6px rgba(30,41,59,.12)}
+#bkEditSheet .bk-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#bkEditSheet .bk-thumb-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+#bkEditSheet .bk-thumb-tx b{font-size:12px;font-weight:800;color:#3F4A3A;letter-spacing:-.2px}
+#bkEditSheet .bk-thumb-tx span{font-size:10.5px;font-weight:700;color:#9A958A;line-height:1.45;letter-spacing:-.2px;word-break:keep-all}
+#bkEditSheet .bk-cov-acts{display:flex;gap:6px;margin-top:8px}
+#bkEditSheet .bk-cov-acts .btn{flex:1 1 0;padding:10px 6px;border-radius:11px;font-size:11.5px;letter-spacing:-.3px}
+#bkEditSheet .field{margin-bottom:12px}
+#bkEditSheet .jl-chips{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#bkEditSheet .jl-chip{height:38px;font-size:12.5px;border-radius:11px}
+#bkEditSheet .el-chips{gap:5px;flex-wrap:wrap;overflow:visible}
+#bkEditSheet .el-chip{padding:6px 10px;font-size:12px}
+#bkEditSheet .el-edit-bar{display:flex;gap:8px;padding:10px 0 2px}
+#bkEditSheet .el-edit-bar .btn{flex:1 1 0;padding:14px 6px;border-radius:15px;font-size:13.5px}
+</style>
 </head>
 <body class="shelf-a">
 
@@ -6602,6 +6655,55 @@ body.shelf-a .sh-meta .audio-pill, body.shelf-a .sh-meta .audio-ed{display:none}
   </div>
 </div>
 
+<!-- ===== v2.8.55: 잠수네·추천 책 수정 — 표지(주소·찾기) · 제목 · 지은이 · 단계 · 종류.
+     영어도서관 책 수정 시트와 같은 모양에 표지를 더했다. 원본 목록은 건드리지 않고 db.bookEdits 에만 남긴다. ===== -->
+<div class="sheet-wrap" id="bkEditSheet" role="dialog" aria-modal="true" aria-labelledby="bkEditTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="bkEditTitle">✏️ 책 수정</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="el-edit-orig" id="bkEditOrig"></p>
+    <div class="bk-thumb-row">
+      <div class="bk-thumb"><img id="bkEdThumb" alt=""></div>
+      <div class="bk-thumb-tx">
+        <b>표지</b>
+        <span id="bkEdCovTx">자동으로 찾은 표지를 쓰고 있어요</span>
+      </div>
+    </div>
+    <div class="bk-cov-acts">
+      <button class="btn line" id="bkEdFind" type="button">🔍 표지 찾기</button>
+      <button class="btn line" id="bkEdAuto" type="button">↺ 자동 표지로</button>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="bkEdCover">표지 주소(URL)</label>
+      <input class="input" id="bkEdCover" inputmode="url" autocomplete="off" placeholder="https://… (비우면 자동으로 찾아요)">
+    </div>
+    <div class="field">
+      <label for="bkEdTitle">책 제목 <span style="color:#C98B77">*</span></label>
+      <input class="input" id="bkEdTitle" maxlength="120" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="bkEdAuthor">지은이</label>
+      <input class="input" id="bkEdAuthor" maxlength="80" autocomplete="off" placeholder="모르면 비워 두세요">
+    </div>
+    <div class="field" id="bkEdLvField">
+      <label>단계</label>
+      <div class="jl-chips" id="bkEdLevels" role="group" aria-label="단계 고르기"></div>
+    </div>
+    <div class="field hidden" id="bkEdKdField">
+      <label>종류</label>
+      <div class="el-chips" id="bkEdKinds" role="group" aria-label="종류 고르기"></div>
+    </div>
+    <div class="save-bar el-edit-bar">
+      <button class="btn line" id="bkEdReset" type="button">↺ 원래대로</button>
+      <button class="btn dark" id="bkEdSave" type="button">저장하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== v2.8.16: 영어도서관 엑셀 불러오기 ===== -->
 <div class="sheet-wrap" id="engImpSheet" role="dialog" aria-modal="true" aria-labelledby="engImpTitle">
   <div class="backdrop" data-close></div>
@@ -6702,6 +6804,11 @@ let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], wishFol
   /* v2.8.17: 영어도서관 카드의 '표시용 수정값' — 표에서 온 원본 제목·지은이·단계는 건드리지 않고 여기에만 남긴다.
      기기 저장소(localStorage)와 JSON·클라우드 백업에 함께 담긴다 */
   engLibEdits: {},
+  /* v2.8.55: 수동 '안 읽음' 표시 — 카드의 ✓ 읽음을 눌러 '다른 책'이라며 해제한 책.
+     key(정규화 제목|지은이) → { t, a, at(해제 시각) }. at 보다 뒤에 같은 책을 새로 기록하면 풀린다. */
+  unread: {},
+  /* v2.8.55: 잠수네·추천 카드에서 고친 표지 주소·제목·지은이·단계·종류 (원본 목록·추천은 그대로) */
+  bookEdits: {},
   settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
 let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' },
   /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간
@@ -6884,6 +6991,9 @@ function load(){
         db.enxBase = sanitizeEnxBase(p.enxBase);
         /* v2.8.17: 영어도서관 표시용 수정값 — 구버전 저장분엔 없으므로 빈 값으로 둔다 */
         db.engLibEdits = sanitizeEngLibEdits(p.engLibEdits);
+        /* v2.8.55: 수동 '안 읽음' 표시 · 잠수네·추천 책 수정값 */
+        db.unread = sanitizeUnread(p.unread);
+        db.bookEdits = sanitizeBookEdits(p.bookEdits);
         if(Number(p.version) > 1) db.version = Math.max(db.version, 3);
       }
     }
@@ -6906,6 +7016,8 @@ function save(){
   readStatReset();
   jamWarmKick();
 
+  /* v2.8.55: 새 기록으로 풀린 수동 '안 읽음' 표시는 백업에 남기지 않는다 */
+  unreadPrune();
   let text = '';
   try{
     text = JSON.stringify(db);
@@ -7287,6 +7399,9 @@ async function cloudReplaceApply(payload){
   db.audioMap = audioMapClean(p.audioMap);
   db.enxBase = sanitizeEnxBase(p.enxBase);
   db.engLibEdits = sanitizeEngLibEdits(p.engLibEdits);
+  /* v2.8.55: 수동 '안 읽음' 표시 · 잠수네·추천 책 수정값도 백업 그대로 맞춘다 */
+  db.unread = sanitizeUnread(p.unread);
+  db.bookEdits = sanitizeBookEdits(p.bookEdits);
   /* v2.8.48: 지운 표시도 백업 그대로 맞춘다 */
   db.deletedBooks = sanitizeTombs(p.deletedBooks);
   db.deletedWishlist = sanitizeTombs(p.deletedWishlist);
@@ -9183,6 +9298,8 @@ function toast(msg, actionLabel, actionFn){
     b.onclick = () => { hideToast(); if(actionFn) actionFn(); };
     t.appendChild(b);
   }
+  /* v2.8.55 ③: 되돌리기 단추가 있는 알림은 알약 대신 한 줄 막대(좌우 12px · #1E293B · 민트 단추) */
+  t.classList.toggle('bar', !!actionLabel);
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, actionLabel ? 5200 : 2400);
@@ -14892,8 +15009,14 @@ function lkCard(r){
   const top = lkNode('div', 'lk-top');
   top.appendChild(lkNode('div', 'lk-nm', r.title));
   const when = lkMd(st.last);
-  top.appendChild(lkNode('span', read ? 'lk-rd' : 'lk-un',
-    read ? ('✓ 읽음' + (when ? ' ' + when : '') + (st.n > 1 ? ' · ' + st.n + '회' : '')) : '안 읽음'));
+  const uu = unreadActive(r.title, r.author);
+  /* v2.8.55: 배지를 눌러 안 읽음/다시 읽음 — 달력 기록은 그대로 */
+  const bd = lkNode('button', read ? 'lk-rd' : 'lk-un',
+    read ? ('✓ 읽음' + (when ? ' ' + when : '') + (st.n > 1 ? ' · ' + st.n + '회' : '')) : '안 읽음');
+  bd.type = 'button';
+  if(read){ bd.title = '눌러서 안 읽음으로'; bd.onclick = e => { e.stopPropagation(); bookMarkUnread(r.title, r.author); }; }
+  else if(uu){ bd.title = '눌러서 다시 읽음으로'; bd.onclick = e => { e.stopPropagation(); bookMarkRead(r.title, r.author); }; }
+  top.appendChild(bd);
   body.appendChild(top);
   const meta = lkNode('div', 'lk-meta');
   if(r.ar && !isNaN(Number(r.ar))) meta.appendChild(lkNode('span', 'ar-rd', 'AR ' + Number(r.ar).toFixed(1)));
@@ -15288,12 +15411,30 @@ function renderRecList(){
   requestAnimationFrame(() => cardMetaFadeAll(list));   /* v2.8.43: 정보 한 줄이 넘치면 오른쪽 흐림 */
 }
 
+/* v2.8.55: 추천 카드도 표지·제목·지은이를 고칠 수 있다(db.bookEdits 'rec|<id>') */
+function recEditsKey(id){ return 'rec|' + String(id || ''); }
+function recEditOf(r){
+  const box = db.bookEdits;
+  if(!box || typeof box !== 'object' || !r || !r.id) return null;
+  const e = box[recEditsKey(r.id)];
+  return (e && typeof e === 'object') ? e : null;
+}
+function recShown(r){
+  const e = recEditOf(r);
+  return {
+    id: r.id, lang: r.lang, age: r.age, isbn: r.isbn, reason: r.reason,
+    title: (e && e.t) ? e.t : r.title,
+    author: (e && e.a) ? e.a : r.author,
+    cover: (e && e.cover) ? e.cover : (r.cover || '')
+  };
+}
 function buildRecItem(r){
-  const rd = isBookRead(r.title, r.author);
+  const sh = recShown(r);
+  const rd = isBookRead(sh.title, sh.author);
   const item = document.createElement('div');
   item.className = 'rec-item c-rec' + (rd ? ' read' : '');
   item.dataset.rid = r.id;
-  item.appendChild(buildRecCover(r));
+  item.appendChild(buildRecCover({ title: sh.title, author: sh.author, cover: sh.cover }));
 
   const body = document.createElement('div');
   body.className = 'rec-body';
@@ -15302,14 +15443,10 @@ function buildRecItem(r){
   top.className = 'c-top';
   const nm = document.createElement('div');
   nm.className = 'rec-nm';
-  nm.textContent = r.title;
+  nm.textContent = sh.title;
   top.appendChild(nm);
-  if(rd){
-    const rdb = document.createElement('span');
-    rdb.className = 'rec-rd';
-    rdb.textContent = '✓ 읽음';
-    top.appendChild(rdb);
-  }
+  const bh = readBadgeHtml(sh.title, sh.author, rd);
+  if(bh) top.insertAdjacentHTML('beforeend', bh);
   /* v2.8.43 ②: 배지·지은이 한 줄 (영어는 🔊 음원·AR 까지) */
   const meta = document.createElement('div');
   meta.className = 'rec-meta';
@@ -15330,7 +15467,7 @@ function buildRecItem(r){
   }
   const au = document.createElement('span');
   au.className = 'c-auth';
-  au.textContent = r.author;
+  au.textContent = sh.author;
   meta.appendChild(au);
   /* v2.8.43 ③: 추천 이유 한 줄 */
   const rs = document.createElement('div');
@@ -15347,7 +15484,7 @@ function buildRecItem(r){
   rb.dataset.act = 'read';
   rb.textContent = '+ 읽었어요';
 
-  const inWish = !!wishFind(r);
+  const inWish = !!wishFind({ title: sh.title, author: sh.author, lang: r.lang });
   const wb = document.createElement('button');
   wb.type = 'button';
   wb.className = 'rec-btn ws' + (inWish ? ' on' : '');
@@ -15712,6 +15849,12 @@ function renderWishList(){
       const rdb = document.createElement('span');
       rdb.className = 'rec-rd';
       rdb.textContent = '✓ 읽음';
+      meta.appendChild(rdb);
+    }else if(unreadActive(w.title, w.author)){
+      /* v2.8.55: 수동 '안 읽음' 인 책은 읽을 목록에서도 회색 배지로 */
+      const rdb = document.createElement('span');
+      rdb.className = 'rec-rd off';
+      rdb.textContent = '안 읽음';
       meta.appendChild(rdb);
     }
     /* v2.6.32: 카드에서 바로 상호대차 여부를 보고 켜고 끈다 */
@@ -16242,15 +16385,25 @@ $('#recLang').addEventListener('click', e => {
   if(b) setFilter(b.dataset.filter);
 });
 $('#recList').addEventListener('click', e => {
-  const btn = e.target.closest('.rec-btn');
-  if(!btn) return;
+  const btn = e.target.closest('.rec-btn, .rec-rd[data-act]');
+  if(!btn){
+    /* v2.8.55 ④: 추천 카드의 표지·제목을 누르면 책 수정 시트 */
+    const tap = e.target.closest('.rec-item .rec-cov, .rec-item .c-top');
+    const it0 = tap ? tap.closest('.rec-item') : null;
+    if(it0 && it0.dataset.rid && !e.target.closest('button')){ bkEditOpen({ kind: 'rec', id: it0.dataset.rid }); return; }
+    return;
+  }
   const item = e.target.closest('.rec-item');
-  const r = item ? recById(item.dataset.rid) : null;
-  if(!r) return;
+  const r0 = item ? recById(item.dataset.rid) : null;
+  if(!r0) return;
+  /* v2.8.55: 화면에 보이는(고친) 제목·지은이로 담기·기록한다 */
+  const r = Object.assign({}, r0, recShown(r0));
   const act = btn.dataset.act;
   if(act === 'wish') toggleWish(r);
   else if(act === 'read') openBookRecord(r);
   else if(act === 'lib') openLibrary(r.lang, r.title, { author: r.author, isbn: r.isbn, cover: r.cover });
+  else if(act === 'unread') bookMarkUnread(r.title, r.author);
+  else if(act === 'reread') bookMarkRead(r.title, r.author);
 });
 /* v2.8.14: 누르는 순간의 옅은 피드백 — 단추를 누를 때는 카드가 눌린 것처럼 보이지 않게.
    손가락이 10px 넘게 움직였으면(배지 줄 가로 스크롤 등) 수정 시트를 열지 않는다. */
@@ -16795,7 +16948,8 @@ function readStatIndexOf(){
     if(!t) return;
     const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author),
       lv: jamRecLv(b), tn: jamNorm(t), tb: jamNorm(jamBase(t)),
-      date: String(b.date || ''), id: b.id || '', cnt: Math.max(1, Math.min(99, Number(b.count) || 1)) };
+      date: String(b.date || ''), id: b.id || '', cnt: Math.max(1, Math.min(99, Number(b.count) || 1)),
+      createdAt: Number(b.createdAt) || 0 };
     jamKeysFor(t).forEach(k => {
       let a = m.get(k);
       if(!a){ a = []; m.set(k, a); }
@@ -16806,6 +16960,8 @@ function readStatIndexOf(){
   return m;
 }
 function bookReadStat(title, author, itemJlevel){
+  /* v2.8.55: 수동 '안 읽음' 인 책은 '이미 읽은 책'으로 알리지 않는다 */
+  if(unreadActive(title, author)) return { n: 0, last: '', id: '' };
   const it = readMatchOf(title, author, itemJlevel);
   if(!it.t.trim()) return { n: 0, last: '', id: '' };
   const m = readStatIndexOf();
@@ -21798,6 +21954,9 @@ function exportPayload(){
     enxBase: db.enxBase || {},
     /* v2.8.17: 영어도서관 표시용 수정값도 함께 백업한다(원본 장서 표는 기기에만 있다) */
     engLibEdits: db.engLibEdits || {},
+    /* v2.8.55: 수동 '안 읽음' 표시 · 잠수네·추천 책 수정값도 함께 백업한다 */
+    unread: db.unread || {},
+    bookEdits: db.bookEdits || {},
     /* v2.8.28: 아이 모드 「책장 꾸미기」 — 표지 9 · 책등 7 · 📌 고정 */
     kidShelf: kidShelfPayload(),
     /* v2.8.30: 「오늘의 신문」 기록 — 읽은 기사·퀴즈·스크랩·1등 뉴스·생년월일 */
@@ -22015,6 +22174,9 @@ function importJson(text){
   const enxAdded = enxBaseMerge((!Array.isArray(parsed) && parsed) ? parsed.enxBase : null);
   /* v2.8.17: 백업의 영어도서관 표시용 수정값도 합쳐 온다(이 기기에 이미 있는 책은 그대로 둔다) */
   const editsAdded = engLibEditsMerge((!Array.isArray(parsed) && parsed) ? parsed.engLibEdits : null);
+  /* v2.8.55: 수동 '안 읽음' 표시 · 잠수네·추천 책 수정값도 합쳐 온다(이 기기 값이 있으면 그대로) */
+  const unreadAdded = unreadMerge((!Array.isArray(parsed) && parsed) ? parsed.unread : null);
+  const bkEditsAdded = bookEditsMerge((!Array.isArray(parsed) && parsed) ? parsed.bookEdits : null);
   /* v2.8.30: 백업의 신문 기록(읽은 기사·퀴즈·스크랩·생년월일)도 합쳐 온다 */
   const newsAdded = (!Array.isArray(parsed) && parsed) ? newsApply(parsed.news, true) : 0;
   const keyOf = b => b.date + '|' + b.title.trim().toLowerCase() + '|' + b.lang + '|' + (b.childIds || []).slice().sort().join(',');
@@ -22055,7 +22217,7 @@ function importJson(text){
   const shelfNote = shelfAdded ? ' · 책장 ' + shelfAdded + '종 추가' : '';
   const wishNote = wishAdded ? ' · 읽을 목록 ' + wishAdded + '권 추가' : '';
   const audioNote = audioAdded ? ' · 음원 주소 ' + audioAdded + '개 추가' : '';
-  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + (shelfRestored ? ' · 아이 책장 ' + shelfRestored + '권 자리' : '') + (folderAdded ? ' · 폴더 ' + folderAdded + '개 추가' : '') + audioNote + (enxAdded ? ' · 과거 분기 통계 ' + enxAdded + '개 추가' : '') + (editsAdded ? ' · 영어도서관 수정 ' + editsAdded + '권 추가' : '') + (newsAdded ? ' · 신문 기록 추가' : '') + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
+  toast(added + '권 가져왔어요' + kidNote + shelfNote + wishNote + (shelfRestored ? ' · 아이 책장 ' + shelfRestored + '권 자리' : '') + (folderAdded ? ' · 폴더 ' + folderAdded + '개 추가' : '') + audioNote + (enxAdded ? ' · 과거 분기 통계 ' + enxAdded + '개 추가' : '') + (editsAdded ? ' · 영어도서관 수정 ' + editsAdded + '권 추가' : '') + (bkEditsAdded ? ' · 책 수정 ' + bkEditsAdded + '개 추가' : '') + (unreadAdded ? ' · 안 읽음 표시 ' + unreadAdded + '개 추가' : '') + (newsAdded ? ' · 신문 기록 추가' : '') + (dup ? ' · 중복 ' + dup + '권은 건너뜀' : '') + (bad ? ' · 잘못된 항목 ' + bad : ''));
   closeSheet($('#menuSheet'));
 }
 
@@ -22763,12 +22925,18 @@ function jamReadIdx(){
     if(!t) return;
     const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author), lv: jamRecLv(b),
       /* v2.8.39: 느슨한 키가 아니라 원래 제목으로 맞춰 보기 위한 값 (지은이가 빈 쪽이 있을 때 쓴다) */
-      tn: jamNorm(t), tb: jamNorm(jamBase(t)) };
+      tn: jamNorm(t), tb: jamNorm(jamBase(t)),
+      /* v2.8.55: 수동 '안 읽음' 해제(at) 뒤에 남긴 기록인지 견주는 값 */
+      createdAt: Number(b.createdAt) || 0 };
     const sig = rec.author + '|' + rec.lv;
     jamKeysFor(t).forEach(k => {
       let s = m.get(k);
       if(!s){ s = new Map(); m.set(k, s); }
-      if(!s.has(sig)) s.set(sig, rec);
+      /* v2.8.55: 같은 지은이·급수의 기록이 여러 개면 한 줄로 줄이되 **가장 최근 createdAt** 을 남긴다
+         (수동 '안 읽음' 뒤에 새로 기록했는지 견디는 값 — 예전에는 먼저 나온 기록이 남았다) */
+      const old = s.get(sig);
+      if(!old) s.set(sig, rec);
+      else if((Number(rec.createdAt) || 0) > (Number(old.createdAt) || 0)) old.createdAt = rec.createdAt;
     });
   });
   jamIdx = m;
@@ -22878,6 +23046,7 @@ function readMatchOf(title, author, itemJlevel){
   const t = String(title == null ? '' : title);
   const itRaw = String(author == null ? '' : author).trim();
   const itKo = /[가-힣]/.test(itRaw), itEn = /[A-Za-z]/.test(itRaw) && !itKo;
+  const ue = unreadEntryOf(t, author);
   return {
     t: t,
     itA: jamNormAuthor(author),
@@ -22887,12 +23056,68 @@ function readMatchOf(title, author, itemJlevel){
     titleEnOnly: /[A-Za-z]/.test(t) && !/[가-힣]/.test(t),
     itLv: jamLvNum(itemJlevel),
     itn: jamNorm(t),
-    itb: jamNorm(jamBase(t))
+    itb: jamNorm(jamBase(t)),
+    /* v2.8.55: 수동 '안 읽음' — 해제 시각(이보다 먼저 남긴 기록은 읽음으로 세지 않는다) */
+    uAt: ue ? (Number(ue.at) || 0) : 0
   };
+}
+/* ---------- v2.8.55: 수동 '안 읽음' ----------
+   제목만 같아 잘못 읽음이 된 책을 카드에서 바로 안 읽음으로 되돌린다. 달력 기록은 지우지 않는다.
+   · key = 정규화 제목|정규화 지은이 → 그 카드와 같은 책에만 적용한다
+   · at = 해제한 시각. 같은 책을 **새로** 달력에 기록하면 그 기록의 createdAt 이 at 뒤라 다시 읽음이 된다
+     (수동 해제는 그때 저절로 풀린다 — unreadActive 가 새 기록을 보고 false 를 돌려준다)
+   · 기기 저장소·JSON·클라우드·구글 드라이브 백업에 함께 담긴다(db.unread) */
+function unreadKeyOf(title, author){
+  return jamNorm(String(title == null ? '' : title)) + '|' + jamNormAuthor(author);
+}
+function unreadEntryOf(title, author){
+  const box = db.unread;
+  if(!box || typeof box !== 'object') return null;
+  const k = unreadKeyOf(title, author);
+  const e = box[k];
+  return (e && typeof e === 'object' && Number(e.at) > 0) ? e : null;
+}
+/* 해제한 뒤에 그 책을 새로 기록했는가 — 새 기록이 있으면 수동 해제는 풀린다 */
+function unreadNewerRec(e, title, author){
+  if(!e) return false;
+  const it = readMatchOf(title, author);
+  it.uAt = 0;                                  /* 해제 표시를 빼고 본다 */
+  if(!it.t.trim()) return false;
+  const idx = jamReadIdx();
+  const keys = jamKeysFor(it.t);
+  for(let i = 0; i < keys.length; i++){
+    const rec = idx.get(keys[i]);
+    if(!rec) continue;
+    let hit = false;
+    rec.forEach(r => { if(!hit && (Number(r.createdAt) || 0) > Number(e.at) && readRecHit(r, it)) hit = true; });
+    if(hit) return true;
+  }
+  return false;
+}
+/* 그 뒤에 같은 책을 새로 기록해 저절로 풀린 표시는 저장할 때 정리한다 */
+function unreadPrune(){
+  const box = db.unread;
+  if(!box || typeof box !== 'object') return 0;
+  let n = 0;
+  Object.keys(box).forEach(k => {
+    const e = box[k];
+    if(!e || !e.t){ delete box[k]; n++; return; }
+    if(unreadNewerRec(e, e.t, e.a)){ delete box[k]; n++; }
+  });
+  return n;
+}
+/* 지금 이 책이 수동 '안 읽음' 인가 — 새 기록이 생겼으면 null(다시 읽음) */
+function unreadActive(title, author){
+  const e = unreadEntryOf(title, author);
+  if(!e) return null;
+  return unreadNewerRec(e, title, author) ? null : e;
 }
 /* 기록 하나(r)가 이 책(it)을 읽은 기록인지 */
 function readRecHit(r, it){
   if(!r) return false;
+  /* v2.8.55 ②: 수동 '안 읽음' — 해제한 때(at)보다 먼저 남긴 기록은 이 책의 읽음으로 세지 않는다.
+     나중에 같은 책을 새로 기록하면 그 기록은 at 뒤라 다시 읽음이 된다. */
+  if(it.uAt && (Number(r.createdAt) || 0) <= it.uAt) return false;
   const ra = r.author;
   let same = !ra || !it.itA || ra.indexOf(it.itA) >= 0 || it.itA.indexOf(ra) >= 0;
   /* ① 성·이름 순서만 바뀐 같은 지은이 (Kitamura Satoshi ↔ Satoshi Kitamura) */
@@ -22902,8 +23127,16 @@ function readRecHit(r, it){
      발음(자음 뼈대)이 비슷할 때만 인정한다 — 'Look!'(제프 맥)과 'Look'(Fiona Woodcock)이 한 책으로 묶이지 않게. */
   if(!same && it.titleEnOnly && it.itRaw && r.raw && jamAuthorPhoneticMatch(r.raw, it.itRaw)) same = true;
   if(!same) return false;
-  /* v2.8.39: 어느 한쪽이라도 지은이가 비어 있으면 원래 정규화 제목이 정확히 같을 때만 같은 책 */
-  if(!ra || !it.itA){
+  /* v2.8.39: 어느 한쪽이라도 지은이가 비어 있으면 원래 정규화 제목이 정확히 같을 때만 같은 책
+     v2.8.55 ①: 목록 쪽 지은이 칸이 비어 있으면('지은이 정보 없음'), 내 달력 기록의 지은이도 비어 있을 때만
+       같은 책으로 본다. 기록에 지은이(예: 최형미)가 있으면 제목만 같아도 다른 책이다
+       — 잠수네 고전 '도깨비 감투'(지은이 칸 빔)가 최형미의 같은 제목 책 때문에 읽음이 되지 않는다.
+       (기록 쪽만 비어 있는 경우는 지금처럼 제목이 정확히 같으면 같은 책) */
+  if(!it.itA){
+    if(ra) return false;
+    const strict = (!!it.itn && (it.itn === r.tn || it.itn === r.tb)) || (!!it.itb && (it.itb === r.tn || it.itb === r.tb));
+    if(!strict) return false;
+  }else if(!ra){
     const strict = (!!it.itn && (it.itn === r.tn || it.itn === r.tb)) || (!!it.itb && (it.itb === r.tn || it.itb === r.tb));
     if(!strict) return false;
   }
@@ -22945,7 +23178,9 @@ function jamIsRead(kind, it){
     const rec = memo.item.get(it);
     if(rec && rec[kind] !== undefined) return rec[kind];
   }
-  const out = isBookRead(jamTitleOf(kind, it), jamAuthorOf(kind, it), jamLevelOf(kind, it)) || jamSubAllRead(kind, it);
+  /* v2.8.55: 수동 '안 읽음' 이면 전집 낱권을 모두 읽었어도 안 읽음으로 본다 */
+  const jt = jamTitleOf(kind, it), ja = jamAuthorOf(kind, it);
+  const out = isBookRead(jt, ja, jamLevelOf(kind, it)) || (!unreadActive(jt, ja) && jamSubAllRead(kind, it));
   if(obj){
     let rec = memo.item.get(it);
     if(!rec){ rec = {}; memo.item.set(it, rec); }
@@ -22961,9 +23196,37 @@ function jamReadCached(kind, it){
   return rec ? rec[kind] : undefined;
 }
 /* 종류별로 다른 항목 배열 칸에서 제목·지은이·급수를 꺼낸다 */
-function jamTitleOf(kind, it){ return it ? it[jamTIdx(kind)] : ''; }
-function jamAuthorOf(kind, it){ return it ? it[jamAIdx(kind)] : ''; }
-function jamLevelOf(kind, it){ return it ? it[jamLIdx(kind)] : ''; }
+/* v2.8.55: 잠수네 카드에서 고친 값 — 목록 원본은 건드리지 않고 db.bookEdits 에만 남긴다.
+   key 는 **원본** 제목·지은이로 만든다(제목을 고친 뒤에도 같은 책의 수정값을 다시 찾을 수 있게). */
+function jamBookKey(kind, it){
+  if(!it) return '';
+  const t = String(it[jamTIdx(kind)] == null ? '' : it[jamTIdx(kind)]).trim();
+  if(!t) return '';
+  const a = String(it[jamAIdx(kind)] == null ? '' : it[jamAIdx(kind)]).trim();
+  return 'jam|' + (kind === 'en' ? 'en' : 'ko') + '|' + jamNorm(t) + '|' + jamNormAuthor(a);
+}
+function jamEditOf(kind, it){
+  const box = db.bookEdits;
+  if(!box || typeof box !== 'object' || !it) return null;
+  const e = box[jamBookKey(kind, it)];
+  return (e && typeof e === 'object') ? e : null;
+}
+function jamTitleOf(kind, it){ if(!it) return ''; const e = jamEditOf(kind, it); return (e && e.t) ? e.t : it[jamTIdx(kind)]; }
+function jamAuthorOf(kind, it){
+  if(!it) return '';
+  const e = jamEditOf(kind, it);
+  if(e && Object.prototype.hasOwnProperty.call(e, 'a')) return e.a;
+  return it[jamAIdx(kind)];
+}
+function jamLevelOf(kind, it){ if(!it) return ''; const e = jamEditOf(kind, it); return (e && e.lv) ? e.lv : it[jamLIdx(kind)]; }
+function jamKindOf(kind, it){
+  if(!it) return '';
+  const e = jamEditOf(kind, it);
+  if(e && e.kd) return e.kd;
+  if(kind === 'en') return it[EN_C];
+  if(kind === 'ko') return it[KO_C];
+  return '';      /* 한글 베스트·우리 고전·외국 고전에는 분류 칸이 없다 */
+}
 function jamTIdx(kind){ return kind === 'en' ? EN_T : (kind === 'ko' ? KO_T : L_T); }
 function jamAIdx(kind){ return kind === 'en' ? EN_A : (kind === 'ko' ? KO_A : L_A); }
 function jamLIdx(kind){ return kind === 'en' ? EN_L : (kind === 'ko' ? KO_L : L_L); }
@@ -24125,6 +24388,13 @@ function jamSyncChips(kind){
   jamChipSig[kind] = sig;
   jamSyncFbar(kind);
 }
+/* v2.8.55: 고친 제목·지은이로도 찾을 수 있게 */
+function jamEditSearchHit(kind, it, q){
+  const e = jamEditOf(kind, it);
+  if(!e || !q) return false;
+  const s = (String(e.t || '') + ' ' + String(e.a || '')).toLowerCase();
+  return s.indexOf(q) >= 0;
+}
 function jamFilter(kind){
   const cat = kind === 'ko' ? jam.ko : jam.en;
   const out = { items: [], read: 0, rendered: 0, pending: false };
@@ -24141,12 +24411,12 @@ function jamFilter(kind){
       if(f.plan && String(it[KO_P]) !== f.plan) continue;
       if(f.month && String(it[KO_M]) !== f.month) continue;
       if(f.week && String(it[KO_W]) !== f.week) continue;
-      if(q && String(it[KO_Q]).indexOf(q) < 0 && !jamSubHitAny(kind, it, qn)) continue;
+      if(q && String(it[KO_Q]).indexOf(q) < 0 && !jamEditSearchHit(kind, it, q) && !jamSubHitAny(kind, it, qn)) continue;
     }else{
       if(f.cat && it[EN_C] !== f.cat) continue;
       if(f.jlevel && it[EN_L] !== f.jlevel) continue;
       if(f.audio === 'yes' && it[EN_AU] !== true) continue;
-      if(q && String(it[EN_Q]).indexOf(q) < 0 && !jamSubHitAny(kind, it, qn)) continue;
+      if(q && String(it[EN_Q]).indexOf(q) < 0 && !jamEditSearchHit(kind, it, q) && !jamSubHitAny(kind, it, qn)) continue;
     }
     /* v2.6.27: ‘전체’로 볼 때는 읽음 판정을 기다리지 않는다 — 모르는 항목은 목록에 그대로 넣고
        읽은 권수만 뒤에서 채운다. 읽음/안 읽음으로 거를 때만 그 자리에서 판정한다. */
@@ -24796,6 +25066,61 @@ function bkCovWatch(el, b){
 }
 
 /* ── v2.8.43: 카드의 ✓ 읽음 배지·낱권 칩을 지금 판정에 맞춘다 (뒤에서 채우는 읽음 판정·시트에서 표시) ── */
+/* v2.8.55 ②: 카드 제목 오른쪽 배지 — ✓ 읽음이면 눌러 안 읽음으로, 수동 해제한 카드면 눌러 다시 읽음으로 */
+function readBadgeHtml(title, author, rd, actKey){
+  const key = actKey || 'data-act';
+  if(unreadActive(title, author)) return '<button type="button" class="rec-rd off" ' + key + '="reread" aria-label="' + escXML(title) + ' 다시 읽음으로 바꾸기">안 읽음</button>';
+  if(rd) return '<button type="button" class="rec-rd" ' + key + '="unread" aria-label="' + escXML(title) + ' 안 읽음으로 바꾸기">✓ 읽음</button>';
+  return '';
+}
+/* v2.8.55 ②: 카드의 ✓ 읽음을 눌렀을 때 — 달력 기록은 지우지 않고 '안 읽음' 표시만 남긴다.
+   안 읽음 배지를 다시 누르면 읽음으로. 그 책을 새로 기록하면 저절로 다시 읽음이 된다. */
+function bookMarkUnread(title, author){
+  const t = String(title == null ? '' : title).trim();
+  if(!t) return false;
+  const a = String(author == null ? '' : author).trim();
+  if(!db.unread || typeof db.unread !== 'object') db.unread = {};
+  const k = unreadKeyOf(t, a);
+  const before = db.unread[k] ? Object.assign({}, db.unread[k]) : null;
+  db.unread[k] = { t: t, a: a, at: Date.now() };
+  save();
+  readRefreshAll();
+  toast('다른 책으로 보고 ‘안 읽음’으로 바꿨어요', '되돌리기', () => {
+    if(before) db.unread[k] = before; else if(db.unread) delete db.unread[k];
+    save();
+    readRefreshAll();
+  });
+  return true;
+}
+function bookMarkRead(title, author, quiet){
+  const t = String(title == null ? '' : title).trim();
+  if(!t) return false;
+  const a = String(author == null ? '' : author).trim();
+  const k = unreadKeyOf(t, a);
+  const before = (db.unread && db.unread[k]) ? Object.assign({}, db.unread[k]) : null;
+  if(!before) return false;
+  delete db.unread[k];
+  save();
+  readRefreshAll();
+  if(!quiet){
+    toast('다시 ‘읽음’으로 바꿨어요', '되돌리기', () => {
+      if(!db.unread || typeof db.unread !== 'object') db.unread = {};
+      db.unread[k] = before;
+      save();
+      readRefreshAll();
+    });
+  }
+  return true;
+}
+/* 판정 캐시를 모두 비우고 지금 화면(과 열려 있는 책 찾기)을 다시 그린다 */
+function readRefreshAll(){
+  jamIdx = null;
+  jamReadMemo = null;
+  elReadStamp = (Number(elReadStamp) || 0) + 1;
+  readStatReset();
+  try{ render(); }catch(e){}
+  try{ lkRefresh(); }catch(e){}
+}
 /* 배지는 제목 줄(.c-top) 오른쪽 끝. v2.8.43 이전 모양(.c-top 없는 카드)이면 정보 줄에 붙인다. */
 function cardReadDom(el, on){
   if(!el || !el.querySelector) return;
@@ -24803,11 +25128,17 @@ function cardReadDom(el, on){
   if(!host) return;
   const badge = host.querySelector('.rec-rd');
   if(on && !badge){
-    const b = document.createElement('span');
+    const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'rec-rd';
+    b.dataset.act = 'unread';
     b.textContent = '✓ 읽음';
     host.appendChild(b);
-  }else if(!on && badge){
+  }else if(on && badge && badge.classList.contains('off')){
+    badge.classList.remove('off');
+    badge.dataset.act = 'unread';
+    badge.textContent = '✓ 읽음';
+  }else if(!on && badge && !badge.classList.contains('off')){
     badge.remove();
   }
 }
@@ -24842,16 +25173,17 @@ function cardMetaFadeAll(root){
 /* v2.6.4: 잠수네 카드도 추천 카드와 같은 모양(표지 · 태그 · 제목 · 지은이 · 3단 버튼)으로 그린다
    v2.8.43: 카드 컴팩트 — [표지 | 제목+✓읽음 / 정보 한 줄 / 버튼 한 줄] */
 function jamItemHtml(kind, it, rd, wish, subHit){
-  const title = it[kind === 'ko' ? KO_T : EN_T];
-  const author = it[kind === 'ko' ? KO_A : EN_A];
-  const lv = it[kind === 'ko' ? KO_L : EN_L];
-  const cg = it[kind === 'ko' ? KO_C : EN_C];
+  const title = jamTitleOf(kind, it);
+  const author = jamAuthorOf(kind, it);
+  const lv = jamLevelOf(kind, it);
+  const cg = jamKindOf(kind, it);
+  const ed = jamEditOf(kind, it);
   const subs = jamSubItems(kind, it);
-  let h = '<div class="rec-cov"><img alt="" loading="lazy" src="' + escXML(recFallback({ title: jamBase(String(title)) })) + '"></div>';
+  let h = '<div class="rec-cov"><img alt="" loading="lazy" src="' + escXML((ed && ed.cover) ? ed.cover : recFallback({ title: jamBase(String(title)) })) + '"></div>';
   h += '<div class="rec-body">';
-  /* v2.8.43 ①: 제목 줄 — 제목 + ✓ 읽음(오른쪽 끝) */
+  /* v2.8.43 ①: 제목 줄 — 제목 + ✓ 읽음(오른쪽 끝) · v2.8.55: 배지를 눌러 안 읽음/읽음 */
   h += '<div class="c-top"><span class="rec-nm jam-ti">' + escXML(title) + '</span>' +
-    (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') + '</div>';
+    readBadgeHtml(title, author, rd) + '</div>';
   /* v2.8.43 ②: 정보 한 줄 — 언어·단계·음원·AR + 지은이 + 분류 + 플랜·주차·원제.
      지은이를 앞에 두어, 뒤의 분류·플랜이 밀려도 지은이는 늘 보이게 한다. */
   h += '<div class="rec-meta"><span class="tg ' + (kind === 'en' ? 'en' : 'ko') + '">' + (kind === 'en' ? '영어' : '한글') + '</span>' +
@@ -24896,6 +25228,183 @@ function jamItemHtml(kind, it, rd, wish, subHit){
   h += '</div>';
   h += '</div>';
   return h;
+}
+/* ---------- v2.8.55 ④: 잠수네·추천 책 수정 시트 ----------
+   표지 주소·표지 찾기 + 제목·지은이·단계·종류. 고친 값은 목록 원본을 건드리지 않고
+   db.bookEdits(기기 저장소·JSON·클라우드·구글 드라이브 백업)에만 남긴다.
+   key: 잠수네 = 'jam|언어|원본제목|원본지은이' · 추천 = 'rec|id' */
+let bkEdT = null;
+let bkEdLv = '', bkEdKd = '';
+
+function bkEditInfo(tg){
+  if(!tg) return null;
+  if(tg.kind === 'jam'){
+    const it = tg.it, k = tg.sub;
+    if(!it) return null;
+    const ed = jamEditOf(k, it);
+    const lang = k === 'en' ? 'en' : 'ko';
+    return {
+      kind: 'jam', sub: k, it: it, lang: lang,
+      listName: k === 'en' ? '영어 베스트' : (jamListMeta(k) ? jamListMeta(k).nm : '한글책 플랜'),
+      title: jamTitleOf(k, it), author: jamAuthorOf(k, it),
+      lv: String(jamLevelOf(k, it) || ''), kd: String(jamKindOf(k, it) || ''),
+      lv0: String(it[jamLIdx(k)] || ''), kd0: String((lang === 'en' ? it[EN_C] : (k === 'ko' ? it[KO_C] : '')) || ''),
+      cover: (ed && ed.cover) ? ed.cover : '',
+      title0: String(it[jamTIdx(k)] || ''), author0: String(it[jamAIdx(k)] || ''),
+      publisher: String(k === 'en' ? '' : (it[L_P] || ''))
+    };
+  }
+  const r = recById(tg.id);
+  if(!r) return null;
+  const ed = recEditOf(r);
+  const sh = recShown(r);
+  return {
+    kind: 'rec', id: r.id, rec: r, lang: r.lang === 'en' ? 'en' : 'ko',
+    listName: '연령별 추천',
+    title: sh.title, author: sh.author, lv: '', kd: '', lv0: '', kd0: '',
+    cover: (ed && ed.cover) ? ed.cover : '',
+    title0: String(r.title || ''), author0: String(r.author || ''),
+    publisher: ''
+  };
+}
+function bkEdLevelList(lang, cur){
+  const out = [];
+  if(lang === 'en'){ for(let i = 0; i <= 10; i++) out.push('J' + i); }
+  else { for(let i = 1; i <= 10; i++) out.push('JK' + i); }
+  if(cur && out.indexOf(cur) < 0) out.unshift(cur);
+  return out;
+}
+function bkEditThumb(){
+  const T = bkEdT, img = $('#bkEdThumb');
+  if(!T || !img) return;
+  const url = String((($('#bkEdCover') || {}).value) || '').trim();
+  const ph = recFallback({ title: jamBase(String(T.title || '')) });
+  img.onerror = () => { img.onerror = null; img.src = ph; };
+  img.src = url || T.cover || ph;
+  const tx = $('#bkEdCovTx');
+  if(tx) tx.textContent = url ? '직접 넣은 표지 주소를 써요' : (T.cover ? '직접 고른 표지를 쓰고 있어요' : '자동으로 찾은 표지를 쓰고 있어요');
+}
+function bkEditPaint(){
+  const T = bkEdT;
+  if(!T) return;
+  const lf = $('#bkEdLvField'), kf = $('#bkEdKdField');
+  const lvBox = $('#bkEdLevels'), kdBox = $('#bkEdKinds');
+  if(lf) lf.classList.toggle('hidden', T.kind !== 'jam');
+  if(kf) kf.classList.toggle('hidden', T.kind !== 'jam' || T.lang !== 'en');
+  if(lvBox){
+    let h = '';
+    bkEdLevelList(T.lang, T.lv0).forEach(v => {
+      h += '<button type="button" class="jl-chip' + (v === bkEdLv ? ' on' : '') + '" data-lv="' + escXML(v) + '">' + escXML(v) + '</button>';
+    });
+    lvBox.innerHTML = h;
+  }
+  if(kdBox){
+    let h = '';
+    const kinds = T.lang === 'en' ? JAM_EN_CATS.slice() : [];
+    if(bkEdKd && kinds.indexOf(bkEdKd) < 0) kinds.unshift(bkEdKd);
+    kinds.forEach(v => {
+      h += '<button type="button" class="el-chip' + (v === bkEdKd ? ' on' : '') + '" data-kd="' + escXML(v) + '">' + escXML(v) + '</button>';
+    });
+    kdBox.innerHTML = h;
+  }
+  bkEditThumb();
+}
+function bkEditOpen(tg){
+  const T = bkEditInfo(tg);
+  if(!T) return;
+  bkEdT = T;
+  bkEdLv = T.lv ? String(T.lv) : (T.lv0 || '');
+  bkEdKd = T.kd ? String(T.kd) : (T.kd0 || '');
+  const hd = $('#bkEditTitle');
+  if(hd) hd.textContent = T.kind === 'jam' ? '✏️ 잠수네 책 수정' : '✏️ 추천 책 수정';
+  const orig = $('#bkEditOrig');
+  if(orig){
+    const bits = [];
+    if(T.listName) bits.push('<b>' + escXML(T.listName) + '</b>');
+    bits.push('원본 제목 ' + escXML(T.title0 || '—'));
+    if(T.author0) bits.push('지은이 ' + escXML(T.author0));
+    bits.push('고친 값은 이 기기와 백업에만 담겨요');
+    orig.innerHTML = bits.join(' · ');
+  }
+  const ti = $('#bkEdTitle'), au = $('#bkEdAuthor'), cv = $('#bkEdCover');
+  if(ti) ti.value = T.title;
+  if(au) au.value = T.author;
+  if(cv) cv.value = T.cover || '';
+  bkEditPaint();
+  openSheet('bkEditSheet');
+  const sh = $('#bkEditSheet .sheet');
+  if(sh) sh.scrollTop = 0;
+}
+/* 제목·지은이를 고치면 수동 '안 읽음' 표시도 새 제목·지은이로 옮긴다 */
+function bkUnreadRekey(T, t, a){
+  if(!T || !db.unread) return;
+  const from = unreadKeyOf(T.title, T.author);
+  const e = db.unread[from];
+  if(!e) return;
+  const to = unreadKeyOf(t, a);
+  delete db.unread[from];
+  if(to) db.unread[to] = { t: t, a: a, at: Number(e.at) || Date.now() };
+}
+function bkEditSave(){
+  const T = bkEdT;
+  if(!T) return;
+  const t = String((($('#bkEdTitle') || {}).value) || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if(!t){ toast('책 제목을 적어 주세요'); const i = $('#bkEdTitle'); if(i) i.focus(); return; }
+  const a = String((($('#bkEdAuthor') || {}).value) || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const cover = String((($('#bkEdCover') || {}).value) || '').trim().slice(0, 600);
+  const lv = bkEdLv ? String(bkEdLv).replace(/\s+/g, '').trim().slice(0, 6) : '';
+  const kd = bkEdKd ? String(bkEdKd).trim().slice(0, 20) : '';
+  if(!db.bookEdits || typeof db.bookEdits !== 'object') db.bookEdits = {};
+  const key = T.kind === 'jam' ? jamBookKey(T.sub, T.it) : recEditsKey(T.id);
+  if(!key){ toast('저장할 수 없어요 · 목록을 다시 불러와 주세요'); return; }
+  const o = { at: Date.now() };
+  if(t !== T.title0) o.t = t;
+  if(a !== T.author0) o.a = a;
+  if(lv && lv !== String(T.lv0 || '')) o.lv = lv;
+  if(kd && kd !== String(T.kd0 || '')) o.kd = kd;
+  if(cover) o.cover = cover;
+  const same = !o.t && !o.a && !o.lv && !o.kd && !o.cover;
+  if(same) delete db.bookEdits[key]; else db.bookEdits[key] = o;
+  bkUnreadRekey(T, t, a);
+  save();
+  try{ render(); }catch(e){}
+  closeSheet($('#bkEditSheet'));
+  toast(same ? '원래 값 그대로 두었어요' : ('수정해서 저장했어요' + (cover ? ' · 표지를 바꿨어요' : '')));
+}
+function bkEditReset(){
+  const T = bkEdT;
+  if(!T) return;
+  const key = T.kind === 'jam' ? jamBookKey(T.sub, T.it) : recEditsKey(T.id);
+  if(db.bookEdits && key && db.bookEdits[key]) delete db.bookEdits[key];
+  bkEdLv = T.lv0 || '';
+  bkEdKd = T.kd0 || '';
+  const ti = $('#bkEdTitle'), au = $('#bkEdAuthor'), cv = $('#bkEdCover');
+  if(ti) ti.value = T.title0;
+  if(au) au.value = T.author0;
+  if(cv) cv.value = '';
+  bkEditPaint();
+  save();
+  try{ render(); }catch(e){}
+  toast('원래 값으로 되돌렸어요');
+}
+async function bkEditFindCover(){
+  const T = bkEdT;
+  if(!T) return;
+  const btn = $('#bkEdFind');
+  if(btn){ btn.disabled = true; btn.textContent = '찾는 중…'; }
+  let url = '';
+  try{ url = await jamCovLookup(T.lang, T.title, T.author, T.publisher); }catch(e){ url = ''; }
+  if(btn){ btn.disabled = false; btn.textContent = '🔍 표지 찾기'; }
+  if(!url){ toast('표지를 찾지 못했어요 · 주소를 직접 넣어 주세요'); return; }
+  const cv = $('#bkEdCover');
+  if(cv) cv.value = url;
+  bkEditThumb();
+  toast('표지를 찾았어요 · 저장하기를 눌러 주세요');
+}
+function bkEditCoverAuto(){
+  const cv = $('#bkEdCover');
+  if(cv) cv.value = '';
+  bkEditThumb();
 }
 function jamSyncSum(kind){
   const st = jam.list[kind];
@@ -24985,7 +25494,8 @@ function jamRenderStep(kind, target, tok){
       el.dataset.i = String(i);
       el.innerHTML = jamItemHtml(kind, it, rd, anyWish && wish.has((kind === 'en' ? 'en' : 'ko') + '|' + jamNorm(it[kind === 'ko' ? KO_T : EN_T])), subHit);
       if(kind === 'en') arWatchCard(el, it[EN_T], it[EN_A]);
-      made.push([el, kind === 'ko' ? it[KO_T] : it[EN_T], kind === 'ko' ? it[KO_A] : it[EN_A]]);
+      /* v2.8.55: 고친 제목·지은이로 표지를 찾고, 직접 고른 표지가 있으면 건너뛴다 */
+      made.push([el, jamTitleOf(kind, it), jamAuthorOf(kind, it), !!(jamEditOf(kind, it) && jamEditOf(kind, it).cover)]);
       frag.appendChild(el);
       i++;
       if(performance.now() - t0 > JAM_CHUNK_MS) break;   /* 이번 프레임은 여기까지 */
@@ -24994,7 +25504,7 @@ function jamRenderStep(kind, target, tok){
     listEl.appendChild(frag);
     /* v2.6.8: 카드가 화면에 들어오면 진짜 표지를 붙인다(저장된 주소가 있으면 바로).
        화면에 붙인 뒤에 걸어야 저장해 둔 표지가 바로 보인다. */
-    for(let j = 0; j < made.length; j++) jamCovWatch(made[j][0], kind, made[j][1], made[j][2]);
+    for(let j = 0; j < made.length; j++){ if(!made[j][3]) jamCovWatch(made[j][0], kind, made[j][1], made[j][2]); }
     if(st.rendered < target){ requestAnimationFrame(() => jamRenderStep(kind, target, tok)); }
   }
   if(!st.items.length && !listEl.querySelector('.jam-empty')){
@@ -25127,7 +25637,7 @@ function jamListFilter(k){
   for(let i = 0; i < items.length; i++){
     const it = items[i];
     if(f.jlevel && it[L_L] !== f.jlevel) continue;
-    if(q && String(it[L_Q]).indexOf(q) < 0 && !jamSubHitAny(k, it, qn)) continue;
+    if(q && String(it[L_Q]).indexOf(q) < 0 && !jamEditSearchHit(k, it, q) && !jamSubHitAny(k, it, qn)) continue;
     /* v2.6.27: ‘전체’로 볼 때는 읽음 판정을 기다리지 않는다(위 jamFilter와 같은 이치) */
     if(needRead){
       const rd = jamIsRead(k, it);
@@ -25143,12 +25653,13 @@ function jamListFilter(k){
   }
   return out;
 }
-function jamListCardHtml(it, rd, wish, subs, subHit){
-  const title = it[L_T], author = it[L_A], pub = it[L_P], orig = it[L_O], lv = it[L_L];
-  let h = '<div class="rec-cov"><img alt="" loading="lazy" src="' + escXML(recFallback({ title: jamBase(String(title)) })) + '"></div>';
+function jamListCardHtml(k, it, rd, wish, subs, subHit){
+  const title = jamTitleOf(k, it), author = jamAuthorOf(k, it), pub = it[L_P], orig = it[L_O], lv = jamLevelOf(k, it);
+  const ed = jamEditOf(k, it);
+  let h = '<div class="rec-cov"><img alt="" loading="lazy" src="' + escXML((ed && ed.cover) ? ed.cover : recFallback({ title: jamBase(String(title)) })) + '"></div>';
   h += '<div class="rec-body">';
   h += '<div class="c-top"><span class="rec-nm jam-ti">' + escXML(title) + '</span>' +
-    (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') + '</div>';
+    readBadgeHtml(title, author, rd) + '</div>';
   h += '<div class="rec-meta"><span class="tg ko">한글</span>' +
     (lv ? '<span class="tg lv">' + escXML(lv) + '</span>' : '') +
     '<span class="c-auth">' + (author ? escXML(author) : '지은이 정보 없음') + '</span>' +
@@ -25247,15 +25758,16 @@ function jamListRenderStep(k, target, tok){
       const el = document.createElement('div');
       el.className = 'jam-item c-jam' + (rd ? ' read' : '');
       el.dataset.i = String(i);
-      el.innerHTML = jamListCardHtml(it, rd, anyWish && wish.has('ko|' + jamNorm(it[L_T])), jamSubItems(k, it), subHit);
-      made.push([el, it[L_T], it[L_A]]);
+      el.innerHTML = jamListCardHtml(k, it, rd, anyWish && wish.has('ko|' + jamNorm(it[L_T])), jamSubItems(k, it), subHit);
+      /* v2.8.55: 표지를 이미 골라 둔 책은 자동 표지 조회를 하지 않는다 */
+      made.push([el, jamTitleOf(k, it), jamAuthorOf(k, it), !!(jamEditOf(k, it) && jamEditOf(k, it).cover)]);
       frag.appendChild(el);
       i++;
       if(performance.now() - t0 > JAM_CHUNK_MS) break;   /* 이번 프레임은 여기까지 */
     }
     st.rendered = i;
     listEl.appendChild(frag);
-    for(let j = 0; j < made.length; j++) jamCovWatch(made[j][0], 'ko', made[j][1], made[j][2]);
+    for(let j = 0; j < made.length; j++){ if(!made[j][3]) jamCovWatch(made[j][0], 'ko', made[j][1], made[j][2]); }
     if(st.rendered < target){ requestAnimationFrame(() => jamListRenderStep(k, target, tok)); }
   }
   if(!st.items.length && !listEl.querySelector('.jam-empty')){
@@ -25382,11 +25894,20 @@ function jamListClick(e, host){
     if(!itemEl) return;
     const it = jam.llist[k].items[Number(itemEl.dataset.i)];
     if(!it) return;
-    if(act.dataset.act === 'read') jamListLogRead(k, it, itemEl);
+    if(act.dataset.act === 'unread') bookMarkUnread(jamTitleOf(k, it), jamAuthorOf(k, it));
+    else if(act.dataset.act === 'reread') bookMarkRead(jamTitleOf(k, it), jamAuthorOf(k, it));
+    else if(act.dataset.act === 'read') jamListLogRead(k, it, itemEl);
     else if(act.dataset.act === 'wish') jamListToggleWish(k, it, itemEl);
     else if(act.dataset.act === 'series') jamSeriesOpen(k, it, jamSeriesPrefillQ(k, it, jam.lf[k].q));
     else if(act.dataset.act === 'lib') openLibrary('ko', it[L_T], { author: it[L_A], publisher: it[L_P] });
     return;
+  }
+  /* v2.8.55 ④: 표지·제목을 누르면 책 수정 시트(표지·제목·지은이·단계·종류) */
+  const tap = e.target.closest('.jam-item .rec-cov, .jam-item .c-top');
+  if(tap && !e.target.closest('button')){
+    const card = tap.closest('.jam-item');
+    const it2 = card ? jam.llist[k].items[Number(card.dataset.i)] : null;
+    if(it2){ bkEditOpen({ kind: 'jam', sub: k, it: it2 }); return; }
   }
   /* v2.6.26: 낱권이 붙은 전집 카드는 카드 빈 곳을 눌러도 낱권 목록이 열린다 */
   const jit = e.target.closest('.jam-item');
@@ -25972,7 +26493,9 @@ $('#jamCard').addEventListener('click', e => {
     if(!itemEl) return;
     const it = jam.list[kind].items[Number(itemEl.dataset.i)];
     if(!it) return;
-    if(act.dataset.act === 'read') jamLogRead(kind, it, itemEl);
+    if(act.dataset.act === 'unread') bookMarkUnread(jamTitleOf(kind, it), jamAuthorOf(kind, it));
+    else if(act.dataset.act === 'reread') bookMarkRead(jamTitleOf(kind, it), jamAuthorOf(kind, it));
+    else if(act.dataset.act === 'read') jamLogRead(kind, it, itemEl);
     else if(act.dataset.act === 'wish') jamToggleWish(kind, it, itemEl);
     else if(act.dataset.act === 'series') jamSeriesOpen(kind, it, jamSeriesPrefillQ(kind, it, jam.f[kind].q));
     else if(act.dataset.act === 'lib') openLibrary(kind === 'en' ? 'en' : 'ko', it[kind === 'ko' ? KO_T : EN_T],
@@ -25981,6 +26504,14 @@ $('#jamCard').addEventListener('click', e => {
     else if(act.dataset.act === 'audio' && kind === 'en' && !jamItemJ0(it)) audioOpen(it[EN_T], '', it);
     else if(act.dataset.act === 'audioedit' && kind === 'en' && !jamItemJ0(it)) openAudioSheet(it[EN_T], null);
     return;
+  }
+  /* v2.8.55 ④: 표지·제목을 누르면 책 수정 시트 */
+  const tap = e.target.closest('.jam-item .rec-cov, .jam-item .c-top');
+  if(tap && !e.target.closest('button')){
+    const card = tap.closest('.jam-item');
+    const kind0 = card && card.closest('#jamEnPane') ? 'en' : 'ko';
+    const it0 = card ? jam.list[kind0].items[Number(card.dataset.i)] : null;
+    if(it0){ bkEditOpen({ kind: 'jam', sub: kind0, it: it0 }); return; }
   }
   /* v2.6.18: 낱권이 붙은 전집 카드는 카드 빈 곳을 눌러도 낱권 목록이 열린다 (안쪽 버튼은 따로 동작) */
   const jit = e.target.closest('.jam-item');
@@ -26975,6 +27506,71 @@ function engLibEditsMerge(raw){
   });
   return n;
 }
+/* ---------- v2.8.55: 수동 '안 읽음' · 잠수네·추천 책 수정값 저장 모양 ---------- */
+function sanitizeUnread(raw){
+  const out = {};
+  if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const keys = Object.keys(raw);
+  for(let i = 0; i < keys.length && i < 5000; i++){
+    const k = String(keys[i] || '');
+    const v = raw[k];
+    if(!k || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+    const t = String(v.t == null ? '' : v.t).replace(/\s+/g, ' ').trim().slice(0, 120);
+    const a = String(v.a == null ? '' : v.a).replace(/\s+/g, ' ').trim().slice(0, 80);
+    const at = Number(v.at) || 0;
+    if(!t || !at) continue;
+    out[unreadKeyOf(t, a)] = { t: t, a: a, at: at };
+  }
+  return out;
+}
+function unreadMerge(raw){
+  const inc = sanitizeUnread(raw);
+  if(!db.unread || typeof db.unread !== 'object') db.unread = {};
+  let n = 0;
+  Object.keys(inc).forEach(k => {
+    if(db.unread[k]) return;
+    db.unread[k] = inc[k];
+    n++;
+  });
+  return n;
+}
+function sanitizeBookEdits(raw){
+  const out = {};
+  if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const keys = Object.keys(raw);
+  for(let i = 0; i < keys.length && i < 20000; i++){
+    const k = keys[i];
+    const v = raw[k];
+    if(!k || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+    const key = String(k).slice(0, 200);
+    const o = {};
+    const t = String(v.t == null ? '' : v.t).replace(/\s+/g, ' ').trim().slice(0, 120);
+    if(t) o.t = t;
+    const a = String(v.a == null ? '' : v.a).replace(/\s+/g, ' ').trim().slice(0, 80);
+    if(a) o.a = a;
+    const lv = String(v.lv == null ? '' : v.lv).replace(/\s+/g, '').trim().slice(0, 6);
+    if(lv) o.lv = lv;
+    const kd = String(v.kd == null ? '' : v.kd).replace(/\s+/g, ' ').trim().slice(0, 20);
+    if(kd) o.kd = kd;
+    const cover = String(v.cover == null ? '' : v.cover).trim().slice(0, 600);
+    if(cover) o.cover = cover;
+    if(!o.t && !o.a && !o.lv && !o.kd && !o.cover) continue;
+    o.at = Number(v.at) || 0;
+    out[key] = o;
+  }
+  return out;
+}
+function bookEditsMerge(raw){
+  const inc = sanitizeBookEdits(raw);
+  if(!db.bookEdits || typeof db.bookEdits !== 'object') db.bookEdits = {};
+  let n = 0;
+  Object.keys(inc).forEach(k => {
+    if(db.bookEdits[k]) return;
+    db.bookEdits[k] = inc[k];
+    n++;
+  });
+  return n;
+}
 function elEditOf(it){
   if(!it) return null;
   try{
@@ -27799,11 +28395,13 @@ function elIsLatinName(s){ return /[A-Za-z]/.test(s) && !/[가-힣]/.test(s); }
 function elIsHangulName(s){ return /[가-힣]/.test(s); }
 function elReadOf(it, idx){
   if(!it) return false;
+  const title = elTitleOf(it), author = elAuthorOf(it);
+  /* v2.8.55: 수동 '안 읽음' 카드는 ISBN·지은이 예외와 상관없이 안 읽음 (잠수네·추천과 같은 기준) */
+  if(unreadActive(title, author)) return false;
   const ix = idx || elReadIndex();
   /* ① ISBN 이 같으면 바로 읽음 */
   const code = String((it && it[3]) || '').replace(/[^0-9Xx]/g, '');
   if(code && ix.isbn && ix.isbn.has(code)) return true;
-  const title = elTitleOf(it), author = elAuthorOf(it);
   /* ② 제목·지은이 매칭(잠수네·읽을목록과 같은 기준) */
   if(isBookRead(title, author)) return true;
   /* ③ 제목이 정확히 같고 지은이가 한글↔영문으로 갈릴 때 — v2.8.44부터 발음이 비슷할 때만 */
@@ -27853,7 +28451,7 @@ function elCardHtml(idx){
   h += '<div class="rec-meta"><span class="jl-rd">' + escXML(lv) + '</span>' +
     (kind ? '<span class="tg cat">' + escXML(kind) + '</span>' : '') +
     '<span class="el-libb ' + (lib === 'dsn' ? 'd' : 'y') + '">' + elLibName(lib) + '</span>' +
-    (rd ? '<span class="rec-rd">✓ 읽음</span>' : '') + '</div>';
+    readBadgeHtml(title, author, rd, 'data-elact') + '</div>';
   h += '<div class="el-auth">' + escXML(who) + (pub ? '<i>·</i>' + escXML(pub) : '') + '</div>';
   h += '<div class="card-acts">' +
     /* v2.8.20: 잠수네 카드와 같은 기호·띄어쓰기·이모티콘으로 통일 */
@@ -28197,6 +28795,8 @@ if($('#engLibCard')){
     if(!(idx >= 0) || !elS.items[idx]) return;
     const it = elS.items[idx];
     if(act === 'read') elReadNow(it);
+    else if(act === 'unread') bookMarkUnread(elTitleOf(it), elAuthorOf(it));
+    else if(act === 'reread') bookMarkRead(elTitleOf(it), elAuthorOf(it));
     else if(act === 'wish') elWishToggle(it);
     else if(act === 'lib'){
       /* 청구기호·소장은 도서관 표의 원본 제목과 ISBN으로 찾는다(수정값이 있어도) */
@@ -28227,6 +28827,21 @@ if($('#engLibCard')){
   if(sc) sc.addEventListener('click', () => { openScan('englib'); });
   const mo = $('#elMore');
   if(mo) mo.addEventListener('click', () => { elS.shown += EL_PAGE; elRenderList(); });
+}
+/* v2.8.55: 잠수네·추천 책 수정 시트 */
+if($('#bkEditSheet')){
+  $('#bkEditSheet').addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if(!t) return;
+    if(t.dataset.lv !== undefined){ bkEdLv = String(t.dataset.lv || ''); bkEditPaint(); return; }
+    if(t.dataset.kd !== undefined){ bkEdKd = String(t.dataset.kd || ''); bkEditPaint(); return; }
+    if(t.id === 'bkEdSave'){ bkEditSave(); return; }
+    if(t.id === 'bkEdReset'){ bkEditReset(); return; }
+    if(t.id === 'bkEdFind'){ bkEditFindCover(); return; }
+    if(t.id === 'bkEdAuto'){ bkEditCoverAuto(); return; }
+  });
+  const bkCv = $('#bkEdCover');
+  if(bkCv) bkCv.addEventListener('input', bkEditThumb);
 }
 if($('#elEditSheet')){
   $('#elEditSheet').addEventListener('click', e => {
@@ -29159,7 +29774,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.54',
+  version: '2.8.55',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -29290,6 +29905,58 @@ window.__rc = {
     resetMiss: () => { jamCovMissSet().clear(); return true; },
     cached: (kind, title, author) => jamCovGet(jamCovKey(kind || 'ko', title, author)),
     item: id => { const s = shelfById(id); return s ? { name: s.name, pages: toPages(s.pages), cover: shelfCoverSrc(s), noCover: s.noCover === true } : null; }
+  },
+  /* v2.8.55: 수동 '안 읽음' · 되돌리기 막대 · 잠수네·추천 책 수정 확인용 */
+  unreadApi: {
+    state: () => ({ n: Object.keys(db.unread || {}).length, entries: JSON.parse(JSON.stringify(db.unread || {})) }),
+    isUnread: (title, author) => !!unreadActive(title, author),
+    isRead: (title, author, lv) => isBookRead(title, author, lv),
+    mark: (title, author) => (bookMarkUnread(title, author), true),
+    clear: (title, author) => (bookMarkRead(title, author, true), true),
+    stat: (title, author) => bookReadStat(title, author),
+    toast: () => { const t = $('#toast'); if(!t) return null;
+      return { cls: t.className, bar: t.classList.contains('bar'), text: t.innerText.replace(/\s+/g, ' ').trim(),
+        label: (t.querySelector('button') || {}).textContent || '',
+        rect: (function(r){ return { left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(window.innerHeight - r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; })(t.getBoundingClientRect()) }; }
+  },
+  bkEditApi: {
+    state: () => ({
+      open: !!($('#bkEditSheet') && $('#bkEditSheet').classList.contains('open')),
+      heading: (($('#bkEditTitle') || {}).textContent || ''),
+      title: (($('#bkEdTitle') || {}).value || ''),
+      author: (($('#bkEdAuthor') || {}).value || ''),
+      cover: (($('#bkEdCover') || {}).value || ''),
+      lv: bkEdLv, kd: bkEdKd,
+      lvField: !!($('#bkEdLvField') && !$('#bkEdLvField').classList.contains('hidden')),
+      kdField: !!($('#bkEdKdField') && !$('#bkEdKdField').classList.contains('hidden')),
+      levels: $$('#bkEdLevels .jl-chip').map(b => ({ v: b.dataset.lv, on: b.classList.contains('on') })),
+      kinds: $$('#bkEdKinds .el-chip').map(b => ({ v: b.dataset.kd, on: b.classList.contains('on') })),
+      thumb: (($('#bkEdThumb') || {})).getAttribute ? ($('#bkEdThumb').getAttribute('src') || '') : '',
+      note: (($('#bkEdCovTx') || {}).textContent || ''),
+      orig: (($('#bkEditOrig') || {}).innerText || '')
+    }),
+    openJam: (kind, i) => {
+      const st = (kind === 'ko' || kind === 'en') ? jam.list[kind] : jam.llist[kind];
+      const it = st && st.items[Number(i)];
+      if(!it) return false;
+      bkEditOpen({ kind: 'jam', sub: kind, it: it });
+      return true;
+    },
+    openRec: id => { bkEditOpen({ kind: 'rec', id: id }); return true; },
+    set: o => {
+      if(o.title != null) { const e = $('#bkEdTitle'); if(e) e.value = o.title; }
+      if(o.author != null) { const e = $('#bkEdAuthor'); if(e) e.value = o.author; }
+      if(o.cover != null) { const e = $('#bkEdCover'); if(e) e.value = o.cover; bkEditThumb(); }
+      if(o.lv != null) bkEdLv = String(o.lv);
+      if(o.kd != null) bkEdKd = String(o.kd);
+      bkEditPaint();
+      return true;
+    },
+    save: () => { bkEditSave(); return true; },
+    reset: () => { bkEditReset(); return true; },
+    findCover: () => bkEditFindCover(),
+    edits: () => JSON.parse(JSON.stringify(db.bookEdits || {})),
+    close: () => closeSheet($('#bkEditSheet'))
   },
   /* v2.6.11 책벌레 기록과 책장 제목 맞춤 확인용 */
   readApi: {
