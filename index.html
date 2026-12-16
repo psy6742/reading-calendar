@@ -8,6 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.49: 🔒 긴급 핫픽스 — 구글 시트에서 손으로 채운 `쪽수`·`단계`·`종류`·`지은이`·`출판사`·`ISBN`이
+        앱을 열 때의 2.2초 자동 동기화(reading_sync)에 의해 옛 빈 값으로 덮어쓰이던 문제를 원천 차단
+     ① 방어 A — 자동 동기화가 **먼저 `reading_pull` 로 시트를 읽어** 이 기기의 빈 칸만 채운 뒤(ggbFillBookBlank·
+        ggbFillShelfBlank·ggbFillWishBlank — updatedAt 은 건드리지 않음), 이 기기에만 있는 값·더 새 수정·
+        지움 표시가 있을 때만 reading_sync 를 보낸다(ggbNeedsPush). 시트를 읽지 못하면 아무것도 보내지 않는다.
+     ② 방어 B — `시트에서 불러오기` 도 같은 빈 칸 보완을 거쳐 save() 로 저장한다.
+     ③ 화면을 닫을 때 바로 보내던 길(ggbFlushOnHide)은 이 세션에서 시트를 읽어 견준 뒤에만 보낸다. -->
 <!-- v2.8.48: ① 📊 구글 시트·드라이브 백업 — 설정(⋮)에서 웹 앱 URL·백업 코드·기기 이름을 넣으면
         시트(`읽은기록 · 읽을목록 · 내책장`)와 양방향 동기화(reading_sync, 책별 updatedAt + 삭제 tombstone),
         드라이브에 하루 1회 전체 JSON(kind: daily) · 잠수네·도서관 목록(kind: catalog) · 복원 직전 안전본(kind: safety)
@@ -7201,6 +7208,7 @@ const GB_TIMEOUT = 20000;
 const GB_TIMEOUT_BIG = 60000;
 const GB_KEEPALIVE_MAX = 60000;
 let ggbTimer = 0, ggbBusy = false, ggbSeq = 0;
+let ggbPulledAt = 0;   /* v2.8.49: 이 세션에서 시트를 읽어 온 시각 — 0 이면 아직 안 읽었다 */
 
 function ggbStore(){
   try{ return JSON.parse(localStorage.getItem(GB_KEY) || 'null') || {}; }catch(e){ return {}; }
@@ -7455,7 +7463,86 @@ function ggbMergeShelfLocal(local, r, id){
   out.updatedAt = Number(r.updatedAt) || Number(local.updatedAt) || Date.now();
   return out;
 }
-function ggbMergeList(listName, tombName, rows, sanitizer, mergeFn){
+/* ---------- v2.8.49: 시트가 손으로 채운 값 지키기(빈 칸만 보완) ----------
+   구글 스프레드시트에서 손으로 `쪽수`·`단계`·`종류`를 채워도 `수정시각` 숫자는 그대로다.
+   그래서 앱보다 새롭지 않고, 그대로 `reading_sync` 를 보내면 Apps Script 의
+   mergeByUpdatedAt(`nextUpd >= prevUpd`)이 **앱의 빈 값(pages 0 · kind '')으로 시트를 덮어쓴다**
+   (2026-12-16 실제 사고 — 내책장 936권 쪽수가 날아갈 뻔했다).
+   → 시트에서 받아 온 값으로 **이 기기의 빈 칸만** 채운다.
+   · `updatedAt` 은 건드리지 않는다(수정 시각을 올리면 도리어 앱이 시트를 덮어쓰는 쪽이 된다)
+   · 지운 표시(deleted:true)는 ggbMergeList 가 먼저 걸러 이 함수들에 오지 않는다 */
+function ggbStrCut(v, max){
+  const s = String(v == null ? '' : v).trim();
+  return s ? s.slice(0, max || 80) : '';
+}
+function ggbNumPos(v){
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function ggbFillBookBlank(local, r){
+  let n = 0;
+  /* 쪽수는 한 묶음으로 본다 — 이 기기에 쪽수가 이미 있으면(앱이 아는 책) 시트의 옛 쪽수로 섞지 않는다 */
+  if(!toPages(local.pages)){
+    const p = ggbNumPos(r.pages);
+    if(p){ local.pages = p; n++; }
+    const tp = ggbNumPos(r.totalPages);
+    if(tp && !toPages(local.totalPages)){ local.totalPages = Math.min(99999, tp); n++; }
+    const rp = ggbNumPos(r.readPages);
+    if(rp && !ggbNumPos(local.readPages)){ local.readPages = Math.min(99999, rp); n++; }
+  }
+  const kd = shelfKindNorm(r.kind);
+  if(kd && !shelfKindNorm(local.kind)){ local.kind = kd; n++; }
+  const jl = jlevelNorm(r.jlevel);
+  if(jl && !jlevelNorm(local.jlevel)){ local.jlevel = jl; n++; }
+  const isbn = String(r.isbn || '').replace(/[^0-9Xx]/g, '');
+  if(isbn && !String(local.isbn || '')){ local.isbn = isbn; n++; }
+  const au = ggbStrCut(r.author, 60);
+  if(au && !String(local.author || '').trim()){ local.author = au; n++; }
+  const pb = ggbStrCut(r.publisher, 60);
+  if(pb && !String(local.publisher || '').trim()){ local.publisher = pb; n++; }
+  if((r.status === 'reading' || r.status === 'done') && !local.status){ local.status = r.status; n++; }
+  const cnt = Math.floor(Number(r.count));
+  if(Number.isFinite(cnt) && cnt > 1 && !(Number(local.count) > 1)){ local.count = Math.min(99, cnt); n++; }
+  const cv = String(r.cover || '');
+  if(cv && !/^data:/i.test(cv) && !String(local.cover || '')){ local.cover = cv; n++; }
+  return n;
+}
+function ggbFillShelfBlank(local, r){
+  let n = 0;
+  const p = ggbNumPos(r.pages);
+  if(p && !toPages(local.pages)){ local.pages = p; n++; }
+  const kd = shelfKindNorm(r.kind);
+  if(kd && !shelfKindNorm(local.kind)){ local.kind = kd; n++; }
+  const jl = jlevelNorm(r.jlevel);
+  if(jl && !jlevelNorm(local.jlevel)){ local.jlevel = jl; n++; }
+  const isbn = cleanIsbn(r.isbn || '');
+  if(isbn && !String(local.isbn || '')){ local.isbn = isbn; n++; }
+  const au = ggbStrCut(r.author, 40);
+  if(au && !String(local.author || '').trim()){ local.author = au; n++; }
+  const pb = ggbStrCut(r.publisher, 40);
+  if(pb && !String(local.publisher || '').trim()){ local.publisher = pb; n++; }
+  const se = ggbStrCut(r.series, 60);
+  if(se && !String(local.series || '').trim()){ local.series = se; n++; }
+  if(r.readDone === true && local.readDone !== true){ local.readDone = true; n++; }
+  const nm = ggbStrCut(r.name, 60);
+  if(nm && !String(local.name || '').trim()){ local.name = nm; n++; }
+  return n;
+}
+function ggbFillWishBlank(local, r){
+  let n = 0;
+  const ti = ggbStrCut(r.title, 80);
+  if(ti && !String(local.title || '').trim()){ local.title = ti; n++; }
+  const au = ggbStrCut(r.author, 60);
+  if(au && !String(local.author || '').trim()){ local.author = au; n++; }
+  const kd = shelfKindNorm(r.kind);
+  if(kd && !shelfKindNorm(local.kind)){ local.kind = kd; n++; }
+  const jl = jlevelNorm(r.jlevel);
+  if(jl && !jlevelNorm(local.jlevel)){ local.jlevel = jl; n++; }
+  const isbn = String(r.isbn || '').replace(/[^0-9Xx]/g, '').slice(0, 14);
+  if(isbn && !String(local.isbn || '')){ local.isbn = isbn; n++; }
+  return n;
+}
+function ggbMergeList(listName, tombName, rows, sanitizer, mergeFn, fillFn){
   const cur = Array.isArray(db[listName]) ? db[listName].slice() : [];
   const idx = new Map();
   cur.forEach((o, i) => { if(o && o.id) idx.set(String(o.id), i); });
@@ -7475,6 +7562,9 @@ function ggbMergeList(listName, tombName, rows, sanitizer, mergeFn){
     if(i >= 0 && cur[i]){
       const local = cur[i];
       if(rUpd > (Number(local.updatedAt) || 0)){ cur[i] = mergeFn(local, r, id); upd++; }
+      /* v2.8.49: 시트가 채운 값은 수정 시각이 옛날 그대로라 위 조건에 걸리지 않는다
+         — 이 기기가 비어 있는 칸만 채워, 다음 reading_sync 가 시트를 빈 값으로 덮지 않게 한다 */
+      else if(fillFn && fillFn(local, r)){ upd++; }
       return;
     }
     if(tombs.has(id) && (tombs.get(id) || 0) >= rUpd) return;   /* 이 기기에서 지운 책 — 되살리지 않는다 */
@@ -7489,9 +7579,9 @@ function ggbMergeList(listName, tombName, rows, sanitizer, mergeFn){
   return { added: added, upd: upd, del: del };
 }
 function ggbMergeAll(r){
-  const a = ggbMergeList('books', 'deletedBooks', r && r.books, sanitize, ggbMergeBookLocal);
-  const b = ggbMergeList('wishlist', 'deletedWishlist', r && r.wishlist, sanitizeWish, ggbMergeWishLocal);
-  const c = ggbMergeList('shelf', 'deletedShelf', r && r.shelf, sanitizeShelf, ggbMergeShelfLocal);
+  const a = ggbMergeList('books', 'deletedBooks', r && r.books, sanitize, ggbMergeBookLocal, ggbFillBookBlank);
+  const b = ggbMergeList('wishlist', 'deletedWishlist', r && r.wishlist, sanitizeWish, ggbMergeWishLocal, ggbFillWishBlank);
+  const c = ggbMergeList('shelf', 'deletedShelf', r && r.shelf, sanitizeShelf, ggbMergeShelfLocal, ggbFillShelfBlank);
   return {
     added: a.added + b.added + c.added,
     upd: a.upd + b.upd + c.upd,
@@ -7500,7 +7590,33 @@ function ggbMergeAll(r){
     changed: !!(a.added + b.added + c.added + a.upd + b.upd + c.upd + a.del + b.del + c.del)
   };
 }
-/* ---------- 실제로 주고받기 ---------- */
+/* v2.8.49: 이 기기에 시트로는 메울 수 없는 차이(시트에 없는 새 줄·더 새 수정·아직 못 알린 지움)가 있는지 */
+function ggbNeedsPush(sheet){
+  let n = 0;
+  [['books', 'deletedBooks'], ['wishlist', 'deletedWishlist'], ['shelf', 'deletedShelf']].forEach(pair => {
+    const rows = new Map();
+    (Array.isArray(sheet && sheet[pair[0]]) ? sheet[pair[0]] : []).forEach(r => {
+      if(r && r.id) rows.set(String(r.id), Number(r.updatedAt) || 0);
+    });
+    (Array.isArray(db[pair[0]]) ? db[pair[0]] : []).forEach(o => {
+      if(!o || !o.id) return;
+      const id = String(o.id);
+      if(!rows.has(id)){ n++; return; }
+      if((Number(o.updatedAt) || 0) > (Number(rows.get(id)) || 0)) n++;
+    });
+    tombArr(pair[1]).forEach(t => {
+      if(!t || !t.id) return;
+      /* 시트에 아직 그 줄이 남아 있거나 지운 시각이 있으면 한 번은 알려야 한다 */
+      if(rows.has(String(t.id)) || (Number(t.updatedAt) || 0) > 0) n++;
+    });
+  });
+  return n;
+}
+/* ---------- 실제로 주고받기 ----------
+   v2.8.49 방어 A — 보내기 전에 **먼저 시트를 읽는다**(reading_pull).
+   시트에서 손으로 채운 값은 수정시각이 그대로라 그냥 보내면 Apps Script 가 앱의 빈 값으로 시트를 덮는다.
+   ① 이 세션에서 아직 안 읽었으면 시트를 읽어 이 기기의 빈 칸을 채우고(ggbMergeAll 의 빈 칸 보완)
+   ② 그래도 이 기기에만 있는 값·더 새 수정·지움 표시가 있을 때만 reading_sync 로 보낸다. */
 async function ggbSync(quiet){
   if(ggbBusy) return null;
   if(!ggbReady()) return null;
@@ -7509,6 +7625,38 @@ async function ggbSync(quiet){
   try{
     tombPrune();
     const dev = ggbDevice();
+    let pulled = { added: 0, upd: 0, del: 0, changed: false };
+    /* ① 먼저 시트 읽기 — 이 세션에서 한 번이면 된다(그 뒤로는 이 기기에 시트 값이 이미 들어와 있다) */
+    if(!ggbPulledAt){
+      let sheet = null, err = null;
+      try{ sheet = await ggbGetJson('reading_pull', null, GB_TIMEOUT_BIG); }
+      catch(e){ err = e; }
+      if(!sheet){
+        /* 시트를 읽지 못한 채로 보내면 시트가 이 기기의 빈 값으로 덮일 수 있다 — 이번에는 보내지 않는다 */
+        ggbFailSet('pull: ' + ((err && err.message) || err));
+        ggbShow('구글 시트를 먼저 읽지 못해 보내지 않았어요 · ' + ggbMsg(err), true);
+        if(!quiet) toast('구글 시트를 읽지 못해 보내지 않았어요 · ' + ggbMsg(err));
+        return null;
+      }
+      ggbPulledAt = Date.now();
+      pulled = ggbMergeAll(sheet);
+      if(pulled.changed){
+        stampInit();
+        save();
+        render();
+        kidRefresh();
+      }
+      /* ② 시트에 다 있는 내용이면 보내지 않는다 — 보낼수록 시트를 건드릴 위험만 커진다 */
+      if(!ggbNeedsPush(sheet)){
+        const note = pulled.changed ? (' · 시트에서 채움 ' + pulled.upd + (pulled.added ? ' · 더함 ' + pulled.added : '')) : '';
+        ggbWrite({ at: new Date().toISOString(), sig: ggbSig(), device: dev, sheetAt: Date.now() });
+        ggbDirtySet(false);
+        ggbFailClear();
+        ggbShow('📊 시트와 같아요 · ' + ggbFmt(ggbGet().at) + note + (ggbGet().driveAt ? ' · 드라이브 ' + ggbFmt(ggbGet().driveAt) : ''), false);
+        if(!quiet && pulled.changed) toast('시트의 쪽수·단계를 이 기기에 채웠어요' + note);
+        return { added: pulled.added, upd: pulled.upd, del: pulled.del, changed: pulled.changed, pushed: false };
+      }
+    }
     const r = await ggbPostJson({
       action: 'reading_sync', device: dev,
       books: db.books.map(ggbBookOut).concat(ggbTombsOut('deletedBooks')),
@@ -7516,6 +7664,10 @@ async function ggbSync(quiet){
       shelf: db.shelf.map(ggbShelfOut).concat(ggbTombsOut('deletedShelf'))
     }, GB_TIMEOUT_BIG);
     const m = ggbMergeAll(r);
+    m.added += pulled.added;
+    m.upd += pulled.upd;
+    m.del += pulled.del;
+    m.changed = !!(m.changed || pulled.changed);
     let note = '';
     if(m.changed){
       stampInit();
@@ -7656,11 +7808,12 @@ async function ggbPull(){
       ggbShow('시트가 아직 비어 있어요 · 먼저 「지금 시트·드라이브 백업」을 눌러 주세요', true);
       return;
     }
-    if(!confirm('📊 구글 시트(기록 ' + n + '권)를 이 기기에 합칠까요?\n\n지금 이 기기의 기록은 그대로 두고, 시트에만 있는 책을 더하고 더 새 기록으로 고쳐요.')){
+    if(!confirm('📊 구글 시트(기록 ' + n + '권)를 이 기기에 합칠까요?\n\n지금 이 기기의 기록은 그대로 두고, 시트에만 있는 책을 더하고, 시트가 직접 채운 쪽수·단계·종류는 이 기기의 빈 칸에 채워요.')){
       syncGgbUI();
       return;
     }
     const m = ggbMergeAll(r);
+    ggbPulledAt = Date.now();   /* v2.8.49: 시트를 읽어 합쳤다 — 이 뒤의 reading_sync 는 안전하다 */
     stampInit();
     save();
     render();
@@ -7772,9 +7925,11 @@ async function ggbDriveRestore(it){
     toast('드라이브에서 되돌리지 못했어요 · ' + ggbMsg(e));
   }
 }
-/* 화면을 닫거나 앱을 옮길 때 — 아직 못 보낸 변경이 있으면 바로 한 번 보낸다 */
+/* 화면을 닫거나 앱을 옮길 때 — 아직 못 보낸 변경이 있으면 바로 한 번 보낸다
+   v2.8.49: 이 세션에서 시트를 읽어(ggbPulledAt) 이 기기 값이 시트와 견주어진 뒤에만 보낸다.
+   견주기 전에 보내면 시트가 채운 값이 빈 값으로 덮일 수 있어, 그때는 다음 실행의 시트 읽기에 맡긴다. */
 function ggbFlushOnHide(){
-  if(!ggbDirtyGet() || !ggbReady()) return;
+  if(!ggbDirtyGet() || !ggbReady() || !ggbPulledAt) return;
   let body = '';
   try{
     tombPrune();
@@ -7803,6 +7958,15 @@ function syncGgbUI(){
   if(d && !d.value) d.value = String(ggbGet().device || ggbDeviceGuess());
   const st = ggbGet();
   if(!ggbReady()){ ggbShow('웹 앱 URL과 백업 코드를 넣어 주세요', false); return; }
+  /* v2.8.49: 마지막 성공보다 뒤에 실패가 있으면 그 사실을 먼저 보여 준다(⋮ 빨간 점과 같은 내용) */
+  const failNow = ggbFailGet();
+  if(ggbWarnOn() && failNow && failNow.at){
+    const m = /^pull:/.test(String(failNow.msg || ''))
+      ? '구글 시트를 먼저 읽지 못해 보내지 않았어요 · 잠시 뒤 다시'
+      : ggbMsg(failNow.msg);
+    ggbShow(m + (st.at ? ' · 마지막 성공 ' + ggbFmt(st.at) : ''), true);
+    return;
+  }
   ggbShow(st.at ? ('📊 마지막 동기화 ' + ggbFmt(st.at) + (st.driveAt ? ' · 드라이브 ' + ggbFmt(st.driveAt) : ''))
     : '아직 구글에 백업한 적이 없어요', false);
 }
@@ -7841,7 +8005,8 @@ window.__gb = {
   check: ggbCheck, now: ggbNow, pull: ggbPull, sync: ggbSync, touch: ggbTouch, auto: ggbAuto,
   afterSync: ggbAfterSync, driveSave: ggbDriveSave, driveOpen: ggbDriveOpen, driveItems: () => ggbDriveItems,
   driveRestore: ggbDriveRestore, dirty: ggbDirtyGet, flush: ggbFlushOnHide, warn: ggbWarnOn,
-  fail: ggbFailGet, merge: ggbMergeAll, sig: ggbSig, setUrl: (u, c) => { ggbWrite({ url: ggbNormUrl(u), code: String(c || '') }); return ggbUrl(); }
+  fail: ggbFailGet, merge: ggbMergeAll, sig: ggbSig, need: ggbNeedsPush, pulledAt: () => ggbPulledAt,
+  setUrl: (u, c) => { ggbWrite({ url: ggbNormUrl(u), code: String(c || '') }); return ggbUrl(); }
 };
 
 function sanitize(b){
@@ -27968,7 +28133,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.48',
+  version: '2.8.49',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
