@@ -23068,7 +23068,9 @@ function jamShelfRecNum(id){
 }
 /* 책장 항목 하나가 읽힌 것으로 보이는지 (shelfItemRead와 같은 기준) — 항목마다 한 번만 센다 */
 function jamShelfEntryRead(e){
-  if(e.read < 0) e.read = (jamShelfRecNum(e.item.id) > 0 || e.item.readDone === true || isBookRead(e.item.name, e.item.author, 0, { shelf: true })) ? 1 : 0;
+  /* v2.8.56: 여기는 잠수네 목록 낱권의 읽음 판정(jamSubIsRead)에 쓰이는 길이라
+     지은이 빈칸 예외(shelf 모드)를 넣지 않는다 — 잠수네 탭은 v2.8.55의 엄격한 규칙 그대로. */
+  if(e.read < 0) e.read = (jamShelfRecNum(e.item.id) > 0 || e.item.readDone === true || isBookRead(e.item.name, e.item.author)) ? 1 : 0;
   return e.read === 1;
 }
 /* v2.6.27: 읽음 판정을 미리 한 조각씩(10ms) 해 둔다.
