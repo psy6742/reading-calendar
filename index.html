@@ -8,6 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.56 (2026-12-17): 대기 3건 일괄 반영
+     ① 내 책장 전집 읽음 수 복구 — 전집 낱권은 지은이 칸이 비어 있어도 제목이 맞으면 읽음(readRecHit opts.shelf).
+        다른 탭(잠수네·도서관·추천·책 찾기)의 엄격한 오매칭 방지 규칙은 그대로, 양쪽에 지은이가 있으면 여전히 불일치.
+     ② 잠수네·추천 책 수정 시트 「🔍 표지 찾기」 — 입력 칸에 지금 고친 제목·지은이로 찾고,
+        내 달력 기록·내 책장에 같은 책 표지가 있으면 후보 맨 앞에 「내 기록」으로 먼저 보여 주고,
+        온라인(카카오·Google Books·Open Library) 후보 여러 장을 표지 시트에 띄워 직접 고르게 한다.
+     ③ 도서관 소장 알파벳바 — 청구기호 끝의 권차·복본 꼬리(-2 · =2 · c.2 · v.3 · 2권)를 건너뛰고
+        실제 저자 기호(B 843-T775f-2 → T)에서 알파벳을 고른다(영어도서관·답십리 소장 팝업 공통). -->
 <!-- v2.8.55 (2026-12-17): ✓ 읽음 기준 통일 · 수동 '안 읽음' · 되돌리기 막대 · 잠수네·추천 책 카드 수정 · 도서관 수정 시트 여백
      ① 읽음 판정(readRecHit) — 목록 쪽 지은이 칸이 비어 있으면 **내 기록의 지은이도 비어 있을 때만** 같은 책.
         '도깨비 감투'(지은이 정보 없음)가 최형미의 같은 제목 책 때문에 읽음이 되던 오매칭을 없앤다(잠수네·도서관·추천·책 찾기 공통).
@@ -11393,13 +11401,14 @@ function shelfItemRead(s){
   if(shelfRecs(s.id).length) return true;
   /* v2.6.16: 카드에서 ‘✓ 읽음’을 눌러 표시한 책도 읽은 책으로 센다 */
   if(s.readDone === true) return true;
-  return isBookRead(s.name, s.author);
+  /* v2.8.56: 내 책장은 전집 낱권의 지은이 칸이 비어 있어도 제목이 맞으면 읽음 */
+  return isBookRead(s.name, s.author, 0, { shelf: true });
 }
 /* v2.6.16: 달력 기록(또는 제목이 맞는 기록)으로 이미 읽은 책인지 — 표시를 되돌릴 수 있는지 판단에 쓴다 */
 function shelfReadViaBooks(s){
   if(!s) return false;
   if(shelfRecs(s.id).length) return true;
-  return isBookRead(s.name, s.author);
+  return isBookRead(s.name, s.author, 0, { shelf: true });
 }
 /* v2.6.16: 카드의 ‘✓ 읽음’을 눌렀을 때 — 달력 기록은 건드리지 않고 표시만 바꾼다 */
 function shelfReadToggle(id){
@@ -17962,7 +17971,8 @@ function coverCandsPaint(list){
   const box = $('#coverCands');
   if(!box) return;
   box.innerHTML = '';
-  const cur = coverKeyOf(coverPickCtx === 'wish' ? waCover : (draft && draft.cover));
+  const cur = coverKeyOf(coverPickCtx === 'wish' ? waCover
+    : (coverPickCtx === 'bk' ? String((($('#bkEdCover') || {}).value) || '') : (draft && draft.cover)));
   list.forEach(c => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -17987,25 +17997,61 @@ function coverCandsPaint(list){
     box.appendChild(b);
   });
 }
-/* v2.8.42: 표지 찾기를 기록 시트(form)와 읽을목록 담기 시트(wish)가 함께 쓴다 */
+/* v2.8.42: 표지 찾기를 기록 시트(form)와 읽을목록 담기 시트(wish)가 함께 쓴다
+   v2.8.56: 잠수네·추천 책 수정 시트(bk)도 같은 후보 시트를 쓴다 —
+   내 기록·내 책장 표지를 **맨 앞 후보**로 먼저 올리고, 여러 서점 표지도 함께 보여 준다. */
 let coverPickCtx = 'form';
+/* 책 수정 시트에서 지금 입력 칸에 적혀 있는 값 */
+function bkEdNow(){
+  const g = id => String((($('#' + id) || {}).value) || '').replace(/\s+/g, ' ').trim();
+  return { title: g('bkEdTitle'), author: g('bkEdAuthor'), cover: g('bkEdCover') };
+}
+/* 내 달력 기록·내 책장에 같은 책 표지가 이미 있으면 그 주소 (없으면 '') */
+function bkEditMineCover(title, author){
+  const t = jamNorm(title), tb = jamNorm(jamBase(title));
+  if(!t) return '';
+  const httpOnly = u => { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : ''; };
+  const authOk = a => !author || !String(a || '').trim() || !jamCovAuthorBlock(title, author, a);
+  const titleHit = x => {
+    const n = jamNorm(x), nb = jamNorm(jamBase(x));
+    return (!!n && (n === t || n === tb)) || (!!nb && (nb === t || nb === tb));
+  };
+  let hit = '';
+  (db.books || []).forEach(r => {
+    if(hit || !r) return;
+    const sh = recShown(r);
+    if(!titleHit(sh.title) || !authOk(sh.author)) return;
+    hit = httpOnly(sh.cover);
+  });
+  if(hit) return hit;
+  (db.shelf || []).forEach(s => {
+    if(hit || !s || !s.name) return;
+    if(!titleHit(s.name) || !authOk(s.author)) return;
+    hit = httpOnly(s.cover);
+  });
+  return hit || '';
+}
 async function openCoverPicker(ctx){
-  coverPickCtx = (ctx === 'wish') ? 'wish' : 'form';
-  const wish = coverPickCtx === 'wish';
-  if(!wish && !draft) return;
+  coverPickCtx = (ctx === 'wish') ? 'wish' : (ctx === 'bk' ? 'bk' : 'form');
+  const mode = coverPickCtx;
+  const wish = mode === 'wish', bk = mode === 'bk';
+  if(!wish && !bk && !draft) return;
   const sheet = $('#coverSheet');
   if(!sheet) return;
+  const bkNow = bk ? bkEdNow() : null;
   const note = $('#coverPickNote'), hint = $('#coverPickHint'), box = $('#coverCands');
-  const title = wish ? String((($('#waTitle') || {}).value) || '').trim()
+  const title = bk ? bkNow.title
+    : wish ? String((($('#waTitle') || {}).value) || '').trim()
     : String((($('#fTitle') || {}).value) || (draft ? draft.title : '') || '').trim();
-  const author = wish ? String((($('#waAuthor') || {}).value) || '').trim()
+  const author = bk ? bkNow.author
+    : wish ? String((($('#waAuthor') || {}).value) || '').trim()
     : String((($('#fAuthor') || {}).value) || (draft ? draft.author : '') || '').trim();
-  const publisher = wish ? '' : String((($('#fPublisher') || {}).value) || (draft ? draft.publisher : '') || '').trim();
-  const lang = wish ? waLang : (draft ? draft.lang : '');
-  const curCover = wish ? waCover : (draft ? (draft.cover || draft.coverData) : '');
-  /* 읽을목록에서는 아직 담기 전이라 내 사진 올리기는 감춘다(기록 시트의 #coverInput 은 그대로) */
+  const publisher = (wish || bk) ? '' : String((($('#fPublisher') || {}).value) || (draft ? draft.publisher : '') || '').trim();
+  const lang = bk ? String((bkEdT && bkEdT.lang) || '') : (wish ? waLang : (draft ? draft.lang : ''));
+  const curCover = bk ? bkNow.cover : (wish ? waCover : (draft ? (draft.cover || draft.coverData) : ''));
+  /* 읽을목록은 아직 담기 전, 책 수정 시트는 다른 화면이라 내 사진 올리기는 감춘다 */
   const gal = $('#btnCoverGallery');
-  if(gal) gal.classList.toggle('hidden', wish);
+  if(gal) gal.classList.toggle('hidden', wish || bk);
   const wipe = $('#btnCoverWipe');
   if(wipe) wipe.classList.toggle('hidden', !curCover);
   if(box) box.innerHTML = '';
@@ -18015,7 +18061,15 @@ async function openCoverPicker(ctx){
     openSheet('coverSheet');
     return;
   }
-  if(note) note.textContent = '‘' + title.slice(0, 22) + (title.length > 22 ? '…' : '') + '’ 표지를 여러 서점에서 찾는 중이에요…';
+  /* ① 내 기록·내 책장에 같은 책 표지가 있으면 먼저 보여 준다 */
+  const mine = bk ? bkEditMineCover(title, author) : '';
+  const mineList = mine ? [{ cover: mine, src: 'mine', srcName: '내 기록', title: title }] : [];
+  if(mineList.length){
+    coverCandsPaint(mineList);
+    if(note) note.innerHTML = '내 기록·내 책장에 같은 책 표지가 있어요. 여러 서점 표지도 함께 찾는 중이에요…';
+  }else if(note){
+    note.textContent = '‘' + title.slice(0, 22) + (title.length > 22 ? '…' : '') + '’ 표지를 여러 서점에서 찾는 중이에요…';
+  }
   openSheet('coverSheet');
   const seq = ++coverSeq;
   const ctrl = new AbortController();
@@ -18032,17 +18086,41 @@ async function openCoverPicker(ctx){
     parts = await Promise.all(tasks);
   }catch(e){ parts = []; }
   finally{ clearTimeout(killer); }
-  if(seq !== coverSeq || coverPickCtx !== (wish ? 'wish' : 'form') || (!wish && !draft)) return;
-  const list = coverPickList(parts, title, author, publisher);
+  if(seq !== coverSeq || coverPickCtx !== mode || (!wish && !bk && !draft)) return;
+  const online = coverPickList(parts, title, author, publisher);
+  /* ② 온라인 후보를 내 기록 표지 뒤에 붙인다(같은 주소는 빼고) */
+  const seen = new Set(mineList.map(c => coverKeyOf(c.cover)));
+  const list = mineList.concat(online.filter(c => {
+    const k = coverKeyOf(c.cover);
+    if(!k || seen.has(k)) return false;
+    seen.add(k); return true;
+  })).slice(0, 7);
   if(!list.length){
-    if(note) note.textContent = '다른 표지를 찾지 못했어요. 표지를 직접 찍거나 갤러리 사진으로 올릴 수 있어요.';
+    if(note) note.textContent = bk
+      ? '표지를 찾지 못했어요 · 표지 주소를 직접 넣어 주세요.'
+      : '다른 표지를 찾지 못했어요. 표지를 직접 찍거나 갤러리 사진으로 올릴 수 있어요.';
     return;
   }
   coverCandsPaint(list);
-  if(note) note.innerHTML = '‘' + escXML(title.slice(0, 22)) + (title.length > 22 ? '…' : '') + '’ 표지를 <b>' + list.length + '장</b> 찾았어요. 마음에 드는 표지를 누르면 바로 바뀝니다.';
+  if(note){
+    if(!online.length && mineList.length){
+      note.innerHTML = '내 기록·내 책장에서 표지 <b>1장</b>을 찾았어요. 온라인에서는 찾지 못했어요. 표지를 누르면 바로 바뀝니다.';
+    }else{
+      note.innerHTML = '‘' + escXML(title.slice(0, 22)) + (title.length > 22 ? '…' : '') + '’ 표지를 <b>' + list.length + '장</b> 찾았어요.' +
+        (mineList.length ? ' 맨 앞은 <b>내 기록</b> 표지예요.' : '') + ' 마음에 드는 표지를 누르면 바로 바뀝니다.';
+    }
+  }
 }
 function applyCoverUrl(url, srcName){
   if(!url) return;
+  /* v2.8.56: 잠수네·추천 책 수정 시트 — 고른 표지를 표지 주소 칸에 넣는다 */
+  if(coverPickCtx === 'bk'){
+    const cv = $('#bkEdCover'); if(cv) cv.value = url;
+    bkEditThumb();
+    closeSheet($('#coverSheet'));
+    toast('표지를 바꿨어요 · 저장하기를 눌러 주세요');
+    return;
+  }
   /* v2.8.42: 읽을목록 담기 시트의 표지도 같은 후보 시트에서 고른다 */
   if(coverPickCtx === 'wish'){
     waCover = url;
@@ -18682,6 +18760,14 @@ $('#btnCoverGallery').onclick = () => {
   setTimeout(() => { const f = $('#coverInput'); if(f) f.click(); }, 180);
 };
 $('#btnCoverWipe').onclick = () => {
+  /* v2.8.56: 책 수정 시트에서는 표지 주소만 비운다(저장은 저장하기로) */
+  if(coverPickCtx === 'bk'){
+    const cv = $('#bkEdCover'); if(cv) cv.value = '';
+    bkEditThumb();
+    closeSheet($('#coverSheet'));
+    toast('표지를 지웠어요 · 자동 표지로 보여요');
+    return;
+  }
   /* v2.8.42: 읽을목록 담기 시트에서는 담기 전 표지를 비운다 */
   if(coverPickCtx === 'wish'){
     waCover = '';
@@ -22982,7 +23068,7 @@ function jamShelfRecNum(id){
 }
 /* 책장 항목 하나가 읽힌 것으로 보이는지 (shelfItemRead와 같은 기준) — 항목마다 한 번만 센다 */
 function jamShelfEntryRead(e){
-  if(e.read < 0) e.read = (jamShelfRecNum(e.item.id) > 0 || e.item.readDone === true || isBookRead(e.item.name, e.item.author)) ? 1 : 0;
+  if(e.read < 0) e.read = (jamShelfRecNum(e.item.id) > 0 || e.item.readDone === true || isBookRead(e.item.name, e.item.author, 0, { shelf: true })) ? 1 : 0;
   return e.read === 1;
 }
 /* v2.6.27: 읽음 판정을 미리 한 조각씩(10ms) 해 둔다.
@@ -23042,7 +23128,7 @@ function jamSettleCurrent(){
    다른 책으로 본다 — '차일드 명작 동화 JK3' 축약본을 읽었다고 초6 JK8 완역본을 읽음으로 잡지 않는다. */
 /* v2.8.42: 읽음 판정의 ‘이 책’ 조건 — isBookRead 와 담기 전 읽음 확인(bookReadStat)이 같은 규칙을 쓴다.
    v2.8.39의 규칙(지은이 없음·영문 제목·성/이름 뒤바뀜·한영 표기·잠수네 급수)을 한 곳에 모았다. */
-function readMatchOf(title, author, itemJlevel){
+function readMatchOf(title, author, itemJlevel, opts){
   const t = String(title == null ? '' : title);
   const itRaw = String(author == null ? '' : author).trim();
   const itKo = /[가-힣]/.test(itRaw), itEn = /[A-Za-z]/.test(itRaw) && !itKo;
@@ -23055,6 +23141,10 @@ function readMatchOf(title, author, itemJlevel){
     itKo: itKo, itEn: itEn,
     titleEnOnly: /[A-Za-z]/.test(t) && !/[가-힣]/.test(t),
     itLv: jamLvNum(itemJlevel),
+    /* v2.8.56: 내 책장 전집 낱권은 지은이 칸이 비어 있는 경우가 많다.
+       이 판정을 내 책장에서 쓸 때만(shelf: true) 지은이가 비어 있어도 제목이 맞으면 읽음으로 센다.
+       잠수네·도서관·추천·책 찾기는 예전처럼 엄격하게 본다. */
+    shelf: !!(opts && opts.shelf),
     itn: jamNorm(t),
     itb: jamNorm(jamBase(t)),
     /* v2.8.55: 수동 '안 읽음' — 해제 시각(이보다 먼저 남긴 기록은 읽음으로 세지 않는다) */
@@ -23133,7 +23223,9 @@ function readRecHit(r, it){
        — 잠수네 고전 '도깨비 감투'(지은이 칸 빔)가 최형미의 같은 제목 책 때문에 읽음이 되지 않는다.
        (기록 쪽만 비어 있는 경우는 지금처럼 제목이 정확히 같으면 같은 책) */
   if(!it.itA){
-    if(ra) return false;
+    /* v2.8.56: 내 책장 전집 낱권(지은이 칸 빔) — 기록에 지은이가 적혀 있어도 제목이 정확히 같으면 읽음.
+       (양쪽에 지은이가 있는데 서로 다르면 위 same 검사에서 이미 걸러진다) */
+    if(ra && !it.shelf) return false;
     const strict = (!!it.itn && (it.itn === r.tn || it.itn === r.tb)) || (!!it.itb && (it.itb === r.tn || it.itb === r.tb));
     if(!strict) return false;
   }else if(!ra){
@@ -23143,8 +23235,8 @@ function readRecHit(r, it){
   if(it.itLv > 0 && r.lv > 0 && Math.abs(it.itLv - r.lv) >= 2) return false;
   return true;
 }
-function isBookRead(title, author, itemJlevel){
-  const it = readMatchOf(title, author, itemJlevel);
+function isBookRead(title, author, itemJlevel, opts){
+  const it = readMatchOf(title, author, itemJlevel, opts);
   if(!it.t.trim()) return false;
   const m = jamReadIdx();
   const ck = 'i|' + it.t;
@@ -25387,19 +25479,18 @@ function bkEditReset(){
   try{ render(); }catch(e){}
   toast('원래 값으로 되돌렸어요');
 }
+/* v2.8.56: 입력 칸에 지금 고쳐 적은 제목·지은이로 찾는다(예전엔 시트를 열 때의 원래 값을 넘겼다).
+   내 기록·내 책장 표지를 먼저 보여 주고, 여러 서점 후보를 표지 시트에 띄워 직접 고르게 한다. */
 async function bkEditFindCover(){
   const T = bkEdT;
   if(!T) return;
+  const now = bkEdNow();
+  if(!now.title){ toast('책 제목을 먼저 적어 주세요'); const i = $('#bkEdTitle'); if(i) i.focus(); return; }
   const btn = $('#bkEdFind');
   if(btn){ btn.disabled = true; btn.textContent = '찾는 중…'; }
-  let url = '';
-  try{ url = await jamCovLookup(T.lang, T.title, T.author, T.publisher); }catch(e){ url = ''; }
+  const p = openCoverPicker('bk');
   if(btn){ btn.disabled = false; btn.textContent = '🔍 표지 찾기'; }
-  if(!url){ toast('표지를 찾지 못했어요 · 주소를 직접 넣어 주세요'); return; }
-  const cv = $('#bkEdCover');
-  if(cv) cv.value = url;
-  bkEditThumb();
-  toast('표지를 찾았어요 · 저장하기를 눌러 주세요');
+  try{ await p; }catch(e){}
 }
 function bkEditCoverAuto(){
   const cv = $('#bkEdCover');
@@ -26847,15 +26938,37 @@ function libShortName(h){
 }
 /* v2.8.27: 청구기호에서 서가 위치의 알파벳 한 글자를 고른다.
    마지막 '-' 또는 공백 뒤 토막(저자기호)의 첫 A~Z — 영 J843-S818s → S, 영 808.9-B455m → B.
+   v2.8.56: 끝에 붙는 권차·복본 꼬리(-2 · =2 · c.2 · v.3 · 2권)는 저자 기호가 아니므로 건너뛰고
+   실제 저자 기호에서 고른다 — B 843-T775f-2 → T(예전엔 끝의 '2'를 보고 앞의 B를 가리켰다).
    저자기호가 없거나 한글만 있으면(843-ㅊ) 청구기호 앞에서부터 첫 A~Z, 그것도 없으면 ''. */
+const LIB_TAIL_TOK = /^(?:c|v|pt|no|copy|bk|vol)\s*\.?\s*\d+[a-z]?$|^\d+[a-z]?$|^\d+\uad8c$|^\uad8c\d+$|^\ubcf5\ubcf8\d*$/i;
+const LIB_TAIL_NUM = /^\d+[a-z]?$/i;
+const LIB_COPY_WORD = /^(?:c|v|pt|no|copy|bk|vol|\uad8c|\ubcf5\ubcf8)$/i;
 function libShelfLetter(call){
-  const s = String(call == null ? '' : call).trim();
-  if(!s) return '';
-  const tail = s.split(/[-\s]+/).filter(Boolean).pop() || '';
-  let m = /[A-Za-z]/.exec(tail);
-  if(m) return m[0].toUpperCase();
-  m = /[A-Za-z]/.exec(s);
-  return m ? m[0].toUpperCase() : '';
+  const raw = String(call == null ? '' : call).trim();
+  if(!raw) return '';
+  /* 괄호 안 부기((c.2)·[v.3])는 먼저 떼어 낸다 */
+  const s = raw.replace(/[\(\[\{][^\)\]\}]*[\)\]\}]/g, ' ').replace(/\s+/g, ' ').trim();
+  const toks = s.split(/[\s\-–=]+/).filter(Boolean);
+  let k = toks.length - 1;
+  while(k >= 0){
+    const tok = toks[k];
+    if(LIB_TAIL_TOK.test(tok)){ k--; continue; }        /* -2 · =2 · c.2 · v.3 · 2권 */
+    /* 'copy 2' · 'c 2' 처럼 낱말과 숫자가 떨어져 있는 복본 꼬리 */
+    if(LIB_COPY_WORD.test(tok) && k + 1 < toks.length &&
+       toks.slice(k + 1).every(x => LIB_TAIL_NUM.test(x))){ k--; continue; }
+    break;
+  }
+  if(k >= 0){
+    const m = /[A-Za-z]/.exec(toks[k]);
+    if(m) return m[0].toUpperCase();
+    /* 저자 기호가 한글·숫자만이면(843-ㅊ) 그 앞 별치·분류기호에서 첫 A~Z */
+    const head = toks.slice(0, k).join(' ');
+    const m2 = /[A-Za-z]/.exec(head);
+    return m2 ? m2[0].toUpperCase() : '';
+  }
+  const m3 = /[A-Za-z]/.exec(s);
+  return m3 ? m3[0].toUpperCase() : '';
 }
 /* v2.8.27: 소장 팝업 청구기호 아래 알파벳 눈금자 — A~Z 26글자를 눈금선 위·아래로 교차(C안).
    찾는 책의 글자는 주황으로 또렷하게, 위치는 25등분한 자 위의 자리에 그대로 둔다. */
@@ -29190,7 +29303,9 @@ function elExposeHooks(){
         home: (($('#lpHome') || {}).href || '')
       };
     },
-    clearCache: () => { libCache.clear(); return true; }
+    clearCache: () => { libCache.clear(); return true; },
+    letter: call => libShelfLetter(call),
+    ruler: call => { const w = libRulerHTML(call); return w ? String(w.textContent || '').replace(/\s+/g, ' ').trim() : null; }
   };
   return true;
 }
@@ -29774,7 +29889,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.55',
+  version: '2.8.56',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -29957,6 +30072,27 @@ window.__rc = {
     findCover: () => bkEditFindCover(),
     edits: () => JSON.parse(JSON.stringify(db.bookEdits || {})),
     close: () => closeSheet($('#bkEditSheet'))
+  },
+  /* v2.8.56: 책 수정 시트의 표지 후보(내 기록·여러 서점) 확인용 */
+  coverApi: {
+    open: (ctx) => openCoverPicker(ctx || 'bk'),
+    state: () => ({
+      ctx: coverPickCtx,
+      open: !!($('#coverSheet') && $('#coverSheet').classList.contains('open')),
+      note: (($('#coverPickNote') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
+      n: $$('#coverCands .f40-cand').length,
+      cands: $$('#coverCands .f40-cand').map(b => ({ cover: b.dataset.cover, src: b.dataset.src, on: b.classList.contains('on') })),
+      gallery: !!($('#btnCoverGallery') && !$('#btnCoverGallery').classList.contains('hidden')),
+      wipe: !!($('#btnCoverWipe') && !$('#btnCoverWipe').classList.contains('hidden'))
+    }),
+    pick: i => {
+      const b = $$('#coverCands .f40-cand')[Number(i) || 0];
+      if(!b) return '';
+      applyCoverUrl(b.dataset.cover, b.dataset.src);
+      return b.dataset.cover;
+    },
+    mine: (t, a) => bkEditMineCover(t, a),
+    close: () => closeSheet($('#coverSheet'))
   },
   /* v2.6.11 책벌레 기록과 책장 제목 맞춤 확인용 */
   readApi: {
