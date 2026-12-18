@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.58 (2026-12-18): 📚 다음 권은 이거예요 팝업의 「✓ 읽었어요 · ♡ 읽을 목록 · 🏛️ 도서관」을 잠수네·도서관 카드와 같은 한 줄 3단 카드 단추(.card-acts)로 통일
+     · 진초록 폭 전체 단추(.nv-read)를 걷어내고, 잠수네·도서관 카드와 같은 .card-acts 한 줄에 나란히 — ✓ 읽었어요는 .rd(빛초록 #F4F9EE · 테두리 #D9E8CB · 글자 #4F6B3B), ♡ 읽을 목록 .ws, 🏛️ 도서관 .lib.
+     · 누르는 동작·글자(✓ 읽었어요 · ✓ 읽을 목록)는 v2.8.57 그대로. -->
 <!-- v2.8.57 (2026-12-18): 📚 다음 권은 이거예요 팝업에 「✓ 읽었어요」 — 방금 기록한 그 날짜로 다음 권을 바로 담고, 이어서 그다음 권을 보여 준다
      ① 팝업 안에 진초록(#3C7A47) 「✓ 읽었어요」 단추를 폭 전체로 — 상태 줄과 ♡ 읽을 목록 · 🏛️ 도서관 사이에서 가장 눈에 띄게.
      ② 누르면 **방금 기록한 기록의 같은 날짜**로 다음 권이 읽은 기록에 바로 담긴다. 내 책장 전집 낱권이면 shelfId(전집)·쪽수·표지·음원·단계·종류까지,
@@ -2337,15 +2340,10 @@ button.el-libb{font-family:inherit;cursor:pointer}
 .nv-later{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;
   font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#7C8291;background:transparent}
 .nv-later:active{background:#F4F1E8}
-/* v2.8.57: 「✓ 읽었어요」 — 방금 기록한 그 날짜로 다음 권을 바로 담는다(진초록 · 폭 전체) */
-.nv-read{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:12px;
-  padding:11px 10px;min-height:42px;border-radius:12px;
-  font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.25px;line-height:1.2;color:#FFFFFF;
-  background:#3C7A47;border:1px solid #3C7A47;box-shadow:0 3px 10px rgba(60,122,71,.24);
-  -webkit-tap-highlight-color:transparent;cursor:pointer}
-.nv-read .ic{flex:0 0 auto;font-size:12px;line-height:1;opacity:.95}
-.nv-read:active{transform:translateY(1px);background:#356E40;border-color:#356E40}
-.nv-read[disabled]{opacity:.55;box-shadow:none;transform:none}
+/* v2.8.58: 「✓ 읽었어요」도 잠수네·도서관 카드와 같은 한 줄 3단 카드 단추(.card-acts)로 통일
+   — 색·테두리·모서리는 .card-acts button.rd/.ws/.lib 그대로, 누르는 높이만 38px로 둔다 */
+.nv-acts button.rd:active{transform:translateY(1px)}
+.nv-acts button[disabled]{opacity:.55;transform:none}
 .nv-done{margin-top:12px;padding:14px 12px;border-radius:14px;text-align:center;
   background:#E9F3E9;border:1px solid #C2DBC2;color:#3F6B3B}
 .nv-done .big{font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35;word-break:keep-all}
@@ -29622,11 +29620,9 @@ function nvBuild(){
       '<div class="nv-label">다음 권</div>' +
       '<div class="nv-next" id="nvNext"></div>' +
       '<div class="nv-state" id="nvState"></div>' +
-      /* v2.8.57: 방금 기록한 그 날짜로 다음 권을 바로 담는다 — 폭 전체 초록 단추 */
-      '<button type="button" class="nv-read" id="nvRead" data-nv-act="read" aria-label="방금 기록한 날짜로 이 책을 읽었어요">' +
-        '<span class="ic" aria-hidden="true">✓</span><span>읽었어요</span>' +
-      '</button>' +
+      /* v2.8.58: 잠수네·도서관 카드와 같은 한 줄 3단 카드 단추(.card-acts) — ✓ 읽었어요는 .rd(빛초록) */
       '<div class="card-acts nv-acts">' +
+        '<button type="button" class="rd" id="nvRead" data-nv-act="read" aria-label="방금 기록한 날짜로 이 책을 읽었어요">✓ 읽었어요</button>' +
         '<button type="button" class="ws" id="nvWish" data-nv-act="wish">♡ 읽을 목록</button>' +
         '<button type="button" class="lib" id="nvLib" data-nv-act="lib">🏛️ 도서관</button>' +
       '</div>' +
@@ -30050,7 +30046,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.57',
+  version: '2.8.58',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
