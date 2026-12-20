@@ -8,6 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.61 (2026-12-21): 사전 3종 대개선 · 한자 300자 · GowoonDodum · 다음 권 쪽수 ISBN 찾기
+     · 국어·영어사전: 내장 예시 낱말을 모두 빼고 네이버 실시간 조회만. Worker v7 entries(동음이의어·품사별 모든 뜻,
+       영영사전 하위 a·b·c)를 모두 그려 길면 사전 안쪽에서 스크롤. v6 응답도 한 항목으로 받아 그린다.
+     · 국어사전 정리: 아이 눈높이 뜻 · 더 알아보기 · 「이런 낱말은 어때요?」 칩 · 「영어로 …」 버튼 제거(한자 설명은 유지).
+     · 영어사전 정리: 한 줄 도움말 · 추천 칩 · 파란 밑줄 제거, 발음 기호는 [ ]로 감쌈.
+     · 한자사전: 초등 기초 필수 한자 300자(기존 72자 순서 유지 + 73~300번), 흐린 회색 글씨 제거, 하단 여백 확보.
+     · 사전 3종 화면과 오늘의 신문(주말 놀이터 포함) 안쪽에만 GowoonDodum 폰트 적용(한자사전 큰 붓글씨만 유지).
+     · 다음 권 「✓ 읽었어요」 쪽수 채우기: ISBN이 비어 있으면 제목·지은이로 온라인 검색해 ISBN을 먼저 찾은 뒤
+       동대문구통합도서관 → 국립중앙도서관 · Open Library 순으로 조회. -->
 <!-- v2.8.60 (2026-12-20): 우리 집 책장 사전 3종 · 가로세로 퍼즐 직접 입력
      · 책장 윗층에 국어사전·영어사전·한자사전 책등 3종, 윗층 표지 4+책등 2 · 아랫층 표지 4+책등 2 = 최근 12권 고정
      · 국어·영어사전: ar-proxy v6 /dict 실시간 조회, v6 전에는 내장 예시 낱말 + 안내 문구, 반의어 없으면 카드 숨김
@@ -29473,22 +29482,67 @@ function nvSetDone(on, c){
 /* v2.8.59: 다음 권을 「✓ 읽었어요」로 담을 때 쪽수가 비어 있으면 기록 시트와 같은 방식으로
    동대문구통합도서관(중계) → 국립중앙도서관 · Open Library 순으로 찾아 기록의 pages에 채운다.
    (내 책장에 쪽수가 없어도 조회된 쪽수가 기록·통계에 반영되게) */
+/* v2.8.61: ISBN이 없는 다음 권 — 제목·지은이로 온라인 검색(카카오·구글북스·GData·Open Library)을 해
+   ISBN(과 가능하면 쪽수)을 먼저 찾는다. ISBN을 받은 뒤 도서관(중계)·국립중앙도서관·Open Library 순으로 묻는다. */
+async function nvTitleBookInfo(title, author, lang){
+  const q = String(title || '').trim();
+  if(!q) return null;
+  const parts = await Promise.all([
+    kakaoSearch(q).catch(function(){ return []; }),
+    googleSearch(q, lang).catch(function(){ return []; }),
+    gdataSearch(q).catch(function(){ return []; }),
+    openLibrarySearch(q).catch(function(){ return []; })
+  ]);
+  const seen = new Set();
+  const cands = [];
+  parts.forEach(function(list){
+    (list || []).forEach(function(r){
+      if(!r || !r.title) return;
+      const ts = jamCovTitleScore(q, r.title);
+      const ah = author ? jamCovAuthorHit(author, r.author) : false;
+      if(!ts && !ah) return;
+      const key = jamNorm(r.title) + '|' + jamNormAuthor(r.author || '') + '|' + cleanIsbn(r.isbn || '');
+      if(seen.has(key)) return;
+      seen.add(key);
+      let sc = (ts || 0) * 10 + (ah ? 6 : 0) + (cleanIsbn(r.isbn || '') ? 2 : 0) +
+        (toPages(r.pages) ? 1 : 0) + (r.lang === lang ? 1 : 0);
+      /* 지은이가 적혀 있는데 다른 사람이면 한 점수 낮춘다 */
+      if(author && r.author && !ah) sc -= 4;
+      cands.push({ r: r, sc: sc });
+    });
+  });
+  cands.sort(function(a, b){ return b.sc - a.sc; });
+  return cands.length ? cands[0].r : null;
+}
 async function nvFillPages(rec){
   if(!rec || !rec.id) return null;
   if(toPages(rec.pages)) return toPages(rec.pages);
-  const isbn = cleanIsbn(rec.isbn || '');
+  let isbn = cleanIsbn(rec.isbn || '');
   const title = String(rec.title || '').trim();
   const author = String(rec.author || '').trim();
   const lang = rec.lang === 'en' ? 'en' : 'ko';
   if(!isbn && !title) return null;
+  let searchPages = null;
+  if(!isbn && title){
+    try{
+      const hit = await nvTitleBookInfo(title, author, lang);
+      if(hit){
+        const hi = cleanIsbn(hit.isbn || '');
+        if(hi) isbn = hi;
+        const hp = toPages(hit.pages);
+        if(hp) searchPages = hp;
+      }
+    }catch(e){ /* 검색 실패 — 아래 도서관 조회는 제목만으로 계속해 본다 */ }
+  }
   let found = null;
   if(ddmPagesReady()){
     try{ found = await ddmPagesLookup({ isbn: isbn, title: title, author: author, lang: lang }); }catch(e){ found = null; }
     if(found && !found.pages) found = null;
   }
-  if(!found){
+  if(!found && isbn){
     try{ found = await lookupPagesByIsbn(isbn); }catch(e){ found = null; }
   }
+  if((!found || !found.pages) && searchPages){ found = { pages: searchPages, from: 'search' }; }
   if(!found || !found.pages) return null;
   const live = db.books.find(b => b.id === rec.id);
   if(!live || toPages(live.pages)) return null;      /* 되돌리기로 지워졌거나 이미 쪽수가 있다 */
@@ -29668,7 +29722,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.60',
+  version: '2.8.61',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -29828,7 +29882,9 @@ window.__rc = {
     }),
     read: () => { nvLogRead(); return true; },
     ctx: () => (nvCtx ? JSON.parse(JSON.stringify(nvCtx)) : null),
-    close: () => { nvClose(); return true; }
+    close: () => { nvClose(); return true; },
+    fillPages: (rec) => nvFillPages(rec || {}),
+    bookInfo: (title, author, lang) => nvTitleBookInfo(title || '', author || '', lang === 'en' ? 'en' : 'ko')
   },
   /* v2.8.55: 수동 '안 읽음' · 되돌리기 막대 · 잠수네·추천 책 수정 확인용 */
   unreadApi: {
@@ -36038,8 +36094,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 .h-reading{margin-top:9px;font-size:13.5px;font-weight:700;color:var(--h-sub);letter-spacing:-.01em}
 .h-tag{flex:none;display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;
   background:#F4ECDD;border:1px solid #E6D8BE;color:#7A6648;font-size:11.5px;font-weight:800;letter-spacing:-.01em}
-.h-ghost{position:absolute;right:20px;top:60px;font-family:"Noto Serif CJK KR",serif;font-weight:700;font-size:30px;
-  color:#3A3127;opacity:.16;letter-spacing:.06em;pointer-events:none}
 .h-word{margin-top:13px;font-family:"Noto Serif CJK KR","Apple SD Gothic Neo",serif;font-weight:800;font-size:33px;line-height:1.1;color:#2B251E;letter-spacing:-.01em}
 .h-def{margin-top:8px;font-size:18px;line-height:1.5;font-weight:700;color:#4C4033;letter-spacing:-.01em;word-break:keep-all}
 .h-ex{margin-top:auto;padding-top:13px;border-top:1px dashed #E6D8BE;font-size:15px;line-height:1.5;font-weight:600;color:#7E6E58;letter-spacing:-.01em;word-break:keep-all}
@@ -36067,7 +36121,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   .h-tabs{height:36px}.h-tab{height:36px;font-size:14px}
   .h-card{padding:12px 14px 11px;border-radius:16px}
   .h-word{font-size:22px;margin-top:6px}.h-def{font-size:13px}.h-ex{font-size:12px;padding-top:7px}
-  .h-hj{font-size:22px}.h-ghost{font-size:20px;top:38px}
+  .h-hj{font-size:22px}
   .h-sec h2{font-size:15px}.h-quizbtn{height:40px;font-size:14px}
 }
 /* ── 사전 3종 (윗층 오른쪽) ─────────────────────────────────────── */
@@ -36314,16 +36368,84 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 #kNews .xw-v2 .xw-actions2{display:flex;margin-top:8px}
 #kNews .xw-v2 .xw-actions2 .xw-erase{flex:1;height:40px;font-size:13px}
 
+
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.61 — 사전 3종 · 오늘의 신문 전용 둥근 손글씨체 GowoonDodum
+   · 적용 범위: 사전 3종 화면(.d-root · .h-root) 안쪽과 #kNews(주말 놀이터 포함) 안쪽만
+   · 한자사전의 큰 붓글씨 한자(.h-glyph · .h-scglyph)만 Ma Shan Zheng 유지
+   ══════════════════════════════════════════════════════════════════ */
+@font-face{font-family:'GowoonDodum';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/GowunDodum-Regular.woff') format('woff');font-weight:normal;font-display:swap}
+.d-root,.d-root *{font-family:'GowoonDodum','Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif!important}
+.h-root,.h-root *{font-family:'GowoonDodum','Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif!important}
+.h-root .h-glyph,.h-root .h-scglyph{font-family:'Ma Shan Zheng','Noto Serif CJK KR',serif!important}
+#kNews,#kNews *{font-family:'GowoonDodum','Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif!important}
+/* v2.8.61 — 국어·영어사전: 동음이의어·모든 뜻을 담고 길면 안쪽에서 스크롤 */
+.d-hero{padding:0!important}
+.d-scroll{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;padding:18px 26px 20px;display:flex;flex-direction:column;gap:16px}
+.d-scroll::-webkit-scrollbar,.d-side::-webkit-scrollbar{width:9px}
+.d-scroll::-webkit-scrollbar-track,.d-side::-webkit-scrollbar-track{background:rgba(160,130,90,.07);border-radius:999px}
+.d-scroll::-webkit-scrollbar-thumb,.d-side::-webkit-scrollbar-thumb{background:#D9C7A8;border-radius:999px}
+.d-side{min-height:0;overflow-y:auto;padding-right:3px;display:flex;flex-direction:column;gap:13px}
+.d-side .d-panel{flex:none}
+.d-entry{display:flex;flex-direction:column;gap:8px}
+.d-entry + .d-entry{border-top:1px dashed #EADCC3;padding-top:15px;margin-top:2px}
+.d-wordrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.d-word{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;color:var(--d-ink)}
+.d-word .d-sup{font-size:.52em;vertical-align:super;margin-left:1px;color:var(--d-accent-d);font-weight:700}
+.d-word.en{font-size:42px}
+.d-pron{height:38px;padding:0 7px 0 13px;font-size:17.5px;font-weight:700;gap:7px}
+.d-pron .lab{font-size:11px}
+.d-say{width:28px;height:28px;font-size:13.5px}
+.d-pos{align-self:center;height:28px;padding:0 11px;font-size:13px}
+.d-gp{display:flex;align-items:center;gap:8px;margin:5px 0 7px}
+.d-pat{margin:6px 0 2px;padding:5px 10px;border-radius:9px;background:var(--d-soft);border:1px dashed #E2D0AF;font-size:14px;font-weight:700;color:#7C6A54;align-self:flex-start;width:fit-content}
+.d-group{display:flex;flex-direction:column}
+.d-senses{display:flex;flex-direction:column;gap:6px}
+.d-sense{display:flex;align-items:flex-start;gap:9px}
+.d-sense.sub{margin-left:14px}
+.d-no,.d-subl{flex:none;display:grid;place-items:center;min-width:25px;height:25px;padding:0 5px;border-radius:8px;font-size:13.5px;font-weight:800;line-height:1;margin-top:2px}
+.d-no{background:var(--d-accent-soft);color:var(--d-accent-d);border:1px solid var(--d-accent-line)}
+.d-subl{background:#E6F0FA;color:#3F6E97;border:1px solid #C6DAEC;min-width:22px}
+.d-sbody{min-width:0;flex:1}
+.d-stext{margin:0;font-size:19px;line-height:1.5;font-weight:700;color:#3E3020;letter-spacing:-.02em;word-break:keep-all}
+.d-sex{margin:4px 0 0;font-size:14px;line-height:1.45;font-weight:600;color:#8B7860;letter-spacing:-.01em;word-break:keep-all}
+.d-xblock{margin-top:2px}
+.d-src{max-width:360px;overflow:hidden;text-overflow:ellipsis}
+.d-foot{min-height:16px}
+/* v2.8.61 — 한자사전: 하단 여백 확보 */
+.h-wrap{padding:16px 34px 24px;gap:12px}
+.h-main{gap:11px}
+.h-foot{margin-top:auto;padding-top:4px;padding-bottom:2px}
+/* v2.8.61 — 낮은 화면(1180×690 · 1024×700)에서도 주말 놀이터가 잘리지 않게 높이를 조금 줄인다 */
+@media (max-height:760px){
+  #kNews .xw-panel .kn-phead{padding:10px 18px 8px}
+  #kNews .xw-panel .kn-pbody{padding:10px 20px 12px}
+  #kNews .xw-v2 .xw-meta{margin-top:8px}
+  #kNews .xw-v2 .xw-actions{margin-top:8px}
+  #kNews .xw-v2 .xw-hint{height:46px;font-size:17px}
+  #kNews .xw-v2 .xw-article{height:46px;font-size:15px}
+  #kNews .xw-v2 .xw-actions2{margin-top:5px}
+  #kNews .xw-v2 .xw-actions2 .xw-erase{height:34px}
+  #kNews .xw-v2 .kn-clues{gap:5px}
+  #kNews .xw-v2 .kn-clue{padding:7px 11px;font-size:12.5px}
+  #kNews .xw-v2 .kn-tray{margin-top:7px;padding-top:7px}
+  #kNews .kn-wktabs{margin-bottom:9px}
+  #kNews .kn-bestgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  #kNews .kn-ncard .ph{height:72px}
+  #kNews .kn-ncard .body{padding:6px 9px 8px}
+  #kNews .kn-ncard h3{font-size:11.5px;line-height:1.3}
+  #kNews .kn-stickers{gap:5px}
+}
 </style>
 <script src="hanja-data.js"></script>
 <script>
 /* ============================================================
-   v2.8.60 — 우리 집 책장 사전 3종 (국어사전 · 영어사전 · 한자사전)
-   · 국어·영어사전: Cloudflare Worker(ar-proxy v6) /dict 를 불러 실시간 조회.
-     Worker 가 아직 v6 가 아니거나(v5 는 /dict 에 {ok:true,bl:null} 200) 연결이 안 되면
-     내장 예시 낱말(용감하다 · brave 등)로 화면을 채우고 친절한 안내를 보여 준다.
-     반의어가 없는 낱말(expAntonym 빈 값)은 반의어 카드를 숨긴다.
-   · 한자사전: 하루 한 글자(초등 기초 필수 한자 72자) · 탭은 「오늘의 한자」·「한자 서랍」 둘뿐.
+   v2.8.61 — 우리 집 책장 사전 3종 (국어사전 · 영어사전 · 한자사전)
+   · 국어·영어사전: Cloudflare Worker(ar-proxy v7) /dict 를 불러 네이버 사전을
+     실시간으로 조회한다. 내장 예시 낱말은 없앴고, 서버에 연결하지 못하면 안내만 보여 준다.
+   · v7 응답(entries 배열)이면 동음이의어·품사별 모든 뜻과 하위 구분(a,b,c…)을 모두 그린다.
+     아직 v7 이 아닌 서버(v6)의 응답도 예전 모양 한 항목으로 받아 그린다.
+   · 한자사전: 하루 한 글자(초등 기초 필수 한자 300자) · 탭은 「오늘의 한자」·「한자 서랍」 둘뿐.
      학습한 한자와 한자어는 localStorage(readingCalendar.kidHanja.v1)에 모이고,
      JSON·구글 시트/드라이브 백업에 "hanja" 항목으로 함께 실린다.
    ============================================================ */
@@ -36332,55 +36454,15 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   if (window.__rcDict) return;
 
   var WORKER = 'https://ar-proxy.psy6742.workers.dev/dict';
-  var SAMPLE = {"ko:용감하다":{"ok":true,"type":"ko","q":"용감하다","word":"용감하다","pron":"용ː감하다","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/005/005067.mp3?_lsu_sa_=39f8b0530da93116569c413735f47ff43de963a5f0085f7762427c7dbba86081f350f7fe6c256b77093b6e15b027e05905f6f7fe9702a7b44cb93b8e0518a96515bd9cb5cd7fb6ab0b5a118e56a2e47a","pos":"형용사","means":["용기가 있으며 씩씩하고 기운차다."],"example":"용감한 군사.","examples":["용감한 군사."],"syn":["감연하다","강용하다","담대하다"],"ant":[],"source":"표준국어대사전","link":"https://ko.dict.naver.com/#/entry/koko/8bc24eef453844edb48820e80fee88bc"},"ko:호기심":{"ok":true,"type":"ko","q":"호기심","word":"호기심","pron":"호ː기심","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/003/003507.mp3?_lsu_sa_=3fb82f548d7f3c36ff95b14a37d47ffd1d366f458e009f736c52fd72abf769e1895987a06e35c07d39d166f51a2d7081c7cf1e5cd5c73e1ca93bc915bce5105988c6a310fe2996af9e81a35e831a6e5b","pos":"명사","means":["새롭고 신기한 것을 좋아하거나 모르는 것을 알고 싶어 하는 마음."],"example":"호기심에 가득 찬 눈빛.","examples":["호기심에 가득 찬 눈빛."],"syn":[],"ant":[],"source":"표준국어대사전","link":"https://ko.dict.naver.com/#/entry/koko/3d710cd572ff44a69e636cd1379ae0a7"},"ko:행복하다":{"ok":true,"type":"ko","q":"행복하다","word":"행복하다","pron":"행ː보카다","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/001/001616.mp3?_lsu_sa_=3d882d53fd2934062991f1cf3bd418f16d2066d5ce05ff7a6ab2717f9b026b01495b773563158771b9eb6cc5db28e07ce863def7d2e997e1d3af77de936f45f67fc6dc2a72dc64f9b45c257aa4b65345","pos":"형용사","means":["생활에서 충분한 만족과 기쁨을 느끼어 흐뭇하다."],"example":"행복한 사람.","examples":["행복한 사람."],"syn":["기쁘다","다복하다","복되다"],"ant":["불우하다","불행하다","슬프다"],"source":"표준국어대사전","link":"https://ko.dict.naver.com/#/entry/koko/b5ae4f305c8942fc9b20537f1bcfa535"},"ko:용기":{"ok":true,"type":"ko","q":"용기","word":"용기","pron":"","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/004/004543.mp3?_lsu_sa_=3e68195c4dbe3bc65895f14c30d495f8fd8b68f556074fd26a523475bb736be1785d57ae68c5dd7e09206e95ef21706c72ccb11bb3b8ae56780e5248ba875f86c1fae55a777aa9926e6f846d28ac62c7","pos":"명사","means":["물건을 담는 그릇."],"example":"플라스틱 용기.","examples":["플라스틱 용기."],"syn":["그릇","기명","기물"],"ant":[],"source":"표준국어대사전","link":"https://ko.dict.naver.com/#/entry/koko/7e50d85a6ef1481888fa6af8036e2069"},"ko:모험":{"ok":true,"type":"ko","q":"모험","word":"모험","pron":"모ː험","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/007/007307.mp3?_lsu_sa_=3b980358ad793dd6899321f8397441f46dc369b59106bf7364a275754b636b516f5217096ab59672a94862f57927b0aef3e8454884a0b86555e0a2d014f8953036cad88682ebe4065b33ec0cd8eac994","pos":"명사","means":["위험을 무릅쓰고 어떠한 일을 함. 또는 그 일."],"example":"생사를 건 모험.","examples":["생사를 건 모험."],"syn":["도박","섭위","섭험"],"ant":[],"source":"표준국어대사전","link":"https://ko.dict.naver.com/#/entry/koko/9f468da1780749f7a1a1eefe03668266"},"ko:씩씩하다":{"ok":true,"type":"ko","q":"씩씩하다","word":"씩씩하다","pron":"씩씨카다","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/002/002509.mp3?_lsu_sa_=3148605e5d5c3f26a99da13d36b45df24de367856d0faf816562427f3b4f6d717f5fa74b67c5b27e49056215c52a00f2e0fa12dc5f037750a3e709bcd5b8a8e764999a95ff84c756ed7f8ee9e0c10413","pos":"형용사","means":["굳세고 위엄스럽다."],"example":"씩씩한 남자.","examples":["씩씩한 남자."],"syn":["굳세다","기운차다","늠름하다"],"ant":[],"source":"표준국어대사전","link":"https://ko.dict.naver.com/#/entry/koko/60ddff86325d4bd2a34d219867a00943"},"ko:기쁘다":{"ok":true,"type":"ko","q":"기쁘다","word":"기쁘다","pron":"","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/001/001524.mp3?_lsu_sa_=3498a2579d043756959191b731f423ffcd7e68f5cb049fd263e2eb743b2569a1af5eb7f565f51a7589be6d7576282082505feec406ef8e46e05ad9bc323abd29770d4780ffc65bdef8fdaabc210e9f2d","pos":"형용사","means":["욕구가 충족되어 마음이 흐뭇하고 흡족하다."],"example":"다시 만나게 되어 정말 기쁘다.","examples":["다시 만나게 되어 정말 기쁘다."],"syn":["달갑다","달다","반갑다"],"ant":[],"source":"표준국어대사전","link":"https://ko.dict.naver.com/#/entry/koko/ed45a5def3da441abca852d1f5baee98"},"enen:brave":{"ok":true,"type":"enen","q":"brave","word":"brave","pron":"breɪv","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/global/enendict/oxford/gb/00055/brave_gb_1.mp3?_lsu_sa_=3e78c75fed463b36ef9ee1bd39742af7bd556cc562067f2765e26e7feb6961c1705f77806115367859d362657a2330705aa4a21b98583e754f290fe886befad4a13bda47bce5c5f5a6868741ffc7c836","pos":"adjective","posKo":"형용사","means":["ready to face and endure danger or pain, showing courage","fine or splendid in appearance","a warrior of an Indigenous people of North America."],"example":"a brave soldier","examples":[{"en":"a brave soldier","ko":"","tag":"Oxford Dictionary of English"},{"en":"She tried to be brave, but her courage failed her.","ko":"그녀는 용감해지려고 했지만 (그녀의) 용기가 따라 주지를 않았다.","tag":"옥스퍼드 영한사전"},{"en":"Are we going to brave the elements and go for a walk?","ko":"이 악천후를 뚫고 용감하게 산책을 갈 거야?","tag":"옥스퍼드 영한사전"},{"en":"America, the land of the free and the home of the brave","ko":"자유로운 사람들의 땅이자 용기 있는 사람들의 고국인 미국","tag":"옥스퍼드 영한사전"}],"koMeans":["용감한 (=courageous)","용기 있는, 용감한","용감히 대면하다"],"syn":["courageous","heroic","gallant"],"ant":["cowardly","fearful","get cold feet"],"source":"Oxford Dictionary of English","link":"https://en.dict.naver.com/#/entry/enen/b3ec9718eea2433c89ba6927a63ca727"},"enen:curious":{"ok":true,"type":"enen","q":"curious","word":"curious","pron":"ˈkjʊəriəs","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/global/enendict/oxford/gb/00005/curious_gb_1.mp3?_lsu_sa_=3d08075c2db236c6b19bd1cf3c3445f08de46fb555038f2064e27f794b7664f1c05337d86b953d7f890d6a356c2be051c6e787aea4403a44dcd0d1c4570e68ef","pos":"adjective","posKo":"형용사","means":["eager to know or learn something","expressing curiosity","strange, unusual"],"example":"I began to be curious about the whereabouts of the bride and groom","examples":[{"en":"I began to be curious about the whereabouts of the bride and groom","ko":"","tag":"Oxford Dictionary of English"},{"en":"My eye fell on a curious object.","ko":"내 눈길이 이상한 물체 위에 가 닿았다.","tag":"옥스퍼드 영한사전"},{"en":"He is such a curious boy, always asking questions.","ko":"그는 아주 호기심이 많은 애라서 늘 질문을 한다.","tag":"옥스퍼드 영한사전"},{"en":"It was a curious feeling, as though we were floating on air.","ko":"그것은 기이한 느낌으로 우리가 마치 공중을 떠다니는 것 같았다.","tag":"옥스퍼드 영한사전"}],"koMeans":["궁금한, 호기심이 많은 (=inquisitive)","별난, 특이한, 기이한"],"syn":["intrigued","inquisitive","nosy"],"ant":["uninterested","ordinary"],"source":"Oxford Dictionary of English","link":"https://en.dict.naver.com/#/entry/enen/461dc156b7ca4bfd8166f0dd40ce35fa"},"enen:kind":{"ok":true,"type":"enen","q":"kind","word":"kind","pron":"kʌɪnd","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/global/enendict/oxford/gb/00368/kind_gb_1.mp3?_lsu_sa_=3138a7514db03f667c9331ba37e49ef9ad686705dd019f1f6732f372fb7c6311bb53178c66955c76c91763b5d823d033e057e32ed3bc8460f641bbb692430c0001181dcdab115ed88f4f7ca3253edf62","pos":"noun","posKo":"명사","means":["a group of people or things having similar characteristics","character or nature","each of the elements (bread and wine) of the Eucharist"],"example":"all kinds of music","examples":[{"en":"all kinds of music","ko":"","tag":"Oxford Dictionary of English"},{"en":"I like him, kind of.","ko":"나는 그를 좋아해, 어느 정도는.","tag":"옥스퍼드 영한사전"},{"en":"It was kind of scary, like.","ko":"그건 있잖아 좀 으스스했어.","tag":"옥스퍼드 영한사전"},{"en":"With kind regards, Yours…","ko":"안부를 전하며 그럼 이만 줄입니다…","tag":"옥스퍼드 영한사전"}],"koMeans":["종류, 유형","친절한, 다정한 (↔unkind)","<정중한 요청·명령을 할 때 씀> (→kindly, kindness)"],"syn":["sort","type","form"],"ant":["unkind","inconsiderate","mean"],"source":"Oxford Dictionary of English","link":"https://en.dict.naver.com/#/entry/enen/3012dd6600d3419a845e421f8916f461"},"enen:happy":{"ok":true,"type":"enen","q":"happy","word":"happy","pron":"ˈhapi","pronAudio":"https://dict-dn.pstatic.net/naver/dic/naverdic/global/enendict/oxford/gb/00359/happy_gb_1.mp3?_lsu_sa_=3538105e4d64349620927158366417f12db26b45850a0f2968228b770b1061818c50e7b96cf5b970f9ef60f59f2880ea990aed307b9f05af09148b3cf5995ba5336d18f858b4cf1f46e85568c84593f7","pos":"adjective","posKo":"형용사","means":["feeling or showing pleasure or contentment","used in greetings","having a sense of trust and confidence in (a person, arrangement, or situation)"],"example":"Melissa came in looking happy and excited","examples":[{"en":"Melissa came in looking happy and excited","ko":"","tag":"Oxford Dictionary of English"},{"en":"What’s behind that happy smile?","ko":"무엇이 저런 행복한 미소를 짓게 할까?","tag":"옥스퍼드 영한사전"},{"en":"At least they died happy.","ko":"적어도 그들은 행복한 죽음을 맞았다.","tag":"옥스퍼드 영한사전"},{"en":"Are you happy with that arrangement?","ko":"저렇게 정리하는 것이 마음에 드세요?","tag":"옥스퍼드 영한사전"}],"koMeans":["(사람이) 행복한[기쁜]","(일이) 행복한","Happy Birthday나 Happy New Year 같은 축하 인사에서 쓰임"],"syn":["satisfied","content","contented"],"ant":["sad","unwilling","unfortunate"],"source":"Oxford Dictionary of English","link":"https://en.dict.naver.com/#/entry/enen/72936dcb9b09413c9271c0cda05461ad"}};
   var HKEY = 'readingCalendar.kidHanja.v1';
 
-  /* 아이 눈높이 다듬은 말(앱이 직접 쓴 것) — 사전 원문 뜻은 Worker 응답 그대로 보여 준다 */
-  var KO_CURATED = {
-    '용감하다': { kid:'무서운 일 앞에서도 <em>겁내지 않고</em>,<br>씩씩하게 해내는 마음이에요.',
-      hanja:{ glyph:'勇敢', word:'勇敢하다', parts:[['勇','날랠 용'],['敢','감히 감']] },
-      chips:['호기심','씩씩하다','모험','기쁘다'], linkEn:'brave',
-      exNote:'예문 속 ‘용감한’처럼 끝 글자가 바뀌어요: 용감한 · 용감하게' },
-    '호기심': { kid:'새로운 것을 <em>궁금해하고</em><br>알고 싶어 하는 마음이에요.',
-      hanja:{ glyph:'好奇心', word:'好奇心', parts:[['好','좋을 호'],['奇','기이할 기'],['心','마음 심']] },
-      chips:['용감하다','모험','씩씩하다','행복하다'], linkEn:'curious' },
-    '행복하다': { kid:'마음이 <em>흐뭇하고 기뻐서</em><br>가득 찬 느낌이에요.',
-      hanja:{ glyph:'幸福', word:'幸福하다', parts:[['幸','다행 행'],['福','복 복']] },
-      chips:['기쁘다','호기심','용감하다','씩씩하다'], linkEn:'happy' },
-    '씩씩하다': { kid:'기운이 <em>넘치고 굳세어서</em><br>겁이 없는 모습이에요.',
-      chips:['용감하다','호기심','모험','행복하다'] },
-    '모험': { kid:'위험을 무릅쓰고 <em>새로운 일에</em><br>도전하는 거예요.',
-      chips:['용감하다','호기심','씩씩하다','행복하다'] },
-    '기쁘다': { kid:'바라는 일이 이루어져 <em>마음이 흐뭇한</em><br>느낌이에요.',
-      chips:['행복하다','용감하다','호기심','씩씩하다'] }
-  };
-  /* 호기심 칩에 없는 낱말이 섞이지 않게 정리 */
-
-  var EN_CURATED = {
-    'brave': { help:'무서운 일이 있어도 겁내지 않고 맞서는 마음이에요.',
-      forms:[['brave','용감한'],['bravely','용감하게'],['braver','더 용감한'],['bravest','가장 용감한']],
-      chips:['curious','kind','happy'], linkKo:'용감하다' },
-    'curious': { help:'새로운 것을 알고 싶어 가만있지 못하는 마음이에요.',
-      forms:[['curious','궁금한'],['curiously','궁금하게'],['curiousness','호기심']],
-      chips:['brave','kind','happy'], linkKo:'호기심' },
-    'kind': { help:'다른 사람을 다정하고 너그럽게 아껴 주는 마음이에요.',
-      forms:[['kind','다정한'],['kindly','다정하게'],['kindness','다정함']],
-      chips:['brave','curious','happy'], linkKo:'' },
-    'happy': { help:'기분이 좋고 웃음이 나는 마음이에요.',
-      forms:[['happy','행복한'],['happily','행복하게'],['happier','더 행복한'],['happiest','가장 행복한']],
-      chips:['brave','curious','kind'], linkKo:'행복하다' }
-  };
-
-  var NOTICE_V6 = '사전 서버(ar-proxy)가 아직 새 판(v6)으로 바뀌지 않아 예시 낱말로 보여 줘요. Cloudflare에 v6를 올리면 네이버 사전에서 실시간으로 불러와요.';
-  var SAMPLE_KO = ['용감하다','호기심','행복하다','씩씩하다','모험','기쁘다'];
-  var SAMPLE_EN = ['brave','curious','kind','happy'];
-
   var ds = {
-    ko: { q:'용감하다', data:null, fallback:true, notice:'', loading:false, tried:false, off:false },
-    en: { q:'brave', data:null, fallback:true, notice:'', loading:false, tried:false, off:false }
+    ko: { q:'', data:null, loading:false, tried:false, error:'' },
+    en: { q:'', data:null, loading:false, tried:false, error:'' }
   };
   var layer = { ko:null, en:null, hanja:null, host:null };
   var cur = '';
+  var hmap = null;
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -36395,7 +36477,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   }
 
   /* ---------- Worker 호출 ---------- */
-  function isFound(d){ return !!(d && d.ok === true && d.word && Array.isArray(d.means)); }
+  function isFound(d){ return !!(d && d.ok === true && (Array.isArray(d.entries) ? d.entries.length : (d.word && Array.isArray(d.means)))); }
   function isNotFound(d){ return !!(d && d.ok === false && d.error === 'not_found'); }
   function dictFetch(type, q){
     var url = WORKER + '?type=' + encodeURIComponent(type) + '&q=' + encodeURIComponent(q);
@@ -36404,7 +36486,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     if (typeof AbortController === 'function'){
       ctrl = new AbortController();
       opt.signal = ctrl.signal;
-      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 9000);
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000);
     }
     return fetch(url, opt).then(function(r){
       if (!r || !r.ok) return null;
@@ -36414,22 +36496,34 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       return d;
     });
   }
-  function fallbackFor(kind, q){
-    var key = (kind === 'ko' ? 'ko:' : 'enen:') + String(q || '').trim();
-    if (kind === 'en') key = 'enen:' + String(q || '').trim().toLowerCase();
-    if (SAMPLE[key]) return SAMPLE[key];
+
+  /* v7 entries → 화면용 공통 모양. v6 응답이면 한 항목으로 바꿔 준다 */
+  function normEntries(kind, d){
+    if (!d || d.ok !== true) return [];
+    if (Array.isArray(d.entries) && d.entries.length) return d.entries;
     if (kind === 'ko'){
-      /* 국어사전과 같은 낱말의 영어 뜻이 있으면 영영 쪽에서 찾아 준다 */
-      var rev = null;
-      Object.keys(EN_CURATED).forEach(function(k){ if (EN_CURATED[k].linkKo === q) rev = k; });
-      if (rev && SAMPLE['enen:' + rev]) return SAMPLE['enen:' + rev];
+      var ms = Array.isArray(d.means) ? d.means : [];
+      return [{
+        word: d.word || '', sup: '', pron: d.pron || '', pronAudio: d.pronAudio || '',
+        source: d.source || '국어사전', link: d.link || '', hanja: d.hanja || '', hanjaFull: d.hanjaFull || '',
+        groups: ms.length ? [{ pos: d.pos || '', means: ms.map(function(t, i){
+          return { no: i + 1, text: String(t), pattern: '', level: 1,
+            examples: (i === 0 && d.example) ? [d.example] : [] };
+        }) }] : [],
+        syn: Array.isArray(d.syn) ? d.syn : [], ant: Array.isArray(d.ant) ? d.ant : [],
+        examples: Array.isArray(d.examples) ? d.examples : (d.example ? [d.example] : [])
+      }];
     }
-    return null;
-  }
-  function sampleChips(kind){
-    return (kind === 'ko' ? SAMPLE_KO : SAMPLE_EN).map(function(w){
-      return '<a class="d-chip' + (kind === 'en' ? ' en' : '') + '" href="#" data-dq="' + esc(w) + '">' + esc(w) + '</a>';
-    }).join('');
+    var em = Array.isArray(d.means) ? d.means : [];
+    return [{
+      word: d.word || '', sup: '', pron: d.pron || '', pronAudio: d.pronAudio || '',
+      source: d.source || 'Oxford Dictionary of English', link: d.link || '',
+      groups: em.length ? [{ pos: d.pos || '', posKo: d.posKo || '', means: em.map(function(t, i){
+        return { no: i + 1, sub: '', level: 1, text: String(t), examples: [] };
+      }) }] : [],
+      syn: Array.isArray(d.syn) ? d.syn : [], ant: Array.isArray(d.ant) ? d.ant : [],
+      examples: Array.isArray(d.examples) ? d.examples : []
+    }];
   }
 
   /* ---------- 사전 화면 ---------- */
@@ -36466,15 +36560,9 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     document.getElementById('rcDictHost').hidden = false;
     if (k === 'hanja'){ openHanja(); return; }
     var st = ds[k];
-    if (q !== undefined && q !== null && String(q).trim()) st.q = String(q).trim();
-    if (!st.tried){
-      /* 먼저 내장 예시로 화면을 펴고, Worker 응답이 오면 실시간 결과로 바꾼다 */
-      if (!st.data){
-        st.data = fallbackFor(k, st.q) || SAMPLE[k === 'ko' ? 'ko:용감하다' : 'enen:brave'];
-        st.fallback = true; st.notice = '';
-      }
+    if (q !== undefined && q !== null && String(q).trim()){
+      st.q = String(q).trim();
       paintDict(k);
-      st.tried = true;
       searchDict(k, st.q, true);
     } else {
       paintDict(k);
@@ -36489,23 +36577,19 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 
   function searchDict(kind, q, quiet){
     q = String(q == null ? '' : q).trim();
-    if (!q) return;
     var st = ds[kind];
+    if (!q){ st.q = ''; st.loading = false; st.error = ''; st.data = null; paintDict(kind); return; }
     st.q = q;
     st.loading = true;
+    st.error = '';
     if (!quiet) paintDict(kind);
+    else paintDict(kind);
     var type = kind === 'ko' ? 'ko' : 'enen';
     dictFetch(type, q).then(function(d){
       if (st.q !== q) return;              /* 그사이 다른 낱말을 찾았으면 늦게 온 답은 버린다 */
       st.loading = false; st.tried = true;
-      if (isFound(d)){ st.data = d; st.fallback = false; st.notice = ''; st.off = false; }
-      else if (isNotFound(d)){ st.data = d; st.fallback = false; st.notice = ''; st.off = false; }
-      else {
-        st.fallback = true; st.off = true;
-        st.notice = NOTICE_V6;
-        var fb = fallbackFor(kind, q) || (kind === 'en' ? fallbackFor('ko', q) : null);
-        st.data = fb || { ok:false, error:'fallback_miss', type:type, q:q };
-      }
+      if (isFound(d) || isNotFound(d)){ st.data = d; st.error = ''; }
+      else { st.data = null; st.error = (d && d.error === 'upstream') ? 'upstream' : 'offline'; }
       paintDict(kind);
     });
   }
@@ -36517,228 +36601,253 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     el.innerHTML = kind === 'ko' ? koHTML(st) : enHTML(st);
   }
 
-  /* 국어사전 */
+  function srcBadge(kind, d, st){
+    if (!d || d.ok !== true) return '<span class="d-src"><i></i> 네이버 사전 · 실시간</span>';
+    var es = normEntries(kind, d);
+    var srcs = [];
+    es.forEach(function(e){ if (e.source && srcs.indexOf(e.source) < 0) srcs.push(e.source); });
+    var label = kind === 'ko' ? '네이버 국어사전' : (d.type === 'enko' ? '네이버 영한사전' : '네이버 영영사전');
+    var tail = srcs.slice(0, 2).join(' · ') + (srcs.length > 2 ? ' 외 ' + (srcs.length - 2) : '');
+    return '<span class="d-src"><i' + (kind === 'en' ? ' style="background:#6F9CC4"' : '') + '></i> ' +
+      esc(label + (tail ? ' · ' + tail : '')) + '</span>';
+  }
+  function stateHTML(kind, st, d){
+    if (st.loading && !isFound(d) && !isNotFound(d)){
+      return '<main class="d-main"><section class="d-card d-miss"><div class="big">🔎</div><h3>찾는 중…</h3>' +
+        '<p>네이버 사전에서 「' + esc(st.q) + '」' + (kind === 'ko' ? '의 뜻' : '의 뜻과 예문') + '을 불러오고 있어요.</p></section></main>';
+    }
+    if (st.error){
+      return '<main class="d-main"><section class="d-card d-miss"><div class="big">📡</div>' +
+        '<h3>사전에 연결하지 못했어요</h3><p>' +
+        (st.error === 'upstream'
+          ? '사전 서버가 잠시 응답하지 않아요. 잠시 뒤 다시 찾아 주세요.'
+          : '인터넷 연결을 확인하고 잠시 뒤 다시 찾아 주세요.') +
+        '<br>사전은 네이버 사전에서 실시간으로 불러와요.</p></section></main>';
+    }
+    if (isNotFound(d)){
+      return '<main class="d-main"><section class="d-card d-notfound">' +
+        '<div class="big">🔎</div><h3>「' + esc(d.q || st.q) + '」' + (kind === 'ko' ? '는 사전에서 찾지 못했어요' : ' is not in the dictionary') + '</h3>' +
+        '<p>' + (kind === 'ko' ? '낱말을 다시 확인하거나, 다른 낱말로 찾아보세요.' : '영어 낱말의 철자를 다시 확인하거나, 다른 낱말로 찾아보세요.') + '</p></section></main>';
+    }
+    if (!isFound(d)){
+      if (!st.q){
+        return '<main class="d-main"><section class="d-card d-miss"><div class="big">🔎</div>' +
+          '<h3>' + (kind === 'ko' ? '궁금한 낱말을 찾아보세요' : 'Find an English word') + '</h3>' +
+          '<p>위 검색창에 ' + (kind === 'ko' ? '낱말' : '영어 낱말') + '을 쓰고 <b>찾기</b>를 누르면<br>네이버 ' +
+          (kind === 'ko' ? '국어사전' : '영어사전') + '에서 실시간으로 불러와요.</p></section></main>';
+      }
+      return '<main class="d-main"><section class="d-card d-miss"><div class="big">🔎</div><h3>찾는 중…</h3><p>잠시만 기다려 주세요.</p></section></main>';
+    }
+    return null;
+  }
   function koHTML(st){
     var d = st.data || {};
-    var loading = st.loading;
-    var isNF = isNotFound(d);
-    var miss = d.ok === false && d.error === 'fallback_miss';
-    var fallback = !!st.fallback;
-    var curC = (d.word && KO_CURATED[d.word]) ? KO_CURATED[d.word] : (KO_CURATED[st.q] || null);
-    var srcBadge = fallback
-      ? '<span class="d-src warn"><i></i> ' + (st.off ? '예시 낱말로 보여 주는 중' : '내장 예시 낱말') + '</span>'
-      : '<span class="d-src"><i></i> 네이버 국어사전 · ' + esc(d.source || '표준국어대사전') + '</span>';
     var head =
       '<div class="d-wrap">' +
         '<header class="d-head">' +
           '<a class="d-back" href="#" data-dback="1"><span class="ar">←</span> 책장으로</a>' +
           '<div class="d-title"><span class="d-ico" aria-hidden="true">📖</span>' +
             '<div><h1>국어사전</h1><p>궁금한 낱말을 찾아봐요</p></div></div>' +
-          srcBadge +
+          srcBadge('ko', d, st) +
         '</header>' +
         '<div class="d-search">' +
           '<span class="mag" aria-hidden="true">🔍</span>' +
           '<input class="q" id="dqKo" type="text" value="' + esc(st.q) + '" aria-label="찾을 낱말" autocomplete="off" spellcheck="false" placeholder="찾을 낱말을 써요">' +
           '<button class="x" type="button" data-dclear="ko" aria-label="지우기">✕</button>' +
-          '<button class="d-go" type="button" data-dsearch="ko"' + (loading ? ' disabled' : '') + '>' + (loading ? '찾는 중…' : '찾기') + '</button>' +
+          '<button class="d-go" type="button" data-dsearch="ko"' + (st.loading ? ' disabled' : '') + '>' + (st.loading ? '찾는 중…' : '찾기') + '</button>' +
         '</div>';
-    var body;
-    if (isNF){
-      body = '<main class="d-main"><section class="d-card d-notfound" aria-live="polite">' +
-        '<div class="big">🔎</div><h3>「' + esc(d.q || st.q) + '」는 사전에서 찾지 못했어요</h3>' +
-        '<p>낱말을 다시 확인하거나, 다른 낱말로 찾아보세요.</p>' +
-        ((d.suggest && d.suggest.length)
-          ? '<div class="d-more"><span class="lab">이런 낱말은 어때요?</span>' + d.suggest.map(function(w){ return '<a class="d-chip" href="#" data-dq="' + esc(w) + '">' + esc(w) + '</a>'; }).join('') + '</div>'
-          : '') +
-        '</section></main>';
-    } else if (miss){
-      body = '<main class="d-main"><section class="d-card d-miss" aria-live="polite">' +
-        '<div class="big">📚</div><h3>지금은 예시 낱말만 보여 줄 수 있어요</h3>' +
-        '<p>사전 서버가 새 판(v6)으로 바뀌면 <b>「' + esc(st.q) + '」</b>도 실시간으로 찾아볼 수 있어요.<br>아래 예시 낱말을 눌러 먼저 구경해 보세요.</p>' +
-        '<div class="d-more">' + sampleChips('ko') + '</div>' +
-        '</section></main>';
-    } else body = koMainHTML(d, curC, fallback, st);
-    var foot = fallback
-      ? '<footer class="d-foot"><span>' + esc(st.notice || '예시 낱말로 보여 줘요') + '</span><span>아이 눈높이 풀이는 <b>우리 집 책장</b>이 다듬은 말이에요</span></footer>'
-      : '<footer class="d-foot"><span>낱말 뜻은 <b>' + esc(d.source || '네이버 국어사전') + '</b>에서 실시간으로 불러와요' + (d.link ? ' · <a href="' + esc(d.link) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') + '</span>' +
-        '<span>아이 눈높이 풀이는 <b>우리 집 책장</b>이 다듬은 말이에요</span></footer>';
+    var body = stateHTML('ko', st, d) || koMainHTML(d, st);
+    var foot;
+    if (isFound(d)){
+      var f = normEntries('ko', d)[0] || {};
+      var src = f.source || d.source || '표준국어대사전';
+      foot = '<footer class="d-foot"><span>뜻과 예문은 <b>' + esc(src) + '</b>에서 실시간으로 불러와요' +
+        (f.link || d.link ? ' · <a href="' + esc(f.link || d.link) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') +
+        '</span><span>네이버 국어사전</span></footer>';
+    } else {
+      foot = '<footer class="d-foot"><span>뜻과 예문은 <b>네이버 국어사전</b>에서 실시간으로 불러와요</span><span></span></footer>';
+    }
     return head + body + foot + '</div>';
   }
-  function koMainHTML(d, curC, fallback, st){
-    var w = d.word || st.q;
-    var pron = d.pron || '';
-    var means = Array.isArray(d.means) ? d.means : [];
-    var hero = '', hanja = '';
-    if (curC && curC.kid){
-      var dictdef = means.length ? '<div class="d-dictdef"><b>📖 사전 뜻</b><span>' + esc(means.join(' ')) + '</span></div>' : '';
-      hero = '<span class="d-eyebrow"><span aria-hidden="true">🌞</span> 아이 눈높이 뜻</span>' +
-        '<p class="d-mean">' + curC.kid + '</p>' + dictdef;
-    } else {
-      hero = '<span class="d-eyebrow"><span aria-hidden="true">📖</span> 사전 뜻</span>' +
-        '<p class="d-mean">' + esc(means[0] || '뜻을 찾지 못했어요.') + '</p>' +
-        (means.length > 1 ? '<div class="d-dictdef"><b>📖 더 알아보기</b><span>' + esc(means.slice(1).join(' ')) + '</span></div>' : '');
+  function pronHTML(e, kind){
+    if (!e || !e.pron) return '';
+    return '<span class="d-pron"><span class="lab">발음</span>[' + esc(e.pron) + ']' +
+      '<button class="d-say' + (kind === 'ko' ? ' ko' : '') + '" type="button" data-dsay="' + kind + '" aria-label="발음 듣기" title="발음 듣기">🔊</button></span>';
+  }
+  function hanjaLookup(c){
+    if (!hmap){
+      hmap = {};
+      var list = (window.HANJA_CHARS && window.HANJA_CHARS.length) ? window.HANJA_CHARS : [];
+      list.forEach(function(x){ if (x && x.ch) hmap[x.ch] = x; });
     }
-    if (curC && curC.hanja){
-      var hj = curC.hanja;
-      hanja = '<div class="d-xblock d-hanja"><span class="lab">🖌️ 한자로 보면</span><div class="row">' +
-        '<span class="glyph" aria-hidden="true">' + esc(hj.glyph) + '</span>' +
-        '<span class="tx"><b>' + esc(hj.word) + '</b><br>' +
-        hj.parts.map(function(p){ return '<i>' + esc(p[0]) + '</i>' + esc(p[1]); }).join(' ') +
-        '</span></div></div>';
-    }
-    var chips = (curC && curC.chips && curC.chips.length)
-      ? curC.chips.map(function(x){ return '<a class="d-chip" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('')
-      : sampleChips('ko');
-    var cross = (curC && curC.linkEn) ? '<a class="d-chip" href="#" data-ddict="en" data-dq="' + esc(curC.linkEn) + '" style="margin-left:auto">🔤 영어로는 ' + esc(curC.linkEn) + '</a>' : '';
-    var more = '<div class="d-more"><span class="lab">이런 낱말은 어때요?</span>' + chips + cross + '</div>';
-
+    return hmap[c] || null;
+  }
+  function hanjaBlock(e){
+    if (!e || !e.hanja) return '';
+    var glyph = String(e.hanja);
+    var word = String(e.hanjaFull || glyph);
+    var parts = glyph.split('').map(function(c){
+      var info = hanjaLookup(c);
+      return '<i>' + esc(c) + '</i>' + esc(info ? (info.h + ' ' + info.e) : '');
+    }).join(' ');
+    return '<div class="d-xblock d-hanja"><span class="lab">🖌️ 한자로 보면</span><div class="row">' +
+      '<span class="glyph" aria-hidden="true">' + esc(glyph) + '</span>' +
+      '<span class="tx"><b>' + esc(word) + '</b><br>' + parts + '</span></div></div>';
+  }
+  function koMainHTML(d, st){
+    var entries = normEntries('ko', d);
+    var html = entries.map(function(e){
+      var single = e.groups.length === 1;
+      var head = '<div class="d-wordrow">' +
+        '<h2 class="d-word">' + esc(e.word) + (e.sup ? '<sup class="d-sup">' + esc(e.sup) + '</sup>' : '') + '</h2>' +
+        pronHTML(e, 'ko') +
+        (single && e.groups[0].pos ? '<span class="d-pos">' + esc(e.groups[0].pos) + '</span>' : '') +
+      '</div>';
+      var groups = e.groups.map(function(g){
+        var gh = single ? '' : '<div class="d-gp"><span class="d-pos">' + esc(g.pos || '뜻') + '</span></div>';
+        var prevPat = '';
+        var senses = (g.means || []).map(function(m){
+          var pat = '';
+          if ((m.pattern || '') !== prevPat){
+            prevPat = m.pattern || '';
+            if (prevPat) pat = '<div class="d-pat">' + esc(prevPat) + '</div>';
+          }
+          var ex = (m.examples && m.examples.length) ? '<p class="d-sex">' + esc(m.examples[0]) + '</p>' : '';
+          return pat + '<div class="d-sense"><span class="d-no">' + esc(String(m.no)) + '</span>' +
+            '<div class="d-sbody"><p class="d-stext">' + esc(m.text) + '</p>' + ex + '</div></div>';
+        }).join('');
+        return '<section class="d-group">' + gh + '<div class="d-senses">' + senses + '</div></section>';
+      }).join('');
+      return '<article class="d-entry">' + head + hanjaBlock(e) + groups + '</article>';
+    }).join('');
     /* 오른쪽: 비슷한 말 · 반대말 · 예문 */
-    var syn = Array.isArray(d.syn) ? d.syn : [];
-    var ant = Array.isArray(d.ant) ? d.ant : [];
+    var syn = [], ant = [], exs = [];
+    entries.forEach(function(e){
+      (e.syn || []).forEach(function(x){ if (syn.indexOf(x) < 0 && syn.length < 16) syn.push(x); });
+      (e.ant || []).forEach(function(x){ if (ant.indexOf(x) < 0 && ant.length < 12) ant.push(x); });
+      (e.examples || []).forEach(function(x){ if (exs.indexOf(x) < 0 && exs.length < 8) exs.push(x); });
+    });
     var side = '';
     if (syn.length){
       side += '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">🤝</span>비슷한 말 <span class="sub">유의어</span></h3>' +
-        '<div class="chips">' + syn.slice(0, 4).map(function(x){ return '<a class="d-chip syn" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div>' +
+        '<div class="chips">' + syn.map(function(x){ return '<a class="d-chip syn" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div>' +
         '<p class="note">낱말을 누르면 그 낱말도 찾아볼 수 있어요</p></section>';
     }
     if (ant.length){
       side += '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">↔️</span>반대말 <span class="sub">반의어</span></h3>' +
-        '<div class="chips">' + ant.slice(0, 3).map(function(x){ return '<a class="d-chip ant" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div>' +
+        '<div class="chips">' + ant.map(function(x){ return '<a class="d-chip ant" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div>' +
         '<p class="note">낱말을 누르면 그 낱말도 찾아볼 수 있어요</p></section>';
     }
-    var ex = d.example || (Array.isArray(d.examples) ? d.examples[0] : '') || '';
-    side += '<section class="d-card d-panel" style="flex:1;min-height:0"><h3><span class="em" aria-hidden="true">✏️</span>예문</h3>' +
-      (ex
-        ? '<div class="d-exq"><span class="tag">' + esc(d.source || '사전') + ' 예문</span><div class="en">' + esc(ex) + '</div></div>' +
-          (curC && curC.exNote ? '<p class="note">' + esc(curC.exNote) + '</p>' : '<p class="note">예문을 소리 내어 읽어 보세요.</p>')
-        : '<p class="note">이 낱말이 들어간 예문은 사전 원문에서 더 볼 수 있어요.</p>' + (d.link ? '<a class="d-linkline" href="' + esc(d.link) + '" target="_blank" rel="noopener">사전 원문 보기 ↗</a>' : '')) +
-      '</section>';
-    return '<main class="d-main"><section class="d-card d-hero" aria-label="' + esc(w) + ' 뜻">' +
-      '<div class="d-wordrow">' +
-        '<h2 class="d-word">' + esc(w) + '</h2>' +
-        (pron ? '<span class="d-pron"><span class="lab">발음</span>[' + esc(pron) + ']<button class="d-say ko" type="button" data-dsay="ko" aria-label="발음 듣기" title="발음 듣기">🔊</button></span>' : '') +
-        (d.pos ? '<span class="d-pos">' + esc(d.pos) + '</span>' : '') +
-      '</div><div class="d-rule"></div>' + hero + hanja + more + '</section>' +
+    if (exs.length){
+      side += '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">✏️</span>예문 <span class="sub">' + esc((entries[0] && entries[0].source) || '사전') + '</span></h3>' +
+        exs.map(function(x){ return '<div class="d-exq"><div class="en">' + esc(x) + '</div></div>'; }).join('') + '</section>';
+    }
+    var first = entries[0] || {};
+    if (!side){
+      side = '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">✏️</span>예문</h3>' +
+        '<p class="note">이 낱말이 들어간 예문은 사전 원문에서 더 볼 수 있어요.</p>' +
+        (first.link || d.link ? '<a class="d-linkline" href="' + esc(first.link || d.link) + '" target="_blank" rel="noopener">사전 원문 보기 ↗</a>' : '') + '</section>';
+    }
+    return '<main class="d-main">' +
+      '<section class="d-card d-hero" aria-label="' + esc(first.word || st.q) + ' 뜻"><div class="d-scroll">' + html + '</div></section>' +
       '<aside class="d-side">' + side + '</aside></main>';
   }
 
-  /* 영어사전 */
-  function hlDef(s){
-    var t = esc(s);
-    if (t.length > 52 && t.indexOf(', ') > 0){
-      var i = t.lastIndexOf(', ');
-      if (i > 14) t = t.slice(0, i + 1) + '<br>' + t.slice(i + 2);
-    }
-    var m = t.match(/^(.*?)([A-Za-z'’-]+)([.,;:!?]?)$/);
-    return m ? m[1] + '<span class="hl">' + m[2] + '</span>' + m[3] : t;
-  }
   function enHTML(st){
     var d = st.data || {};
-    var loading = st.loading;
-    var isNF = isNotFound(d);
-    var miss = d.ok === false && d.error === 'fallback_miss';
-    var fallback = !!st.fallback;
-    var curC = (d.word && EN_CURATED[String(d.word).toLowerCase()]) ? EN_CURATED[String(d.word).toLowerCase()] : (EN_CURATED[st.q.toLowerCase()] || null);
-    var srcBadge = fallback
-      ? '<span class="d-src warn"><i style="background:#D9963A"></i> ' + (st.off ? '예시 낱말로 보여 주는 중' : '내장 예시 낱말') + '</span>'
-      : '<span class="d-src"><i style="background:#6F9CC4"></i> 네이버 영영사전 · ' + esc(d.source || 'Oxford Dictionary of English') + '</span>';
     var head =
       '<div class="d-wrap">' +
         '<header class="d-head">' +
           '<a class="d-back" href="#" data-dback="1"><span class="ar">←</span> 책장으로</a>' +
           '<div class="d-title"><span class="d-ico" aria-hidden="true">🔤</span>' +
             '<div><h1>영어사전</h1><p>영어 낱말을 찾아봐요</p></div></div>' +
-          srcBadge +
+          srcBadge('en', d, st) +
         '</header>' +
         '<div class="d-search">' +
           '<span class="mag" aria-hidden="true">🔍</span>' +
           '<input class="q" id="dqEn" type="text" value="' + esc(st.q) + '" aria-label="찾을 영어 낱말" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="찾을 영어 낱말을 써요">' +
           '<button class="x" type="button" data-dclear="en" aria-label="지우기">✕</button>' +
-          '<button class="d-go" type="button" data-dsearch="en"' + (loading ? ' disabled' : '') + '>' + (loading ? '찾는 중…' : '찾기') + '</button>' +
+          '<button class="d-go" type="button" data-dsearch="en"' + (st.loading ? ' disabled' : '') + '>' + (st.loading ? '찾는 중…' : '찾기') + '</button>' +
         '</div>';
-    var body;
-    if (isNF){
-      body = '<main class="d-main"><section class="d-card d-notfound" aria-live="polite">' +
-        '<div class="big">🔎</div><h3>「' + esc(d.q || st.q) + '」는 사전에서 찾지 못했어요</h3>' +
-        '<p>영어 낱말의 철자를 다시 확인하거나, 다른 낱말로 찾아보세요.</p>' +
-        ((d.suggest && d.suggest.length)
-          ? '<div class="d-more"><span class="lab">이런 낱말은 어때요?</span>' + d.suggest.map(function(w){ return '<a class="d-chip en" href="#" data-dq="' + esc(w) + '">' + esc(w) + '</a>'; }).join('') + '</div>'
-          : '') +
-        '</section></main>';
-    } else if (miss){
-      body = '<main class="d-main"><section class="d-card d-miss" aria-live="polite">' +
-        '<div class="big">📚</div><h3>지금은 예시 낱말만 보여 줄 수 있어요</h3>' +
-        '<p>사전 서버가 새 판(v6)으로 바뀌면 <b>「' + esc(st.q) + '」</b>도 실시간으로 찾아볼 수 있어요.<br>아래 예시 낱말을 눌러 먼저 구경해 보세요.</p>' +
-        '<div class="d-more">' + sampleChips('en') + '</div>' +
-        '</section></main>';
-    } else body = enMainHTML(d, curC, fallback, st);
-    var foot = fallback
-      ? '<footer class="d-foot"><span>' + esc(st.notice || '예시 낱말로 보여 줘요') + '</span><span>한 줄 도움말은 <b>우리 집 책장</b>이 다듬은 말이에요</span></footer>'
-      : '<footer class="d-foot"><span>뜻과 예문은 <b>' + esc(d.source || '네이버 영영사전') + '</b>에서 실시간으로 불러와요' + (d.link ? ' · <a href="' + esc(d.link) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') + '</span>' +
-        '<span>한 줄 도움말은 <b>우리 집 책장</b>이 다듬은 말이에요</span></footer>';
+    var body = stateHTML('en', st, d) || enMainHTML(d, st);
+    var foot;
+    if (isFound(d)){
+      var f = normEntries('en', d)[0] || {};
+      var src = f.source || d.source || 'Oxford Dictionary of English';
+      foot = '<footer class="d-foot"><span>뜻과 예문은 <b>' + esc(src) + '</b>에서 실시간으로 불러와요' +
+        (f.link || d.link ? ' · <a href="' + esc(f.link || d.link) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') +
+        '</span><span>네이버 영어사전</span></footer>';
+    } else {
+      foot = '<footer class="d-foot"><span>뜻과 예문은 <b>네이버 영어사전</b>에서 실시간으로 불러와요</span><span></span></footer>';
+    }
     return head + body + foot + '</div>';
   }
-  function enMainHTML(d, curC, fallback, st){
-    var w = d.word || st.q;
-    var pron = d.pron || '';
-    var posTxt = [d.pos || '', d.posKo || ''].filter(Boolean).join(' · ');
-    var means = Array.isArray(d.means) ? d.means : [];
-    var first = means[0] || '';
-    var help = curC ? curC.help : ((Array.isArray(d.koMeans) && d.koMeans[0]) ? d.koMeans[0].replace(/\s*\(=.*?\)\s*/g, '') : '');
-    var forms = '';
-    if (curC && curC.forms && curC.forms.length){
-      forms = '<div class="d-xblock d-forms"><span class="lab">🔤 말이 변해요</span><div class="row">' +
-        curC.forms.map(function(f, i){ return '<span class="fm' + (i === 0 ? ' on' : '') + '"><b>' + esc(f[0]) + '</b>' + esc(f[1]) + '</span>'; }).join('') +
-        '</div></div>';
-    }
-    var chips = (curC && curC.chips) ? curC.chips : SAMPLE_EN;
-    var more = '<div class="d-more"><span class="lab">이런 낱말은 어때요?</span>' +
-      chips.map(function(x){ return '<a class="d-chip en" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') +
-      (curC && curC.linkKo ? '<a class="d-chip" href="#" data-ddict="ko" data-dq="' + esc(curC.linkKo) + '" style="margin-left:auto">📖 국어로는 ' + esc(curC.linkKo) + '</a>' : '') +
+  function enMainHTML(d, st){
+    var entries = normEntries('en', d);
+    var html = entries.map(function(e){
+      var head = '<div class="d-wordrow">' +
+        '<h2 class="d-word en">' + esc(e.word) + (e.sup ? '<sup class="d-sup">' + esc(e.sup) + '</sup>' : '') + '</h2>' +
+        pronHTML(e, 'en') +
       '</div>';
-    var hero = '<section class="d-card d-hero" aria-label="' + esc(w) + ' meaning">' +
-      '<div class="d-wordrow"><h2 class="d-word en">' + esc(w) + '</h2>' +
-        (pron ? '<span class="d-pron"><span class="lab">발음</span>' + esc(pron) + '<button class="d-say" type="button" data-dsay="en" aria-label="발음 듣기" title="발음 듣기">🔊</button></span>' : '') +
-        (posTxt ? '<span class="d-pos" style="background:#E6F0FA;border-color:#C6DAEC;color:#3F6E97">' + esc(posTxt) + '</span>' : '') +
-      '</div>' +
-      '<div class="d-rule"></div>' +
-      '<span class="d-eyebrow"><span aria-hidden="true">📘</span> English meaning</span>' +
-      '<p class="d-en-def">' + hlDef(first || 'meaning not found') + '</p>' +
-      (help ? '<div class="d-help"><b>💬 한 줄 도움말</b><span>' + esc(help) + '</span></div>' : '') +
-      forms + more + '</section>';
-
-    var side = '';
-    var exs = Array.isArray(d.examples) ? d.examples.filter(function(x){ return x && x.en; }) : [];
-    if (!exs.length && d.example) exs = [{ en: d.example, ko: '', tag: d.source || '' }];
-    var exHtml = exs.slice(0, 2).map(function(x){
-      return '<div class="d-exq"><span class="tag">' + esc(x.tag || d.source || 'Oxford Dictionary of English') + '</span>' +
-        '<div class="en">' + esc(x.en) + '</div>' + (x.ko ? '<div class="ko">' + esc(x.ko) + '</div>' : '') + '</div>';
+      var groups = e.groups.map(function(g){
+        var posTxt = (g.posKo || '') + (g.posKo && g.pos ? ' · ' : '') + (g.pos || '');
+        var gh = posTxt ? '<div class="d-gp"><span class="d-pos" style="background:#E6F0FA;border-color:#C6DAEC;color:#3F6E97">' + esc(posTxt) + '</span></div>' : '';
+        var senses = (g.means || []).map(function(m){
+          var isSub = (m.level === 2) || !!m.sub;
+          var mark = isSub
+            ? '<span class="d-subl">' + esc(m.sub || '') + '</span>'
+            : '<span class="d-no">' + esc(String(m.no)) + '</span>';
+          var ex = (m.examples && m.examples.length) ? '<p class="d-sex">' + esc(m.examples[0]) + '</p>' : '';
+          return '<div class="d-sense' + (isSub ? ' sub' : '') + '">' + mark +
+            '<div class="d-sbody"><p class="d-stext">' + esc(m.text) + '</p>' + ex + '</div></div>';
+        }).join('');
+        return '<section class="d-group">' + gh + '<div class="d-senses">' + senses + '</div></section>';
+      }).join('');
+      return '<article class="d-entry">' + head + groups + '</article>';
     }).join('');
-    side += '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">✏️</span>예문 <span class="sub">Examples</span></h3>' +
-      (exHtml || '<p class="note">이 낱말이 들어간 예문은 사전 원문에서 더 볼 수 있어요.</p>') + '</section>';
-    var syn = Array.isArray(d.syn) ? d.syn : [];
+    var syn = [], ant = [], exs = [];
+    entries.forEach(function(e){
+      (e.syn || []).forEach(function(x){ if (syn.indexOf(x) < 0 && syn.length < 12) syn.push(x); });
+      (e.ant || []).forEach(function(x){ if (ant.indexOf(x) < 0 && ant.length < 12) ant.push(x); });
+      (e.examples || []).forEach(function(x){ if (x && x.en && !exs.some(function(y){ return y.en === x.en; }) && exs.length < 8) exs.push(x); });
+    });
+    var side = '';
+    if (exs.length){
+      side += '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">✏️</span>예문 <span class="sub">Examples</span></h3>' +
+        exs.map(function(x){
+          return '<div class="d-exq"><span class="tag">' + esc(x.tag || 'Oxford Dictionary of English') + '</span>' +
+            '<div class="en">' + esc(x.en) + '</div>' + (x.ko ? '<div class="ko">' + esc(x.ko) + '</div>' : '') + '</div>';
+        }).join('') + '</section>';
+    }
     if (syn.length){
       side += '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">🤝</span>비슷한 말 <span class="sub">Synonyms</span></h3>' +
-        '<div class="chips">' + syn.slice(0, 3).map(function(x){ return '<a class="d-chip syn en" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div></section>';
+        '<div class="chips">' + syn.map(function(x){ return '<a class="d-chip syn en" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div></section>';
     }
-    var ant = Array.isArray(d.ant) ? d.ant : [];
     if (ant.length){
-      side += '<section class="d-card d-panel" style="flex:1;min-height:0"><h3><span class="em" aria-hidden="true">↔️</span>반대말 <span class="sub">Antonyms</span></h3>' +
-        '<div class="chips">' + ant.slice(0, 2).map(function(x){ return '<a class="d-chip ant en" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div>' +
-        '<p class="note">발음 기호와 소리는 네이버 영영사전의 발음 정보를 그대로 보여 줘요</p></section>';
-    } else {
-      side += '<section class="d-card d-panel" style="flex:1;min-height:0"><h3><span class="em" aria-hidden="true">💬</span>이 낱말은 <span class="sub">Note</span></h3>' +
-        '<p class="note">반대말이 있는 낱말이면 여기에 반대말이 함께 보여요.</p></section>';
+      side += '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">↔️</span>반대말 <span class="sub">Antonyms</span></h3>' +
+        '<div class="chips">' + ant.map(function(x){ return '<a class="d-chip ant en" href="#" data-dq="' + esc(x) + '">' + esc(x) + '</a>'; }).join('') + '</div></section>';
     }
-    return '<main class="d-main">' + hero + '<aside class="d-side">' + side + '</aside></main>';
+    if (!side){
+      var first = entries[0] || {};
+      side = '<section class="d-card d-panel"><h3><span class="em" aria-hidden="true">✏️</span>예문 <span class="sub">Examples</span></h3>' +
+        '<p class="note">이 낱말이 들어간 예문은 사전 원문에서 더 볼 수 있어요.</p>' +
+        (first.link || d.link ? '<a class="d-linkline" href="' + esc(first.link || d.link) + '" target="_blank" rel="noopener">사전 원문 보기 ↗</a>' : '') + '</section>';
+    }
+    var firstE = entries[0] || {};
+    return '<main class="d-main">' +
+      '<section class="d-card d-hero" aria-label="' + esc(firstE.word || st.q) + ' meaning"><div class="d-scroll">' + html + '</div></section>' +
+      '<aside class="d-side">' + side + '</aside></main>';
   }
 
   function say(kind){
     var d = ds[kind] && ds[kind].data;
     if (!d) return;
-    if (d.pronAudio){
+    var es = normEntries(kind, d);
+    var audio = '';
+    for (var i = 0; i < es.length; i++){ if (es[i] && es[i].pronAudio){ audio = es[i].pronAudio; break; } }
+    if (audio){
       try{
-        var a = new Audio(d.pronAudio);
+        var a = new Audio(audio);
         var p = a.play();
         if (p && p.catch) p.catch(function(){});
         return;
@@ -36746,7 +36855,8 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     }
     if (kind === 'en' && window.speechSynthesis && window.SpeechSynthesisUtterance){
       try{
-        var u = new SpeechSynthesisUtterance(d.word || ds.en.q);
+        var word = (es[0] && es[0].word) || ds.en.q;
+        var u = new SpeechSynthesisUtterance(word);
         u.lang = 'en-US'; u.rate = .85;
         speechSynthesis.cancel(); speechSynthesis.speak(u);
       }catch(e){}
@@ -36859,7 +36969,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       return '<article class="h-card c' + (i + 1) + '">' +
         '<div class="h-ctop"><div><div class="h-parts">' + parts + '</div><div class="h-reading">' + esc(w.r) + '</div></div>' +
         '<span class="h-tag">' + esc(w.tag) + '</span></div>' +
-        '<span class="h-ghost" aria-hidden="true">' + esc(w.w) + '</span>' +
         '<h3 class="h-word">' + esc(w.w) + '</h3>' +
         '<p class="h-def">' + esc(w.d) + '</p>' +
         '<p class="h-ex">' + esc(w.ex) + '</p>' +
@@ -36930,14 +37039,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       hs.cur = el.getAttribute('data-htab') === 'drawer' ? 'drawer' : 'today';
       paintHanja(); return;
     }
-    if ((el = t.closest('[data-ddict]'))){
-      e.preventDefault();
-      var k = el.getAttribute('data-ddict') === 'en' ? 'en' : 'ko';
-      var q = el.getAttribute('data-dq') || '';
-      openDict(k, q || undefined);
-      if (q) searchDict(k, q);
-      return;
-    }
     if ((el = t.closest('[data-dq]'))){
       e.preventDefault();
       var host = el.closest('.d-root');
@@ -36984,14 +37085,24 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     hanjaPayload: hanjaPayload,
     hanjaApply: hanjaApply,
     hanjaReload: function(){ if (cur === 'hanja') paintHanja(); },
+    data: function(kind){ return kind ? (ds[kind === 'en' ? 'en' : 'ko'] || {}).data || null : null; },
     state: function(){
-      return { cur: cur, ko: { q: ds.ko.q, fallback: ds.ko.fallback, word: ds.ko.data && ds.ko.data.word, error: ds.ko.data && ds.ko.data.error },
-               en: { q: ds.en.q, fallback: ds.en.fallback, word: ds.en.data && ds.en.data.word, error: ds.en.data && ds.en.data.error },
-               hanja: { tab: hs.cur, learned: Object.keys(hLoad().learned) } };
-    },
-    sampleKeys: function(){ return Object.keys(SAMPLE); }
+      var esK = ds.ko.data && ds.ko.data.ok ? normEntries('ko', ds.ko.data) : [];
+      var esE = ds.en.data && ds.en.data.ok ? normEntries('en', ds.en.data) : [];
+      return {
+        cur: cur,
+        ko: { q: ds.ko.q, loading: ds.ko.loading, error: ds.ko.error, word: ds.ko.data && ds.ko.data.word,
+              entries: esK.length, entryCount: (ds.ko.data && ds.ko.data.entryCount) || esK.length,
+              hasData: !!ds.ko.data, wv: ds.ko.data && ds.ko.data.wv },
+        en: { q: ds.en.q, loading: ds.en.loading, error: ds.en.error, word: ds.en.data && ds.en.data.word,
+              entries: esE.length, entryCount: (ds.en.data && ds.en.data.entryCount) || esE.length,
+              hasData: !!ds.en.data, wv: ds.en.data && ds.en.data.wv },
+        hanja: { tab: hs.cur, learned: Object.keys(hLoad().learned), total: hChars().length }
+      };
+    }
   };
 })();
+
 </script>
 
 </body>
