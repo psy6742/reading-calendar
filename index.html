@@ -8,6 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.62 (2026-12-21): 국어사전 중복 제거 · 한자 훈음 1,800자 표 · 한자사전 ✓ 배웠어요 · 서랍 빼기/초기화
+     · 국어사전 중복 제거: 표제어+어깨번호(sup)+한자(hanja)가 같은 항목은 표준국어대사전 출처를 우선해 1개만 그린다
+       (온기² 溫器가 표준국어대사전 · 고려대 한국어대사전에서 겹쳐 오던 것). Worker 재배포 없이 화면에서 처리.
+     · 국어사전 「한자로 보면」: 큰 한자 글씨를 58px → 46px로 살짝 줄이고, 한자사전 300자 밖의 글자까지
+       교육부 한문 교육용 기초 한자 1,800자 훈음 표(hanja-huneum.js)에서 찾아 器 그릇 기 처럼 빠지지 않게 표시.
+     · 한자사전: 여는 것만으로 오늘의 한자가 한자 서랍에 자동 저장되지 않는다 → 카드의 ✓ 배웠어요 를 눌러야 담기고
+       담긴 한자는 ✓ 배움 완료 로 표시. 한자 서랍에 한자별 × 빼기 · ↺ 처음부터 초기화(확인 창) — 서랍과 진도(start)를
+       모두 비워 다시 첫 한자(天 · 1일차)부터 시작. -->
 <!-- v2.8.61 (2026-12-21): 사전 3종 대개선 · 한자 300자 · GowoonDodum · 다음 권 쪽수 ISBN 찾기
      · 국어·영어사전: 내장 예시 낱말을 모두 빼고 네이버 실시간 조회만. Worker v7 entries(동음이의어·품사별 모든 뜻,
        영영사전 하위 a·b·c)를 모두 그려 길면 사전 안쪽에서 스크롤. v6 응답도 한 항목으로 받아 그린다.
@@ -29722,7 +29730,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.61',
+  version: '2.8.62',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -35977,8 +35985,9 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 .d-xblock{margin-top:14px;padding:12px 15px 13px;border-radius:16px;background:#FFF8EC;border:1px solid #EFE0C6;
   display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
 .d-xblock .lab{font-size:12px;font-weight:800;color:#A08A66;letter-spacing:.01em}
-.d-hanja .row{display:flex;align-items:center;gap:16px}
-.d-hanja .glyph{font-family:"Ma Shan Zheng","Noto Serif CJK KR",serif;font-weight:400;font-size:58px;line-height:1.02;color:#3B2E1F;letter-spacing:2px}
+.d-hanja .row{display:flex;align-items:center;gap:14px}
+/* v2.8.62: 「한자로 보면」 큰 한자 글씨를 58px → 46px 로 살짝 작고 단정하게 */
+.d-hanja .glyph{font-family:"Ma Shan Zheng","Noto Serif CJK KR",serif;font-weight:400;font-size:46px;line-height:1.06;color:#3B2E1F;letter-spacing:1.5px}
 .d-hanja .tx{font-size:15px;font-weight:800;color:#6E5A40;line-height:1.55;letter-spacing:-.01em}
 .d-hanja .tx b{color:#3B2E1F;font-size:16.5px}
 .d-hanja .tx i{font-style:normal;display:inline-block;margin-right:5px;padding:1px 7px;border-radius:7px;background:#FFFDF8;border:1px solid #E6D6BA;font-weight:800;color:#5E4B33}
@@ -36436,8 +36445,37 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   #kNews .kn-ncard h3{font-size:11.5px;line-height:1.3}
   #kNews .kn-stickers{gap:5px}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.62 — 한자사전 ✓ 배웠어요 버튼 · 한자 서랍 빼기(×) · 처음부터 초기화
+   ══════════════════════════════════════════════════════════════════ */
+.h-learnbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 18px 0 17px;border-radius:999px;cursor:pointer;
+  border:1.5px solid #8E3220;background:linear-gradient(180deg,#B94A33,#973521);color:#FFF6EC;font-size:14px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 4px 11px rgba(150,60,40,.24),inset 0 1px 0 rgba(255,255,255,.22);white-space:nowrap}
+.h-learnbtn:hover{filter:brightness(1.06)}
+.h-learnbtn:active{transform:translateY(1px)}
+.h-learnbtn.done{cursor:default;border:1px solid #C9DDB7;background:#EEF5E7;color:#3F6B34;box-shadow:none;font-size:13px;padding:0 15px}
+.h-sdel{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;cursor:pointer;padding:0;
+  border:1.5px solid #E7D8BE;background:#FFFDF8;color:#9C8C74;font-size:20px;line-height:1;font-weight:700;
+  box-shadow:0 1px 3px rgba(140,105,60,.10)}
+.h-sdel:hover{background:#FBEAE7;border-color:#E7B8AC;color:#A33D26}
+.h-sdel:active{transform:translateY(1px)}
+.h-dsec-r{display:flex;align-items:center;gap:12px;min-width:0}
+.h-reset{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  border:1.5px solid #E3D1B2;background:#FFFDF8;color:#7A6444;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 2px 7px rgba(120,95,55,.10)}
+.h-reset:hover{background:#FFF3E0;border-color:#D2BB92;color:#5A4732}
+.h-reset:active{transform:translateY(1px)}
+@media (max-width:1150px), (max-height:760px){
+  .h-learnbtn{height:34px;padding:0 14px;font-size:12.5px}
+  .h-learnbtn.done{font-size:11.5px;padding:0 12px}
+  .h-sdel{width:28px;height:28px;font-size:18px}
+  .h-reset{height:30px;padding:0 11px;font-size:11.5px}
+  .h-dsec-r{gap:9px}
+}
 </style>
 <script src="hanja-data.js"></script>
+<script src="hanja-huneum.js"></script>
 <script>
 /* ============================================================
    v2.8.61 — 우리 집 책장 사전 3종 (국어사전 · 영어사전 · 한자사전)
@@ -36497,10 +36535,25 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     });
   }
 
+  /* v2.8.62: 국어사전 중복 제거 — 표제어(word) · 어깨번호(sup) · 한자(hanja)가 같은 항목은
+     표준국어대사전 출처를 우선해 1개만 남긴다(온기² 溫器 — 표준국어대사전 · 고려대 한국어대사전).
+     같은 자리(key)에 표준국어대사전이 없으면 먼저 온 항목을 그대로 둔다. Worker 재배포 없이 화면에서 처리. */
+  function dedupeKoEntries(es){
+    var out = [], at = {};
+    (Array.isArray(es) ? es : []).forEach(function(e){
+      if (!e || typeof e !== 'object') return;
+      var key = String(e.word || '') + '\u0001' + String(e.sup || '') + '\u0001' + String(e.hanja || '');
+      if (!(key in at)){ at[key] = out.length; out.push(e); return; }
+      var i = at[key];
+      if (out[i].source !== '표준국어대사전' && e.source === '표준국어대사전') out[i] = e;
+    });
+    return out;
+  }
+
   /* v7 entries → 화면용 공통 모양. v6 응답이면 한 항목으로 바꿔 준다 */
   function normEntries(kind, d){
     if (!d || d.ok !== true) return [];
-    if (Array.isArray(d.entries) && d.entries.length) return d.entries;
+    if (Array.isArray(d.entries) && d.entries.length) return kind === 'ko' ? dedupeKoEntries(d.entries) : d.entries;
     if (kind === 'ko'){
       var ms = Array.isArray(d.means) ? d.means : [];
       return [{
@@ -36682,13 +36735,22 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     }
     return hmap[c] || null;
   }
+  /* v2.8.62: 한자사전 300자(하루 한 글자) 밖의 글자도 교육부 한문 교육용 기초 한자 1,800자 훈음 표에서 찾는다 (器 그릇 기 등) */
+  function huneumOf(c){
+    var t = window.HANJA_HUNEUM;
+    if (!t || typeof t !== 'object') return '';
+    var v = t[c];
+    return (typeof v === 'string') ? v : '';
+  }
   function hanjaBlock(e){
     if (!e || !e.hanja) return '';
     var glyph = String(e.hanja);
     var word = String(e.hanjaFull || glyph);
     var parts = glyph.split('').map(function(c){
       var info = hanjaLookup(c);
-      return '<i>' + esc(c) + '</i>' + esc(info ? (info.h + ' ' + info.e) : '');
+      var tex = info ? (info.h + ' ' + info.e) : '';
+      if (!tex) tex = huneumOf(c);
+      return '<i>' + esc(c) + '</i>' + esc(tex);
     }).join(' ');
     return '<div class="d-xblock d-hanja"><span class="lab">🖌️ 한자로 보면</span><div class="row">' +
       '<span class="glyph" aria-hidden="true">' + esc(glyph) + '</span>' +
@@ -36865,31 +36927,44 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 
   /* ---------- 한자사전 ---------- */
   function hChars(){ return (window.HANJA_CHARS && window.HANJA_CHARS.length) ? window.HANJA_CHARS : []; }
+  var HANJA_START = '2026-12-18';   /* 처음 1일차(天) — ↺ 처음부터 초기화하면 오늘 날짜로 다시 잡는다 */
+  function isoDateOk(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
   function hLoad(){
     try{
       var o = JSON.parse(localStorage.getItem(HKEY) || 'null');
-      if (o && typeof o === 'object' && o.learned && typeof o.learned === 'object') return { v:1, learned: o.learned };
+      if (o && typeof o === 'object' && o.learned && typeof o.learned === 'object'){
+        /* v2.8.62: 진도를 다시 시작한 날(start)도 함께 기억한다. 예전 기록에는 없으므로 처음 1일차(2026-12-18)로 본다 */
+        return { v:1, start: isoDateOk(o.start) ? String(o.start) : HANJA_START, learned: o.learned };
+      }
     }catch(e){}
-    return { v:1, learned:{} };
+    return { v:1, start: HANJA_START, learned:{} };
   }
   function hSave(o){
-    try{ localStorage.setItem(HKEY, JSON.stringify(o)); }catch(e){}
+    try{ localStorage.setItem(HKEY, JSON.stringify({ v:1, start: isoDateOk(o && o.start) ? String(o.start) : HANJA_START, learned: (o && o.learned && typeof o.learned === 'object') ? o.learned : {} })); }catch(e){}
     try{ if (window.__rcBridge && window.__rcBridge.hanjaChanged) window.__rcBridge.hanjaChanged(); }catch(e){}
   }
   function hanjaPayload(){
     try{
       var o = hLoad(); var keys = Object.keys(o.learned);
-      if (!keys.length) return null;
+      if (!keys.length){
+        /* v2.8.62: 초기화해서 진도만 다시 잡은 날(start)이 있으면 그것만이라도 백업에 남긴다 */
+        if (o.start !== HANJA_START) return { v: 1, start: o.start, learned: {} };
+        return null;
+      }
       var learned = {};
       keys.forEach(function(k){ var r = o.learned[k]; if (r && r.date) learned[k] = { date: String(r.date).slice(0, 10) }; });
-      return { v: 1, learned: learned };
+      return { v: 1, start: o.start, learned: learned };
     }catch(e){ return null; }
   }
   function hanjaApply(v, merge){
     try{
       if (!v || typeof v !== 'object' || !v.learned || typeof v.learned !== 'object') return 0;
       var curS = hLoad(); var incN = 0;
-      if (!merge){ curS = { v:1, learned:{} }; }
+      var vStart = isoDateOk(v.start) ? String(v.start) : '';
+      var hadOwnStart = false;
+      try{ var raw = JSON.parse(localStorage.getItem(HKEY) || 'null'); hadOwnStart = !!(raw && isoDateOk(raw.start)); }catch(e){}
+      if (!merge){ curS = { v:1, start: vStart || HANJA_START, learned:{} }; }
+      else if (vStart && !hadOwnStart) curS.start = vStart;
       Object.keys(v.learned).forEach(function(k){
         var r = v.learned[k];
         if (!r || typeof r !== 'object') return;
@@ -36903,29 +36978,25 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       return merge ? incN : Object.keys(curS.learned).length;
     }catch(e){ return 0; }
   }
-  function dayNumber(d){
+  /* v2.8.62: start(다시 시작한 날)부터 날짜 수를 세어 1일차 = 첫 한자(天). 초기화하면 오늘부터 다시 1일차 */
+  function dayNumber(d, start){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start || HANJA_START)) || [0, '2026', '12', '18'];
     var t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    return Math.floor((t - Date.UTC(2026, 11, 18)) / 86400000) + 1;   /* 2026-12-18 = 1일차 */
+    var n = Math.floor((t - Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) / 86400000) + 1;   /* 2026-12-18 = 1일차 */
+    return n > 0 ? n : 1;
   }
-  function todayPick(){
+  function todayPick(o){
     var list = hChars(); if (!list.length) return null;
-    var n = dayNumber(new Date());
+    var n = dayNumber(new Date(), (o && o.start) || HANJA_START);
     var idx = ((n - 1) % list.length + list.length) % list.length;
     return { entry: list[idx], day: n, idx: idx };
   }
   var hs = { cur: 'today' };
 
+  /* v2.8.62: 여는 것만으로는 한자 서랍에 담지 않는다 — 카드의 ✓ 배웠어요 를 눌러야 담긴다 */
   function openHanja(){
     ensureLayers();
     hs.cur = 'today';
-    var pick = todayPick();
-    if (pick){
-      var o = hLoad();
-      if (!o.learned[pick.entry.ch]){
-        o.learned[pick.entry.ch] = { date: todayStr() };
-        hSave(o);
-      }
-    }
     paintHanja();
   }
   function paintHanja(){
@@ -36939,8 +37010,8 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   }
   function hanjaHTML(){
     var list = hChars();
-    var pick = todayPick();
     var o = hLoad();
+    var pick = todayPick(o);
     var learnedN = Object.keys(o.learned).filter(function(k){ return list.some(function(c){ return c.ch === k; }); }).length;
     var total = list.length;
     var e = pick ? pick.entry : null;
@@ -36950,7 +37021,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       '<button type="button" class="h-tab' + (hs.cur === 'today' ? ' on' : '') + '" data-htab="today" role="tab" aria-selected="' + (hs.cur === 'today') + '">오늘의 한자</button>' +
       '<button type="button" class="h-tab' + (hs.cur === 'drawer' ? ' on' : '') + '" data-htab="drawer" role="tab" aria-selected="' + (hs.cur === 'drawer') + '">한자 서랍 <span class="n">' + learnedN + '</span></button>' +
       '</nav>';
-    var main = hs.cur === 'drawer' ? drawerHTML(list, o, learnedN) : todayHTML(e, pick, nextE, learnedN, total);
+    var main = hs.cur === 'drawer' ? drawerHTML(list, o, learnedN) : todayHTML(e, pick, nextE, learnedN, total, o);
     return '<div class="h-wrap">' +
       '<header class="h-head">' +
         '<a class="h-back" href="#" data-dback="1"><span class="ar">←</span> 책장으로</a>' +
@@ -36962,8 +37033,9 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
         '</div>' +
       '</header>' + tabs + main + '</div>';
   }
-  function todayHTML(e, pick, nextE, learnedN, total){
+  function todayHTML(e, pick, nextE, learnedN, total, o){
     if (!e) return '<main class="h-main"><div class="h-empty"><div class="big">📖</div><h3>한자 데이터를 읽지 못했어요</h3><p>hanja-data.js 를 확인해 주세요.</p></div></main>';
+    var learnedToday = !!(o && o.learned && o.learned[e.ch]);
     var cards = e.words.map(function(w, i){
       var parts = w.p.map(function(p){ return '<span class="h-hj">' + esc(p) + '</span>'; }).join('<span class="h-plus">+</span>');
       return '<article class="h-card c' + (i + 1) + '">' +
@@ -36993,7 +37065,9 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       '<section class="h-cards" aria-label="쉬운 한자어 3개">' + cards + '</section>' +
       '<footer class="h-foot">' +
         '<span class="h-tomorrow"><span class="hj" aria-hidden="true">' + esc(nextE ? nextE.ch : '') + '</span> 내일의 글자 <b>' + esc(nextE ? (nextE.h + ' ' + nextE.e) : '') + '</b></span>' +
-        '<span class="h-saved">✓ 오늘의 한자를 한자 서랍에 담았어요</span>' +
+        (learnedToday
+          ? '<span class="h-learnbtn done" role="status">✓ 배움 완료</span>'
+          : '<button type="button" class="h-learnbtn" data-hlearn="' + esc(e.ch) + '" aria-label="' + esc(e.ch + ' ' + e.h + ' ' + e.e) + ' 배웠어요" title="한자 서랍에 담기">✓ 배웠어요</button>') +
       '</footer>' +
     '</main>';
   }
@@ -37009,7 +37083,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     var body;
     if (!items.length){
       body = '<div class="h-empty"><div class="big">🗄️</div><h3>한자 서랍이 아직 비어 있어요</h3>' +
-        '<p>「오늘의 한자」를 배우면 오늘의 한자와 쉬운 한자어가<br>여기에 차곡차곡 모여요.</p></div>';
+        '<p>「오늘의 한자」에서 <b>✓ 배웠어요</b>를 누르면<br>오늘의 한자와 쉬운 한자어가 여기에 차곡차곡 모여요.</p></div>';
     } else {
       body = '<div class="h-sgrid" aria-label="배운 한자">' + items.map(function(k){
         var c = byCh[k], dt = String(o.learned[k].date || '');
@@ -37019,13 +37093,18 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
         return '<article class="h-scard" data-hch="' + esc(k) + '">' +
           '<div class="h-sctop"><span class="h-scglyph" aria-hidden="true">' + esc(c.ch) + '</span>' +
             '<div class="h-scinfo"><b>' + esc(c.h + ' ' + c.e) + '</b><span class="h-scmean">' + esc(c.mean) + '</span>' +
-              '<div class="h-scmeta"><span class="h-tag">' + esc(c.theme) + '</span><span>' + esc(todayDateLabel(dt)) + ' 배움</span></div></div></div>' +
+              '<div class="h-scmeta"><span class="h-tag">' + esc(c.theme) + '</span><span>' + esc(todayDateLabel(dt)) + ' 배움</span></div></div>' +
+            /* v2.8.62: 한자 하나만 서랍에서 빼기 */
+            '<button type="button" class="h-sdel" data-hremove="' + esc(k) + '" aria-label="' + esc(c.ch + ' ' + c.h + ' ' + c.e) + ' 서랍에서 빼기" title="서랍에서 빼기">×</button></div>' +
           '<ul class="h-swords">' + words + '</ul>' +
           '</article>';
       }).join('') + '</div>';
     }
     return '<main class="h-main"><div class="h-drawer">' +
-      '<div class="h-dsec"><h2>한자 서랍 <b>' + learnedN + '자</b></h2><span class="tip">배운 한자와 한자어가 차곡차곡 모여요</span></div>' +
+      '<div class="h-dsec"><h2>한자 서랍 <b>' + learnedN + '자</b></h2>' +
+        '<span class="h-dsec-r"><span class="tip">배운 한자와 한자어가 차곡차곡 모여요</span>' +
+        /* v2.8.62: 확인 창 뒤 서랍 목록 + 배운 한자 진도(start)까지 모두 리셋 */
+        '<button type="button" class="h-reset" data-hreset="1" aria-label="한자 서랍과 배운 한자 진도 처음부터 초기화" title="서랍과 배운 한자 진도를 모두 비우고 첫 한자부터 다시 시작">↺ 처음부터 초기화</button></span></div>' +
       body + '</div></main>';
   }
 
@@ -37038,6 +37117,31 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     if ((el = t.closest('[data-htab]'))){
       hs.cur = el.getAttribute('data-htab') === 'drawer' ? 'drawer' : 'today';
       paintHanja(); return;
+    }
+    /* v2.8.62: ✓ 배웠어요 — 이 한자를 한자 서랍에 담는다 */
+    if ((el = t.closest('[data-hlearn]'))){
+      var hch = el.getAttribute('data-hlearn');
+      var oLearn = hLoad();
+      if (hch && !oLearn.learned[hch]){ oLearn.learned[hch] = { date: todayStr() }; hSave(oLearn); }
+      paintHanja(); return;
+    }
+    /* v2.8.62: 한자별 × — 그 한자만 서랍에서 뺀다 */
+    if ((el = t.closest('[data-hremove]'))){
+      var rch = el.getAttribute('data-hremove');
+      var oRem = hLoad();
+      if (rch && oRem.learned[rch]){ delete oRem.learned[rch]; hSave(oRem); }
+      paintHanja(); return;
+    }
+    /* v2.8.62: ↺ 처음부터 초기화 — 확인 창에서 확인하면 서랍과 배운 한자 진도(start)를 모두 비운다 */
+    if (t.closest('[data-hreset]')){
+      if (window.confirm('한자 서랍을 모두 비우고 배운 한자 진도도 처음부터 다시 시작할까요?\n\n서랍에 담은 한자와 배운 날이 모두 지워지고, 오늘의 한자가 첫 번째 글자(天) · 1일차부터 다시 시작돼요.')){
+        var oRst = hLoad();
+        oRst.learned = {};
+        oRst.start = todayStr();
+        hSave(oRst);
+        paintHanja();
+      }
+      return;
     }
     if ((el = t.closest('[data-dq]'))){
       e.preventDefault();
@@ -37089,6 +37193,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     state: function(){
       var esK = ds.ko.data && ds.ko.data.ok ? normEntries('ko', ds.ko.data) : [];
       var esE = ds.en.data && ds.en.data.ok ? normEntries('en', ds.en.data) : [];
+      var ho = hLoad(); var hp = todayPick(ho) || {};
       return {
         cur: cur,
         ko: { q: ds.ko.q, loading: ds.ko.loading, error: ds.ko.error, word: ds.ko.data && ds.ko.data.word,
@@ -37097,7 +37202,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
         en: { q: ds.en.q, loading: ds.en.loading, error: ds.en.error, word: ds.en.data && ds.en.data.word,
               entries: esE.length, entryCount: (ds.en.data && ds.en.data.entryCount) || esE.length,
               hasData: !!ds.en.data, wv: ds.en.data && ds.en.data.wv },
-        hanja: { tab: hs.cur, learned: Object.keys(hLoad().learned), total: hChars().length }
+        hanja: { tab: hs.cur, learned: Object.keys(ho.learned), total: hChars().length, start: ho.start, today: hp.entry ? hp.entry.ch : '', day: hp.day || 0 }
       };
     }
   };
