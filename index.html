@@ -36507,7 +36507,6 @@ function addKidDirect(name, emoji, color, birth){
     var inp = xwCellInp(XW.active);
     if (!inp) return;
     try{ inp.focus({ preventScroll: true }); }catch(e){ try{ inp.focus(); }catch(e2){} }
-    try{ if (inp.value && XW.cells[XW.active] && !XW.cells[XW.active].given) inp.select(); }catch(e){}
   }
   function xwBlurInput(){
     try{
