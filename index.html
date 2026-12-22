@@ -8,6 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.63 (2026-12-22): 🙋 혼자 읽었어요 · 🚀 영어책 1,000권 도전 · 한자사전 한국어문회 8급 50자 · 사전/신문 수정
+     · 영어책 기록 창·아이 기록 모달에 🙋 혼자 읽었어요 체크(영어책·완독일 때만). 기록에 alone 필드, 구글 시트 읽은기록 「혼자읽음」 열(O/빈칸).
+     · 아이 모드 🚀 1,000권 도전 탭 — 도전 시작!/다음 1,000권 도전 시작 버튼을 누를 때만 시작(자동 시작·자동 리셋 없음),
+       100권마다 별 10개, 완주 기록은 history 에 영구 보관해 언제든 다시 볼 수 있다.
+     · 보호자 연간 탭에 「1,000권 읽기」 탭 추가(영어책분석 옆) — 혼자 읽은 영어책 총 권수 · 현재/지난 회차 · 구글 시트 안내.
+     · 한자사전: 한국어문회 8급 50자(장음 표시 없음) · Yuji Boku 50자 서브셋 글꼴 · 4탭
+       (오늘의 한자 · 획순 따라 쓰기 · 오늘의 퀴즈 · 한자 서랍) · 50자 전체 획순 데이터 · 50자×7유형 350문제 정적 내장.
+     · 국어사전 「한자로 보면」 한자 중복 제거(한자 · 뜻 · 음), 영영사전 음원 실패 시 speechSynthesis(en-US) 폴백.
+     · 오늘의 신문: 제 2026-52호 기사 만 5살 수준으로 짧고 쉽게 · 문단 간격 넓힘 · 생년월일 칸 너비 · 가로세로 퍼즐 입력 수정 · 초성 힌트 숨김. -->
 <!-- v2.8.62 (2026-12-21): 국어사전 중복 제거 · 한자 훈음 1,800자 표 · 한자사전 ✓ 배웠어요 · 서랍 빼기/초기화
      · 국어사전 중복 제거: 표제어+어깨번호(sup)+한자(hanja)가 같은 항목은 표준국어대사전 출처를 우선해 1개만 그린다
        (온기² 溫器가 표준국어대사전 · 고려대 한국어대사전에서 겹쳐 오던 것). Worker 재배포 없이 화면에서 처리.
@@ -5161,6 +5170,807 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
 #bkEditSheet .el-edit-bar{display:flex;gap:8px;padding:10px 0 2px}
 #bkEditSheet .el-edit-bar .btn{flex:1 1 0;padding:14px 6px;border-radius:15px;font-size:13.5px}
 </style>
+<style id="v2863Style">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.63 (2026-12-22) 스타일 — 혼자 읽었어요 · 1,000권 도전 · 한자사전 8급 · 신문 수정
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ══ v2.8.63 — 🙋 혼자 읽었어요 (보호자 기록 시트 · 아이 기록 모달 공용) ══ */
+:root{--alone:#5F7F4E;--alone-d:#4F6B3B;--alone-bg:#F1F7EC;--alone-line:#B9D2A8}
+.f62-alone{display:flex;align-items:center;gap:9px;margin:9px 0 10px;padding:9px 10px 9px 12px;
+  border-radius:14px;border:1.5px solid #E8E3D7;background:#FBFAF6;cursor:pointer;
+  transition:background .15s,border-color .15s,box-shadow .15s}
+.f62-alone[hidden]{display:none}
+.f62-alone input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.f62-box{flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:2px solid #C9C4B5;background:#fff;
+  display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1;color:transparent;
+  transition:background .15s,border-color .15s,color .15s}
+.f62-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.f62-tx b{font-size:13.5px;font-weight:800;color:#3A4152;letter-spacing:-.2px;line-height:1.3;white-space:nowrap}
+.f62-tx small{font-size:10.5px;font-weight:700;color:#A8A294;letter-spacing:-.15px;line-height:1.35;white-space:nowrap}
+.f62-gain{flex:0 0 auto;font-size:10px;font-weight:800;color:#7C8A70;background:#F1EEE4;border-radius:999px;
+  padding:3px 7px;letter-spacing:-.2px;white-space:nowrap;transition:background .15s,color .15s}
+.f62-alone.on{border-color:var(--alone-line);background:var(--alone-bg);box-shadow:0 4px 12px rgba(95,127,78,.12)}
+.f62-alone.on .f62-box{background:var(--alone);border-color:var(--alone);color:#fff}
+.f62-alone.on .f62-tx b{color:var(--alone-d)}
+.f62-alone.on .f62-tx small{color:#6C8A54}
+.f62-alone.on .f62-gain{background:var(--alone);color:#fff}
+.f62-alone:focus-within{outline:2.5px solid rgba(95,127,78,.45);outline-offset:2px}
+/* 아이 모드 기록 모달 안에서는 폭에 맞춰 글자를 살짝 줄인다 */
+#kReadBody .f62-alone{margin:10px 0 2px;padding:10px 11px}
+#kReadBody .f62-alone .f62-tx b{font-size:15px}
+#kReadBody .f62-alone .f62-tx small{font-size:11.5px}
+#kReadBody .f62-alone .f62-gain{font-size:11px;padding:4px 8px}
+/* 날짜 카드 영어책 타일의 🙋 혼자 읽음 딱지 */
+.alone-tag{display:inline-flex;align-items:center;gap:2px;margin-top:4px;font-size:9.5px;font-weight:800;
+  color:#4F6B3B;background:#EEF5E7;border:1px solid #CFE0C2;border-radius:999px;padding:1.5px 6px;letter-spacing:-.15px;
+  align-self:flex-start}
+.book .alone-tag{margin-top:3px}
+
+/* ══ v2.8.63 — 보호자 「연간 → 1,000권 읽기」 탭 ══ */
+#filterSeg.five button{font-size:11px;padding:9px 1px;letter-spacing:-.5px}
+@media(max-width:420px){#filterSeg.five button{font-size:10.5px;letter-spacing:-.6px}}
+.pa1000{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.pa1000 .ea-card{margin:0}
+.pa1000 .ea-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:1.5px solid #D9E6F2;
+  background:linear-gradient(135deg,#FFFFFF 0%,#F2F7FC 100%);box-shadow:0 2px 10px rgba(72,98,127,.07)}
+.pa1000 .ea-ic{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(160deg,#E9F1FA,#D8E6F4);box-shadow:inset 0 1px 0 #fff}
+.pa1000 .ea-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pa1000 .ea-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pa1000 .ea-top b{font-size:15px;font-weight:800;color:#2F4257;letter-spacing:-.25px}
+.pa1000 .ea-sub{font-size:11.5px;font-weight:700;color:#7D8FA3;letter-spacing:-.1px;line-height:1.35}
+.pa1000 .ea-sheet{display:inline-flex;align-items:center;gap:3px;align-self:flex-start;margin-top:3px;
+  font-size:10.5px;font-weight:800;color:#4F6B3B;background:#EEF5E7;border:1px solid #CFE0C2;border-radius:999px;
+  padding:2px 8px;letter-spacing:-.15px;white-space:nowrap}
+.pa1000 .ea-sheet b{color:#3E5A2C}
+.pa1000 .ea-num{flex:0 0 auto;display:flex;align-items:baseline;gap:2px;color:#2F4257}
+.pa1000 .ea-num b{font-size:32px;font-weight:800;letter-spacing:-.8px;line-height:1.05;color:#3E6A99}
+.pa1000 .ea-num span{font-size:13px;font-weight:800;color:#7D8FA3}
+.pa-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:640px){.pa-grid{grid-template-columns:1fr}}
+.pa-panel{background:#FBFAF5;border:1px solid var(--line);border-radius:18px;padding:13px 14px 14px;min-width:0}
+.pa-ptop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pa-ptop b{font-size:14px;font-weight:800;color:#3B4A5C;letter-spacing:-.2px}
+.pa-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;
+  background:#E8F0F8;color:#4E7095;border:1px solid #C9DBEC;white-space:nowrap}
+.pa-pill.gray{background:#F4F0E6;color:#8E7B62;border-color:#E7DCC6}
+.pa-pill.gold{background:#FCF1D6;color:#B97A16;border-color:#F0D699}
+.pa-pill.green{background:#EAF3E2;color:#52703F;border-color:#CDE0BE}
+.pa-big{display:flex;align-items:baseline;gap:5px;margin-top:8px}
+.pa-big b{font-size:34px;font-weight:800;letter-spacing:-1px;color:#D3654A;line-height:1}
+.pa-big span{font-size:13px;font-weight:800;color:#7C6A54}
+.pa-big em{font-style:normal;font-size:12px;font-weight:800;color:#B8523A;background:#FCE6DD;border:1px solid #F4C7B6;
+  border-radius:999px;padding:2px 8px;margin-left:4px}
+.pa-bar{height:12px;border-radius:999px;background:#EFE6D5;overflow:hidden;margin-top:9px;box-shadow:inset 0 1px 2px rgba(160,120,70,.12)}
+.pa-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F0A16A,#E8785C 55%,#F2B84B)}
+.pa-subline{margin-top:6px;font-size:12px;font-weight:700;color:#8E7B62;line-height:1.5}
+.pa-subline b{color:#D3654A}
+.pa-stars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:9px}
+.pa-star{display:flex;flex-direction:column;align-items:center;justify-content:center;height:40px;border-radius:11px;
+  border:1.5px dashed #E3D3B8;background:#FBF5E8;color:#B9A583;font-size:10.5px;font-weight:800}
+.pa-star .ic{font-size:14px;line-height:1}
+.pa-star.on{border:1.5px solid #F0D699;background:linear-gradient(160deg,#FFF6DC,#FBE7B8);color:#B97A16}
+.pa-star.next{border:1.5px solid #E9BC5C;background:#FFF8E4;color:#B97A16}
+.pa-note{margin-top:10px;padding:10px 12px;border-radius:14px;background:#FBF5E8;border:1.5px dashed #E3D0B0;
+  font-size:12px;font-weight:700;color:#8A7658;line-height:1.55}
+.pa-note b{color:#6B4F2E}
+.pa-hist{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.pa-hitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:#FFF8E6;
+  border:1.5px solid #F0D699}
+.pa-hitem .medal{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;
+  background:radial-gradient(circle at 35% 30%,#FFF3C9,#F8CF62 55%,#E9A93C);box-shadow:0 3px 8px rgba(200,140,30,.28)}
+.pa-hitem .tx{flex:1 1 auto;min-width:0}
+.pa-hitem .tx b{display:block;font-size:13.5px;font-weight:800;color:#5A4830;letter-spacing:-.2px}
+.pa-hitem .tx span{display:block;font-size:11.5px;font-weight:700;color:#9A8A72;line-height:1.4}
+.pa-hitem .badge{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#B97A16;background:#FCF1D6;border:1px solid #F0D699;
+  border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pa-empty{padding:16px 10px;text-align:center;font-size:12.5px;font-weight:700;color:#A0957F;line-height:1.55;
+  background:#FBF8F0;border:1px dashed #E7DCC6;border-radius:14px;margin-top:9px}
+.pa-cta{margin-top:10px;padding:9px 12px;border-radius:12px;background:#EFF5FB;border:1.5px solid #CFE0F0;
+  font-size:12px;font-weight:700;color:#5B7895;line-height:1.5}
+.pa-cta b{color:#35577A}
+
+
+/* ══ v2.8.63 — 오늘의 신문: 기사 문단 간격 · 생년월일 칸 너비 · 퍼즐 입력 ══ */
+#kNews .kn-prose p{margin:0 0 10px !important}
+#kNews .kn-prose p:last-child{margin-bottom:0 !important}
+#kNews .kn-prose{line-height:1.78 !important}
+@media (min-width:901px){
+  #kNews .kn-prose{line-height:1.72 !important}
+  #kNews .kn-prose p{margin:0 0 12px !important}
+}
+@media (min-width:1101px) and (min-height:801px){
+  #kNews .kn-prose p{margin:0 0 12px !important}
+}
+@media (max-width:900px){
+  #kNews .kn-prose p{margin:0 0 10px !important}
+}
+/* 통계 창 생년월일 칸 — 칸 너비 안에 꼭 맞게(밖으로 넘침 없음) */
+#kNews .kn-dpanel.birth{min-width:0;overflow:hidden}
+#kNews .kn-dpanel.birth .kn-lvinput{width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;
+  -webkit-appearance:none;appearance:none;padding:0 8px;line-height:36px}
+#kNews .kn-dpanel.birth .kn-lvlab{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#kNews .kn-dpanel.birth .kn-lvf{float:none;flex:none}
+#kNews .kn-lvinput{max-width:100%;min-width:0;box-sizing:border-box}
+/* 가로세로 퍼즐 — 진짜 입력칸을 지금 칸 위에 겹쳐 둔다(아이패드 사파리 키보드·한글 조합) */
+#xwInput{position:fixed !important;left:0;top:0;width:28px;height:28px;opacity:0.02 !important;
+  z-index:120 !important;pointer-events:none;font-size:16px !important;line-height:1;
+  color:transparent !important;background:transparent !important;border:0 !important;padding:0 !important;
+  caret-color:transparent !important;-webkit-user-select:text;user-select:text}
+
+
+/* v2.8.63: 좁은 화면의 가로세로 퍼즐 칸 글씨·여백 */
+@media (max-width:900px){
+  /* v2.8.63: 좁은 화면에서는 시안 퍼즐 2열 규칙보다 한 열로 — 판이 왼쪽으로 밀려 음수 위치가 되던 문제 해결 */
+  #kNews .xw-v2{grid-template-columns:minmax(0,1fr) !important}
+}
+@media (max-width:600px){
+  #kNews .xw-v2 .kn-xwgrid{padding:10px;gap:4px}
+  #kNews .xw-v2 .kn-tile .ch{font-size:22px}
+  #kNews .xw-v2 .kn-tile .num{font-size:9px;left:4px;top:3px}
+  #kNews .xw-v2 .kn-tile .caret{height:22px;width:2px}
+}
+/* ══ v2.8.63 — Yuji Boku(50자 서브셋) 우선 적용 ══ */
+@font-face{font-family:'YujiBoku';src:url('fonts/YujiBoku-subset.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+.h-root .st-glyph,.h-root .st-navbtn .hj,.h-root .sg-hun-ch,.h-root .dr-cell .ch,.h-root .dr-item .glyph,
+.h-root .dr-card .glyph,.h-root .dr-next .glyph{font-family:'YujiBoku','Noto Serif CJK KR',serif !important}
+.h-root .qz-choice .hj,.h-root .qz-ask.hjbig,.h-root .h-hj{font-family:'Noto Serif CJK KR','Nanum Myeongjo',serif !important}
+
+.h-root .h-wrap{height:100%;display:flex;flex-direction:column;padding:10px 30px 8px;gap:6px}
+/* 오늘의 한자 — 오른쪽 바로가기 두 버튼(오늘의 퀴즈) */
+.st-tool{font-family:inherit;cursor:pointer;background:#FFFDF7}
+.st-tool .em{line-height:1}
+/* 획순 따라 쓰기 — 글자 고르기 */
+.h-chsel{height:34px;max-width:190px;border-radius:10px;border:1.5px solid #E3D1B2;background:#FFFDF8;
+  color:#4A3A28;font-family:inherit;font-size:12.5px;font-weight:800;padding:0 8px;cursor:pointer}
+.sg-charpick{display:flex;align-items:center;gap:6px;flex:none}
+.sg-navch{width:32px;height:32px;border-radius:50%;border:1.5px solid #E3D1B2;background:#FFFDF8;color:#7A6444;
+  font-size:14px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
+.sg-navch:hover{background:#FFF6E4}
+
+/* 오늘의 퀴즈 — 글자 고르기 줄 + 유형 진행 */
+.qz-pickrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qz-pickrow .h-chsel{max-width:100%;flex:1 1 120px;min-width:0}
+.qz-today{height:31px;padding:0 10px;border-radius:10px;border:1.5px solid #E0BE78;background:#FFF6E1;color:#7A521A;
+  font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.qz-today.on{background:#F9CF70;border-color:#D49B38}
+.qz-quick{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.qz-qchip{height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #E3D1B2;background:#FFFDF8;color:#6B5B47;
+  font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.qz-qchip.on{background:#FCF1E3;color:#7A3D1B;border-color:#E2B98B}
+.qz-qchip .done{color:#4E7A43}
+.qz-choice.long .tx{font-size:13.5px}
+.qz-info p{margin-top:3px}
+.qz-tbtn .rg{display:none}
+.qz-foot{gap:10px}
+.qz-fb{flex:1 1 auto}
+.qz-hintline{margin-top:6px;font-size:11.5px;font-weight:700;color:#A08A66;text-align:center}
+
+/* 한자 서랍 — 최종 확정: 왼쪽 50자 도감(10×5) + 오른쪽 선택한 한자 큰 카드 1장 */
+.h-main.drawer2{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:14px;min-height:0}
+.h-main.drawer2 .dr-map{padding:10px 12px 11px}
+.h-main.drawer2 .dr-maphead{padding-bottom:6px}
+.h-main.drawer2 .dr-maphead h2{font-size:18px}
+.h-main.drawer2 .dr-maphead p{font-size:11px}
+.h-main.drawer2 .dr-grid{gap:5px}
+.h-main.drawer2 .dr-cell{border-radius:11px}
+.h-main.drawer2 .dr-cell .ch{font-size:33px}
+.h-main.drawer2 .dr-cell .he{font-size:10px}
+.h-main.drawer2 .dr-cell.sel{box-shadow:0 0 0 2.5px #C8553A;border-color:#C8553A;background:#FFF6EA}
+.h-main.drawer2 .dr-cell.sel.learned{background:#E4F0DD}
+.dr-card{display:flex;flex-direction:column;min-height:0;background:#FFFDF7;border:1px solid var(--h-line);border-radius:22px;
+  box-shadow:0 8px 22px rgba(140,105,60,.10);padding:11px 14px 12px}
+.dr-cardhead{flex:none;display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 7px}
+.dr-cardhead h2{margin:0;font-size:18px;font-weight:800;color:#3A3127;letter-spacing:-.02em}
+.dr-cardhead h2 b{color:var(--h-wood-d);margin-left:4px}
+.dr-cardhead span{font-size:11.5px;font-weight:800;color:var(--h-mut)}
+.dr-cardtop{flex:none;display:flex;align-items:center;gap:13px}
+.dr-card .glyph{flex:none;width:112px;height:112px;display:grid;place-items:center;border-radius:18px;
+  background:linear-gradient(158deg,#FFFDF6 0%,#FBF4E4 55%,#F4E8D0 100%);border:1.5px solid #EDE0C8;
+  font-family:'YujiBoku',serif;font-size:86px;line-height:1;color:#211C15;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.dr-cardtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dr-cardtx b{font-size:28px;font-weight:800;color:var(--h-ink);letter-spacing:-.02em;line-height:1.1}
+.dr-cardtx .mean{font-size:13px;font-weight:700;color:var(--h-ink2);line-height:1.4;word-break:keep-all}
+.dr-cardtx .st-chips{margin-top:2px;flex-wrap:wrap;gap:5px}
+.dr-cardtx .st-chip{height:28px;padding:0 10px;font-size:12px}
+.dr-cardtx .st-chip i{font-size:10px}
+.dr-cardwords{flex:none;list-style:none;margin:9px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dr-cardwords li{min-width:0;background:#FFF8EC;border:1px solid #EFE0C6;border-radius:12px;padding:6px 7px 7px}
+.dr-cardwords b{display:block;font-family:'Noto Serif CJK KR',serif;font-size:16px;font-weight:800;color:#2B251E;line-height:1.2}
+.dr-cardwords small{display:block;font-size:9.5px;font-weight:700;color:#9A8462;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-cardwords em{display:block;margin-top:2px;font-style:normal;font-size:10px;font-weight:700;color:#5E5244;line-height:1.35;word-break:keep-all}
+.dr-cardnote{flex:none;margin-top:8px;font-size:11px;font-weight:700;color:#9A8A72;line-height:1.45}
+.dr-cardacts{flex:none;display:flex;align-items:center;gap:8px;margin-top:9px}
+.dr-cardacts .h-learnbtn{flex:1;height:40px;padding:0 12px;font-size:13.5px}
+.dr-cardacts .h-learnbtn.done,.dr-cardacts .h-learnbtn.remove{border:1.5px solid #E4B3A6;background:#FBEAE7;color:#A3402E;box-shadow:none}
+.dr-cardacts .h-learnbtn.open{border:1.5px solid #8E3220;background:linear-gradient(180deg,#B94A33,#973521);color:#FFF6EC}
+.dr-cardfoot{flex:none;margin-top:auto;display:flex;flex-direction:column;gap:5px;border-top:1px dashed #E6D8BE;padding-top:9px}
+.dr-cardfoot .h-reset{width:100%}
+@media (max-width:1150px), (max-height:760px){
+  .dr-card .glyph{width:96px;height:96px;font-size:72px}
+  .dr-cardtx b{font-size:24px}
+  .dr-cardwords b{font-size:14px}
+  .dr-cardwords em{font-size:9.5px}
+  .h-main.drawer2 .dr-cell .ch{font-size:30px}
+}
+
+/* ══ v2.8.63 — 아이 모드 🚀 1,000권 도전 (시안 03·04·05 CSS 이식) ══ */
+:root{--ch-en:#4E7095;--ch-en-bg:#E8F0F8;--ch-en-line:#C9DBEC;--ch-gold:#E9A93C;--ch-gold-d:#B97A16;--ch-gold-bg:#FCF1D6;--ch-gold-line:#F0D699;--ch-cream:#FBF5E8;--ch-cream-line:#EADCC4}
+/* ══ v2.8.62 시안 — 도전 카드 공통 ══ */
+.k-card{flex:1;min-width:0;min-height:0;background:var(--k-card);border-radius:28px;
+  box-shadow:var(--k-shadow);border:1px solid #F2E7D3;position:relative;overflow:hidden;
+  padding:20px 26px;display:flex;flex-direction:column}
+.k-card::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:28px;
+  background:radial-gradient(600px 200px at 8% 0%,rgba(255,244,222,.75),rgba(255,244,222,0) 70%)}
+.k-card > *{position:relative;z-index:1}
+
+.ch-pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-size:13px;font-weight:800;
+  padding:4px 11px;background:var(--ch-en-bg);color:var(--ch-en);letter-spacing:-.2px;white-space:nowrap;
+  border:1px solid var(--ch-en-line)}
+.ch-pill.gray{background:var(--ch-cream);color:#8E7B62;border-color:var(--ch-cream-line)}
+.ch-pill.gold{background:var(--ch-gold-bg);color:var(--ch-gold-d);border-color:var(--ch-gold-line)}
+.ch-pill.green{background:#EAF3E2;color:#52703F;border-color:#CDE0BE}
+.ch-pill.coral{background:#FCE6DD;color:#B8523A;border-color:#F4C7B6}
+.ch-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+/* 100권 구간 별 스트립 */
+.ch-stars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.ch-star{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  height:54px;border-radius:15px;border:1.5px dashed #E3D3B8;background:var(--ch-cream);color:#B9A583}
+.ch-star .ic{display:flex;align-items:center;justify-content:center;height:23px;font-size:18px;line-height:1}
+.ch-star .ic.s{color:#D6C5A4;text-shadow:none}
+.ch-star.next{border:1.5px solid #E9BC5C;background:#FFF8E4;color:#B97A16}
+.ch-star.next .ic.s{color:#D8B25A}
+.ch-star b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:12.5px;line-height:1;letter-spacing:-.1px}
+.ch-star.on{border:1.5px solid var(--ch-gold-line);background:linear-gradient(160deg,#FFF6DC,#FBE7B8);color:var(--ch-gold-d);
+  box-shadow:0 3px 10px rgba(210,150,40,.18)}
+.ch-star.on .ic{color:#E9A93C}
+
+/* ════════════════════════════════════════
+   03 · 시작 전
+   ════════════════════════════════════════ */
+.ch-before{gap:12px;justify-content:space-between}
+.ch-before .ch-top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.ch-hero{display:flex;align-items:center;gap:18px;min-width:0}
+.ch-rocket{flex:0 0 auto;width:78px;height:78px;border-radius:24px;display:grid;place-items:center;font-size:40px;
+  background:linear-gradient(160deg,#FCE7CF,#F5CFA4);box-shadow:0 8px 18px rgba(190,140,85,.22),inset 0 1px 0 #FFF6E8}
+.ch-before h1{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:40px;line-height:1.12;letter-spacing:-.4px;color:var(--k-ink);margin-top:6px}
+.ch-before .ch-sub{margin-top:4px;font-size:18px;color:var(--k-ink2)}
+.ch-zero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:10px 22px 9px;border-radius:20px;border:1.5px dashed #E0CFB2;background:var(--ch-cream)}
+.ch-zero span{font-size:12px;font-weight:800;color:var(--k-mut)}
+.ch-zero b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:36px;line-height:1.1;color:#B9A583}
+.ch-zero b em{font-style:normal;font-size:16px;margin-left:4px;color:#C7B696}
+.ch-zero small{font-size:11.5px;font-weight:800;color:#A9997F}
+
+.ch-steps{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;align-items:center;gap:6px}
+.ch-step{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:16px;background:var(--ch-cream);
+  border:1px solid var(--ch-cream-line);min-width:0}
+.ch-step .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:#FFFDF8;border:1.5px solid #E6D5B8;font-family:"Jua",sans-serif;font-size:15px;color:#A0814F}
+.ch-step .em{font-size:23px;line-height:1}
+.ch-step b{display:block;font-size:14.5px;font-weight:800;color:#5A4830;letter-spacing:-.25px;white-space:nowrap}
+.ch-step small{display:block;font-size:11.5px;font-weight:700;color:#A1937D;letter-spacing:-.15px;white-space:nowrap}
+.ch-step-arrow{text-align:center;font-size:22px;color:#D8C6A6;font-family:"Jua",sans-serif;line-height:1}
+
+.ch-msblock{display:flex;flex-direction:column;gap:6px}
+.ch-mshead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ch-mshead b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:17px;color:#6B573C;letter-spacing:-.1px}
+.ch-mshead span{font-size:12.5px;font-weight:700;color:var(--k-mut)}
+
+.ch-before .ch-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ch-note{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;
+  background:#FBF5E8;border:1.5px dashed #E3D0B0}
+.ch-note .em{flex:0 0 auto;font-size:22px;line-height:1}
+.ch-note b{display:block;font-size:13.5px;font-weight:800;color:#6B4F2E;letter-spacing:-.2px}
+.ch-note span{display:block;font-size:12px;font-weight:700;color:#9A8468;letter-spacing:-.1px}
+
+.ch-cta-wrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ch-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:286px;height:58px;padding:0 30px;border-radius:20px;
+  font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:25px;color:#fff;letter-spacing:-.2px;
+  background:linear-gradient(160deg,#F08C6C,#E06A4E);box-shadow:0 10px 22px rgba(210,100,70,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.ch-cta.gold{background:linear-gradient(160deg,#F6C453,#ECA132);color:#5B3D05;box-shadow:0 10px 22px rgba(200,140,30,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+.ch-cta small{font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.ch-cta-sub{font-size:12px;font-weight:800;color:#A9997F;letter-spacing:-.1px}
+
+/* ════════════════════════════════════════
+   04 · 도전 진행 중
+   ════════════════════════════════════════ */
+.ch-active{gap:8px}
+.ch-act-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.ch-act-l{min-width:0}
+.ch-act-l h1{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:30px;line-height:1.15;letter-spacing:-.3px;margin-top:5px}
+.ch-act-count{flex:0 0 auto;display:flex;align-items:baseline;gap:5px;padding:2px 4px}
+.ch-act-count b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:50px;line-height:1;color:var(--k-coral-d);letter-spacing:-.5px}
+.ch-act-count span{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:24px;color:var(--k-ink2)}
+.ch-act-count em{font-style:normal;font-size:13px;font-weight:800;color:#B8523A;background:#FCE6DD;border:1px solid #F4C7B6;border-radius:999px;padding:2px 8px;margin-left:4px}
+
+.ch-barwrap{display:flex;flex-direction:column;gap:7px}
+.ch-bar{position:relative;height:22px;border-radius:999px;background:#F1E5D0;box-shadow:inset 0 1px 3px rgba(160,120,70,.14)}
+.ch-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(90deg,#F0A16A,#E8785C 55%,#F2B84B);box-shadow:0 1px 3px rgba(200,100,70,.25)}
+.ch-bar .knob{position:absolute;top:50%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;
+  background:#FFFDF8;border:2.5px solid var(--k-coral);display:grid;place-items:center;font-size:15px;line-height:1;
+  box-shadow:0 3px 10px rgba(200,105,75,.32)}
+.ch-bar .goal{position:absolute;right:-2px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1;
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ch-cream);border:1.5px dashed #E0CFB2}
+.ch-progfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:800;color:#8E7B62;letter-spacing:-.1px}
+.ch-progfoot b{color:var(--k-coral-d)}
+.ch-progfoot .r{color:#A9997F;font-weight:700}
+
+.ch-act-body{flex:1;min-height:0;display:flex;gap:14px;margin-top:2px}
+.ch-sec{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:11px 14px 10px;border-radius:18px;
+  background:#FFFEF9;border:1px solid var(--ch-cream-line)}
+.ch-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.ch-sec-h b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:17px;color:#5F4C34;letter-spacing:-.1px}
+.ch-sec-h span{font-size:11.5px;font-weight:800;color:var(--k-mut)}
+
+.ch-recent{flex:0 0 58%}
+.ch-books{display:flex;flex-direction:column;gap:3px}
+.ch-book{display:flex;align-items:center;gap:10px;padding:2px 4px;border-radius:12px;min-width:0}
+.ch-book + .ch-book{border-top:1px dashed #F0E6D4}
+.ch-book .bc{flex:0 0 auto;width:28px;height:34px;border-radius:7px;display:grid;place-items:center;font-size:15px;
+  box-shadow:0 2px 5px rgba(120,90,50,.16)}
+.ch-book .bt{flex:1 1 auto;min-width:0}
+.ch-book .bt b{display:block;font-size:13.5px;font-weight:800;color:#463A2C;letter-spacing:-.15px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-book .bt span{display:block;font-size:11px;font-weight:700;color:#A3947E;letter-spacing:-.1px}
+.ch-book .lv{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--ch-en);background:var(--ch-en-bg);border:1px solid var(--ch-en-line);border-radius:999px;padding:1.5px 7px}
+.ch-book .dt{flex:0 0 auto;font-size:11px;font-weight:800;color:#9A8A72;width:38px;text-align:right}
+.bc.c1{background:linear-gradient(160deg,#FBE0C6,#F2BE93)}
+.bc.c2{background:linear-gradient(160deg,#D8E7F6,#AECAE6)}
+.bc.c3{background:linear-gradient(160deg,#DCEBD3,#B7D1A5)}
+.bc.c4{background:linear-gradient(160deg,#F6E2B8,#EBC77F)}
+.bc.c5{background:linear-gradient(160deg,#EADFF5,#CDB8E4)}
+
+.ch-info{flex:1 1 auto}
+.ch-info-rows{display:flex;flex-direction:column;gap:5px}
+.ch-info-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:11px;
+  background:var(--ch-cream);border:1px solid var(--ch-cream-line)}
+.ch-info-row span{font-size:11.5px;font-weight:800;color:#8E7B62;letter-spacing:-.1px;white-space:nowrap}
+.ch-info-row b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:15px;color:#5A4830;letter-spacing:-.1px;white-space:nowrap}
+.ch-info-row b em{font-style:normal;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:11px;font-weight:800;color:#9A8A72;margin-left:2px}
+.ch-info-note{margin-top:auto;padding-top:7px;font-size:11px;font-weight:700;color:#A3947E;line-height:1.45;letter-spacing:-.1px}
+
+/* ════════════════════════════════════════
+   05 · 1,000권 달성 (1회차 완주)
+   ════════════════════════════════════════ */
+.ch-done-main{display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.ch-done-hero{display:flex;flex-direction:column;gap:4px}
+.ch-done-side{flex:1 1 0;display:flex;flex-direction:column;gap:8px}
+.ch-done-main h1{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:44px;line-height:1.12;letter-spacing:-.4px;margin-top:5px}
+.ch-done-main .ch-sub{font-size:17.5px;color:var(--k-ink2)}
+
+.ch-record{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px}
+.ch-rec{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 8px 6px;border-radius:14px;
+  background:var(--ch-cream);border:1px solid var(--ch-cream-line)}
+.ch-rec b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:21px;line-height:1.2;color:#5A4830;letter-spacing:-.2px}
+.ch-rec span{font-size:11px;font-weight:800;color:#9A8A72;letter-spacing:-.15px}
+.ch-rec.hi{background:linear-gradient(160deg,#FFF6DC,#FBE8BC);border-color:var(--ch-gold-line)}
+.ch-rec.hi b{color:var(--ch-gold-d)}
+
+.ch-nextnote{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border-radius:16px;
+  background:#EFF5FB;border:1.5px solid #CFE0F0}
+.ch-nextnote .em{flex:0 0 auto;font-size:21px;line-height:1.15}
+.ch-nextnote b{display:block;font-size:13.5px;font-weight:800;color:#35577A;letter-spacing:-.2px}
+.ch-nextnote span{display:block;font-size:11.5px;font-weight:700;color:#6C86A0;letter-spacing:-.1px;line-height:1.45}
+
+.ch-done-main .ch-cta-wrap{margin-top:0;align-items:stretch}
+.ch-done-main .ch-cta{width:100%;min-width:0;font-size:23px;height:56px}
+.ch-done-main .ch-cta-sub{text-align:center}
+
+.ch-medal{flex:0 0 auto;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:42px;
+  background:radial-gradient(circle at 35% 30%,#FFF3C9,#F8CF62 55%,#E9A93C);
+  box-shadow:0 8px 20px rgba(200,140,30,.35),inset 0 0 0 5px rgba(255,255,255,.55)}
+.ch-done-side .ch-topbox{display:flex;align-items:center;gap:14px}
+.ch-done-side .ch-topbox .tx b{display:block;font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:25px;line-height:1.15;color:#5A4830;letter-spacing:-.2px}
+.ch-done-side .ch-topbox .tx span{display:block;font-size:12px;font-weight:800;color:#9A8A72;margin-top:1px}
+.ch-done-side .ch-fullbar{height:14px;border-radius:999px;background:linear-gradient(90deg,#F6C453,#E9A93C);box-shadow:inset 0 1px 2px rgba(255,255,255,.4)}
+.ch-done-side .ch-fullrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#8E7B62}
+.ch-done-side .ch-fullrow b{color:var(--ch-gold-d)}
+.ch-done-side .ch-stars{margin-top:2px;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.ch-done-side .ch-star{height:46px;border-style:solid;border-color:var(--ch-gold-line);
+  background:linear-gradient(160deg,#FFF6DC,#FBE7B8);color:var(--ch-gold-d);box-shadow:0 2px 6px rgba(210,150,40,.14)}
+.ch-done-side .ch-star .ic{font-size:15px;color:#E9A93C}
+.ch-done-side .ch-star b{font-size:11.5px}
+
+.ch-divider{height:1px;background:repeating-linear-gradient(90deg,#EADCC4 0 5px,transparent 5px 10px);margin:2px 0}
+
+.ch-round2{margin-top:auto;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;
+  background:var(--ch-cream);border:1.5px dashed #E0CFB2}
+.ch-round2 .num{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  background:#FFFDF8;border:1.5px dashed #E0CFB2;font-family:"Jua",sans-serif;font-size:15px;color:#A9997F;line-height:1.05;text-align:center}
+.ch-round2 .tx{flex:1 1 auto;min-width:0}
+.ch-round2 .tx b{display:block;font-size:13.5px;font-weight:800;color:#6B573C;letter-spacing:-.2px}
+.ch-round2 .tx span{display:block;font-size:11.5px;font-weight:700;color:#A3947E;letter-spacing:-.1px;line-height:1.4}
+.ch-round2 .zero{flex:0 0 auto;font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:17px;color:#B9A583}
+
+/* 은은한 축하 장식 */
+.ch-confetti .ch-fx{position:absolute;pointer-events:none;z-index:0}
+.k-pane.ch-done{display:grid;grid-template-columns:1.32fr 1fr;gap:14px}
+
+/* 1,000권 도전 — 지난 완주 기록(영구 보관) 목록 */
+.ch-hist{margin-top:7px;padding:8px 10px 8px;border-radius:14px;background:#FFF8E6;border:1.5px solid #F0D699;min-height:0;overflow:auto}
+.ch-hist-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ch-hist-h b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:14.5px;color:#7A5B1E}
+.ch-hist-h span{font-size:11px;font-weight:800;color:#A08A5E}
+.ch-hist-row{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:12px;font-weight:800;color:#6B573C}
+.ch-hist-row + .ch-hist-row{border-top:1px dashed #EAD9AE}
+.ch-hist-row .medal{flex:none;font-size:15px;line-height:1}
+.ch-hist-row .rd{flex:none;color:#B97A16}
+.ch-hist-row .dt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#8A7658}
+.ch-hist-row .dys{flex:none;color:#7A6444}
+.ch-hist-row .bg{flex:none;font-size:10px;font-weight:800;color:#B97A16;background:#FFFDF8;border:1px solid #F0D699;border-radius:999px;padding:1px 6px}
+.ch-active .ch-info{display:flex;flex-direction:column;min-height:0}
+.ch-active .ch-info-rows{gap:3px}
+.ch-active .ch-info-row{padding:3px 9px}
+.ch-active .ch-info-note{padding-top:3px;font-size:10.5px;line-height:1.35}
+.ch-active .ch-hist{flex:0 0 auto;max-height:92px;margin-top:4px;padding:5px 9px}
+.ch-active .ch-hist-row{padding:2px 0}
+.ch-done-side .ch-hist{max-height:92px;margin-top:2px}
+.ch-empty-hist{padding:14px 8px;text-align:center;font-size:12.5px;font-weight:700;color:#A0957F;line-height:1.55;background:#FBF8F0;border:1px dashed #E7DCC6;border-radius:14px}
+
+/* ══ v2.8.63 — 한자사전 한국어문회 8급 (시안 CSS 이식 + 서랍 최종 레이아웃) ══ */
+:root{
+  --h-paper:#F6EFE1; --h-card:#FFFDF7; --h-ink:#2E2820; --h-ink2:#5E5244;
+  --h-sub:#8D7E69; --h-mut:#A99A84; --h-line:#E7DAC3; --h-line2:#EFE5D2;
+  --h-seal:#A63E29; --h-wood:#B4773F; --h-wood-d:#8A5A2C; --h-coral:#D96B4E; --h-coral-d:#BC5238;
+  --h-accent:#C8553A; --h-green:#4E7A43; --h-green-bg:#EEF5E7; --h-green-line:#B7D1A6;
+}
+.h-root{position:fixed;inset:0;overflow:hidden;color:var(--h-ink);font-size:16px;line-height:1.3;
+  font-family:'GowoonDodum','Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 480px at 8% -10%, #FFF9EE 0%, rgba(255,249,238,0) 70%),
+    radial-gradient(900px 420px at 98% 0%, #F7E9D2 0%, rgba(247,233,210,0) 66%),
+    repeating-linear-gradient(0deg, rgba(160,130,90,.032) 0 1px, rgba(160,130,90,0) 1px 5px),
+    var(--h-paper)}
+.h-root *{box-sizing:border-box}
+.h-root a{color:inherit;text-decoration:none}
+.h-root button{font-family:inherit}
+.h-wrap{height:100%;display:flex;flex-direction:column;padding:12px 30px 12px;gap:8px}
+
+/* ── 머리 ─────────────────────────────────────────────────────────── */
+.h-head{flex:none;display:flex;align-items:center;gap:12px;height:46px}
+.h-back{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px 0 12px;border-radius:999px;
+  background:#FFFDF8;border:1.5px solid #E3D1B2;color:#4A3A28;font-size:15px;font-weight:800;letter-spacing:-.02em;
+  box-shadow:0 3px 10px rgba(120,95,55,.14),inset 0 1px 0 #fff;white-space:nowrap}
+.h-back .ar{font-size:18px;line-height:1;color:#B06A3E}
+.h-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.h-seal{width:44px;height:44px;flex:none;border-radius:10px;display:grid;place-items:center;
+  font-family:'Noto Serif CJK KR','GowoonDodum',serif;font-weight:900;font-size:24px;line-height:1;color:#FFF6EC;
+  background:linear-gradient(160deg,#B94A33,#973521);
+  box-shadow:0 5px 12px rgba(150,60,40,.28), inset 0 0 0 2px rgba(255,246,236,.28)}
+.h-brand h1{margin:0;font-size:25px;line-height:1.05;letter-spacing:-.02em;font-weight:800;color:var(--h-ink)}
+.h-brand p{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--h-sub);letter-spacing:-.01em}
+.h-prog{margin-left:auto;display:flex;align-items:center;gap:8px}
+.h-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;
+  background:rgba(255,253,247,.82);border:1px solid var(--h-line);color:var(--h-sub);
+  font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 2px 8px rgba(150,115,70,.07)}
+.h-pill b{font-size:16px;font-weight:800;color:var(--h-ink)}
+.h-pill.on{background:#FFF6E2;border-color:#E6CBA0;color:var(--h-wood-d)}
+.h-pill.on b{color:var(--h-coral-d)}
+.h-pill .dot{width:7px;height:7px;border-radius:50%;background:#7EA265}
+
+/* ── 탭 ───────────────────────────────────────────────────────────── */
+.h-tabs{flex:none;display:flex;align-items:flex-end;gap:24px;height:36px;border-bottom:1.5px solid var(--h-line);padding:0 2px}
+.h-tab{position:relative;height:36px;padding:0 2px;display:inline-flex;align-items:center;gap:6px;
+  font-size:15px;font-weight:800;color:#9C8C74;letter-spacing:-.01em;white-space:nowrap}
+.h-tab.on{color:var(--h-ink)}
+.h-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:3px;border-radius:3px;background:var(--h-seal)}
+.h-tab .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;
+  background:#EFE3CC;color:#7A6444;font-size:11px;font-weight:800}
+.h-tab.on .n{background:#F6D9CE;color:#A0402B}
+.h-tab .tool{margin-left:auto}
+.h-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.h-eyebrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--h-sub);letter-spacing:.01em}
+.h-eyebrow::before{content:"";width:20px;height:1.5px;background:#B9A585;border-radius:2px}
+
+/* 공통: 작은 꼬리표(부수·총획·장음) */
+.st-chips{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.st-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;
+  background:#FFFDF8;border:1.5px solid var(--h-line);font-size:14px;font-weight:800;color:#3A3127;white-space:nowrap}
+.st-chip i{font-style:normal;font-size:11px;font-weight:800;color:#A08A66;letter-spacing:.02em}
+.st-chip.long{background:#FDF0EA;border-color:#EFC7B7;color:var(--h-seal)}
+.st-chip.long i{color:#B8674F}
+.st-chip.off{color:#A99A84;background:#FAF5EA}
+.st-chip.off i{color:#B3A590}
+
+/* ══════════════════════════════════════════════════════════════════
+   01 · 오늘의 한자 (8급 50자 학습 카드)
+   ══════════════════════════════════════════════════════════════════ */
+.st-top{flex:none;display:flex;align-items:center;gap:26px;height:240px;padding:4px 6px 0}
+.st-sheet{position:relative;flex:none;width:268px;height:224px;display:grid;place-items:center;
+  background:
+    repeating-linear-gradient(0deg, rgba(150,120,80,.035) 0 1px, rgba(150,120,80,0) 1px 4px),
+    linear-gradient(158deg,#FFFDF6 0%,#FBF4E4 55%,#F4E8D0 100%);
+  border-radius:5px;transform:rotate(-1.3deg);
+  box-shadow:0 14px 26px rgba(110,80,45,.22), 0 2px 4px rgba(110,80,45,.12), inset 0 0 0 1px rgba(255,255,255,.75)}
+.st-sheet::before{content:"";position:absolute;left:8px;right:8px;top:8px;bottom:8px;border:1px solid rgba(172,140,100,.28);pointer-events:none}
+.st-sheet::after{content:"";position:absolute;left:50%;top:-9px;width:70px;height:19px;transform:translateX(-50%) rotate(-2.5deg);
+  background:linear-gradient(180deg,rgba(238,206,152,.86),rgba(226,190,130,.80));
+  border-left:1px dashed rgba(150,110,60,.28);border-right:1px dashed rgba(150,110,60,.28);
+  box-shadow:0 2px 4px rgba(110,80,45,.16)}
+.st-glyph{font-family:'YujiBoku','Noto Serif CJK KR',serif;font-weight:400;font-size:164px;line-height:1;color:#1E1A15;transform:translateY(-2px)}
+.st-glyph-sub{position:absolute;right:14px;bottom:10px;font-size:11px;font-weight:800;color:#A38C6B;letter-spacing:.04em}
+.st-intro{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.st-label{margin-top:7px;font-size:11px;font-weight:800;color:#A08A66;letter-spacing:.08em}
+.st-hunwrap{position:relative;display:inline-block;padding-bottom:10px}
+.st-hun{margin:0;font-size:62px;line-height:1.02;font-weight:800;letter-spacing:-.02em;color:var(--h-ink);display:flex;align-items:baseline;gap:1px}
+.st-hunwrap svg{position:absolute;left:0;right:0;bottom:1px;width:100%;height:9px;overflow:visible}
+.st-meanrow{margin-top:6px;display:flex;align-items:baseline;gap:11px;min-width:0}
+.st-mean{flex:none;font-size:23px;font-weight:800;color:#3A3127;letter-spacing:-.02em;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 64%,rgba(224,170,112,.38) 64%);padding:0 3px 2px}
+.st-meansub{font-size:14.5px;font-weight:700;color:#7C6A54;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.st-chips{margin-top:10px}
+.st-actions{margin-left:auto;flex:none;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.st-tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 15px;border-radius:13px;
+  background:#FFFDF8;border:1.5px solid #E3D1B2;color:#5A4732;font-size:13.5px;font-weight:800;white-space:nowrap;
+  box-shadow:0 2px 7px rgba(120,95,55,.10)}
+.st-tool:hover{background:#FFF6E4;border-color:#D2BB92}
+.st-tool .em{font-size:15px}
+
+.h-sec{flex:none;display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;margin-top:5px}
+.h-sec h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#3A3127}
+.h-sec h2 b{color:var(--h-wood-d);margin-left:4px}
+.h-sec .tip{font-size:12.5px;font-weight:700;color:var(--h-mut);letter-spacing:-.01em}
+.h-cards{flex:none;height:210px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:7px}
+.h-card{position:relative;display:flex;flex-direction:column;padding:13px 18px 12px;background:var(--h-card);
+  border:1px solid var(--h-line);border-radius:18px;box-shadow:0 6px 18px rgba(140,105,60,.09);overflow:hidden}
+.h-card::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:4px;border-radius:0 4px 4px 0;background:#E3C9A0}
+.h-card.c1::before{background:#8FB0CB}.h-card.c2::before{background:#8CA875}.h-card.c3::before{background:#E0907A}
+.h-ctop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.h-parts{display:flex;align-items:center;gap:7px}
+.h-hj{font-family:'Noto Serif CJK KR',serif;font-weight:700;font-size:29px;line-height:1;color:#2B251E}
+.h-plus{font-size:15px;font-weight:700;color:#B7A588;line-height:1}
+.h-reading{margin-top:5px;font-size:13px;font-weight:700;color:var(--h-sub);letter-spacing:-.01em}
+.h-tag{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;
+  background:#F4ECDD;border:1px solid #E6D8BE;color:#7A6648;font-size:11px;font-weight:800;letter-spacing:-.01em}
+.h-word{margin:9px 0 0;font-size:34px;line-height:1.08;font-weight:800;color:#2B251E;letter-spacing:-.01em}
+.h-def{margin:5px 0 0;font-size:18px;line-height:1.38;font-weight:700;color:#4C4033;letter-spacing:-.01em;word-break:keep-all}
+.h-ex{margin:auto 0 0;padding-top:9px;border-top:1px dashed #E6D8BE;font-size:15px;line-height:1.38;font-weight:600;color:#7E6E58;letter-spacing:-.01em;word-break:keep-all}
+.h-ex::before{content:"예";display:inline-block;margin-right:5px;padding:0 5px 1px;border-radius:6px;background:#F3E7D2;color:#8A6A3A;font-size:10px;font-weight:800;vertical-align:1px}
+
+.st-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;height:46px}
+.st-nav{display:flex;align-items:center;gap:10px}
+.st-navbtn{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 14px 0 9px;border-radius:14px;
+  background:#FFFDF8;border:1.5px solid #E3D1B2;color:#3A3127;cursor:pointer;text-align:left;
+  box-shadow:0 2px 7px rgba(120,95,55,.10)}
+.st-navbtn.next{padding:0 9px 0 14px;text-align:right}
+.st-navbtn:hover{background:#FFF6E4;border-color:#D2BB92}
+.st-navbtn:disabled{opacity:.35;cursor:default}
+.st-navbtn .hj{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#FFF9EC;border:1px solid #EFE0C6;
+  font-family:'YujiBoku',serif;font-size:23px;font-weight:400;color:#3B2E1F;line-height:1}
+.st-navbtn small{display:block;font-size:10px;font-weight:800;color:#A08A66;line-height:1.15}
+.st-navbtn b{display:block;font-size:14.5px;font-weight:800;color:#3A3127;line-height:1.25;white-space:nowrap}
+.st-cta{display:flex;align-items:center;gap:9px}
+.st-page{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#8D7E69;padding:0 4px;white-space:nowrap}
+.st-page b{font-size:17px;color:var(--h-ink)}
+
+/* ✓ 배웠어요 (앱 v2.8.62 그대로) */
+.h-learnbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 20px 0 19px;border-radius:999px;cursor:pointer;
+  border:1.5px solid #8E3220;background:linear-gradient(180deg,#B94A33,#973521);color:#FFF6EC;font-size:15px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 4px 11px rgba(150,60,40,.24),inset 0 1px 0 rgba(255,255,255,.22);white-space:nowrap}
+.h-learnbtn:hover{filter:brightness(1.06)}
+.h-learnbtn:active{transform:translateY(1px)}
+.h-learnbtn.done{cursor:default;border:1.5px solid var(--h-green-line);background:var(--h-green-bg);color:#3F6B34;box-shadow:none;font-size:14px;padding:0 18px}
+
+/* ══════════════════════════════════════════════════════════════════
+   02 · 획순 따라 쓰기
+   ══════════════════════════════════════════════════════════════════ */
+.h-main.stroke{display:grid;grid-template-columns:474px minmax(0,1fr);gap:24px;min-height:0}
+.sg-left{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.sg-paper{position:relative;width:462px;height:462px;border-radius:20px;flex:none;
+  background:
+    repeating-linear-gradient(0deg, rgba(150,120,80,.026) 0 1px, rgba(150,120,80,0) 1px 4px),
+    linear-gradient(158deg,#FFFDF6 0%,#FBF4E4 55%,#F4E8D0 100%);
+  border:2px solid #DCC9A8;
+  box-shadow:0 14px 26px rgba(110,80,45,.20), inset 0 0 0 1px rgba(255,255,255,.72);overflow:hidden;touch-action:none}
+.sg-paper svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sg-paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sg-corner{position:absolute;right:10px;top:9px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  background:rgba(255,253,247,.86);border:1px solid #E7D8BE;color:#8A7658;font-size:10.5px;font-weight:800;letter-spacing:.02em;pointer-events:none}
+.sg-cap{margin-top:8px;font-size:12.5px;font-weight:800;color:#8D7E69;display:flex;align-items:center;gap:7px}
+.sg-cap b{color:var(--h-accent-d,#BC5238);font-size:15px}
+
+.sg-side{min-height:0;display:flex;flex-direction:column;padding:2px 2px 0 0}
+.sg-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sg-hun{display:flex;align-items:center;gap:10px;margin-top:5px;height:48px}
+.sg-hun-kr{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--h-ink)}
+.sg-hun-ch{font-family:'YujiBoku',serif;font-weight:400;font-size:46px;line-height:1;color:#2B251E}
+.sg-head .st-chips{margin-top:0;padding-bottom:4px}
+
+.sg-stripwrap{flex:none;margin-top:12px;background:#FFFDF7;border:1px solid var(--h-line);border-radius:18px;
+  box-shadow:0 6px 18px rgba(140,105,60,.08);padding:9px 11px 8px}
+.sg-striphead{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 6px}
+.sg-striphead b{font-size:14.5px;font-weight:800;color:#3A3127}
+.sg-striphead .tip{font-size:11.5px;font-weight:700;color:var(--h-mut)}
+.sg-step{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;font-weight:800;color:var(--h-sub);margin-left:8px}
+.sg-step b{font-size:16px;color:var(--h-accent);font-weight:800}
+.sg-strip{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;padding-bottom:2px}
+.sg-mini{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer}
+.sg-minibox{position:relative;width:100%;aspect-ratio:1/1;border-radius:10px;background:#FFFDF8;border:1.5px solid #EDE2CE;
+  overflow:hidden;display:grid;place-items:center}
+.sg-minibox svg{width:86%;height:86%;display:block}
+.sg-mini.done .sg-minibox{background:#FBF4E4;border-color:#DCC9A8}
+.sg-mini.on .sg-minibox{background:#FDF1EA;border-color:var(--h-accent);box-shadow:0 0 0 2.5px rgba(200,85,58,.18)}
+.sg-minino{font-size:10.5px;font-weight:800;color:#A08A66;line-height:1}
+.sg-mini.done .sg-minino{color:#7A6444}
+.sg-mini.on .sg-minino{color:var(--h-corald,#BC5238)}
+
+.sg-btns{flex:none;display:flex;align-items:center;gap:9px;margin-top:13px}
+.sg-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:48px;padding:0 19px;border-radius:15px;cursor:pointer;
+  border:1.5px solid #E3D1B2;background:#FFFDF8;color:#5A4732;font-size:15px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 3px 9px rgba(120,95,55,.11)}
+.sg-btn:hover{background:#FFF6E4;border-color:#D2BB92}
+.sg-btn:active{transform:translateY(1px)}
+.sg-btn:disabled{opacity:.45;cursor:default}
+.sg-btn.primary{flex:1;min-width:170px;border:1.5px solid #8E3220;background:linear-gradient(180deg,#B94A33,#973521);color:#FFF6EC;
+  box-shadow:0 5px 13px rgba(150,60,40,.24),inset 0 1px 0 rgba(255,255,255,.22)}
+.sg-btn.primary:hover{filter:brightness(1.06)}
+
+.sg-tips{margin-top:auto;flex:none;background:#FFF9EC;border:1.5px dashed #E0C382;border-radius:18px;padding:10px 14px 11px}
+.sg-tips b{display:block;font-size:13px;font-weight:800;color:#8A5A25;letter-spacing:.01em}
+.sg-tips ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.sg-tips li{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#5E5244;letter-spacing:-.01em;line-height:1.35}
+.sg-tips li i{flex:none;font-style:normal;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#F2D9A8;color:#7A521A;font-size:11px;font-weight:800}
+.sg-tips li b{display:inline;font-size:13px;font-weight:800;color:#7A4B1B}
+.sg-words{flex:none;margin-top:12px;background:#FFFDF7;border:1px solid var(--h-line);border-radius:18px;box-shadow:0 6px 18px rgba(140,105,60,.08);padding:9px 11px 10px}
+.sg-wordshead{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 6px}
+.sg-wordshead b{font-size:14.5px;font-weight:800;color:#3A3127}
+.sg-wordshead span{font-size:11.5px;font-weight:700;color:var(--h-mut)}
+.sg-wordrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sg-word{display:flex;align-items:center;gap:8px;min-width:0;background:#FFF8EC;border:1px solid #EFE0C6;border-radius:12px;padding:6px 9px 6px}
+.sg-word .hh{flex:none;font-family:'Noto Serif CJK KR',serif;font-weight:700;font-size:20px;line-height:1.05;color:#2B251E;white-space:nowrap}
+.sg-word .wt{min-width:0}
+.sg-word .wt b{display:block;font-size:14px;font-weight:800;color:#2B251E;line-height:1.15}
+.sg-word .wt small{display:block;font-size:10px;font-weight:700;color:#9A8462;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ══════════════════════════════════════════════════════════════════
+   03 · 기출 문제 (한국어문회 8급 · 114·115회)
+   ══════════════════════════════════════════════════════════════════ */
+.h-main.quiz{display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px;min-height:0}
+.qz-side{display:flex;flex-direction:column;gap:9px;min-height:0}
+.qz-info{flex:none;background:#FFFDF7;border:1px solid var(--h-line);border-radius:18px;padding:11px 14px 12px;box-shadow:0 6px 18px rgba(140,105,60,.09)}
+.qz-badge{display:inline-flex;align-items:center;height:23px;padding:0 10px;border-radius:999px;background:#F6E3D9;border:1px solid #EBC8B6;color:var(--h-seal);font-size:11px;font-weight:800}
+.qz-info h2{margin:6px 0 0;font-size:17px;font-weight:800;line-height:1.22;color:var(--h-ink);letter-spacing:-.02em}
+.qz-info p{margin:3px 0 0;font-size:11.5px;font-weight:700;color:var(--h-sub)}
+.qz-rounds{display:flex;gap:6px;margin-top:8px}
+.qz-rounds button{flex:1;height:31px;border-radius:10px;border:1.5px solid #E3D1B2;background:#FFFDF8;font-size:13px;font-weight:800;color:#7A6444;cursor:pointer}
+.qz-rounds button.on{background:#5A4732;border-color:#40311F;color:#FFF8EA}
+.qz-types{flex:1;min-height:0;background:#FFFDF7;border:1px solid var(--h-line);border-radius:18px;padding:9px 8px 8px;
+  box-shadow:0 6px 18px rgba(140,105,60,.09);display:flex;flex-direction:column}
+.qz-typeshead{flex:none;display:flex;align-items:baseline;justify-content:space-between;padding:0 6px 6px;border-bottom:1px dashed #E6D8BE}
+.qz-typeshead b{font-size:13.5px;font-weight:800;color:#3A3127}
+.qz-typeshead span{font-size:10.5px;font-weight:800;color:var(--h-mut)}
+.qz-tlist{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;margin-top:5px;justify-content:space-between}
+.qz-tbtn{flex:1;min-height:0;max-height:40px;display:flex;align-items:center;gap:6px;padding:0 7px;border-radius:11px;border:0;background:transparent;
+  cursor:pointer;text-align:left;font-size:12.5px;font-weight:800;color:#6B5B47}
+.qz-tbtn .no{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#F1E7D4;color:#8A7658;font-size:11px;font-weight:800}
+.qz-tbtn .nm{flex:1;min-width:0;white-space:nowrap;letter-spacing:-.02em}
+.qz-tbtn .rg{flex:none;font-size:10px;font-weight:800;color:var(--h-mut);letter-spacing:-.01em}
+.qz-tbtn .cn{flex:none;display:grid;place-items:center;min-width:22px;height:18px;padding:0 5px;border-radius:999px;background:#F1E7D4;color:#8A7658;font-size:9.5px;font-weight:800}
+.qz-tbtn:hover{background:#FAF4E6}
+.qz-tbtn.on{background:#FCF1E3;color:#7A3D1B;box-shadow:inset 0 0 0 1.5px #E2B98B}
+.qz-tbtn.on .no{background:#B94A33;color:#FFF6EC}
+.qz-tbtn.on .cn{background:#F3D8B8;color:#8A4F22}
+
+.qz-card{min-height:0;display:flex;flex-direction:column;background:#FFFDF7;border:1px solid var(--h-line);border-radius:22px;
+  box-shadow:0 8px 22px rgba(140,105,60,.10);padding:13px 22px 12px;overflow:hidden}
+.qz-top{flex:none;display:flex;align-items:flex-start;gap:10px}
+.qz-no{flex:none;display:inline-grid;place-items:center;height:30px;padding:0 11px;border-radius:9px;background:#2E2820;color:#FFF8EA;font-size:15px;font-weight:800;letter-spacing:.01em}
+.qz-prompt{margin:0;font-size:15.5px;line-height:1.42;font-weight:800;color:#3A3127;letter-spacing:-.01em;word-break:keep-all}
+.qz-prompt small{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;color:#A08A66}
+.qz-bogi{flex:none;margin-top:9px;background:#FFF8EC;border:1.5px solid #EFE0C6;border-radius:16px;padding:8px 12px 10px}
+.qz-bogilab{display:block;font-size:11px;font-weight:800;color:#A08A66;letter-spacing:.05em;margin-bottom:5px}
+.qz-choices{display:grid;gap:7px}
+.qz-choices.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.qz-choices.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qz-choice{display:flex;align-items:center;gap:7px;height:47px;padding:0 9px;border-radius:12px;border:1.5px solid #E7DAC3;background:#FFFDF8;
+  cursor:pointer;text-align:left;color:var(--h-ink);min-width:0}
+.qz-choice .num{flex:none;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#F3E7D2;color:#7A6448;font-size:12.5px;font-weight:800}
+.qz-choice .hj{flex:none;font-family:'Noto Serif CJK KR',serif;font-weight:700;font-size:26px;line-height:1;color:#2B251E}
+.qz-choice .tx{font-size:15.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qz-choice:hover{border-color:#D9BE92;background:#FFF9EC}
+.qz-choice.right{background:#EEF5E7;border-color:#9FC28F;box-shadow:0 0 0 2px rgba(126,162,101,.20)}
+.qz-choice.right .num{background:#4E7A43;color:#fff}
+.qz-choice.wrong{background:#FBEAE7;border-color:#E4B3A6}
+.qz-choice.wrong .num{background:#B65642;color:#fff}
+.qz-choice.dim{opacity:.55}
+.qz-choice:disabled{cursor:default}
+
+.qz-stem{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 2px;text-align:center}
+.qz-stemlab{font-size:12px;font-weight:800;color:#A08A66;letter-spacing:.03em}
+.qz-ask{font-size:78px;font-weight:800;line-height:1.08;letter-spacing:-.01em;color:var(--h-ink)}
+.qz-ask.hjbig{font-family:'Noto Serif CJK KR',serif;font-weight:700;font-size:96px;line-height:1}
+.qz-sent{font-size:34px;font-weight:800;line-height:1.34;letter-spacing:-.02em;color:var(--h-ink);word-break:keep-all;max-width:700px}
+.qz-sent u{text-decoration:none;border-bottom:4px solid rgba(200,85,58,.55);padding-bottom:1px;color:#8A3320}
+.qz-pass{font-size:29px;font-weight:800;line-height:1.4;letter-spacing:-.02em;color:var(--h-ink);word-break:keep-all}
+.qz-pass em{font-style:normal;display:inline-block;padding:0 6px;border-radius:8px;background:#FBEAE7;color:#A63E29}
+.qz-hanji{width:196px;height:196px;display:block}
+.qz-write{display:flex;align-items:center;gap:9px;margin-top:12px}
+.qz-input{height:50px;width:300px;border-radius:14px;border:1.5px solid #E3D1B2;background:#FFFDF8;font-family:inherit;font-size:22px;font-weight:800;text-align:center;color:var(--h-ink);outline:none;padding:0 12px}
+.qz-input::placeholder{color:#C4B59E;font-size:15px;font-weight:700}
+.qz-input:focus{border-color:#C8553A;box-shadow:0 0 0 3px rgba(200,85,58,.14)}
+.qz-input.right{border-color:#9FC28F;background:#EEF5E7}
+.qz-input.wrong{border-color:#E4B3A6;background:#FBEAE7}
+.qz-checkbtn{height:50px;padding:0 20px;border-radius:14px;border:1.5px solid #40311F;background:linear-gradient(180deg,#5A4732,#40311F);color:#FFF8EA;font-size:15px;font-weight:800;cursor:pointer}
+.qz-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:9px;border-top:1px dashed #E6D8BE}
+.qz-fb{display:flex;align-items:center;gap:8px;min-width:0;font-size:14.5px;font-weight:800;color:#8D7E69;letter-spacing:-.01em}
+.qz-fb .mark{flex:none;display:inline-grid;place-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:#F1E7D4;color:#8A7658}
+.qz-fb.right{color:#3F6B34}.qz-fb.right .mark{background:#E3F0DC;color:#3F6B34}
+.qz-fb.wrong{color:#A3402E}.qz-fb.wrong .mark{background:#F9E1DA;color:#A3402E}
+.qz-fb b{color:var(--h-ink)}
+.qz-next{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px 0 22px;border-radius:14px;cursor:pointer;border:0;
+  background:linear-gradient(180deg,#5A4732,#40311F);color:#FFF8EA;font-size:15px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 7px 16px rgba(70,50,25,.26),inset 0 1px 0 rgba(255,255,255,.14);white-space:nowrap}
+.qz-next .ar{font-size:17px;color:#E9B77E}
+
+/* ══════════════════════════════════════════════════════════════════
+   04 · 한자 서랍 (8급 50자 도감 + 배운 한자)
+   ══════════════════════════════════════════════════════════════════ */
+.h-main.drawer{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:15px;min-height:0}
+.dr-map{display:flex;flex-direction:column;min-height:0;background:#FFFDF7;border:1px solid var(--h-line);border-radius:22px;
+  box-shadow:0 8px 22px rgba(140,105,60,.10);padding:11px 14px 13px}
+.dr-maphead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 8px}
+.dr-maphead h2{margin:0;font-size:19px;font-weight:800;color:#3A3127;letter-spacing:-.02em}
+.dr-maphead p{margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--h-mut);letter-spacing:-.01em}
+.dr-prog{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--h-sub);white-space:nowrap}
+.dr-prog b{font-size:20px;color:var(--h-ink);line-height:1}
+.dr-bar{display:block;width:120px;height:10px;border-radius:999px;background:#EFE3CC;overflow:hidden}
+.dr-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#93B07F,#6E9361)}
+.dr-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px}
+.dr-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;
+  background:#FFFDF8;border:1.5px solid #EDE2CE;cursor:pointer;padding:0;color:var(--h-ink);min-width:0;overflow:hidden}
+.dr-cell:hover{border-color:#D2BB92;background:#FFF9EC}
+.dr-cell .no{position:absolute;left:6px;top:4px;font-size:9px;font-weight:800;color:#C9BCA7;line-height:1}
+.dr-cell .ch{font-family:'YujiBoku',serif;font-weight:400;font-size:37px;line-height:1;color:#2B251E;transform:translateY(1px)}
+.dr-cell .he{font-size:10.5px;font-weight:800;color:#7C6A54;white-space:nowrap;letter-spacing:-.02em;line-height:1.15}
+.dr-cell .he.long{white-space:normal;word-break:break-all;text-align:center;line-height:1.02;font-size:10px;max-width:60px}
+.dr-cell.learned{background:var(--h-green-bg);border-color:var(--h-green-line)}
+.dr-cell.learned:hover{background:#E4F0DD;border-color:#9FC28F}
+.dr-cell.learned .he{color:#3F6B34}
+.dr-cell.learned .no{color:#8FAE86}
+.dr-cell .ck{position:absolute;right:5px;top:4px;display:none;place-items:center;width:18px;height:18px;border-radius:50%;
+  background:#5E8F52;color:#fff;font-size:10.5px;font-weight:800;line-height:1}
+.dr-cell.learned .ck{display:grid}
+.dr-cell.cur{box-shadow:0 0 0 2.5px #D9A46A}
+
+.dr-side{display:flex;flex-direction:column;min-height:0;background:#FFFDF7;border:1px solid var(--h-line);border-radius:22px;
+  box-shadow:0 8px 22px rgba(140,105,60,.10);padding:11px 12px 12px}
+.dr-sidehead{flex:none;display:flex;align-items:baseline;justify-content:space-between;padding:0 3px 8px}
+.dr-sidehead h2{margin:0;font-size:18px;font-weight:800;color:#3A3127;letter-spacing:-.02em}
+.dr-sidehead h2 b{color:var(--h-wood-d);margin-left:3px}
+.dr-sidehead span{font-size:11.5px;font-weight:800;color:var(--h-mut)}
+.dr-list{flex:none;display:flex;flex-direction:column;gap:8px}
+.dr-item{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 9px;border-radius:15px;background:#FAF6EC;border:1px solid #EDE0C9}
+.dr-item .glyph{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:11px;border:1px solid #E9DBC2;
+  background:linear-gradient(158deg,#FFFDF6,#F4E8D0);font-family:'YujiBoku',serif;font-size:32px;line-height:1;color:#211C15}
+.dr-item .tx{flex:1;min-width:0}
+.dr-item .tx b{display:block;font-size:15.5px;font-weight:800;color:var(--h-ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-item .tx small{display:block;margin-top:1px;font-size:11px;font-weight:800;color:var(--h-sub)}
+.dr-item .x{flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid #E7D8BE;background:#FFFDF8;color:#9C8C74;
+  font-size:18px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer}
+.dr-item .x:hover{background:#FBEAE7;border-color:#E7B8AC;color:#A33D26}
+.dr-note{margin:9px 3px 0;font-size:11.5px;line-height:1.45;font-weight:700;color:#9A8A72}
+.dr-sidefoot{margin-top:auto;flex:none;display:flex;flex-direction:column;gap:6px;border-top:1px dashed #E6D8BE;padding-top:10px}
+.h-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  border:1.5px solid #E3D1B2;background:#FFFDF8;color:#7A6444;font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 2px 7px rgba(120,95,55,.10)}
+.h-reset:hover{background:#FFF3E0;border-color:#D2BB92;color:#5A4732}
+.h-reset.arm{background:#FBEAE7;border-color:#E4B3A6;color:#A3402E}
+.dr-resetcnt{font-size:11px;font-weight:700;color:var(--h-mut);text-align:center}
+.dr-next{flex:none;display:flex;align-items:center;gap:10px;margin-top:auto;padding:8px 9px 8px 9px;border-radius:15px;background:#FFF6E6;border:1.5px dashed #DDB96D}
+.dr-next .glyph{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:11px;border:1px solid #E9DBC2;background:linear-gradient(158deg,#FFFDF6,#F4E8D0);font-family:'YujiBoku',serif;font-size:30px;line-height:1;color:#211C15}
+.dr-next .tx{flex:1;min-width:0}
+.dr-next .tx small{display:block;font-size:10.5px;font-weight:800;color:#A07C3E;letter-spacing:.02em}
+.dr-next .tx b{display:block;font-size:15px;font-weight:800;color:#3A3127;line-height:1.2}
+.dr-next a{flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;background:#FFFDF8;border:1.5px solid #E0BE78;color:#7A521A;font-size:12px;font-weight:800;white-space:nowrap}
+
+</style>
 </head>
 <body class="shelf-a">
 
@@ -5219,6 +6029,8 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
       <button data-filter="en" role="tab" aria-selected="false">영어책</button>
       <!-- v2.7.0: 연간 탭에서만 보이는 네 번째 칸 '영어책분석' -->
       <button data-filter="enx" id="filterEnx" class="hidden" role="tab" aria-selected="false">영어책분석</button>
+      <!-- v2.8.63: 연간 탭의 영어책분석 옆에 1,000권 읽기 탭 -->
+      <button data-filter="enx1000" id="filterEnx1000" class="hidden" role="tab" aria-selected="false">1,000권 읽기</button>
     </div>
   </header>
 
@@ -5278,6 +6090,8 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
       <div class="year-sum" id="yearSum"></div>
       <!-- v2.7.0: 영어책분석 (연간 탭 · 영어책분석을 고르면 이 칸만 보인다) -->
       <div class="enx hidden" id="enxWrap" aria-label="영어책 분석"></div>
+      <!-- v2.8.63: 1,000권 읽기 — 혼자 읽은 영어책 총 권수 · 도전 회차 · 완주 기록 -->
+      <div class="enx hidden" id="enx1000Wrap" aria-label="1,000권 읽기"></div>
     </section>
 
     <section class="card shelf-card hidden" id="shelfCard" aria-label="내 책장">
@@ -5529,6 +6343,17 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
       </div>
       <p class="f52-note" id="f52Note">저장하면 통계에는 <b>오늘 읽은 쪽수</b>만 들어가고, 다음 날 <b>‘이어 읽기’</b>로 나머지를 바로 기록할 수 있어요.</p>
     </div>
+
+    <!-- ══ v2.8.63: 🙋 혼자 읽었어요 — 영어책 · 완독일 때만 보인다(한글책·읽는 중 숨김) ══ -->
+    <label class="f62-alone" id="fAloneRow" for="fAlone" hidden>
+      <input type="checkbox" id="fAlone">
+      <span class="f62-box" aria-hidden="true">✓</span>
+      <span class="f62-tx">
+        <b>🙋 혼자 읽었어요</b>
+        <small>어른 도움 없이 끝까지 읽은 영어책이에요</small>
+      </span>
+      <span class="f62-gain" id="fAloneGain">🚀 1,000권 +1</span>
+    </label>
 
     <!-- ④ 표지 — 작은 썸네일 + 「다른 표지 찾기」 한 줄 -->
     <div class="f40-cover">
@@ -6842,6 +7667,8 @@ let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], wishFol
   unread: {},
   /* v2.8.55: 잠수네·추천 카드에서 고친 표지 주소·제목·지은이·단계·종류 (원본 목록·추천은 그대로) */
   bookEdits: {},
+  /* v2.8.63: 영어책 1,000권 도전 상태 — 시작 회차 · 시작일 · 완주일 · 완주 기록 영구 보관(history) */
+  aloneChallenge: { goal: 1000, round: 0, startDate: '', startedAt: 0, doneDate: '', history: [] },
   settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
 let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' },
   /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간
@@ -7007,6 +7834,147 @@ function readPctText(n, total){
   return (Math.abs(p - Math.round(p)) < 1e-9 ? String(Math.round(p)) : p.toFixed(1)) + '%';
 }
 
+/* ---------- v2.8.63: 🙋 혼자 읽었어요 + 🚀 영어책 1,000권 도전 ----------
+   · alone: 영어책을 '다 읽었어요'로 기록하며 '🙋 혼자 읽었어요'를 체크한 기록에만 true
+   · 도전 상태(db.aloneChallenge): { goal:1000, round, startDate, startedAt, doneDate, history:[{round,startDate,doneDate,count,days}] }
+     - round 0(시작 전) → 🚀 도전 시작! 을 누른 순간에만 round 1 시작 (자동 시작 없음)
+     - 1,000권을 채우면 doneDate 가 생기고 history 에 완주 기록을 남긴다 — 자동으로 다음 회차를 시작하지 않는다
+     - 🌟 다음 1,000권 도전 시작 을 누르면 history 는 그대로 두고 round+1 · startDate=오늘 로 새 회차 시작
+   · 권수는 저장 카운터가 아니라 startDate(그날 시작한 시각 startedAt 포함) 이후의 (영어책 + 완독 + alone) 기록을 매번 센다
+   · history(완주 기록)는 합치기·백업·복원에서도 지워지지 않고 회차 번호로 영구 보관한다 */
+const ALONE_GOAL = 1000;
+function aloneIso(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : ''; }
+function aloneIsCountable(b){ return !!(b && b.lang === 'en' && b.alone === true && !readIsReading(b)); }
+function aloneTotalCount(){
+  return (db.books || []).filter(b => aloneIsCountable(b) && (!matchChild || matchChild(b))).length;
+}
+function aloneDays(sd, dd){
+  const a = parseISO(sd).getTime(), b = parseISO(dd).getTime();
+  if(!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  return Math.max(1, Math.floor((b - a) / 86400000) + 1);
+}
+function aloneDayNo(sd){
+  return aloneDays(sd, todayISO);
+}
+function aloneSanitizeHistory(raw){
+  const out = [], seen = {};
+  (Array.isArray(raw) ? raw : []).forEach(h => {
+    if(!h || typeof h !== 'object') return;
+    const r = Math.floor(Number(h.round) || 0);
+    const sd = aloneIso(h.startDate), dd = aloneIso(h.doneDate);
+    if(r < 1 || !sd || !dd || seen[r]) return;
+    seen[r] = 1;
+    out.push({ round: r, startDate: sd, doneDate: dd, count: ALONE_GOAL, days: aloneDays(sd, dd) });
+  });
+  out.sort((a, b) => a.round - b.round);
+  return out;
+}
+function aloneHistoryUnion(a, b){
+  const by = {};
+  (aloneSanitizeHistory(a).concat(aloneSanitizeHistory(b))).forEach(h => {
+    const cur = by[h.round];
+    if(!cur || (h.doneDate && (!cur.doneDate || h.days > cur.days))) by[h.round] = h;
+  });
+  return Object.keys(by).map(k => by[k]).sort((x, y) => x.round - y.round);
+}
+function aloneSanitizeChallenge(v){
+  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  const round = Math.max(0, Math.floor(Number(o.round) || 0));
+  const startDate = aloneIso(o.startDate);
+  const doneDate = aloneIso(o.doneDate);
+  const startedAt = Math.max(0, Math.floor(Number(o.startedAt) || 0));
+  return {
+    goal: ALONE_GOAL, round: round, startDate: (round >= 1 ? startDate : ''),
+    startedAt: (round >= 1 ? startedAt : 0), doneDate: (round >= 1 ? doneDate : ''),
+    history: aloneSanitizeHistory(o.history)
+  };
+}
+function aloneChallengeDefault(){ return { goal: ALONE_GOAL, round: 0, startDate: '', startedAt: 0, doneDate: '', history: [] }; }
+function aloneGetState(){
+  db.aloneChallenge = aloneSanitizeChallenge(db.aloneChallenge);
+  return db.aloneChallenge;
+}
+function aloneChallengeMerge(local, inc){
+  const a = aloneSanitizeChallenge(local), b = aloneSanitizeChallenge(inc);
+  const history = aloneHistoryUnion(a.history, b.history);
+  let pick;
+  if(b.round > a.round) pick = b;
+  else if(b.round < a.round) pick = a;
+  else if(b.doneDate && !a.doneDate) pick = b;
+  else if(b.round >= 1 && !a.startDate && b.startDate) pick = b;
+  else pick = a;
+  const out = { goal: ALONE_GOAL, round: pick.round, startDate: pick.startDate, startedAt: pick.startedAt, doneDate: pick.doneDate, history: history };
+  /* 완주한 회차는 history 에 반드시 남는다 */
+  if(out.round >= 1 && out.doneDate){
+    const has = out.history.some(h => h.round === out.round);
+    if(!has) out.history = aloneHistoryUnion(out.history, [{ round: out.round, startDate: out.startDate, doneDate: out.doneDate }]);
+  }
+  return out;
+}
+function aloneRoundRecs(st){
+  if(!st || st.round < 1 || !st.startDate) return [];
+  return (db.books || []).filter(b => {
+    if(!aloneIsCountable(b)) return false;
+    if(b.date < st.startDate) return false;
+    /* 도전 시작! 을 누른 그 순간부터 — 같은 날이라도 누르기 전에 만든 기록은 세지 않는다 */
+    if(b.date === st.startDate && st.startedAt > 0 && Number(b.createdAt) > 0 && Number(b.createdAt) < st.startedAt) return false;
+    if(st.doneDate && b.date > st.doneDate) return false;
+    return true;
+  }).sort((a, b) => (String(a.date).localeCompare(String(b.date)) || ((Number(a.createdAt) || 0) - (Number(b.createdAt) || 0))));
+}
+function aloneRoundCount(st){ return Math.min(ALONE_GOAL, aloneRoundRecs(st).length); }
+/* 1,000권을 채웠으면 그 순간의 날짜로 doneDate 를 찍고 완주 기록을 history 에 영구 보관. 바뀌었으면 true */
+function aloneEnsureDone(){
+  const st = aloneGetState();
+  if(st.round < 1 || st.doneDate) return false;
+  const recs = aloneRoundRecs(st);
+  if(recs.length < ALONE_GOAL) return false;
+  const fin = recs[ALONE_GOAL - 1];
+  st.doneDate = aloneIso(fin.date) || todayISO;
+  const h = { round: st.round, startDate: st.startDate, doneDate: st.doneDate, count: ALONE_GOAL, days: aloneDays(st.startDate, st.doneDate) };
+  const hist = st.history.filter(x => x.round !== st.round);
+  hist.push(h);
+  hist.sort((a, b) => a.round - b.round);
+  st.history = hist;
+  return true;
+}
+/* 🚀 도전 시작! — 시작 전(round 0)일 때만 첫 회차를 연다 */
+function aloneStartRound(){
+  const st = aloneGetState();
+  if(st.round >= 1) return false;
+  st.round = 1; st.startDate = todayISO; st.startedAt = Date.now(); st.doneDate = '';
+  db.aloneChallenge = st;
+  return true;
+}
+/* 🌟 다음 1,000권 도전 시작 — 완주(doneDate)한 뒤에만 다음 회차. history 는 절대 지우지 않는다 */
+function aloneStartNextRound(){
+  const st = aloneGetState();
+  aloneEnsureDone();
+  if(st.round < 1 || !st.doneDate) return false;
+  const hist = st.history.filter(x => x.round !== st.round);
+  hist.push({ round: st.round, startDate: st.startDate, doneDate: st.doneDate, count: ALONE_GOAL, days: aloneDays(st.startDate, st.doneDate) });
+  hist.sort((a, b) => a.round - b.round);
+  st.history = aloneSanitizeHistory(hist);
+  st.round += 1; st.startDate = todayISO; st.startedAt = Date.now(); st.doneDate = '';
+  db.aloneChallenge = st;
+  return true;
+}
+function aloneChallengePayload(){
+  try{
+    const st = aloneGetState();
+    if(st.round < 1 && !st.history.length) return null;
+    return st;
+  }catch(e){ return null; }
+}
+function dotDate(iso){ const m = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(String(iso || '')); return m ? m[1] + '.' + m[2] + '.' + m[3] : ''; }
+function kDateWD(iso){ const d = parseISO(iso); return Number.isFinite(d.getTime()) ? WD[d.getDay()] : ''; }
+/* 아이 모드 IIFE 에서도 1,000권 도전 상태를 읽고 바꿀 수 있게 문을 열어 둔다 */
+window.__aloneApi = {
+  ensureDone: aloneEnsureDone, getState: aloneGetState, roundCount: aloneRoundCount, roundRecs: aloneRoundRecs,
+  dayNo: aloneDayNo, days: aloneDays, startRound: aloneStartRound, startNextRound: aloneStartNextRound,
+  dotDate: dotDate, dateWD: kDateWD
+};
+
 /* ---------- 저장 ---------- */
 function load(){
   try{
@@ -7036,6 +8004,8 @@ function load(){
         /* v2.8.55: 수동 '안 읽음' 표시 · 잠수네·추천 책 수정값 */
         db.unread = sanitizeUnread(p.unread);
         db.bookEdits = sanitizeBookEdits(p.bookEdits);
+        /* v2.8.63: 영어책 1,000권 도전 상태(완주 기록 포함) */
+        db.aloneChallenge = aloneSanitizeChallenge(p.aloneChallenge);
         if(Number(p.version) > 1) db.version = Math.max(db.version, 3);
       }
     }
@@ -7044,6 +8014,8 @@ function load(){
   stampInit();
 }
 function save(){
+  /* v2.8.63: 1,000권을 채웠으면 완주일·완주 기록을 저장 전에 확정한다 */
+  try{ aloneEnsureDone(); }catch(e){}
   /* v2.8.48: 내용이 바뀐 책·책장·읽을목록에만 수정 시각(updatedAt)을 새로 찍는다(구글 시트가 이 시각으로 견준다) */
   stampApply();
   /* v2.6.26: 기록·책장이 바뀌면 읽은 책 색인을 비워 새 기록이 바로 반영되게 한다 */
@@ -7226,6 +8198,8 @@ async function backupReplaceApply(payload){
   if(p.news) newsApply(p.news, false);
   /* v2.8.60: 한자 서랍도 백업 그대로 맞춘다 */
   if(p.hanja) hanjaApply(p.hanja, false);
+  /* v2.8.63: 1,000권 도전 상태·완주 기록도 백업 그대로 맞춘다 */
+  if(p.aloneChallenge) db.aloneChallenge = aloneSanitizeChallenge(p.aloneChallenge);
   /* 아이가 없거나 아이 id가 끊긴 기록은 첫 아이로 잇는다(기록은 지우지 않음) */
   ensureChildren();
   /* 없는 폴더를 가리키는 책은 기본으로 돌린다(책은 지우지 않음) */
@@ -7437,7 +8411,9 @@ function ggbBookOut(b){
     cover: ggbCoverUrl(b),
     childIds: Array.isArray(b.childIds) ? b.childIds.map(String) : [],
     createdAt: Number(b.createdAt) || 0,
-    updatedAt: Number(b.updatedAt) || Number(b.createdAt) || 0
+    updatedAt: Number(b.updatedAt) || Number(b.createdAt) || 0,
+    /* v2.8.63: 구글 시트 「혼자읽음」 열(O/빈칸)로 저장된다 */
+    alone: b.alone === true
   };
   if(Number(b.count) > 1) o.count = Math.min(99, Math.floor(Number(b.count)));
   return o;
@@ -7483,6 +8459,7 @@ function ggbMergeBookLocal(local, r, id){
   const rp = Math.floor(Number(r.readPages));
   if(Number.isFinite(rp) && rp >= 0 && String(r.readPages) !== '') out.readPages = Math.min(99999, rp);
   if(r.status === 'reading' || r.status === 'done') out.status = r.status;
+  if(r.alone !== undefined) out.alone = r.alone === true && out.lang === 'en' && out.status !== 'reading';
   if(Number(r.count) > 1) out.count = Math.min(99, Math.floor(Number(r.count)));
   if(Array.isArray(r.childIds) && r.childIds.length && r.childIds.every(k => kidById(String(k)))) out.childIds = r.childIds.map(String);
   if(r.device) out.device = String(r.device).slice(0, 12);
@@ -7563,6 +8540,8 @@ function ggbFillBookBlank(local, r){
   if(Number.isFinite(cnt) && cnt > 1 && !(Number(local.count) > 1)){ local.count = Math.min(99, cnt); n++; }
   const cv = String(r.cover || '');
   if(cv && !/^data:/i.test(cv) && !String(local.cover || '')){ local.cover = cv; n++; }
+  /* v2.8.63: 시트의 혼자읽음(O) — 이 기기에 아직 없을 때만 채운다 */
+  if(r.alone === true && local.alone !== true && (local.lang === 'en' || r.lang === 'en')){ local.alone = true; n++; }
   return n;
 }
 function ggbFillShelfBlank(local, r){
@@ -8333,6 +9312,8 @@ function sanitize(b){
   const rp = Math.floor(Number(b.readPages));
   if(Number.isFinite(rp) && rp >= 0) out.readPages = Math.min(99999, rp);
   if(b.status === 'reading' || b.status === 'done') out.status = b.status;
+  /* v2.8.63: 영어책을 혼자 끝까지 읽었는지 — true/false (한글책·읽는 중은 항상 false) */
+  out.alone = b.alone === true && out.lang === 'en' && out.status !== 'reading';
   const dev = String(b.device == null ? '' : b.device).trim().slice(0, 12);
   if(dev) out.device = dev;
   return out;
@@ -8970,10 +9951,15 @@ function render(){
   if(fs) fs.classList.toggle('hidden', isShelf || isWish || isRec || isJam || isEngLib);
   if(kb) kb.classList.toggle('hidden', isShelf || isWish || isRec || isEngLib);
   /* v2.7.0: '영어책분석'은 연간 탭에서만 보인다. 연간을 벗어나면 전체로 되돌린다. */
-  if(!isYear && view.filter === 'enx') applyFilter('all');
+  /* v2.8.63: 1,000권을 채웠는데 아직 완주일이 없다면 여기서 확정하고 잠시 뒤 저장한다 */
+  if(aloneEnsureDone()) setTimeout(() => { try{ save(); }catch(e){} }, 0);
+  if(!isYear && (view.filter === 'enx' || view.filter === 'enx1000')) applyFilter('all');
   const fx = $('#filterEnx');
   if(fx) fx.classList.toggle('hidden', !isYear);
+  const fx2 = $('#filterEnx1000');
+  if(fx2) fx2.classList.toggle('hidden', !isYear);
   if(fs) fs.classList.toggle('four', isYear);
+  if(fs) fs.classList.toggle('five', isYear);
   applyViewSeg();
   renderKidBar();
   if(isJam){ renderJam(); return; }
@@ -9258,12 +10244,85 @@ function setEnxLayout(on){
     if(el) el.classList.toggle('hidden', !!on);
   });
   const w = $('#enxWrap');
-  if(w) w.classList.toggle('hidden', !on);
+  if(w) w.classList.toggle('hidden', !on || view.filter === 'enx1000');
+  const w2 = $('#enx1000Wrap');
+  if(w2) w2.classList.toggle('hidden', !on || view.filter !== 'enx1000');
+}
+
+/* ---------- v2.8.63: 연간 → 1,000권 읽기 탭 ---------- */
+function aloneStarsHTML(n){
+  let h = '';
+  for(let i = 1; i <= 10; i++){
+    const on = n >= i * 100;
+    const next = !on && i === Math.min(10, Math.floor(n / 100) + 1);
+    const ic = i === 10 ? '🏆' : '★';
+    h += '<div class="pa-star' + (on ? ' on' : (next ? ' next' : '')) + '" aria-label="' + (i * 100) + '권 별' + (on ? ' 획득' : '') + '">' +
+      '<span class="ic" aria-hidden="true">' + ic + '</span><b>' + fmtNum(i * 100) + '</b></div>';
+  }
+  return '<div class="pa-stars" role="img" aria-label="100권 구간 별 10개 중 ' + Math.min(10, Math.floor(n / 100)) + '개 획득">' + h + '</div>';
+}
+function renderAlone1000(){
+  const wrap = $('#enx1000Wrap');
+  if(!wrap) return;
+  if(aloneEnsureDone()) setTimeout(() => { try{ save(); }catch(e){} }, 0);
+  const st = aloneGetState();
+  const total = aloneTotalCount();
+  const hist = st.history.slice().sort((a, b) => b.round - a.round);
+  let cur = '';
+  if(st.round < 1){
+    cur = '<div class="pa-ptop"><b>🚀 현재 도전</b><span class="pa-pill gray">아직 시작 전</span></div>' +
+      '<div class="pa-empty">아직 1,000권 도전을 시작하지 않았어요.<br>아이 모드의 <b>🚀 1,000권 도전</b> 탭에서 <b>🚀 도전 시작!</b>을 누르면 그 순간부터 세기 시작해요.</div>';
+  } else if(!st.doneDate){
+    const n = aloneRoundCount(st);
+    const pct = Math.min(100, Math.round(n) / 10);
+    const days = aloneDayNo(st.startDate);
+    const nextStar = Math.min(10, Math.floor(n / 100) + 1) * 100;
+    const left = Math.max(0, nextStar - n);
+    cur = '<div class="pa-ptop"><b>🚀 현재 도전 · ' + st.round + '회차</b><span class="pa-pill green">🗓 ' + dotDate(st.startDate) + ' 시작 · ' + days + '일째</span></div>' +
+      '<div class="pa-big"><b>' + fmtNum(n) + '</b><span>/ 1,000권</span><em>' + pct.toFixed(1) + '%</em></div>' +
+      '<div class="pa-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="pa-subline">다음 별(' + fmtNum(nextStar) + '권)까지 <b>' + fmtNum(left) + '권</b> 남았어요 · 별 ' + Math.min(10, Math.floor(n / 100)) + ' / 10개</div>' +
+      aloneStarsHTML(n) +
+      '<div class="pa-note">🙋 혼자 읽었어요를 체크한 <b>영어책</b>만 세요. 1,000권을 채우면 그 회차가 완주 기록으로 <b>history</b>에 영구 보관돼요.</div>';
+  } else {
+    const h = st.history.find(x => x.round === st.round) || { round: st.round, startDate: st.startDate, doneDate: st.doneDate, days: aloneDays(st.startDate, st.doneDate), count: ALONE_GOAL };
+    cur = '<div class="pa-ptop"><b>🏆 ' + h.round + '회차 완주</b><span class="pa-pill gold">1,000권 달성 · 완주 배지 🏅</span></div>' +
+      '<div class="pa-big"><b style="color:#B97A16">1,000</b><span>/ 1,000권</span><em style="background:#FCF1D6;border-color:#F0D699;color:#B97A16">100%</em></div>' +
+      '<div class="pa-bar"><i style="width:100%"></i></div>' +
+      '<div class="pa-subline">' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + ' · <b>' + fmtNum(h.days) + '일</b> · 별 10 / 10</div>' +
+      aloneStarsHTML(1000) +
+      '<div class="pa-cta">🌟 다음 1,000권 도전은 아직 시작 전이에요 — <b>아이 모드의 🌟 다음 1,000권 도전 시작</b>을 누르는 순간부터 ' + (st.round + 1) + '회차가 새로 세어져요. 저절로 시작되지 않아요!</div>';
+  }
+  const histHTML = hist.length ? hist.map(h =>
+      '<div class="pa-hitem"><span class="medal" aria-hidden="true">🏅</span>' +
+      '<div class="tx"><b>' + h.round + '회차 · 1,000권 완주 🏅</b><span>' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + ' · ' + fmtNum(h.days) + '일 · 별 10 / 10</span></div>' +
+      '<span class="badge">완주 배지</span></div>').join('')
+    : '<div class="pa-empty">아직 완주한 회차가 없어요.<br>1,000권을 채우면 그 회차의 기록(회차 · 시작일 · 달성일 · 걸린 날 · 1,000권 완주 배지)이 여기에 영구 보관돼요.</div>';
+  wrap.innerHTML =
+    '<div class="pa1000">' +
+      '<section class="ea-card" aria-label="혼자 읽은 영어책 권수">' +
+        '<div class="ea-ic" aria-hidden="true">🙋</div>' +
+        '<div class="ea-mid"><div class="ea-top"><b>혼자 읽은 영어책</b></div>' +
+          '<div class="ea-sub">어른 도움 없이 끝까지 읽은 영어책 · 전체 기간</div>' +
+          '<span class="ea-sheet">📊 구글 시트 <b>「혼자읽음」</b> 열에 자동 저장</span></div>' +
+        '<div class="ea-num"><b>' + fmtNum(total) + '</b><span>권</span></div>' +
+      '</section>' +
+      '<div class="pa-grid">' +
+        '<section class="pa-panel" aria-label="현재 도전 회차">' + cur + '</section>' +
+        '<section class="pa-panel" aria-label="지난 완주 기록">' +
+          '<div class="pa-ptop"><b>🏅 지난 완주 기록</b><span class="pa-pill gold">' + hist.length + '회차 영구 보관</span></div>' +
+          '<div class="pa-hist">' + histHTML + '</div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="pa-note">📊 <b>구글 시트 「읽은기록」 시트의 「혼자읽음」 열</b>에 <b>O</b>(혼자 읽은 영어책) / 빈칸으로 자동 저장돼요. 완주 회차 기록은 백업(JSON · 구글 시트·드라이브)에도 함께 담겨 기기를 바꿔도 그대로 남아요.</div>' +
+    '</div>';
 }
 
 function renderYear(){
   /* v2.7.0: '영어책분석'을 고르면 월별 막대·요약 대신 영어책 단계 분석 카드만 보여 준다 */
   if(view.filter === 'enx'){ setEnxLayout(true); renderEnx(); return; }
+  /* v2.8.63: '1,000권 읽기' 탭 — 혼자 읽은 영어책 총 권수 · 도전 회차 · 완주 기록 */
+  if(view.filter === 'enx1000'){ setEnxLayout(true); renderAlone1000(); return; }
   setEnxLayout(false);
   const y = view.year;
   $('#yearLabel').textContent = y + '년';
@@ -10713,6 +11772,14 @@ function renderDay(){
         arSlot.setAttribute('data-ar-slot', '1');
         meta.appendChild(arSlot);
         arWatchCard(btn, r52.title, r52.author);
+      }
+      /* v2.8.63: 영어책 타일에 🙋 혼자 읽음 배지 */
+      if(r52.lang === 'en' && g.items.some(x => x.alone === true)){
+        const at = document.createElement('span');
+        at.className = 'alone-tag';
+        at.textContent = '🙋 혼자 읽음';
+        at.title = '어른 도움 없이 끝까지 읽은 영어책';
+        btn.appendChild(at);
       }
 
       // 전체 보기에서는 어느 아이가 읽었는지 작은 배지로 표시
@@ -17170,6 +18237,8 @@ function syncLangUI(){
   if(isEn) openMore();
   const note = $('#moreEnNote');
   if(note) note.classList.toggle('hidden', isEn);
+  /* v2.8.63: 한글책 ↔ 영어책을 바꾸면 🙋 혼자 읽었어요 칸도 함께 */
+  try{ f52AlonePaint(); }catch(e){}
   syncMoreSummary();
 }
 function setLang(l){
@@ -17766,6 +18835,16 @@ function f52DefaultUpTo(){
   if(total > 0) return f52ClampUpTo(Math.max(1, Math.round(total * 0.5)));   /* 새 책은 반즈음에서 시작 */
   return 1;
 }
+/* v2.8.63: 🙋 혼자 읽었어요 칸 — 영어책이고 '다 읽었어요'(완독)일 때만 보인다 */
+function f52AlonePaint(){
+  const row = $('#fAloneRow');
+  if(!row || !draft) return;
+  const reading = draft.readStatus === 'reading';
+  const show = draft.lang === 'en' && !reading;
+  row.hidden = !show;
+  const chk = $('#fAlone');
+  row.classList.toggle('on', !!(chk && chk.checked));
+}
 function f52Paint(){
   if(!draft) return;
   const reading = draft.readStatus === 'reading';
@@ -17776,6 +18855,7 @@ function f52Paint(){
   });
   const mid = $('#fReadMid');
   if(mid) mid.hidden = !reading;
+  f52AlonePaint();
   if(!reading) return;
   const total = f52TotalNow();
   const prev = Math.max(0, Math.floor(Number(draft.prevRead) || 0));
@@ -17855,6 +18935,8 @@ function openForm(dateStr, book, opts){
       draft.pages = bt;
     }
   }
+  /* v2.8.63: 🙋 혼자 읽었어요 체크 상태 불러오기 */
+  if($('#fAlone')) $('#fAlone').checked = draft.alone === true;
   f52Paint();
   draft.isbn = draft.isbn || '';
   draft.publisher = draft.publisher || '';
@@ -17983,6 +19065,8 @@ $('#btnSave').onclick = () => {
     readPages: f52End > 0 ? f52End : null,
     status: f52Reading ? 'reading' : 'done',
     lang: draft.lang,
+    /* v2.8.63: 🙋 혼자 읽었어요 — 영어책 완독일 때 체크한 값만 true */
+    alone: draft.lang === 'en' && !f52Reading && !!($('#fAlone') && $('#fAlone').checked),
     isbn: draft.isbn || '',
     /* v2.6.13: 수정 창이 열려 있는 동안 자동으로 찾아 둔 표지를 지우지 않는다 */
     cover: draft.noCover ? '' : (draft.cover || (prevRec && !prevRec.noCover ? prevRec.cover : '')),
@@ -18314,6 +19398,8 @@ $('#fReadSts').addEventListener('click', e => {
   if(!b || !draft) return;
   f52SetStatus(b.dataset.rsts);
 });
+/* v2.8.63: 🙋 혼자 읽었어요 체크 → 카드 켜짐 표시 */
+if($('#fAlone')) $('#fAlone').addEventListener('change', f52AlonePaint);
 $('#f52Range').addEventListener('input', e => {
   if(!draft) return;
   draft.upTo = f52ClampUpTo(e.target.value);
@@ -21634,6 +22720,8 @@ function exportPayload(){
     news: newsPayload(),
     /* v2.8.60: 한자사전 「한자 서랍」 — 배운 한자와 배운 날 */
     hanja: hanjaPayload(),
+    /* v2.8.63: 영어책 1,000권 도전 상태 — 현재 회차와 완주 기록(history) 영구 보관 */
+    aloneChallenge: aloneChallengePayload(),
     /* v2.8.48: 지운 책·읽을목록·책장 표시 — 다른 기기에서 되살아나지 않게 백업에도 함께 담는다 */
     deletedBooks: db.deletedBooks || [],
     deletedWishlist: db.deletedWishlist || [],
@@ -21854,6 +22942,8 @@ function importJson(text){
   const newsAdded = (!Array.isArray(parsed) && parsed) ? newsApply(parsed.news, true) : 0;
   /* v2.8.60: 백업의 한자 서랍(배운 한자)도 합친다 */
   const hanjaAdded = (!Array.isArray(parsed) && parsed) ? hanjaApply(parsed.hanja, true) : 0;
+  /* v2.8.63: 1,000권 도전 상태·완주 기록 합치기(완주 기록은 회차 번호로 영구 보관) */
+  if(!Array.isArray(parsed) && parsed && parsed.aloneChallenge) db.aloneChallenge = aloneChallengeMerge(db.aloneChallenge, parsed.aloneChallenge);
   const keyOf = b => b.date + '|' + b.title.trim().toLowerCase() + '|' + b.lang + '|' + (b.childIds || []).slice().sort().join(',');
   const ids = new Set(db.books.map(b => b.id));
   const keys = new Set(db.books.map(keyOf));
@@ -29730,7 +30820,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.62',
+  version: '2.8.63',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -31356,6 +32446,8 @@ function addKidDirect(name, emoji, color, birth){
           '<nav class="k-tabs" role="tablist" aria-label="아이 모드 화면">' +
             '<button type="button" data-ktab="home" class="on" role="tab" aria-selected="true">🏠 책장 홈</button>' +
             '<button type="button" data-ktab="tree" role="tab" aria-selected="false" id="kGrowTab">🌳 책나무</button>' +
+            /* v2.8.63: 🚀 1,000권 도전 */
+            '<button type="button" data-ktab="challenge" role="tab" aria-selected="false" id="kChallengeTab">🚀 1,000권 도전</button>' +
           '</nav>' +
           '<div class="k-tabacts">' +
             '<button type="button" class="k-ghost" id="kPickBtn">🖼️ 책장 꾸미기</button>' +
@@ -31386,6 +32478,10 @@ function addKidDirect(name, emoji, color, birth){
           '</section>' +
           '<section class="k-pane hidden" data-pane="tree" aria-label="성장">' +
             '<div class="k-growwrap" id="kGrow" data-theme="tree"></div>' +
+          '</section>' +
+          /* v2.8.63: 🚀 영어책 1,000권 도전 — paintChallenge() 가 그린다 */
+          '<section class="k-pane hidden" data-pane="challenge" id="kChallengePane" aria-label="영어책 1,000권 도전">' +
+            '<div id="kChallenge" class="k-chhost"></div>' +
           '</section>' +
           /* v2.8.28: 오늘의 신문 — 같은 창 안에서 전체 화면 신문으로 (별도 스크립트가 그린다) */
           '<section class="k-pane hidden" data-pane="news" aria-label="오늘의 신문">' +
@@ -31495,6 +32591,12 @@ function addKidDirect(name, emoji, color, birth){
     });
     root.addEventListener('change', function(e){
       if (e.target && e.target.id === 'kReadTotal') readDraftOpen();
+      /* v2.8.63: 🙋 혼자 읽었어요 체크 */
+      if (e.target && e.target.id === 'kReadAlone' && readDraft){
+        readDraft.alone = !!e.target.checked;
+        var arow = $('#kReadAloneRow');
+        if (arow) arow.classList.toggle('on', !!e.target.checked);
+      }
     });
     /* v2.8.27: 책장의 「오늘의 신문」 — 새 탭이 아니라 같은 창으로 (전체 화면 모드 유지) */
     root.addEventListener('click', function(e){
@@ -31527,6 +32629,19 @@ function addKidDirect(name, emoji, color, birth){
     if (kdc){ e.preventDefault(); if (window.__rcDict) window.__rcDict.open(kdc.getAttribute('data-kdict')); return; }
     var tab = t.closest('[data-ktab]');
     if (tab){ setTab(tab.getAttribute('data-ktab')); return; }
+    /* v2.8.63: 🚀 1,000권 도전 — 도전 시작!/다음 1,000권 도전 시작(버튼을 누를 때만 시작) */
+    if (t.closest('[data-chstart]')){
+      if (aloneStartRound()) kPersist();
+      paintChallenge();
+      toast('🚀 영어책 1,000권 도전을 시작했어요! 오늘부터 혼자 읽은 영어책을 세요');
+      return;
+    }
+    if (t.closest('[data-chnext]')){
+      if (aloneStartNextRound()) kPersist();
+      paintChallenge();
+      toast('🌟 다음 1,000권 도전을 시작했어요! 지난 완주 기록은 그대로 보관돼요');
+      return;
+    }
     if (t.closest('[data-kclose]')){ closeModal(t.closest('.k-modal')); return; }
     if (t.closest('#kExitBtn')){ openParentMenu(); return; }
     if (t.closest('#kPickBtn')){ openPicker(); return; }
@@ -31630,7 +32745,8 @@ function addKidDirect(name, emoji, color, birth){
      ============================================================ */
   function setTab(name){
     /* v2.8.28: 'news' — 오늘의 신문 전체 화면 (아이 모드 머리·탭·책장을 숨긴다) */
-    state.tab = (name === 'tree') ? 'tree' : (name === 'news' ? 'news' : 'home');
+    /* v2.8.63: 'challenge' — 🚀 영어책 1,000권 도전 탭 */
+    state.tab = (name === 'tree') ? 'tree' : (name === 'news' ? 'news' : (name === 'challenge' ? 'challenge' : 'home'));
     try{ localStorage.setItem(TAB_KEY, state.tab); }catch(e){}
     if (root) root.classList.toggle('news-on', state.tab === 'news');
     $$('#kidRoot [data-pane]').forEach(function(p){
@@ -31641,12 +32757,13 @@ function addKidDirect(name, emoji, color, birth){
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    /* 책장 꾸미기는 '책장 홈'에서만 — 책나무 탭에서는 숨긴다 */
+    /* 책장 꾸미기는 '책장 홈'에서만 — 책나무·1,000권 도전 탭에서는 숨긴다 */
     var pickBtn = $('#kPickBtn');
     if (pickBtn) pickBtn.style.display = (state.tab === 'home') ? '' : 'none';
     var thBtn = $('#kThemeBtn');
-    if (thBtn) thBtn.style.display = (state.tab === 'home' || state.tab === 'news') ? 'none' : '';
+    if (thBtn) thBtn.style.display = (state.tab === 'tree') ? '' : 'none';
     if (state.tab === 'tree') renderGrow();
+    if (state.tab === 'challenge') paintChallenge();
     /* v2.8.28: 신문 탭 — 신문 모듈이 지면을 그린다 */
     if (state.tab === 'news' && window.__rcNews) window.__rcNews.enter();
   }
@@ -31660,6 +32777,165 @@ function addKidDirect(name, emoji, color, birth){
     paintStats();
     paintShelf();
     renderGrow();
+    /* v2.8.63: 1,000권 도전 탭을 보고 있으면 숫자도 바로 맞춘다 */
+    if (state.tab === 'challenge') paintChallenge();
+  }
+
+  /* ============================================================
+     v2.8.63: 🚀 영어책 1,000권 도전 탭
+     · 시작 전 → 🚀 도전 시작! (누른 순간부터 셈)
+     · 진행 중 → N / 1,000권 · 100권마다 별 · 최근 혼자 읽은 영어책 5권 · 도전 기록 · 지난 완주 기록
+     · 달성 후 → 축하 화면 + 완주 기록 · 🌟 다음 1,000권 도전 시작 (누르기 전까지 자동 시작 X)
+     ============================================================ */
+  /* v2.8.63: 보호자 스크립트(IIFE)의 1,000권 도전 도우미를 부른다 */
+  function aloneEnsureDone(){ try{ return !!(window.__aloneApi && window.__aloneApi.ensureDone()); }catch(e){ return false; } }
+  function aloneGetState(){ try{ return window.__aloneApi ? window.__aloneApi.getState() : { goal:1000, round:0, startDate:'', startedAt:0, doneDate:'', history:[] }; }catch(e){ return { goal:1000, round:0, startDate:'', startedAt:0, doneDate:'', history:[] }; } }
+  function aloneRoundCount(st){ try{ return window.__aloneApi ? window.__aloneApi.roundCount(st) : 0; }catch(e){ return 0; } }
+  function aloneRoundRecs(st){ try{ return window.__aloneApi ? window.__aloneApi.roundRecs(st) : []; }catch(e){ return []; } }
+  function aloneDayNo(sd){ try{ return window.__aloneApi ? window.__aloneApi.dayNo(sd) : 1; }catch(e){ return 1; } }
+  function aloneDays(sd, dd){ try{ return window.__aloneApi ? window.__aloneApi.days(sd, dd) : 1; }catch(e){ return 1; } }
+  function aloneStartRound(){ try{ return !!(window.__aloneApi && window.__aloneApi.startRound()); }catch(e){ return false; } }
+  function aloneStartNextRound(){ try{ return !!(window.__aloneApi && window.__aloneApi.startNextRound()); }catch(e){ return false; } }
+  function dotDate(iso){ try{ return window.__aloneApi ? window.__aloneApi.dotDate(iso) : ''; }catch(e){ return ''; } }
+  function kDateWD(iso){ try{ return window.__aloneApi ? window.__aloneApi.dateWD(iso) : ''; }catch(e){ return ''; } }
+  var ALONE_GOAL = 1000;
+  function kPersist(){ try{ if (window.__rcBridge && window.__rcBridge.save) window.__rcBridge.save(); }catch(e){} }
+
+  function chStarsHTML(n){
+    var hn = Math.floor(Number(n || 0) / 100);
+    var nextI = Math.min(10, hn + 1);
+    var h = '';
+    for (var i = 1; i <= 10; i++){
+      var on = hn >= i;
+      var nx = !on && i === nextI;
+      h += '<div class="ch-star' + (on ? ' on' : (nx ? ' next' : '')) + '">' +
+        '<span class="ic' + (i === 10 ? '' : ' s') + '" aria-hidden="true">' + (i === 10 ? '🏆' : '★') + '</span><b>' + (i * 100) + '</b></div>';
+    }
+    return '<div class="ch-stars" aria-label="100권 구간 별 10개 중 ' + Math.min(10, hn) + '개 획득">' + h + '</div>';
+  }
+  function chHistHTML(list, title, sub){
+    var rows = (list || []).map(function(h){
+      return '<div class="ch-hist-row"><span class="medal" aria-hidden="true">🏅</span>' +
+        '<span class="rd">' + h.round + '회차</span>' +
+        '<span class="dt">' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + '</span>' +
+        '<span class="dys">' + fmt(h.days) + '일</span><span class="bg">1,000권 완주</span></div>';
+    }).join('');
+    return '<div class="ch-hist" aria-label="' + esc(title) + '"><div class="ch-hist-h"><b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span></div>' +
+      (rows || '<div class="ch-empty-hist">아직 지난 완주 기록이 없어요.</div>') + '</div>';
+  }
+  function chRecentHTML(recs){
+    var top = recs.slice(-5).reverse();
+    if (!top.length) return '<div class="ch-norecent">아직 이번 도전에서 센 혼자 읽은 영어책이 없어요.<br>영어책을 기록할 때 <b>🙋 혼자 읽었어요</b>를 체크해 보세요!</div>';
+    return top.map(function(b, i){
+      var cv = coverOf(b);
+      var jl = String(b.jlevel || '').trim();
+      var pg = kidPagesOf(b);
+      var dt = String(b.date || '').slice(5).replace('-', '.');
+      var meta = [b.author || '', pg ? fmt(pg) + '쪽' : ''].filter(Boolean).join(' · ');
+      return '<div class="ch-book">' +
+        '<span class="bc c' + (i + 1) + '" aria-hidden="true">' + (cv ? '<img src="' + esc(cv) + '" alt="">' : '📘') + '</span>' +
+        '<span class="bt"><b>' + esc(b.title || '') + '</b><span>' + esc(meta) + '</span></span>' +
+        (jl ? '<span class="lv">' + esc(jl) + '</span>' : '') +
+        '<span class="dt">' + esc(dt) + '</span></div>';
+    }).join('');
+  }
+  function paintChallenge(){
+    var pane = $('#kChallengePane');
+    if (!pane) return;
+    if (aloneEnsureDone()) setTimeout(kPersist, 0);
+    var st = aloneGetState();
+    var n = aloneRoundCount(st);
+    var td = new Date();
+    var todayDot = td.getFullYear() + '.' + (td.getMonth() + 1 < 10 ? '0' : '') + (td.getMonth() + 1) + '.' + (td.getDate() < 10 ? '0' : '') + td.getDate();
+    pane.classList.remove('ch-done');
+    var html = '';
+    if (st.round < 1){
+      /* ── 시작 전 (시안 03) ── */
+      html = '<div class="k-card ch-before" aria-label="영어책 1,000권 도전 — 시작 전">' +
+        '<div class="ch-top"><div class="ch-hero"><div class="ch-rocket" aria-hidden="true">🚀</div><div>' +
+          '<div class="ch-pills"><span class="ch-pill">영어책</span><span class="ch-pill gray">아직 시작 전</span></div>' +
+          '<h1>영어책 1,000권 도전</h1><p class="ch-sub gd">혼자 읽은 영어책을 1권씩 모아 1,000권을 채워요!</p></div></div>' +
+          '<div class="ch-zero" aria-label="아직 시작 전, 0 / 1,000권"><span>지금</span><b>0<em>/ 1,000권</em></b><small>도전 시작 전</small></div></div>' +
+        '<div class="ch-steps" aria-label="도전 방법">' +
+          '<div class="ch-step"><span class="num">1</span><span class="em" aria-hidden="true">🚀</span><div><b>도전 시작!</b><small>버튼을 누른 날부터 세요</small></div></div>' +
+          '<div class="ch-step-arrow" aria-hidden="true">›</div>' +
+          '<div class="ch-step"><span class="num">2</span><span class="em" aria-hidden="true">🙋</span><div><b>혼자 읽었어요 체크</b><small>영어책을 기록할 때 체크해요</small></div></div>' +
+          '<div class="ch-step-arrow" aria-hidden="true">›</div>' +
+          '<div class="ch-step"><span class="num">3</span><span class="em" aria-hidden="true">⭐</span><div><b>100권마다 별</b><small>별 10개를 모으면 1,000권!</small></div></div>' +
+        '</div>' +
+        '<div class="ch-msblock"><div class="ch-mshead"><b>⭐ 100권 구간 별</b><span>시작하면 100권마다 별이 하나씩 켜져요!</span></div>' + chStarsHTML(0) + '</div>' +
+        '<div class="ch-bottom"><div class="ch-note"><span class="em" aria-hidden="true">⏳</span><div>' +
+          '<b>도전 시작!을 누르기 전에는 세지 않아요</b><span>시작 전에 읽은 영어책은 세지 않고, 버튼을 누른 순간부터 1권씩 세어요.</span></div></div>' +
+          '<div class="ch-cta-wrap"><button type="button" class="ch-cta" data-chstart="1">🚀 도전 시작!</button>' +
+          '<span class="ch-cta-sub">' + todayDot + ' 오늘부터 세기 시작해요</span></div></div>' +
+      '</div>';
+    } else if (!st.doneDate){
+      /* ── 진행 중 (시안 04) ── */
+      var recs = aloneRoundRecs(st);
+      var pct = Math.min(100, Math.round(n) / 10);
+      var days = aloneDayNo(st.startDate);
+      var hn = Math.min(10, Math.floor(n / 100));
+      var nextStar = Math.min(10, hn + (n >= hn * 100 && n % 100 !== 0 || n === hn * 100 ? 1 : 0)) * 100;
+      if (n >= 1000) nextStar = 1000;
+      if (nextStar <= n) nextStar = Math.min(1000, (Math.floor(n / 100) + 1) * 100);
+      var left = Math.max(0, nextStar - n);
+      var avg = days > 0 ? (n / days) : 0;
+      var prev = (st.history || []).filter(function(h){ return h.round < st.round; }).sort(function(a, b){ return b.round - a.round; });
+      var histBox = prev.length ? chHistHTML(prev, '🏅 지난 완주 기록', prev.length + '회차 · 영구 보관') : '';
+      html = '<div class="k-card ch-active" aria-label="영어책 1,000권 도전 — 진행 중">' +
+        '<div class="ch-act-head"><div class="ch-act-l">' +
+          '<div class="ch-pills"><span class="ch-pill">🚀 영어책 1,000권 도전 · ' + st.round + '회차</span><span class="ch-pill green">🗓 ' + dotDate(st.startDate) + ' 시작 · ' + days + '일째</span></div>' +
+          '<h1>혼자 읽은 영어책을 세는 중!</h1></div>' +
+          '<div class="ch-act-count" aria-label="지금 ' + fmt(n) + ' / 1,000권, ' + pct + '퍼센트"><b>' + fmt(n) + '</b><span>/ 1,000권</span><em>' + pct.toFixed(1) + '%</em></div></div>' +
+        '<div class="ch-barwrap">' +
+          '<div class="ch-bar" role="img" aria-label="1,000권 중 ' + fmt(n) + '권, ' + pct.toFixed(1) + '퍼센트 진행"><i style="width:' + pct + '%"></i><span class="knob" style="left:' + pct + '%" aria-hidden="true">🚀</span><span class="goal" aria-hidden="true">🏆</span></div>' +
+          chStarsHTML(n) +
+          '<div class="ch-progfoot"><span>다음 별(' + nextStar + '권)까지 <b>' + fmt(left) + '권</b> 남았어요!</span><span class="r">⭐ ' + hn + ' / 10개 · 1,000권까지 ' + fmt(Math.max(0, 1000 - n)) + '권 남음</span></div>' +
+        '</div>' +
+        '<div class="ch-act-body">' +
+          '<div class="ch-sec ch-recent"><div class="ch-sec-h"><b>📚 최근 혼자 읽은 영어책</b><span>최근 5권</span></div><div class="ch-books">' + chRecentHTML(recs) + '</div></div>' +
+          '<div class="ch-sec ch-info"><div class="ch-sec-h"><b>🗓 도전 기록</b><span>' + st.round + '회차</span></div>' +
+            '<div class="ch-info-rows">' +
+              '<div class="ch-info-row"><span>시작한 날</span><b>' + dotDate(st.startDate) + ' (' + kDateWD(st.startDate) + ')</b></div>' +
+              '<div class="ch-info-row"><span>시작한 지</span><b>' + days + '일째<em>D+' + Math.max(0, days - 1) + '</em></b></div>' +
+              '<div class="ch-info-row"><span>하루 평균</span><b>' + avg.toFixed(1) + '권</b></div>' +
+              '<div class="ch-info-row"><span>다음 별 ' + nextStar + '권까지</span><b>' + fmt(left) + '권 남음</b></div>' +
+            '</div>' + histBox +
+            '<p class="ch-info-note">🙋 혼자 읽었어요를 체크한 영어책만 세요!</p></div>' +
+        '</div>' +
+      '</div>';
+    } else {
+      /* ── 1,000권 달성 (시안 05) ── */
+      pane.classList.add('ch-done');
+      var h = st.history.find(function(x){ return x.round === st.round; }) || { round: st.round, startDate: st.startDate, doneDate: st.doneDate, days: aloneDays(st.startDate, st.doneDate), count: ALONE_GOAL };
+      var allHist = (st.history || []).slice().sort(function(a, b){ return b.round - a.round; });
+      var histAllBox = chHistHTML(allHist, '🏅 완주 기록 보관함', allHist.length + '회차 · 영구 보관');
+      html = '<div class="k-card ch-done-main ch-confetti" aria-label="영어책 1,000권 도전 — ' + h.round + '회차 달성 완료">' +
+          '<span class="ch-fx" style="right:22px;top:14px;font-size:30px;transform:rotate(12deg)" aria-hidden="true">🎊</span>' +
+          '<span class="ch-fx" style="right:74px;top:60px;font-size:20px;opacity:.8;transform:rotate(-10deg)" aria-hidden="true">✨</span>' +
+          '<div class="ch-done-hero"><div class="ch-pills"><span class="ch-pill gold">🏆 ' + h.round + '회차 완주</span><span class="ch-pill green">🗓 ' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + '</span></div>' +
+            '<h1>1,000권 달성! 🎉</h1><p class="ch-sub gd">영어책 1,000권 도전, ' + h.round + '회차를 멋지게 완주했어요!</p></div>' +
+          '<div class="ch-record" aria-label="' + h.round + '회차 기록 요약"><div class="ch-rec hi"><b>1,000권</b><span>혼자 읽은 영어책</span></div>' +
+            '<div class="ch-rec"><b>' + fmt(h.days) + '일</b><span>걸린 날</span></div><div class="ch-rec"><b>10 / 10</b><span>모은 별</span></div></div>' +
+          '<div class="ch-nextnote"><span class="em" aria-hidden="true">🌟</span><div><b>다음 1,000권은 아직 시작 전이에요</b>' +
+            '<span><strong style="display:inline;color:#35577A;font-weight:800">🌟 다음 1,000권 도전 시작</strong>을 누르는 순간부터 ' + (st.round + 1) + '회차가 새로 세어져요. 저절로 시작되지 않아요!</span></div></div>' +
+          '<div class="ch-cta-wrap"><button type="button" class="ch-cta gold jua" data-chnext="1">🌟 다음 1,000권 도전 시작</button>' +
+            '<span class="ch-cta-sub">누르기 전까지는 ' + (st.round + 1) + '회차 0 / 1,000권 그대로예요</span></div>' +
+        '</div>' +
+        '<div class="k-card ch-done-side" aria-label="완주 기록과 다음 회차 대기">' +
+          '<div class="ch-sec-h"><b>🏅 완주 기록</b><span>' + h.round + '회차</span></div>' +
+          '<div class="ch-topbox"><div class="ch-medal" aria-hidden="true">🏆</div><div class="tx"><b>1,000 / 1,000권</b><span>100% 완주! 완주 배지 획득 🏅</span></div></div>' +
+          '<div class="ch-fullbar" role="img" aria-label="1,000권 중 1,000권 완주"></div>' +
+          '<div class="ch-fullrow"><span>' + dotDate(h.startDate) + ' 시작</span><b>' + dotDate(h.doneDate) + ' 달성</b></div>' +
+          chStarsHTML(1000) +
+          '<div class="ch-divider"></div>' +
+          '<div class="ch-round2"><div class="num" aria-hidden="true">' + (st.round + 1) + '회차</div>' +
+            '<div class="tx"><b>아직 시작 전이에요</b><span>위의 🌟 버튼을 누르면 ' + (st.round + 1) + '회차가 시작돼요!</span></div>' +
+            '<div class="zero" aria-label="' + (st.round + 1) + '회차 0 / 1,000권">0 / 1,000</div></div>' +
+          histAllBox +
+        '</div>';
+    }
+    pane.innerHTML = html;
   }
 
   function paintDate(){
@@ -33150,7 +34426,7 @@ function addKidDirect(name, emoji, color, birth){
       var info = (b && typeof b.shelfInfo === 'function') ? b.shelfInfo(o.title, o.lang, o.author, o.isbn) : null;
       if(info && info.pages) total = Math.floor(Number(info.pages) || 0);
     }
-    readDraft = { o: o, total: total, status: 'done', upTo: total > 0 ? Math.max(1, Math.round(total * 0.5)) : 0 };
+    readDraft = { o: o, total: total, status: 'done', upTo: total > 0 ? Math.max(1, Math.round(total * 0.5)) : 0, alone: false };
     paintReadModal();
     openModal($('#kReadModal'));
   }
@@ -33188,6 +34464,15 @@ function addKidDirect(name, emoji, color, birth){
         '<button type="button" class="k-rcard reading' + (reading ? ' on' : '') + '" data-krsts="reading" aria-pressed="' + (reading ? 'true' : 'false') + '">' +
           '<span class="ck">✓</span><span class="ic">📖</span><b>아직 읽는 중이에요</b><span class="sub">오늘은 여기까지!</span></button>' +
       '</div>' +
+      /* v2.8.63: 🙋 혼자 읽었어요 — 영어책을 '다 읽었어요!'로 고를 때만 보인다 */
+      (o.lang === 'en' && !reading
+        ? '<label class="f62-alone' + (d.alone ? ' on' : '') + '" id="kReadAloneRow" for="kReadAlone">' +
+            '<input type="checkbox" id="kReadAlone"' + (d.alone ? ' checked' : '') + '>' +
+            '<span class="f62-box" aria-hidden="true">✓</span>' +
+            '<span class="f62-tx"><b>🙋 혼자 읽었어요</b><small>어른 도움 없이 끝까지 읽은 영어책이에요</small></span>' +
+            '<span class="f62-gain">🚀 1,000권 +1</span>' +
+          '</label>'
+        : '') +
       '<div class="k-rsec"' + (reading ? '' : ' hidden') + '>' +
         '<div class="k-rqrow"><b>어디까지 읽었어?</b><span>책갈피를 여기까지 꿂아 볼까?</span></div>' +
         (d.total > 0 ? '' : '<div class="k-rneed"><input id="kReadTotal" inputmode="numeric" maxlength="5" placeholder="36" aria-label="총 쪽수"><span>총 쪽수</span></div>') +
@@ -33257,7 +34542,9 @@ function addKidDirect(name, emoji, color, birth){
       title: o.title, author: o.author, lang: o.lang, cover: o.cover, isbn: o.isbn,
       publisher: o.publisher, jlevel: o.jlevel, kind: o.kind,
       pages: pages || 0, totalPages: total || 0, readPages: end || 0,
-      status: reading ? 'reading' : 'done'
+      status: reading ? 'reading' : 'done',
+      /* v2.8.63: 🙋 혼자 읽었어요 (영어책 완독일 때만) */
+      alone: o.lang === 'en' && !reading && d.alone === true
     });
     return true;
   }
@@ -33330,6 +34617,8 @@ function addKidDirect(name, emoji, color, birth){
       kind: o.kind || '',
       memo: '',
       best: false,
+      /* v2.8.63: 🙋 혼자 읽었어요 */
+      alone: o.alone === true,
       createdAt: Date.now()
     };
     if(o.status === 'reading' || o.status === 'done') rec.status = o.status;
@@ -33591,7 +34880,7 @@ function addKidDirect(name, emoji, color, birth){
     build();
     paintTabLabel();
     mountParentThemeRow();
-    try{ state.tab = localStorage.getItem(TAB_KEY) === 'tree' ? 'tree' : 'home'; }catch(e){}
+    try{ var svT = localStorage.getItem(TAB_KEY); state.tab = (svT === 'tree' || svT === 'challenge') ? svT : 'home'; }catch(e){}
     if (urlWantsNews()){ try{ localStorage.setItem(KID_KEY, '1'); }catch(e){} state.tab = 'news'; }
     else if (wantKid) state.tab = 'home';      /* 늘 책장 홈부터 */
     applyMode();
@@ -35304,8 +36593,17 @@ function addKidDirect(name, emoji, color, birth){
     render();
     toast('📰 「' + a.title.slice(0, 18) + (a.title.length > 18 ? '…' : '') + '」 기사를 펼쳤어요');
   }
-  /* 화면 밖에 둔 진짜 입력칸 하나 — iPad 사파리에서도 키보드가 뜨고, 다시 그려도 포커스가 살아 있다 */
+  /* v2.8.63: 가로세로 퍼즐 입력 — iPad 사파리에서도 키보드·한글 조합이 확실히 동작하도록 고쳤다.
+     · 진짜 <input> 하나를 지금 고른 칸 바로 위에 겹쳐 둔다(칸 크기 그대로 · 글씨는 투명)
+     · input · compositionend 둘 다에서 마지막 한글 음절을 받는다(조합 중 input 은 건너뜀)
+     · 칸을 다시 그린 뒤에는 반드시 새 칸 위치로 입력칸을 옮기고 초점을 준다 */
   var xwInp = null, xwComposing = false;
+  function xwCommit(raw){
+    var v = String(raw == null ? '' : raw);
+    if (!v) return;
+    var ch = v.slice(-1);
+    if (ch >= '가' && ch <= '힣') xwPlace(ch);
+  }
   function xwEnsureInput(){
     if (xwInp && document.body.contains(xwInp)) return xwInp;
     xwInp = document.getElementById('xwInput');
@@ -35314,6 +36612,7 @@ function addKidDirect(name, emoji, color, birth){
       xwInp.id = 'xwInput';
       xwInp.type = 'text';
       xwInp.setAttribute('inputmode', 'text');
+      xwInp.setAttribute('enterkeyhint', 'done');
       xwInp.setAttribute('autocomplete', 'off');
       xwInp.setAttribute('autocapitalize', 'off');
       xwInp.setAttribute('autocorrect', 'off');
@@ -35324,13 +36623,13 @@ function addKidDirect(name, emoji, color, birth){
       xwInp.addEventListener('compositionend', function(){
         xwComposing = false;
         var v = xwInp.value; xwInp.value = '';
-        if (v){ var ch = v.slice(-1); if (ch >= '가' && ch <= '힣') xwPlace(ch); }
+        if (v) xwCommit(v);
       });
       xwInp.addEventListener('input', function(e){
-        if (xwComposing || e.isComposing) return;
+        if (xwComposing || (e && e.isComposing)) return;
         var v = xwInp.value; if (!v) return;
-        var ch = v.slice(-1); xwInp.value = '';
-        if (ch >= '가' && ch <= '힣') xwPlace(ch);
+        xwInp.value = '';
+        xwCommit(v);
       });
       xwInp.addEventListener('keydown', function(e){
         if (e.isComposing || xwComposing) return;
@@ -35338,19 +36637,46 @@ function addKidDirect(name, emoji, color, birth){
         else if (e.key === 'ArrowLeft'){ e.preventDefault(); xwMove(-1); }
         else if (e.key === 'ArrowRight'){ e.preventDefault(); xwMove(1); }
         else if (e.key === 'Escape'){ xwBlurInput(); }
+        else if (e.key === 'Enter'){ e.preventDefault(); xwBlurInput(); }
       });
+      /* 한글 IME 조합이 끝난 바로 그 순간의 입력은 중복으로 들어오지 않게 비운다 */
+      xwInp.addEventListener('compositionupdate', function(){ xwComposing = true; });
     }
     return xwInp;
   }
+  function xwPositionInput(){
+    if (!xwInp) return;
+    var el = (XW && XW.active) ? document.querySelector('.kn-tile[data-k="' + XW.active + '"]') : null;
+    var r = el ? el.getBoundingClientRect() : null;
+    xwInp.style.position = 'fixed';
+    if (r && r.width > 0 && r.height > 0){
+      xwInp.style.left = Math.round(r.left) + 'px';
+      xwInp.style.top = Math.round(r.top) + 'px';
+      xwInp.style.width = Math.max(28, Math.round(r.width)) + 'px';
+      xwInp.style.height = Math.max(28, Math.round(r.height)) + 'px';
+    } else {
+      xwInp.style.left = '12px'; xwInp.style.top = '12px';
+      xwInp.style.width = '28px'; xwInp.style.height = '28px';
+    }
+  }
   function xwFocusInput(){
     var inp = xwEnsureInput();
+    xwPositionInput();
     try{ inp.focus({ preventScroll: true }); }catch(e){ try{ inp.focus(); }catch(e2){} }
+    /* iPad 사파리: 칸을 다시 그리느라 초점이 풀렸으면 한 번 더 잡아 준다 */
+    setTimeout(function(){
+      try{
+        if (document.getElementById('xwGrid') && document.activeElement !== inp){ xwPositionInput(); inp.focus({ preventScroll: true }); }
+      }catch(e){}
+    }, 30);
   }
   function xwBlurInput(){ if (xwInp){ try{ xwInp.blur(); }catch(e){} xwInp.value = ''; } }
 
   function xwHTML(){
     if (!XW && !xwInit()) return '<p class="kn-empty">이번 주에는 퍼즐 낱말이 없어요.</p>';
-    var cell = Math.max(34, Math.min(66, Math.floor(Math.min((520 - 6 * (XW.cols - 1)) / XW.cols, (400 - 6 * (XW.rows - 1)) / XW.rows))));
+    /* v2.8.63: 좁은 폰 화면(390px)에서도 퍼즐 판이 패널 밖으로 넘치지 않게 화면 너비를 반영한다 */
+    var availW = Math.min(520, Math.max(260, (window.innerWidth || 1180) - 110));
+    var cell = Math.max(28, Math.min(66, Math.floor(Math.min((availW - 6 * (XW.cols - 1)) / XW.cols, (400 - 6 * (XW.rows - 1)) / XW.rows))));
     var tiles = Object.keys(XW.cells).map(function(k){
       var c = XW.cells[k];
       var isCur = (k === XW.active && !c.ok);
@@ -35381,7 +36707,7 @@ function addKidDirect(name, emoji, color, birth){
         hintBox = '<div class="xw-hintbox on" id="xwHintBox" aria-live="polite"><div class="top"><span class="lab">💡 초성 힌트</span>' +
           '<span class="who">' + sel.n + '번 ' + (sel.dir === 'A' ? '가로' : '세로') + ' · 답 ' + sel.w.length + '글자</span></div>' +
           '<span class="chs">' + chs + '</span><span class="note">답 글자의 첫소리예요</span></div>';
-      } else hintBox = '<div class="xw-hintbox" id="xwHintBox" aria-live="polite"></div>';
+      } else hintBox = '';   /* v2.8.63: 초성 힌트는 버튼을 눌렀을 때만 그린다(처음엔 숨김) */
     }
     var allDone = XW.words.length && XW.words.every(function(w){ return w.done; });
     return '<div class="kn-xw xw-v2">' +
@@ -35569,7 +36895,7 @@ function addKidDirect(name, emoji, color, birth){
       wordStep(t.closest('[data-wprev]') ? -1 : 1); return;
     }
     if (t.closest('[data-close-sheet]')){ V.sheet = V.wordBack || ''; V.wordBack = ''; render(); return; }
-    if (t === $('.kn-sheet')){ V.sheet = ''; render(); return; }
+    if (t === $('.kn-sheet')){ xwBlurInput(); V.sheet = ''; render(); return; }
     if ((el = t.closest('[data-field]'))){
       V.field = el.getAttribute('data-field');
       var it = issue();
@@ -35650,6 +36976,7 @@ function addKidDirect(name, emoji, color, birth){
       save(); render(); return;
     }
     if (t.closest('[data-sheet]')){
+      xwBlurInput();   /* v2.8.63: 시트를 닫거나 바꾸면 퍼즐 입력칸 초점도 놓는다 */
       var k = t.closest('[data-sheet]').getAttribute('data-sheet');
       if (k === 'settings'){
         var b = document.getElementById('kExitBtn');
@@ -35666,6 +36993,7 @@ function addKidDirect(name, emoji, color, birth){
       render(); return;
     }
     if (t.closest('[data-weekend]')){
+      xwBlurInput();
       V.sheet = 'weekend';
       if (V.wk === 'xw') XW = null;
       render(); return;
@@ -36473,9 +37801,22 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   .h-reset{height:30px;padding:0 11px;font-size:11.5px}
   .h-dsec-r{gap:9px}
 }
+
+/* v2.8.63 — 국어사전 「한자로 보면」: 한자 · 뜻 · 음 한 줄씩 */
+.d-hanja .hrows{display:flex;flex-direction:column;gap:6px}
+.d-hanja .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.2}
+.d-hanja .hrow .hch{flex:none;min-width:44px;text-align:center;font-family:"Ma Shan Zheng","Noto Serif CJK KR",serif;font-weight:400;
+  font-size:34px;line-height:1.1;color:#3B2E1F;padding:0 4px}
+.d-hanja .hrow .hhun,.d-hanja .hrow .heum{display:inline-flex;align-items:baseline;gap:5px;padding:3px 9px;border-radius:9px;
+  background:#FFFDF8;border:1px solid #E6D6BA;font-size:14px;font-weight:800;color:#5E4B33;letter-spacing:-.01em}
+.d-hanja .hrow i{font-style:normal;font-size:10.5px;font-weight:800;color:#A08A66;letter-spacing:.02em}
+.d-hanja .hrow em{font-style:normal;color:#3B2E1F;font-weight:800}
+.d-hanja .hrow .heum{background:#F6F1E7}
 </style>
 <script src="hanja-data.js"></script>
 <script src="hanja-huneum.js"></script>
+<script src="hanja8-data.js"></script>
+<script src="hanzi-strokes8.js"></script>
 <script>
 /* ============================================================
    v2.8.61 — 우리 집 책장 사전 3종 (국어사전 · 영어사전 · 한자사전)
@@ -36599,6 +37940,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       if (!el) return;
       el.addEventListener('click', onDictClick);
       el.addEventListener('keydown', onDictKey);
+      el.addEventListener('change', onDictHanjaChange);
     });
     return true;
   }
@@ -36622,6 +37964,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     }
   }
   function closeDict(){
+    try{ hStopAnim(); }catch(e){}
     if (layer.ko) layer.ko.hidden = true;
     if (layer.en) layer.en.hidden = true;
     if (layer.hanja) layer.hanja.hidden = true;
@@ -36742,19 +38085,41 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     var v = t[c];
     return (typeof v === 'string') ? v : '';
   }
+  /* v2.8.63: 「한자로 보면」 — 한자 중복을 없애고 한자 · 뜻 · 음을 한 줄씩 깔끔하게 보여 준다
+     (큰 글씨로 한자어를 또 그리고 아래에 같은 한자를 되풀이하던 것을 없앴다) */
+  function hHunEumOfChar(c){
+    var e8 = null;
+    try{ e8 = (typeof hByCh === 'function') ? hByCh(c) : null; }catch(e){ e8 = null; }
+    if (e8 && e8.hunEum) return String(e8.hunEum);
+    var info = hanjaLookup(c);
+    if (info && info.h && info.e) return String(info.h) + ' ' + String(info.e);
+    var t = huneumOf(c);
+    if (t) return String(t);
+    return '';
+  }
+  function hSplitHunEum(txt){
+    txt = String(txt == null ? '' : txt).trim();
+    if (!txt) return { hun: '', eum: '' };
+    var m = txt.match(/^(.*\S)\s+(\S+)$/);
+    if (!m) return { hun: txt, eum: '' };
+    return { hun: m[1], eum: m[2] };
+  }
   function hanjaBlock(e){
     if (!e || !e.hanja) return '';
-    var glyph = String(e.hanja);
-    var word = String(e.hanjaFull || glyph);
-    var parts = glyph.split('').map(function(c){
-      var info = hanjaLookup(c);
-      var tex = info ? (info.h + ' ' + info.e) : '';
-      if (!tex) tex = huneumOf(c);
-      return '<i>' + esc(c) + '</i>' + esc(tex);
-    }).join(' ');
-    return '<div class="d-xblock d-hanja"><span class="lab">🖌️ 한자로 보면</span><div class="row">' +
-      '<span class="glyph" aria-hidden="true">' + esc(glyph) + '</span>' +
-      '<span class="tx"><b>' + esc(word) + '</b><br>' + parts + '</span></div></div>';
+    var glyph = String(e.hanja).replace(/\s+/g, '');
+    var seen = {}, uniq = [];
+    glyph.split('').forEach(function(c){
+      if (!c || seen[c]) return;
+      seen[c] = 1; uniq.push(c);
+    });
+    if (!uniq.length) return '';
+    var rows = uniq.map(function(c){
+      var he = hSplitHunEum(hHunEumOfChar(c));
+      return '<span class="hrow"><b class="hch">' + esc(c) + '</b>' +
+        '<span class="hhun"><i>뜻</i><em>' + esc(he.hun || '—') + '</em></span>' +
+        '<span class="heum"><i>음</i><em>' + esc(he.eum || '—') + '</em></span></span>';
+    }).join('');
+    return '<div class="d-xblock d-hanja"><span class="lab">🖌️ 한자로 보면</span><div class="hrows">' + rows + '</div></div>';
   }
   function koMainHTML(d, st){
     var entries = normEntries('ko', d);
@@ -36901,59 +38266,100 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       '<aside class="d-side">' + side + '</aside></main>';
   }
 
+  /* v2.8.63: 음원 재생 실패 수정 — 예전에는 p.catch(function(){}) 로 오류를 삼키고 끝나서
+     fun 등 일부 단어가 소리 없이 멈췄다. 이제 재생을 실패하면(play() 거부·error 이벤트)
+     speechSynthesis 로 확실히 읽어 준다(영어는 en-US). */
+  function speechFallback(kind, word){
+    if (!(window.speechSynthesis && window.SpeechSynthesisUtterance)) return false;
+    try{
+      var w = String(word || '').trim();
+      if (!w) return false;
+      var u = new SpeechSynthesisUtterance(w);
+      u.lang = kind === 'en' ? 'en-US' : 'ko-KR';
+      u.rate = .85;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      return true;
+    }catch(e){ return false; }
+  }
   function say(kind){
     var d = ds[kind] && ds[kind].data;
     if (!d) return;
     var es = normEntries(kind, d);
     var audio = '';
     for (var i = 0; i < es.length; i++){ if (es[i] && es[i].pronAudio){ audio = es[i].pronAudio; break; } }
+    var word = (es[0] && es[0].word) || (ds[kind] && ds[kind].q) || '';
+    var spoke = false;
+    var fallback = function(){
+      if (spoke) return; spoke = true;
+      speechFallback(kind, word);
+    };
     if (audio){
       try{
         var a = new Audio(audio);
+        var settled = false;
+        var fail = function(){
+          if (settled) return; settled = true;
+          try{ a.pause(); }catch(e){}
+          fallback();
+        };
+        a.addEventListener('error', fail);
         var p = a.play();
-        if (p && p.catch) p.catch(function(){});
+        if (p && typeof p.then === 'function') p.then(function(){ settled = true; }, fail);
+        else if (p === undefined){ /* 아주 옛 브라우저: error 이벤트가 오면 fail 이 돈다 */ }
         return;
-      }catch(e){}
+      }catch(e){ /* Audio 를 못 만들면 아래 speechSynthesis 로 */ }
     }
-    if (kind === 'en' && window.speechSynthesis && window.SpeechSynthesisUtterance){
-      try{
-        var word = (es[0] && es[0].word) || ds.en.q;
-        var u = new SpeechSynthesisUtterance(word);
-        u.lang = 'en-US'; u.rate = .85;
-        speechSynthesis.cancel(); speechSynthesis.speak(u);
-      }catch(e){}
-    }
+    if (kind === 'en') fallback();
   }
 
-  /* ---------- 한자사전 ---------- */
-  function hChars(){ return (window.HANJA_CHARS && window.HANJA_CHARS.length) ? window.HANJA_CHARS : []; }
-  var HANJA_START = '2026-12-18';   /* 처음 1일차(天) — ↺ 처음부터 초기화하면 오늘 날짜로 다시 잡는다 */
+  /* ---------- 한자사전 (v2.8.63: 한국어문회 8급 50자) ----------
+     · 50자(한국어문회 8급 배정한자) — 장음 표시 없음
+     · 4탭: 오늘의 한자 · 획순 따라 쓰기 · 오늘의 퀴즈 · 한자 서랍
+     · 저장: localStorage(HKEY) { v:2, start, learned:{ch:{date}} } · JSON·구글 백업의 hanja 항목
+     · 오늘의 퀴즈: HANJA8.questions 350문제(50자×7유형) 정적 내장, 보기 선택지 한자는 모두 8급 50자 안 */
+  var HANJA_START = '2026-12-22';
   function isoDateOk(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function hData(){ return (window.HANJA8 && Array.isArray(window.HANJA8.chars)) ? window.HANJA8 : null; }
+  function hChars(){ var d = hData(); return d ? d.chars : []; }
+  function hStrokeData(){ return window.HANZI_STROKES || {}; }
+  function hByCh(ch){
+    var list = hChars();
+    for (var i = 0; i < list.length; i++) if (list[i].ch === ch) return list[i];
+    return null;
+  }
   function hLoad(){
     try{
       var o = JSON.parse(localStorage.getItem(HKEY) || 'null');
       if (o && typeof o === 'object' && o.learned && typeof o.learned === 'object'){
-        /* v2.8.62: 진도를 다시 시작한 날(start)도 함께 기억한다. 예전 기록에는 없으므로 처음 1일차(2026-12-18)로 본다 */
-        return { v:1, start: isoDateOk(o.start) ? String(o.start) : HANJA_START, learned: o.learned };
+        var learned = {};
+        Object.keys(o.learned).forEach(function(k){
+          if (!hByCh(k)) return;                       /* 8급 50자 밖의 예전 기록은 서랍에 담지 않는다 */
+          var r = o.learned[k];
+          var dt = r && r.date ? String(r.date).slice(0, 10) : '';
+          if (isoDateOk(dt)) learned[k] = { date: dt };
+        });
+        if (o.v === 2) return { v: 2, start: isoDateOk(o.start) ? String(o.start) : todayStr(), learned: learned };
+        /* 예전(300자)에서 8급 50자로: 50자 안에서 배운 기록은 살리고, 오늘의 한자 1일차는 오늘부터 새로 */
+        return { v: 2, start: todayStr(), learned: learned };
       }
     }catch(e){}
-    return { v:1, start: HANJA_START, learned:{} };
+    return { v: 2, start: todayStr(), learned: {} };
   }
   function hSave(o){
-    try{ localStorage.setItem(HKEY, JSON.stringify({ v:1, start: isoDateOk(o && o.start) ? String(o.start) : HANJA_START, learned: (o && o.learned && typeof o.learned === 'object') ? o.learned : {} })); }catch(e){}
+    try{ localStorage.setItem(HKEY, JSON.stringify({ v: 2, start: isoDateOk(o && o.start) ? String(o.start) : todayStr(), learned: (o && o.learned && typeof o.learned === 'object') ? o.learned : {} })); }catch(e){}
     try{ if (window.__rcBridge && window.__rcBridge.hanjaChanged) window.__rcBridge.hanjaChanged(); }catch(e){}
   }
   function hanjaPayload(){
     try{
       var o = hLoad(); var keys = Object.keys(o.learned);
       if (!keys.length){
-        /* v2.8.62: 초기화해서 진도만 다시 잡은 날(start)이 있으면 그것만이라도 백업에 남긴다 */
-        if (o.start !== HANJA_START) return { v: 1, start: o.start, learned: {} };
+        if (o.start !== HANJA_START) return { v: 2, start: o.start, learned: {} };
         return null;
       }
       var learned = {};
-      keys.forEach(function(k){ var r = o.learned[k]; if (r && r.date) learned[k] = { date: String(r.date).slice(0, 10) }; });
-      return { v: 1, start: o.start, learned: learned };
+      keys.forEach(function(k){ var r = o.learned[k]; if (r && isoDateOk(r.date)) learned[k] = { date: String(r.date).slice(0, 10) }; });
+      return { v: 2, start: o.start, learned: learned };
     }catch(e){ return null; }
   }
   function hanjaApply(v, merge){
@@ -36962,27 +38368,29 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       var curS = hLoad(); var incN = 0;
       var vStart = isoDateOk(v.start) ? String(v.start) : '';
       var hadOwnStart = false;
-      try{ var raw = JSON.parse(localStorage.getItem(HKEY) || 'null'); hadOwnStart = !!(raw && isoDateOk(raw.start)); }catch(e){}
-      if (!merge){ curS = { v:1, start: vStart || HANJA_START, learned:{} }; }
+      try{ var raw = JSON.parse(localStorage.getItem(HKEY) || 'null'); hadOwnStart = !!(raw && raw.v === 2 && isoDateOk(raw.start)); }catch(e){}
+      if (!merge){ curS = { v: 2, start: vStart || HANJA_START, learned: {} }; }
       else if (vStart && !hadOwnStart) curS.start = vStart;
       Object.keys(v.learned).forEach(function(k){
+        if (!hByCh(k)) return;
         var r = v.learned[k];
         if (!r || typeof r !== 'object') return;
         var dt = String(r.date || '').slice(0, 10);
-        if (!dt) return;
+        if (!isoDateOk(dt)) return;
         if (!curS.learned[k]){ curS.learned[k] = { date: dt }; incN++; }
-        else if (merge && dt < String(curS.learned[k].date || '9999')){ curS.learned[k] = { date: dt }; }
+        else if (merge && dt < String(curS.learned[k].date || '9999')) curS.learned[k] = { date: dt };
       });
+      curS.v = 2;
       hSave(curS);
       if (cur === 'hanja') paintHanja();
       return merge ? incN : Object.keys(curS.learned).length;
     }catch(e){ return 0; }
   }
-  /* v2.8.62: start(다시 시작한 날)부터 날짜 수를 세어 1일차 = 첫 한자(天). 초기화하면 오늘부터 다시 1일차 */
+  /* start(처음 1일차)부터 날짜 수 — 50자를 돌아가며 하루 한 글자 */
   function dayNumber(d, start){
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start || HANJA_START)) || [0, '2026', '12', '18'];
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start || HANJA_START)) || [0, '2026', '12', '22'];
     var t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    var n = Math.floor((t - Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) / 86400000) + 1;   /* 2026-12-18 = 1일차 */
+    var n = Math.floor((t - Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) / 86400000) + 1;
     return n > 0 ? n : 1;
   }
   function todayPick(o){
@@ -36991,121 +38399,691 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     var idx = ((n - 1) % list.length + list.length) % list.length;
     return { entry: list[idx], day: n, idx: idx };
   }
-  var hs = { cur: 'today' };
-
-  /* v2.8.62: 여는 것만으로는 한자 서랍에 담지 않는다 — 카드의 ✓ 배웠어요 를 눌러야 담긴다 */
-  function openHanja(){
-    ensureLayers();
-    hs.cur = 'today';
-    paintHanja();
-  }
-  function paintHanja(){
-    var el = layer.hanja; if (!el) return;
-    el.innerHTML = hanjaHTML();
-  }
   function todayDateLabel(iso){
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
     if (!m) return '';
     return Number(m[2]) + '월 ' + Number(m[3]) + '일';
   }
+  var hs = { cur: 'today', curCh: '', sel: '', qtype: 1, answers: {}, strokeCur: 0, anim: { playing: false, token: 0, raf: 0, timer: 0 }, resetArmed: false, armedTimer: 0 };
+
+  function openHanja(){
+    ensureLayers();
+    hs.cur = 'today';
+    var o = hLoad(); var tp = todayPick(o);
+    hs.curCh = tp ? tp.entry.ch : '';
+    hs.sel = hs.curCh;
+    hs.qtype = 1;
+    hs.answers = {};
+    hs.strokeCur = 0;
+    paintHanja();
+  }
+  function paintHanja(){
+    var el = layer.hanja; if (!el) return;
+    hStopAnim();
+    el.innerHTML = hanjaHTML();
+    afterHanjaPaint();
+  }
+  function hStopAnim(){
+    var a = hs.anim;
+    a.token++;
+    if (a.timer){ clearTimeout(a.timer); a.timer = 0; }
+    if (a.raf){ try{ cancelAnimationFrame(a.raf); }catch(e){} a.raf = 0; }
+    a.playing = false;
+  }
+  function hLearnedCount(list, o){ return (list || []).filter(function(c){ return !!(o && o.learned && o.learned[c.ch]); }).length; }
+  function hOptionsHTML(list, sel, o){
+    return list.map(function(x){
+      return '<option value="' + esc(x.ch) + '"' + (x.ch === sel ? ' selected' : '') + '>' +
+        x.no + '. ' + esc(x.ch + ' ' + x.hunEum) + (o && o.learned[x.ch] ? ' ✓' : '') + '</option>';
+    }).join('');
+  }
+
   function hanjaHTML(){
     var list = hChars();
+    if (!list.length){
+      return '<div class="h-wrap"><header class="h-head"><a class="h-back" href="#" data-dback="1"><span class="ar">←</span> 책장으로</a>' +
+        '<div class="h-brand"><span class="h-seal" aria-hidden="true">漢</span><div><h1>한자사전</h1><p>한국어문회 8급 50자</p></div></div></header>' +
+        '<main class="h-main"><div class="h-empty"><div class="big">📖</div><h3>한자 데이터를 읽지 못했어요</h3><p>hanja8-data.js 를 확인해 주세요.</p></div></main></div>';
+    }
     var o = hLoad();
-    var pick = todayPick(o);
-    var learnedN = Object.keys(o.learned).filter(function(k){ return list.some(function(c){ return c.ch === k; }); }).length;
-    var total = list.length;
-    var e = pick ? pick.entry : null;
-    var nextE = pick ? list[(pick.idx + 1) % list.length] : null;
-    var todayLearned = e && o.learned[e.ch] ? 1 : 0;
+    if (!hs.curCh || !hByCh(hs.curCh)){ var tp0 = todayPick(o); hs.curCh = tp0 ? tp0.entry.ch : list[0].ch; }
+    var learnedN = hLearnedCount(list, o);
     var tabs = '<nav class="h-tabs" role="tablist" aria-label="한자사전 화면">' +
       '<button type="button" class="h-tab' + (hs.cur === 'today' ? ' on' : '') + '" data-htab="today" role="tab" aria-selected="' + (hs.cur === 'today') + '">오늘의 한자</button>' +
+      '<button type="button" class="h-tab' + (hs.cur === 'stroke' ? ' on' : '') + '" data-htab="stroke" role="tab" aria-selected="' + (hs.cur === 'stroke') + '">획순 따라 쓰기</button>' +
+      '<button type="button" class="h-tab' + (hs.cur === 'quiz' ? ' on' : '') + '" data-htab="quiz" role="tab" aria-selected="' + (hs.cur === 'quiz') + '">오늘의 퀴즈</button>' +
       '<button type="button" class="h-tab' + (hs.cur === 'drawer' ? ' on' : '') + '" data-htab="drawer" role="tab" aria-selected="' + (hs.cur === 'drawer') + '">한자 서랍 <span class="n">' + learnedN + '</span></button>' +
       '</nav>';
-    var main = hs.cur === 'drawer' ? drawerHTML(list, o, learnedN) : todayHTML(e, pick, nextE, learnedN, total, o);
+    var main;
+    if (hs.cur === 'stroke') main = strokeHTML(list, o);
+    else if (hs.cur === 'quiz') main = quizHTML(list, o);
+    else if (hs.cur === 'drawer') main = drawerHTML(list, o, learnedN);
+    else main = todayHTML(list, o);
     return '<div class="h-wrap">' +
       '<header class="h-head">' +
         '<a class="h-back" href="#" data-dback="1"><span class="ar">←</span> 책장으로</a>' +
         '<div class="h-brand"><span class="h-seal" aria-hidden="true">漢</span>' +
-          '<div><h1>한자사전</h1><p>하루 한 글자 · 쉬운 한자어로 익혀요</p></div></div>' +
+          '<div><h1>한자사전</h1><p>한국어문회 8급 50자 · 훈음·획순·오늘의 퀴즈</p></div></div>' +
         '<div class="h-prog">' +
-          '<span class="h-pill"><i class="dot" aria-hidden="true"></i> 배운 한자 <b>' + learnedN + '</b> / ' + total + '자</span>' +
-          '<span class="h-pill on">오늘 <b>' + todayLearned + '</b> / 1자</span>' +
+          '<span class="h-pill"><i class="dot" aria-hidden="true"></i> 배운 한자 <b>' + learnedN + '</b> / ' + list.length + '자</span>' +
+          '<span class="h-pill on">한국어문회 <b>8급</b> 50자</span>' +
         '</div>' +
       '</header>' + tabs + main + '</div>';
   }
-  function todayHTML(e, pick, nextE, learnedN, total, o){
-    if (!e) return '<main class="h-main"><div class="h-empty"><div class="big">📖</div><h3>한자 데이터를 읽지 못했어요</h3><p>hanja-data.js 를 확인해 주세요.</p></div></main>';
-    var learnedToday = !!(o && o.learned && o.learned[e.ch]);
-    var cards = e.words.map(function(w, i){
+
+  /* ── 01 · 오늘의 한자 ── */
+  function todayHTML(list, o){
+    var c = hByCh(hs.curCh) || list[0];
+    var idx = list.indexOf(c);
+    var prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
+    var learned = !!(o && o.learned && o.learned[c.ch]);
+    var tp = todayPick(o);
+    var isToday = !!(tp && tp.entry && tp.entry.ch === c.ch);
+    var cards = c.words.map(function(w, wi){
       var parts = w.p.map(function(p){ return '<span class="h-hj">' + esc(p) + '</span>'; }).join('<span class="h-plus">+</span>');
-      return '<article class="h-card c' + (i + 1) + '">' +
+      return '<article class="h-card c' + (wi + 1) + '">' +
         '<div class="h-ctop"><div><div class="h-parts">' + parts + '</div><div class="h-reading">' + esc(w.r) + '</div></div>' +
         '<span class="h-tag">' + esc(w.tag) + '</span></div>' +
         '<h3 class="h-word">' + esc(w.w) + '</h3>' +
         '<p class="h-def">' + esc(w.d) + '</p>' +
-        '<p class="h-ex">' + esc(w.ex) + '</p>' +
-        '</article>';
+        '<p class="h-ex">' + esc(w.ex) + '</p></article>';
     }).join('');
-    var wordLine = e.words.map(function(w){ return esc(w.w); }).join('<span class="sep">·</span>');
-    return '<main class="h-main">' +
-      '<section class="h-top" aria-label="오늘의 한자">' +
-        '<div class="h-sheet"><span class="h-glyph" aria-hidden="true">' + esc(e.ch) + '</span>' +
-          '<span class="h-glyph-sub">하루 한 글자 · ' + pick.day + '일차</span></div>' +
-        '<div class="h-intro">' +
-          '<div class="h-eyebrow">오늘의 한자 · ' + pick.day + '일차 · ' + esc(e.theme) + '</div>' +
-          '<h2 class="h-hun">' + esc(e.h + ' ' + e.e) + '<span class="en">' + esc(e.ch) + '</span>' +
-            '<svg viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 6 C40 1 70 9 108 5 S176 2 217 6" fill="none" stroke="#D9A46A" stroke-width="3.2" stroke-linecap="round"/></svg>' +
-          '</h2>' +
-          '<div><span class="h-meaning">' + esc(e.mean) + '</span></div>' +
-          '<p class="h-words">이 글자로 만든 어휘 <b>' + e.words.length + '개</b><span class="sep">·</span>' + wordLine + '</p>' +
+    var sub = (c.words[0] && c.words[0].d) ? c.words[0].d : '';
+    return '<main class="h-main study">' +
+      '<section class="st-top" aria-label="오늘의 한자">' +
+        '<div class="st-sheet"><span class="st-glyph" aria-hidden="true">' + esc(c.ch) + '</span>' +
+          '<span class="st-glyph-sub">한국어문회 8급 · ' + c.no + ' / ' + list.length + '</span></div>' +
+        '<div class="st-intro">' +
+          '<div class="h-eyebrow">' + (isToday ? '오늘의 한자' : '한국어문회 8급 한자') + ' · ' + c.no + '번째 글자</div>' +
+          '<div class="st-label">대표훈음</div>' +
+          '<div class="st-hunwrap"><h2 class="st-hun">' + esc(c.hunEum) + '</h2>' +
+            '<svg viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 6 C40 1 70 9 108 5 S176 2 217 6" fill="none" stroke="#D9A46A" stroke-width="3.2" stroke-linecap="round"/></svg></div>' +
+          '<div class="st-meanrow"><span class="st-mean">' + esc(c.mean) + '</span><span class="st-meansub">' + esc(sub) + '</span></div>' +
+          '<div class="st-chips"><span class="st-chip"><i>부수</i> ' + esc(c.bu) + '</span>' +
+            '<span class="st-chip"><i>총획</i> ' + c.total + '획</span></div>' +
+        '</div>' +
+        '<div class="st-actions">' +
+          '<button type="button" class="st-tool" data-htab="stroke"><span class="em">✏️</span> 획순 따라 쓰기</button>' +
+          '<button type="button" class="st-tool" data-htab="quiz"><span class="em">📝</span> 오늘의 퀴즈</button>' +
         '</div>' +
       '</section>' +
-      '<div class="h-sec"><h2>이 글자로 만든 쉬운 한자어 <b>' + e.words.length + '개</b></h2>' +
+      '<div class="h-sec"><h2>이 글자로 만든 쉬운 한자어 <b>' + c.words.length + '개</b></h2>' +
         '<span class="tip">한자 뜻을 이어 붙이면 낱말의 뜻이 풀려요</span></div>' +
       '<section class="h-cards" aria-label="쉬운 한자어 3개">' + cards + '</section>' +
-      '<footer class="h-foot">' +
-        '<span class="h-tomorrow"><span class="hj" aria-hidden="true">' + esc(nextE ? nextE.ch : '') + '</span> 내일의 글자 <b>' + esc(nextE ? (nextE.h + ' ' + nextE.e) : '') + '</b></span>' +
-        (learnedToday
-          ? '<span class="h-learnbtn done" role="status">✓ 배움 완료</span>'
-          : '<button type="button" class="h-learnbtn" data-hlearn="' + esc(e.ch) + '" aria-label="' + esc(e.ch + ' ' + e.h + ' ' + e.e) + ' 배웠어요" title="한자 서랍에 담기">✓ 배웠어요</button>') +
+      '<footer class="st-foot">' +
+        '<div class="st-nav">' +
+          '<button type="button" class="st-navbtn prev" data-hnav="prev"><span class="hj" aria-hidden="true">' + esc(prev.ch) + '</span><span><small>이전 글자</small><b>' + esc(prev.hun + ' ' + prev.eum) + '</b></span></button>' +
+          '<button type="button" class="st-navbtn next" data-hnav="next"><span><small>다음 글자</small><b>' + esc(next.hun + ' ' + next.eum) + '</b></span><span class="hj" aria-hidden="true">' + esc(next.ch) + '</span></button>' +
+          '<span class="st-page"><b>' + c.no + '</b> / ' + list.length + '</span>' +
+        '</div>' +
+        '<div class="st-cta">' +
+          (learned ? '<span class="h-learnbtn done" role="status">✓ 배움 완료</span>'
+                   : '<button type="button" class="h-learnbtn" data-hlearn="' + esc(c.ch) + '">✓ 배웠어요</button>') +
+        '</div>' +
       '</footer>' +
     '</main>';
   }
-  function drawerHTML(list, o, learnedN){
-    var byCh = {};
-    list.forEach(function(c){ byCh[c.ch] = c; });
-    var items = Object.keys(o.learned).filter(function(k){ return byCh[k]; });
-    items.sort(function(a, b){
-      var da = String(o.learned[a].date || ''), db = String(o.learned[b].date || '');
-      if (da !== db) return da < db ? 1 : -1;
-      return list.indexOf(byCh[b]) - list.indexOf(byCh[a]);
-    });
-    var body;
-    if (!items.length){
-      body = '<div class="h-empty"><div class="big">🗄️</div><h3>한자 서랍이 아직 비어 있어요</h3>' +
-        '<p>「오늘의 한자」에서 <b>✓ 배웠어요</b>를 누르면<br>오늘의 한자와 쉬운 한자어가 여기에 차곡차곡 모여요.</p></div>';
-    } else {
-      body = '<div class="h-sgrid" aria-label="배운 한자">' + items.map(function(k){
-        var c = byCh[k], dt = String(o.learned[k].date || '');
-        var words = c.words.map(function(w){
-          return '<li><b>' + esc(w.w) + '</b><small>' + esc(w.r) + '</small><em>' + esc(w.d) + '</em></li>';
-        }).join('');
-        return '<article class="h-scard" data-hch="' + esc(k) + '">' +
-          '<div class="h-sctop"><span class="h-scglyph" aria-hidden="true">' + esc(c.ch) + '</span>' +
-            '<div class="h-scinfo"><b>' + esc(c.h + ' ' + c.e) + '</b><span class="h-scmean">' + esc(c.mean) + '</span>' +
-              '<div class="h-scmeta"><span class="h-tag">' + esc(c.theme) + '</span><span>' + esc(todayDateLabel(dt)) + ' 배움</span></div></div>' +
-            /* v2.8.62: 한자 하나만 서랍에서 빼기 */
-            '<button type="button" class="h-sdel" data-hremove="' + esc(k) + '" aria-label="' + esc(c.ch + ' ' + c.h + ' ' + c.e) + ' 서랍에서 빼기" title="서랍에서 빼기">×</button></div>' +
-          '<ul class="h-swords">' + words + '</ul>' +
-          '</article>';
-      }).join('') + '</div>';
+
+  /* ── 02 · 획순 따라 쓰기 ── */
+  function hMedPath(m){ return m.map(function(p, i){ return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join(' '); }
+  function hMedLen(m){ var L = 0; for (var i = 1; i < m.length; i++){ var dx = m[i][0] - m[i-1][0], dy = m[i][1] - m[i-1][1]; L += Math.sqrt(dx*dx + dy*dy); } return L; }
+  function hPtAlong(m, dist){
+    for (var i = 1; i < m.length; i++){
+      var dx = m[i][0] - m[i-1][0], dy = m[i][1] - m[i-1][1], d = Math.sqrt(dx*dx + dy*dy);
+      if (d >= dist){ var k = dist / (d || 1); return [m[i-1][0] + dx*k, m[i-1][1] + dy*k]; }
+      dist -= d;
     }
-    return '<main class="h-main"><div class="h-drawer">' +
-      '<div class="h-dsec"><h2>한자 서랍 <b>' + learnedN + '자</b></h2>' +
-        '<span class="h-dsec-r"><span class="tip">배운 한자와 한자어가 차곡차곡 모여요</span>' +
-        /* v2.8.62: 확인 창 뒤 서랍 목록 + 배운 한자 진도(start)까지 모두 리셋 */
-        '<button type="button" class="h-reset" data-hreset="1" aria-label="한자 서랍과 배운 한자 진도 처음부터 초기화" title="서랍과 배운 한자 진도를 모두 비우고 첫 한자부터 다시 시작">↺ 처음부터 초기화</button></span></div>' +
-      body + '</div></main>';
+    return m[m.length - 1];
+  }
+  function hGridSVG(){
+    return '<g class="sg-lines" fill="none" stroke-linecap="round">' +
+      '<line x1="512" y1="28" x2="512" y2="996" stroke="#E2D3B9" stroke-width="5" stroke-dasharray="18 15"/>' +
+      '<line x1="28" y1="492" x2="996" y2="492" stroke="#E2D3B9" stroke-width="5" stroke-dasharray="18 15"/>' +
+      '<line x1="28" y1="28" x2="996" y2="996" stroke="#EFE4CF" stroke-width="4" stroke-dasharray="14 17"/>' +
+      '<line x1="996" y1="28" x2="28" y2="996" stroke="#EFE4CF" stroke-width="4" stroke-dasharray="14 17"/>' +
+    '</g>';
+  }
+  function hMarksSVG(d, cur){
+    var s = '<g class="sg-marks" pointer-events="none">';
+    for (var i = 0; i < d.medians.length; i++){
+      if (i < cur) continue;
+      var x = d.medians[i][0][0], y = 900 - d.medians[i][0][1];
+      var isCur = (i === cur);
+      var r = isCur ? 39 : 23;
+      var fill = isCur ? '#C8553A' : '#FFFDF7';
+      var stroke = isCur ? '#FFFDF6' : '#E6D9C2';
+      var col = isCur ? '#FFFDF6' : '#A99A84';
+      s += '<g><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isCur ? 7 : 4) + '"/>' +
+           '<text x="' + x + '" y="' + (y + (isCur ? 13 : 8.5)) + '" text-anchor="middle" font-family="GowoonDodum, Noto Sans CJK KR, sans-serif" font-size="' + (isCur ? 40 : 24) + '" font-weight="800" fill="' + col + '">' + (i + 1) + '</text></g>';
+    }
+    if (cur < d.medians.length){
+      var m = d.medians[cur], a = m[0], L = hMedLen(m);
+      var along = Math.min(112, Math.max(60, L * 0.46));
+      var b = hPtAlong(m, Math.min(L, along + 60));
+      var dx = b[0] - a[0], dy = -(b[1] - a[1]); var len = Math.sqrt(dx*dx + dy*dy) || 1; dx /= len; dy /= len;
+      var p0x = a[0] + dx * along, p0y = (900 - a[1]) + dy * along;
+      var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      s += '<g transform="translate(' + p0x.toFixed(1) + ' ' + p0y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')">' +
+           '<path d="M 27 0 L -17 -23 L -9 0 L -17 23 Z" fill="#C8553A" stroke="#FFFDF6" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></g>';
+    }
+    s += '</g>';
+    return s;
+  }
+  function hPaperInner(d, cur){
+    var T = 'transform="translate(0,900) scale(1,-1)"';
+    var n = d.strokes.length, all = '', done = '';
+    for (var i = 0; i < n; i++){
+      all += '<path d="' + d.strokes[i] + '"/>';
+      if (i < cur) done += '<path d="' + d.strokes[i] + '"/>';
+    }
+    var defs = '', curG = '';
+    if (cur < n){
+      defs = '<defs><mask id="sgMask" maskUnits="userSpaceOnUse" x="-300" y="-500" width="1700" height="1700">' +
+        '<path id="sgMaskMed" d="' + hMedPath(d.medians[cur]) + '" fill="none" stroke="#FFFFFF" stroke-width="124" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>';
+      curG = '<g fill="#C8553A"><path d="' + d.strokes[cur] + '" mask="url(#sgMask)"/></g>';
+    }
+    return defs + hGridSVG() +
+      '<g ' + T + '><g fill="#DED2BC">' + all + '</g>' +
+      '<g fill="#2E2820">' + done + '</g>' + curG + '</g>' + hMarksSVG(d, cur);
+  }
+  function hMiniSVG(d, k, cur){
+    var strokes = d.strokes.slice(0, k), out = '';
+    var state = (k - 1 < cur) ? 'done' : (k - 1 === cur ? 'on' : 'next');
+    for (var i = 0; i < strokes.length; i++){
+      var fill = state === 'done' ? '#2E2820' : (state === 'on' ? (i < k - 1 ? '#2E2820' : '#C8553A') : '#D9CCB6');
+      out += '<path d="' + strokes[i] + '" fill="' + fill + '"/>';
+    }
+    return '<svg viewBox="46 -34 950 966" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)">' + out + '</g></svg>';
+  }
+  function hStripHTML(d, cur){
+    var n = d.strokes.length, h = '';
+    for (var k = 1; k <= n; k++){
+      var cls = (k - 1 < cur) ? 'done' : (k - 1 === cur ? 'on' : '');
+      h += '<button type="button" class="sg-mini ' + cls + '" data-strip="' + (k - 1) + '" title="' + k + '번째 획" aria-label="' + k + '번째 획">' +
+           '<span class="sg-minibox">' + hMiniSVG(d, k, cur) + '</span><span class="sg-minino">' + k + '</span></button>';
+    }
+    return h;
+  }
+  function hCapHTML(cur, n){
+    if (cur >= n) return '<b>' + n + '</b>획을 다 썼어요! 이제 가이드 없이 다시 써 보세요';
+    return '<b>' + (cur + 1) + '</b>번째 획 차례 · 빨간 획과 화살표를 손가락으로 따라 써 보세요';
+  }
+  function strokeHTML(list, o){
+    var c = hByCh(hs.curCh) || list[0];
+    var d = hStrokeData()[c.ch];
+    if (!d) return '<main class="h-main"><div class="h-empty"><div class="big">✏️</div><h3>획 데이터를 찾지 못했어요</h3></div></main>';
+    var n = d.strokes.length, cur = Math.max(0, Math.min(hs.strokeCur, n));
+    return '<main class="h-main stroke">' +
+      '<div class="sg-left"><div class="sg-paper" id="sgPaper">' +
+          '<svg id="sgSvg" viewBox="0 0 1024 1024" aria-hidden="true"></svg>' +
+          '<canvas id="sgInk" aria-label="따라 쓰기 캔버스"></canvas>' +
+          '<span class="sg-corner">손가락·펜으로 따라 쓰기</span>' +
+        '</div>' +
+        '<div class="sg-cap" id="sgCap">' + hCapHTML(cur, n) + '</div>' +
+      '</div>' +
+      '<aside class="sg-side">' +
+        '<div class="sg-head"><div>' +
+            '<div class="h-eyebrow">획순 따라 쓰기 · 한국어문회 8급 · ' + c.no + '번째 글자</div>' +
+            '<div class="sg-hun"><span class="sg-hun-kr">' + esc(c.hun + ' ' + c.eum) + '</span><span class="sg-hun-ch" aria-hidden="true">' + esc(c.ch) + '</span></div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">' +
+            '<div class="sg-charpick">' +
+              '<button type="button" class="sg-navch" data-hchstep="-1" aria-label="이전 글자">‹</button>' +
+              '<select class="h-chsel" data-hchar="1" aria-label="한자 글자 고르기">' + hOptionsHTML(list, c.ch, o) + '</select>' +
+              '<button type="button" class="sg-navch" data-hchstep="1" aria-label="다음 글자">›</button>' +
+            '</div>' +
+            '<div class="st-chips"><span class="st-chip"><i>부수</i> ' + esc(c.bu) + '</span><span class="st-chip"><i>총획</i> ' + c.total + '획</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sg-stripwrap">' +
+          '<div class="sg-striphead"><b>획 차례<span class="sg-step">지금 <b id="sgStepNo">' + Math.min(cur + 1, n) + '</b> / ' + n + '획</span></b>' +
+            '<span class="tip">칸을 누르면 그 획으로 이동해요</span></div>' +
+          '<div class="sg-strip" id="sgStrip">' + hStripHTML(d, cur) + '</div>' +
+        '</div>' +
+        '<div class="sg-btns">' +
+          '<button type="button" class="sg-btn primary" id="sgPlay">▶ 획순 보기</button>' +
+          '<button type="button" class="sg-btn" id="sgNext">다음 획 ▶</button>' +
+          '<button type="button" class="sg-btn" id="sgClear">↺ 지우기</button>' +
+        '</div>' +
+        '<div class="sg-words"><div class="sg-wordshead"><b>이 글자로 만든 쉬운 한자어</b><span>' + esc(c.hun + ' ' + c.eum) + ' 들어간 말</span></div>' +
+          '<div class="sg-wordrow">' + c.words.map(function(w){
+            return '<div class="sg-word"><span class="hh">' + esc(w.p.join('')) + '</span><div class="wt"><b>' + esc(w.w) + '</b><small>' + esc(w.r) + '</small></div></div>';
+          }).join('') + '</div></div>' +
+        '<div class="sg-tips"><b>이렇게 따라 써요</b><ol>' +
+          '<li><i>1</i><span>「<b>▶ 획순 보기</b>」로 획이 놓이는 차례와 방향을 먼저 봐요.</span></li>' +
+          '<li><i>2</i><span>「<b>다음 획 ▶</b>」을 누르며 빨간 번호와 화살표를 손가락으로 따라 그어요.</span></li>' +
+          '<li><i>3</i><span>다 쓴 뒤 「<b>↺ 지우기</b>」로 지우고, 가이드 없이 혼자 써 봐요.</span></li>' +
+        '</ol></div>' +
+      '</aside>' +
+    '</main>';
+  }
+  function sgCharNow(){ var c = hByCh(hs.curCh) || hChars()[0]; return (c && hStrokeData()[c.ch]) ? c : null; }
+  function sgRepaint(animateCur){
+    var c = sgCharNow(); if (!c) return;
+    var d = hStrokeData()[c.ch], n = d.strokes.length;
+    var cur = Math.max(0, Math.min(hs.strokeCur, n));
+    hs.strokeCur = cur;
+    var svg = document.getElementById('sgSvg'); if (!svg) return;
+    svg.innerHTML = hPaperInner(d, cur);
+    var strip = document.getElementById('sgStrip'); if (strip) strip.innerHTML = hStripHTML(d, cur);
+    var cap = document.getElementById('sgCap'); if (cap) cap.innerHTML = hCapHTML(cur, n);
+    var step = document.getElementById('sgStepNo'); if (step) step.textContent = String(Math.min(cur + 1, n));
+    var nextBtn = document.getElementById('sgNext'); if (nextBtn) nextBtn.disabled = (cur >= n);
+    var playBtn = document.getElementById('sgPlay');
+    if (playBtn && !hs.anim.playing) playBtn.textContent = (cur >= n && n > 0) ? '▶ 처음부터 다시' : '▶ 획순 보기';
+    var med = document.getElementById('sgMaskMed');
+    if (med && cur < n){
+      var L = hMedLen(d.medians[cur]) + 8;
+      if (animateCur){
+        med.setAttribute('stroke-dasharray', L + ' ' + L);
+        med.setAttribute('stroke-dashoffset', String(L));
+        var t0 = null, dur = 620, my = hs.anim.token;
+        try{ cancelAnimationFrame(hs.anim.raf); }catch(e){}
+        var stepFn = function(ts){
+          if (my !== hs.anim.token) return;
+          if (t0 === null) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 2.2);
+          med.setAttribute('stroke-dashoffset', String(L * (1 - e)));
+          if (p < 1) hs.anim.raf = requestAnimationFrame(stepFn);
+        };
+        hs.anim.raf = requestAnimationFrame(stepFn);
+      } else {
+        med.removeAttribute('stroke-dasharray'); med.removeAttribute('stroke-dashoffset');
+      }
+    }
+  }
+  function mountStrokeTab(){
+    var cv = document.getElementById('sgInk'); if (!cv) return;
+    var ctx = cv.getContext('2d'); var dpr = window.devicePixelRatio || 1;
+    function sizeCanvas(){
+      var w = cv.clientWidth || 448, h = cv.clientHeight || 448;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(46,40,32,.86)'; ctx.lineWidth = 11;
+    }
+    sizeCanvas();
+    hs.strokeCtx = ctx; hs.strokeCv = cv;
+    var drawing = false, last = null;
+    function pos(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    cv.addEventListener('pointerdown', function(e){
+      if (hs.anim.playing) return;
+      e.preventDefault(); drawing = true; last = pos(e);
+      try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+      ctx.beginPath(); ctx.arc(last.x, last.y, 5.5, 0, 6.3); ctx.fillStyle = 'rgba(46,40,32,.86)'; ctx.fill();
+    });
+    cv.addEventListener('pointermove', function(e){
+      if (!drawing) return; e.preventDefault(); var p = pos(e);
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
+    });
+    function endDraw(){ drawing = false; }
+    cv.addEventListener('pointerup', endDraw); cv.addEventListener('pointercancel', endDraw); cv.addEventListener('pointerleave', endDraw);
+    hs.strokeCur = Math.min(hs.strokeCur, (hStrokeData()[sgCharNow().ch] || { strokes: [] }).strokes.length || 0);
+    sgRepaint(false);
+  }
+  function sgPlayAll(){
+    var a = hs.anim;
+    var pb = document.getElementById('sgPlay');
+    if (a.playing){
+      hStopAnim();
+      if (pb) pb.textContent = '▶ 획순 보기';
+      sgRepaint(false);
+      return;
+    }
+    var c = sgCharNow(); if (!c) return;
+    var d = hStrokeData()[c.ch], n = d.strokes.length;
+    var my = ++a.token; a.playing = true;
+    if (pb) pb.textContent = '■ 멈춤';
+    hs.strokeCur = 0; sgRepaint(true);
+    var i = 0;
+    var nextOne = function(){
+      if (my !== a.token) return;
+      i++;
+      if (i >= n){
+        a.playing = false; hs.strokeCur = n; sgRepaint(false);
+        if (pb) pb.textContent = '▶ 처음부터 다시';
+        return;
+      }
+      hs.strokeCur = i; sgRepaint(true);
+      a.timer = setTimeout(nextOne, 620);
+    };
+    a.timer = setTimeout(nextOne, 640);
+  }
+
+  /* ── 03 · 오늘의 퀴즈 (50자 × 7유형 = 350문제 정적 내장) ── */
+  function hQuizQ(){
+    var D = hData(); if (!D) return null;
+    var qs = D.questions || [];
+    for (var i = 0; i < qs.length; i++) if (qs[i].ch === hs.curCh && qs[i].type === hs.qtype) return qs[i];
+    return null;
+  }
+  function hNormHangul(s){ return String(s || '').replace(/[^가-힣]/g, ''); }
+  function hHanjiHiSVG(ch, hi){
+    var d = hStrokeData()[ch]; if (!d) return '';
+    var all = '', strong = '';
+    for (var i = 0; i < d.strokes.length; i++){
+      all += '<path d="' + d.strokes[i] + '"/>';
+      if (i === hi - 1) strong += '<path d="' + d.strokes[i] + '"/>';
+    }
+    return '<svg class="qz-hanji" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)" fill="#C9C2B4">' + all + '</g>' +
+      '<g transform="translate(0,900) scale(1,-1)" fill="#1E1A15">' + strong + '</g></svg>';
+  }
+  function hQuizChoiceClass(q, idx, p){
+    var cls = 'qz-choice';
+    if (p){
+      if (idx === q.ans) cls += ' right';
+      else if (idx === p.pick) cls += ' wrong';
+      else cls += ' dim';
+    }
+    return cls;
+  }
+  function hQuizBogiHTML(q, p){
+    if (!Array.isArray(q.options) || !q.options.length) return '';
+    var isHz = (q.type === 2 || q.type === 3);
+    var cols = isHz ? 'c5' : 'c4';
+    var btns = q.options.map(function(o, i){
+      var cls = hQuizChoiceClass(q, i, p);
+      var inner = isHz ? '<span class="hj">' + esc(o) + '</span>' : '<span class="tx">' + esc(o) + '</span>';
+      return '<button type="button" class="' + cls + '" data-hqpick="' + i + '"' + (p ? ' disabled' : '') + '>' +
+        '<span class="num">' + (i + 1) + '</span>' + inner + '</button>';
+    }).join('');
+    return '<div class="qz-bogi"><span class="qz-bogilab">보기</span><div class="qz-choices ' + cols + '">' + btns + '</div></div>';
+  }
+  function hQuizStemHTML(q, p){
+    var writeCls = p ? (p.ok ? ' right' : ' wrong') : '';
+    var inputHTML = function(ph, val){
+      return '<div class="qz-write"><input class="qz-input' + writeCls + '" id="qzInput" type="text" placeholder="' + esc(ph) + '" autocomplete="off" value="' + esc(val || '') + '"' + (p ? ' disabled' : '') + '>' +
+        (p ? '' : '<button type="button" class="qz-checkbtn" id="qzCheck">확인</button>') + '</div>';
+    };
+    if (q.type === 1){
+      if (q.mode === 'write'){
+        return '<div class="qz-stem"><div class="qz-stemlab">（ ） 안 漢字의 讀音(읽는 소리)을 써 보세요</div>' +
+          '<div class="qz-ask hjbig">（' + esc(q.hanzi) + '）</div>' +
+          '<div class="qz-hintline">이 글자가 들어간 낱말: ' + esc(q.word) + '</div>' +
+          inputHTML('독음 쓰기 (예: 교)', p && p.text) + '</div>';
+      }
+      return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 讀音(읽는 소리)을 골라 보세요</div>' +
+        '<div class="qz-ask hjbig">' + esc(q.hanzi) + '</div>' +
+        '<div class="qz-hintline">이 글자가 들어간 낱말: ' + esc(q.word) + '</div></div>';
+    }
+    if (q.type === 2){
+      return '<div class="qz-stem"><div class="qz-stemlab">찾는 ' + esc(q.askKind) + ' — 이 ' + (q.askKind === '음(소리)' ? '소리' : '뜻') + '에 맞는 漢字를 보기에서 골라요</div>' +
+        '<div class="qz-ask">' + esc(q.ask) + '</div></div>';
+    }
+    if (q.type === 3){
+      return '<div class="qz-stem"><div class="qz-stemlab">밑줄 친 글자에 해당하는 漢字를 보기에서 골라요</div>' +
+        '<div class="qz-sent">' + q.sentence + '</div></div>';
+    }
+    if (q.type === 4){
+      return '<div class="qz-stem"><div class="qz-stemlab">漢字의 訓(뜻)과 音(소리)을 띄어 써 보세요</div>' +
+        '<div class="qz-ask hjbig">' + esc(q.hanzi) + '</div>' +
+        inputHTML('뜻과 소리 (예: 학교 교)', p && p.text) + '</div>';
+    }
+    if (q.type === 5){
+      return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 訓(뜻)은?</div><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
+    }
+    if (q.type === 6){
+      return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 音(소리)은?</div><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
+    }
+    if (q.type === 7){
+      return '<div class="qz-stem"><div class="qz-stemlab">진하게 표시한 획은 몇 번째 쓰는지 고르세요</div>' + hHanjiHiSVG(q.hanzi, q.hi) + '</div>';
+    }
+    return '';
+  }
+  function quizHTML(list, o){
+    var D = hData(), c = hByCh(hs.curCh) || list[0];
+    if (!D) return '<main class="h-main"><div class="h-empty"><div class="big">📝</div><h3>퀴즈 데이터를 읽지 못했어요</h3></div></main>';
+    var q = hQuizQ();
+    var p = q ? hs.answers[q.qid] : null;
+    var types = D.types || [];
+    var tp = todayPick(o);
+    var todayCh = tp ? tp.entry.ch : list[0].ch;
+    var learned = list.filter(function(x){ return o.learned && o.learned[x.ch]; }).sort(function(a, b){
+      var da = String(o.learned[a.ch].date || ''), db2 = String(o.learned[b.ch].date || '');
+      if (da !== db2) return da < db2 ? 1 : -1;
+      return a.no - b.no;
+    });
+    var quick = ['<button type="button" class="qz-qchip' + (c.ch === todayCh ? ' on' : '') + '" data-hqchar="' + esc(todayCh) + '">오늘의 한자 ' + esc(todayCh) + '</button>'];
+    learned.slice(0, 6).forEach(function(x){
+      if (x.ch === todayCh) return;
+      quick.push('<button type="button" class="qz-qchip" data-hqchar="' + esc(x.ch) + '"><span class="done">✓</span> ' + esc(x.ch + ' ' + x.hunEum) + '</button>');
+    });
+    var typeBtns = types.map(function(t){
+      var qq = null;
+      for (var i = 0; i < D.questions.length; i++) if (D.questions[i].ch === c.ch && D.questions[i].type === t.id){ qq = D.questions[i]; break; }
+      var ans = qq ? hs.answers[qq.qid] : null;
+      var mark = '';
+      if (ans){
+        var ok = (qq.type === 1 && qq.mode === 'write' || qq.type === 4) ? !!ans.ok : (ans.pick === qq.ans);
+        mark = ok ? '✓' : '·';
+      }
+      return '<button type="button" class="qz-tbtn' + (hs.qtype === t.id ? ' on' : '') + '" data-hqtype="' + t.id + '">' +
+        '<span class="no">' + t.id + '</span><span class="nm">' + esc(t.name) + '</span><span class="cn">' + (mark || '1') + '</span></button>';
+    }).join('');
+    var card = '';
+    if (q){
+      var kind = (q.type === 1 && q.mode === 'write') || q.type === 4 ? 'write' : 'choice';
+      var fb;
+      if (!p){
+        fb = '<div class="qz-fb"><span class="mark">안내</span> ' + (kind === 'write' ? '답을 쓰고 <b>확인</b>을 눌러 보세요.' : '보기에서 번호를 골라 보세요.') + '</div>';
+      } else {
+        var ok = kind === 'write' ? !!p.ok : (p.pick === q.ans);
+        var ansTxt = '';
+        if (q.options) ansTxt = q.options[q.ans];
+        if (q.type === 2 || q.type === 3){
+          var hb = hByCh(q.options[q.ans]);
+          ansTxt = q.options[q.ans] + (hb ? ' ' + hb.hunEum : '');
+        }
+        if (!ansTxt) ansTxt = q.answer || q.show || '';
+        fb = '<div class="qz-fb ' + (ok ? 'right' : 'wrong') + '"><span class="mark">' + (ok ? '정답' : '아쉬워요') + '</span> ' +
+          (ok ? '<b>' + esc(q.ex) + '</b>' : '정답은 <b>' + esc(ansTxt) + '</b> · ' + esc(q.ex)) + '</div>';
+      }
+      var tInfo = null;
+      for (var ti = 0; ti < types.length; ti++) if (types[ti].id === q.type) tInfo = types[ti];
+      card = '<section class="qz-card" aria-label="오늘의 퀴즈">' +
+        '<div class="qz-top"><span class="qz-no">[' + q.type + ']</span>' +
+          '<p class="qz-prompt">' + esc(D.prompts[q.type] || '') + '<small>' + esc(tInfo ? tInfo.name : '') + ' · ' + esc(c.ch + ' ' + c.hunEum) + '</small></p></div>' +
+        hQuizBogiHTML(q, p) + hQuizStemHTML(q, p) +
+        '<div class="qz-foot">' + fb + '<button type="button" class="qz-next" id="qzNext" data-hqnext="1">다음 문제 <span class="ar">→</span></button></div>' +
+      '</section>';
+    }
+    return '<main class="h-main quiz">' +
+      '<aside class="qz-side">' +
+        '<div class="qz-info"><span class="qz-badge">한국어문회 8급 · 오늘의 퀴즈</span>' +
+          '<h2>「' + esc(c.ch + ' ' + c.hunEum) + '」 ' + c.no + '번째 한자</h2>' +
+          '<p>50자 × 7유형 = 350문제 · 100% 오프라인</p>' +
+          '<div class="qz-pickrow">' +
+            '<button type="button" class="sg-navch" data-hchstep="-1" aria-label="이전 글자">‹</button>' +
+            '<select class="h-chsel" data-hchar="1" aria-label="퀴즈 글자 고르기">' + hOptionsHTML(list, c.ch, o) + '</select>' +
+            '<button type="button" class="sg-navch" data-hchstep="1" aria-label="다음 글자">›</button>' +
+          '</div>' +
+          '<div class="qz-quick">' + quick.join('') + '</div>' +
+        '</div>' +
+        '<div class="qz-types"><div class="qz-typeshead"><b>7가지 유형</b><span>' + esc(c.ch) + ' · 7문제</span></div>' +
+          '<div class="qz-tlist">' + typeBtns + '</div></div>' +
+      '</aside>' + card + '</main>';
+  }
+
+  /* ── 04 · 한자 서랍 (최종 확정 레이아웃) ──
+     왼쪽: 8급 50자 도감 10×5 (가나다순 · 배운 글자 초록 ✓)
+     오른쪽: 도감에서 고른 한자 1장의 큰 카드(큰 한자 + 대표훈음 + 쉬운 한자어 3개)
+             + × 배움 빼기 / 학습으로 열기 + ↺ 처음부터 초기화(한 번 더 누르기) */
+  function drawerHTML(list, o, learnedN){
+    var sel = hByCh(hs.sel) || hByCh(hs.curCh) || list[0];
+    hs.sel = sel.ch;
+    var grid = list.map(function(c){
+      var got = !!(o.learned && o.learned[c.ch]);
+      var title = c.ch + ' ' + c.hunEum + ' · 부수 ' + c.bu + ' · 총획 ' + c.total + '획' + (got ? ' · ' + todayDateLabel(o.learned[c.ch].date) + ' 배움' : '');
+      return '<button type="button" class="dr-cell' + (got ? ' learned' : '') + (c.ch === sel.ch ? ' sel' : '') + (c.ch === hs.curCh ? ' cur' : '') + '" data-hdrawsel="' + esc(c.ch) + '" title="' + esc(title) + '">' +
+        '<span class="no">' + c.no + '</span><span class="ch">' + esc(c.ch) + '</span>' +
+        '<span class="he' + (c.hunEum.length > 6 ? ' long' : '') + '">' + esc(c.hunEum) + '</span><span class="ck">✓</span></button>';
+    }).join('');
+    var selGot = !!(o.learned && o.learned[sel.ch]);
+    var words = sel.words.map(function(w){
+      return '<li><b>' + esc(w.w) + '</b><small>' + esc(w.r) + '</small><em>' + esc(w.d) + '</em></li>';
+    }).join('');
+    var pct = Math.round(learnedN / list.length * 1000) / 10;
+    return '<main class="h-main drawer2">' +
+      '<section class="dr-map" aria-label="한국어문회 8급 50자 도감">' +
+        '<div class="dr-maphead"><div><h2>한국어문회 8급 50자 도감</h2>' +
+            '<p>가나다순 · 배운 글자는 초록 ✓ · 칸을 누르면 오른쪽에 크게 보여요</p></div>' +
+          '<div class="dr-prog"><span>배운 한자 <b>' + learnedN + '</b> / ' + list.length + '자</span><span class="dr-bar"><i style="width:' + pct + '%"></i></span></div></div>' +
+        '<div class="dr-grid">' + grid + '</div>' +
+      '</section>' +
+      '<aside class="dr-card" aria-label="선택한 한자 카드">' +
+        '<div class="dr-cardhead"><h2>선택한 한자 <b>' + sel.no + ' / ' + list.length + '</b></h2>' +
+          '<span>' + (selGot ? '✓ ' + todayDateLabel(o.learned[sel.ch].date) + ' 배움' : '아직 안 배웠어요') + '</span></div>' +
+        '<div class="dr-cardtop">' +
+          '<span class="glyph" aria-hidden="true">' + esc(sel.ch) + '</span>' +
+          '<div class="dr-cardtx"><b>' + esc(sel.hunEum) + '</b>' +
+            '<div class="mean">' + esc(sel.mean) + '</div>' +
+            '<div class="st-chips"><span class="st-chip"><i>부수</i> ' + esc(sel.bu) + '</span><span class="st-chip"><i>총획</i> ' + sel.total + '획</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<ul class="dr-cardwords" aria-label="쉬운 한자어 3개">' + words + '</ul>' +
+        '<div class="dr-cardacts">' +
+          (selGot
+            ? '<button type="button" class="h-learnbtn remove" data-hremove="' + esc(sel.ch) + '">× 배움 빼기</button>'
+            : '<button type="button" class="h-learnbtn open" data-hopen="' + esc(sel.ch) + '">학습으로 열기</button>') +
+        '</div>' +
+        '<div class="dr-cardfoot">' +
+          '<button type="button" class="h-reset' + (hs.resetArmed ? ' arm' : '') + '" data-hreset="1">' + (hs.resetArmed ? '정말 모두 비울까요? 다시 눌러 주세요' : '↺ 처음부터 초기화') + '</button>' +
+          '<span class="dr-resetcnt">' + (hs.resetArmed ? '한 번 더 누르면 서랍 · 배운 한자 진도가 모두 비워져요' : '서랍 + 배운 한자 진도 리셋 (2차 확인)') + '</span>' +
+        '</div>' +
+      '</aside>' +
+    '</main>';
+  }
+  function afterHanjaPaint(){
+    if (hs.cur === 'stroke'){ try{ mountStrokeTab(); }catch(e){} }
+  }
+  function hResetArm(){
+    if (hs.armedTimer){ clearTimeout(hs.armedTimer); hs.armedTimer = 0; }
+    hs.resetArmed = true;
+    hs.armedTimer = setTimeout(function(){ hs.resetArmed = false; hs.armedTimer = 0; if (cur === 'hanja') paintHanja(); }, 3200);
+  }
+  function hResetDo(){
+    if (hs.armedTimer){ clearTimeout(hs.armedTimer); hs.armedTimer = 0; }
+    hs.resetArmed = false;
+    var o = hLoad();
+    o.learned = {}; o.start = todayStr();
+    hSave(o);
+    hs.strokeCur = 0; hs.answers = {};
+    var list = hChars(); hs.curCh = list[0] ? list[0].ch : ''; hs.sel = hs.curCh;
+    paintHanja();
+  }
+  function onDictHanjaClick(t, e){
+    var el;
+    if ((el = t.closest('[data-htab]'))){
+      var tab = el.getAttribute('data-htab');
+      hs.cur = (tab === 'stroke' || tab === 'quiz' || tab === 'drawer') ? tab : 'today';
+      if (hs.cur === 'stroke' || hs.cur === 'quiz'){ if (!hs.curCh || !hByCh(hs.curCh)){ var tp = todayPick(hLoad()); hs.curCh = tp ? tp.entry.ch : ''; } }
+      if (hs.cur === 'drawer' && (!hs.sel || !hByCh(hs.sel))) hs.sel = hs.curCh;
+      paintHanja(); return true;
+    }
+    if ((el = t.closest('[data-hnav]'))){
+      var list = hChars(), c = hByCh(hs.curCh) || list[0], idx = list.indexOf(c);
+      var nx = list[(idx + (el.getAttribute('data-hnav') === 'next' ? 1 : -1) + list.length) % list.length];
+      hs.curCh = nx.ch; hs.strokeCur = 0; paintHanja(); return true;
+    }
+    if ((el = t.closest('[data-hchstep]'))){
+      var list2 = hChars(), c2 = hByCh(hs.curCh) || list2[0], i2 = list2.indexOf(c2);
+      var st2 = Number(el.getAttribute('data-hchstep')) || 0;
+      var n2 = list2[(i2 + st2 + list2.length) % list2.length];
+      hs.curCh = n2.ch; hs.sel = n2.ch; hs.strokeCur = 0; paintHanja(); return true;
+    }
+    if ((el = t.closest('[data-hlearn]'))){
+      var hch = el.getAttribute('data-hlearn'), oLearn = hLoad();
+      if (hch && hByCh(hch) && !oLearn.learned[hch]){ oLearn.learned[hch] = { date: todayStr() }; hSave(oLearn); }
+      paintHanja(); return true;
+    }
+    if ((el = t.closest('[data-hremove]'))){
+      var rch = el.getAttribute('data-hremove'), oRem = hLoad();
+      if (rch && oRem.learned[rch]){ delete oRem.learned[rch]; hSave(oRem); }
+      paintHanja(); return true;
+    }
+    if (t.closest('[data-hreset]')){
+      if (hs.resetArmed) hResetDo(); else { hResetArm(); paintHanja(); }
+      return true;
+    }
+    if ((el = t.closest('[data-hdrawsel]'))){
+      hs.sel = el.getAttribute('data-hdrawsel'); paintHanja(); return true;
+    }
+    if ((el = t.closest('[data-hopen]'))){
+      var och = el.getAttribute('data-hopen');
+      if (och && hByCh(och)){ hs.curCh = och; hs.sel = och; hs.cur = 'today'; paintHanja(); }
+      return true;
+    }
+    /* ── 퀴즈 ── */
+    if ((el = t.closest('[data-hqtype]'))){
+      hs.qtype = Math.max(1, Math.min(7, Number(el.getAttribute('data-hqtype')) || 1));
+      paintHanja(); return true;
+    }
+    if ((el = t.closest('[data-hqchar]'))){
+      var qch = el.getAttribute('data-hqchar');
+      if (qch && hByCh(qch)){ hs.curCh = qch; hs.sel = qch; hs.strokeCur = 0; paintHanja(); }
+      return true;
+    }
+    if ((el = t.closest('[data-hqpick]'))){
+      var q = hQuizQ(); if (!q) return true;
+      if (!hs.answers[q.qid]){
+        var idxP = Number(el.getAttribute('data-hqpick')) || 0;
+        hs.answers[q.qid] = { pick: idxP };
+        paintHanja();
+      }
+      return true;
+    }
+    if (t.closest('#qzCheck')){
+      var qw = hQuizQ(); if (!qw) return true;
+      if (!hs.answers[qw.qid]){
+        var inp = document.getElementById('qzInput');
+        var raw = inp ? String(inp.value || '').trim() : '';
+        if (!raw){ if (inp) inp.focus(); return true; }
+        var okW = (qw.accept || []).some(function(a){ return hNormHangul(a) === hNormHangul(raw); });
+        hs.answers[qw.qid] = { text: raw, ok: okW };
+        paintHanja();
+      }
+      return true;
+    }
+    if ((el = t.closest('[data-hqnext]'))){
+      hs.qtype = hs.qtype >= 7 ? 1 : hs.qtype + 1;
+      paintHanja(); return true;
+    }
+    /* ── 획순 따라 쓰기 ── */
+    if (t.closest('#sgPlay')){ sgPlayAll(); return true; }
+    if (t.closest('#sgNext')){
+      if (hs.anim.playing) return true;
+      var cs = sgCharNow(); if (!cs) return true;
+      var nn = hStrokeData()[cs.ch].strokes.length;
+      if (hs.strokeCur < nn){ hs.strokeCur = Math.min(hs.strokeCur + 1, nn); sgRepaint(false); }
+      return true;
+    }
+    if (t.closest('#sgClear')){
+      hStopAnim();
+      var cv = document.getElementById('sgInk');
+      if (cv && cv.getContext){ var ctx = cv.getContext('2d'); try{ ctx.clearRect(0, 0, cv.width, cv.height); }catch(e){} }
+      hs.strokeCur = 0; sgRepaint(false);
+      var pb = document.getElementById('sgPlay'); if (pb) pb.textContent = '▶ 획순 보기';
+      return true;
+    }
+    if ((el = t.closest('[data-strip]'))){
+      if (hs.anim.playing) return true;
+      var cs2 = sgCharNow(); if (!cs2) return true;
+      var n3 = hStrokeData()[cs2.ch].strokes.length;
+      hs.strokeCur = Math.max(0, Math.min(Number(el.getAttribute('data-strip')) || 0, n3));
+      sgRepaint(false); return true;
+    }
+    return false;
+  }
+  function onDictHanjaChange(e){
+    var t = e.target;
+    if (!t || !t.matches) return;
+    if (t.matches('[data-hchar]')){
+      var ch = t.value;
+      if (ch && hByCh(ch)){
+        hs.curCh = ch; hs.sel = ch; hs.strokeCur = 0;
+        hStopAnim();
+        paintHanja();
+      }
+    }
   }
 
   /* ---------- 누르기 · 글자 입력 ---------- */
@@ -37114,35 +39092,8 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     if (!t || !t.closest) return;
     var el;
     if (t.closest('[data-dback]')){ e.preventDefault(); closeDict(); return; }
-    if ((el = t.closest('[data-htab]'))){
-      hs.cur = el.getAttribute('data-htab') === 'drawer' ? 'drawer' : 'today';
-      paintHanja(); return;
-    }
-    /* v2.8.62: ✓ 배웠어요 — 이 한자를 한자 서랍에 담는다 */
-    if ((el = t.closest('[data-hlearn]'))){
-      var hch = el.getAttribute('data-hlearn');
-      var oLearn = hLoad();
-      if (hch && !oLearn.learned[hch]){ oLearn.learned[hch] = { date: todayStr() }; hSave(oLearn); }
-      paintHanja(); return;
-    }
-    /* v2.8.62: 한자별 × — 그 한자만 서랍에서 뺀다 */
-    if ((el = t.closest('[data-hremove]'))){
-      var rch = el.getAttribute('data-hremove');
-      var oRem = hLoad();
-      if (rch && oRem.learned[rch]){ delete oRem.learned[rch]; hSave(oRem); }
-      paintHanja(); return;
-    }
-    /* v2.8.62: ↺ 처음부터 초기화 — 확인 창에서 확인하면 서랍과 배운 한자 진도(start)를 모두 비운다 */
-    if (t.closest('[data-hreset]')){
-      if (window.confirm('한자 서랍을 모두 비우고 배운 한자 진도도 처음부터 다시 시작할까요?\n\n서랍에 담은 한자와 배운 날이 모두 지워지고, 오늘의 한자가 첫 번째 글자(天) · 1일차부터 다시 시작돼요.')){
-        var oRst = hLoad();
-        oRst.learned = {};
-        oRst.start = todayStr();
-        hSave(oRst);
-        paintHanja();
-      }
-      return;
-    }
+    /* v2.8.63: 한자사전 8급 — 탭·배웠어요·서랍·퀴즈·획순 버튼 */
+    if (cur === 'hanja' && onDictHanjaClick(t, e)) return;
     if ((el = t.closest('[data-dq]'))){
       e.preventDefault();
       var host = el.closest('.d-root');
@@ -37175,6 +39126,11 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
         var kind = t.id === 'dqKo' ? 'ko' : 'en';
         searchDict(kind, t.value);
       }
+      /* v2.8.63: 오늘의 퀴즈 — 훈·음/독음 쓰기 칸에서 Enter = 확인 */
+      if (t && t.id === 'qzInput' && cur === 'hanja'){
+        e.preventDefault();
+        var btn = document.getElementById('qzCheck'); if (btn) btn.click();
+      }
     }
   }
   document.addEventListener('keydown', function(e){
@@ -37202,7 +39158,11 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
         en: { q: ds.en.q, loading: ds.en.loading, error: ds.en.error, word: ds.en.data && ds.en.data.word,
               entries: esE.length, entryCount: (ds.en.data && ds.en.data.entryCount) || esE.length,
               hasData: !!ds.en.data, wv: ds.en.data && ds.en.data.wv },
-        hanja: { tab: hs.cur, learned: Object.keys(ho.learned), total: hChars().length, start: ho.start, today: hp.entry ? hp.entry.ch : '', day: hp.day || 0 }
+        hanja: { tab: hs.cur, learned: Object.keys(ho.learned), total: hChars().length, start: ho.start,
+          today: hp.entry ? hp.entry.ch : '', day: hp.day || 0, cur: hs.curCh, sel: hs.sel,
+          qtype: hs.qtype, answered: Object.keys(hs.answers).length,
+          stroke: { ch: hs.curCh, cur: hs.strokeCur, total: ((hStrokeData()[hs.curCh] || {}).strokes || []).length },
+          resetArmed: !!hs.resetArmed }
       };
     }
   };
