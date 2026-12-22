@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 170" role="img" aria-label="동지 팥죽 한 그릇">
+  <defs>
+    <linearGradient id="bowlGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#F7F0E2"/>
+      <stop offset="100%" stop-color="#E9DFCB"/>
+    </linearGradient>
+    <radialGradient id="soupGrad" cx="42%" cy="32%" r="78%">
+      <stop offset="0%" stop-color="#9E4A33"/>
+      <stop offset="55%" stop-color="#7B2D20"/>
+      <stop offset="100%" stop-color="#5C1E16"/>
+    </radialGradient>
+    <linearGradient id="ballGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFCF4"/>
+      <stop offset="100%" stop-color="#EFE3CE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 접시 -->
+  <ellipse cx="90" cy="149" rx="70" ry="13" fill="#FFF9EE" stroke="#DCD0B9" stroke-width="2"/>
+  <ellipse cx="90" cy="146" rx="56" ry="9.5" fill="none" stroke="#EBE2D0" stroke-width="1.5"/>
+  <ellipse cx="90" cy="140" rx="50" ry="8" fill="#C9B99B" opacity=".32"/>
+
+  <!-- 그릇 몸통 -->
+  <path d="M27 66 C29 99 46 131 90 139 C134 131 151 99 153 66 Z" fill="url(#bowlGrad)" stroke="#D2C4AB" stroke-width="2"/>
+  <path d="M42 106 C62 122 118 122 138 106" fill="none" stroke="#E4D8C2" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 그릇 입구 -->
+  <ellipse cx="90" cy="66" rx="63" ry="16" fill="#FFFDF8" stroke="#D2C4AB" stroke-width="2"/>
+  <ellipse cx="90" cy="66" rx="56" ry="13" fill="#F1E7D5"/>
+
+  <!-- 팥죽 -->
+  <ellipse cx="90" cy="67" rx="53" ry="12" fill="url(#soupGrad)"/>
+  <ellipse cx="75" cy="62.5" rx="19" ry="3.2" fill="#C06A50" opacity=".4"/>
+
+  <!-- 대추 고명 -->
+  <ellipse cx="129" cy="68" rx="5" ry="2.2" fill="#C4543B" transform="rotate(-18 129 68)"/>
+  <ellipse cx="54" cy="67" rx="4.6" ry="2" fill="#C4543B" transform="rotate(20 54 67)"/>
+
+  <!-- 새알심 -->
+  <g fill="url(#ballGrad)" stroke="#E6D8C2" stroke-width="1.1">
+    <ellipse cx="64" cy="64" rx="9" ry="6"/>
+    <ellipse cx="89" cy="70.5" rx="10" ry="6.6"/>
+    <ellipse cx="113" cy="63.5" rx="9" ry="6"/>
+    <ellipse cx="76" cy="73.5" rx="6.6" ry="4.4"/>
+    <ellipse cx="103" cy="60.5" rx="7" ry="4.6"/>
+    <ellipse cx="140" cy="70" rx="5.6" ry="3.8"/>
+  </g>
+
+  <!-- 김이 모락모락 -->
+  <g fill="none" stroke="#CDBFA8" stroke-width="3.4" stroke-linecap="round" opacity=".9">
+    <path d="M70 45 C64 37 76 31 70 19"/>
+    <path d="M92 41 C86 31 98 25 92 11"/>
+    <path d="M114 45 C108 37 120 31 114 19"/>
+  </g>
+</svg>

@@ -8,6 +8,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.67 (2026-12-23): 《오늘의 신문》 일간 전환 · 🚀 1,000권 도전 목표 기간 설정
+     · 오늘의 신문 — 첫 샘플 디자인으로 복귀: 1180×690 한 화면(메인 스크롤 0) 1면 = 🎯 오늘의 꼭 읽을 기사(필수) + 오늘의 다른 기사 6편(선택) 3×2 카드.
+       좌측 상단 문구는 ← 책장으로만, 이번 주/주간 → 오늘/일간, 짧은 소식(단신) 영역 삭제, 루틴 앱에도 자동 체크·약 N분 삭제.
+       기사 객체의 chart(도표)를 1면 우측(팥죽 그림 옆)과 기사 읽기 화면 본문 아래에 SVG 막대그래프로 그린다(동지: 낮 9시간 35분 / 밤 14시간 25분 · 일출 7:43 · 일몰 17:18).
+       기사 속 낱말 풀이 — 처음엔 낱말 칩만 + '낱말을 눌러 뜻을 봐요', 칩을 누르면 팝업이 아니라 오른쪽 칸 안에 그 낱말의 뜻만 인라인(다른 칩은 교체 · 다시 누르면 닫힘).
+       오늘의 1분 퀴즈 2문제(기사 내용 + 낱말)를 기사 화면에서 인라인으로 풀고 첫 오답은 한 번 더 고른다.
+       주말 놀이터 열림 = (토·일) AND 이 주(월~일)에 발행된 필수 메인 기사(들)를 다 읽었을 때 · 퍼즐·OX·1등 뉴스는 '다 읽었어요' 누른 기사에서만.
+       news-data.js 최상단에 일간 2026-12-22 제 2026-356호(동지 도표) 추가 — 기존 호 기사 ID·기록은 그대로.
+     · 1,000권 도전 목표 기간 설정 — 기간 설정 안 함(자유 도전) / 6개월·1년·2년 / 목표 날짜 직접 지정. 시작·다음 회차 시작 때 targetDate 저장,
+       현재 도전 카드와 보호자 연간 「1,000권 읽기」 탭에 목표 날짜·남은 일수(D-day) 표시, 완주 기록(history)에도 targetDate 보관. 기간 없이도 그대로 동작. -->
 <!-- v2.8.66 (2026-12-22): 가로세로 퍼즐 느린 한글 타이핑 자동 삭제 근본 수정 · 책장 사전 알약 제거
      · 오늘의 신문 가로세로 퍼즐: 타이핑 중(자모 ㅈ · 미완성 글자 저 · 오타)에는 어떤 글자도 자동 삭제·오답 흔들림·커서 이동을 하지 않는다.
        칸 값이 정답 한 글자와 정확히 같을 때만 초록 확정(ok) + 다음 칸 이동, 낱말의 모든 칸이 맞을 때만 done + 축하 메시지.
@@ -7689,7 +7699,7 @@ let db = { version: 2, children: [], books: [], shelf: [], wishlist: [], wishFol
   /* v2.8.55: 잠수네·추천 카드에서 고친 표지 주소·제목·지은이·단계·종류 (원본 목록·추천은 그대로) */
   bookEdits: {},
   /* v2.8.63: 영어책 1,000권 도전 상태 — 시작 회차 · 시작일 · 완주일 · 완주 기록 영구 보관(history) */
-  aloneChallenge: { goal: 1000, round: 0, startDate: '', startedAt: 0, doneDate: '', history: [] },
+  aloneChallenge: { goal: 1000, round: 0, startDate: '', startedAt: 0, doneDate: '', targetDate: '', history: [] },
   settings: { gbKey: '', kakaoKey: '', nlKey: '', nlProxy: '', arProxyUrl: '', libKo: 'dsn', libEn: 'yelc', libKoUrl: '', libEnUrl: '' } };
 let view = { year: new Date().getFullYear(), month: new Date().getMonth(), sel: todayISO, filter: 'all', child: 'all', ymode: 'month', yunit: 'count', rec: { age: '0-2', sub: 'age' },
   /* v2.7.0: 연간 '영어책분석' 탭의 전환 상태 — 연도별/분기별 · 잠수네 단계/AR 구간
@@ -7883,9 +7893,11 @@ function aloneSanitizeHistory(raw){
     if(!h || typeof h !== 'object') return;
     const r = Math.floor(Number(h.round) || 0);
     const sd = aloneIso(h.startDate), dd = aloneIso(h.doneDate);
+    /* v2.8.67: 완주 기록에 목표 날짜(targetDate)도 함께 보관한다 */
+    const td = aloneIso(h.targetDate);
     if(r < 1 || !sd || !dd || seen[r]) return;
     seen[r] = 1;
-    out.push({ round: r, startDate: sd, doneDate: dd, count: ALONE_GOAL, days: aloneDays(sd, dd) });
+    out.push({ round: r, startDate: sd, doneDate: dd, targetDate: td, count: ALONE_GOAL, days: aloneDays(sd, dd) });
   });
   out.sort((a, b) => a.round - b.round);
   return out;
@@ -7894,7 +7906,7 @@ function aloneHistoryUnion(a, b){
   const by = {};
   (aloneSanitizeHistory(a).concat(aloneSanitizeHistory(b))).forEach(h => {
     const cur = by[h.round];
-    if(!cur || (h.doneDate && (!cur.doneDate || h.days > cur.days))) by[h.round] = h;
+    if(!cur || (h.doneDate && (!cur.doneDate || h.days > cur.days)) || (!cur.targetDate && h.targetDate)) by[h.round] = h;
   });
   return Object.keys(by).map(k => by[k]).sort((x, y) => x.round - y.round);
 }
@@ -7904,13 +7916,16 @@ function aloneSanitizeChallenge(v){
   const startDate = aloneIso(o.startDate);
   const doneDate = aloneIso(o.doneDate);
   const startedAt = Math.max(0, Math.floor(Number(o.startedAt) || 0));
+  /* v2.8.67: 목표 날짜(targetDate) — 비어 있으면 '기간 설정 안 함(자유 도전)' */
+  const targetDate = aloneIso(o.targetDate);
   return {
     goal: ALONE_GOAL, round: round, startDate: (round >= 1 ? startDate : ''),
     startedAt: (round >= 1 ? startedAt : 0), doneDate: (round >= 1 ? doneDate : ''),
+    targetDate: (round >= 1 ? targetDate : ''),
     history: aloneSanitizeHistory(o.history)
   };
 }
-function aloneChallengeDefault(){ return { goal: ALONE_GOAL, round: 0, startDate: '', startedAt: 0, doneDate: '', history: [] }; }
+function aloneChallengeDefault(){ return { goal: ALONE_GOAL, round: 0, startDate: '', startedAt: 0, doneDate: '', targetDate: '', history: [] }; }
 function aloneGetState(){
   db.aloneChallenge = aloneSanitizeChallenge(db.aloneChallenge);
   return db.aloneChallenge;
@@ -7924,7 +7939,7 @@ function aloneChallengeMerge(local, inc){
   else if(b.doneDate && !a.doneDate) pick = b;
   else if(b.round >= 1 && !a.startDate && b.startDate) pick = b;
   else pick = a;
-  const out = { goal: ALONE_GOAL, round: pick.round, startDate: pick.startDate, startedAt: pick.startedAt, doneDate: pick.doneDate, history: history };
+  const out = { goal: ALONE_GOAL, round: pick.round, startDate: pick.startDate, startedAt: pick.startedAt, doneDate: pick.doneDate, targetDate: (pick.targetDate || ''), history: history };
   /* 완주한 회차는 history 에 반드시 남는다 */
   if(out.round >= 1 && out.doneDate){
     const has = out.history.some(h => h.round === out.round);
@@ -7952,33 +7967,46 @@ function aloneEnsureDone(){
   if(recs.length < ALONE_GOAL) return false;
   const fin = recs[ALONE_GOAL - 1];
   st.doneDate = aloneIso(fin.date) || todayISO;
-  const h = { round: st.round, startDate: st.startDate, doneDate: st.doneDate, count: ALONE_GOAL, days: aloneDays(st.startDate, st.doneDate) };
+  const h = { round: st.round, startDate: st.startDate, doneDate: st.doneDate, targetDate: st.targetDate || '', count: ALONE_GOAL, days: aloneDays(st.startDate, st.doneDate) };
   const hist = st.history.filter(x => x.round !== st.round);
   hist.push(h);
   hist.sort((a, b) => a.round - b.round);
   st.history = hist;
   return true;
 }
-/* 🚀 도전 시작! — 시작 전(round 0)일 때만 첫 회차를 연다 */
-function aloneStartRound(){
+/* 🚀 도전 시작! — 시작 전(round 0)일 때만 첫 회차를 연다. targetDate(선택)가 있으면 목표 날짜로 저장 */
+function aloneStartRound(targetDate){
   const st = aloneGetState();
   if(st.round >= 1) return false;
   st.round = 1; st.startDate = todayISO; st.startedAt = Date.now(); st.doneDate = '';
+  st.targetDate = aloneIso(targetDate) || '';
   db.aloneChallenge = st;
   return true;
 }
 /* 🌟 다음 1,000권 도전 시작 — 완주(doneDate)한 뒤에만 다음 회차. history 는 절대 지우지 않는다 */
-function aloneStartNextRound(){
+function aloneStartNextRound(targetDate){
   const st = aloneGetState();
   aloneEnsureDone();
   if(st.round < 1 || !st.doneDate) return false;
   const hist = st.history.filter(x => x.round !== st.round);
-  hist.push({ round: st.round, startDate: st.startDate, doneDate: st.doneDate, count: ALONE_GOAL, days: aloneDays(st.startDate, st.doneDate) });
+  hist.push({ round: st.round, startDate: st.startDate, doneDate: st.doneDate, targetDate: st.targetDate || '', count: ALONE_GOAL, days: aloneDays(st.startDate, st.doneDate) });
   hist.sort((a, b) => a.round - b.round);
   st.history = aloneSanitizeHistory(hist);
   st.round += 1; st.startDate = todayISO; st.startedAt = Date.now(); st.doneDate = '';
+  st.targetDate = aloneIso(targetDate) || '';
   db.aloneChallenge = st;
   return true;
+}
+/* v2.8.67: 목표 날짜의 남은 일수 — 남았으면 D-N, 당일 D-DAY, 지났으면 D+N */
+function aloneDday(td){
+  const iso2 = aloneIso(td);
+  if(!iso2) return null;
+  const a = parseISO(todayISO).getTime(), b = parseISO(iso2).getTime();
+  if(!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  const diff = Math.round((b - a) / 86400000);
+  if(diff > 0) return { state: 'left', days: diff, label: 'D-' + diff };
+  if(diff === 0) return { state: 'today', days: 0, label: 'D-DAY' };
+  return { state: 'past', days: -diff, label: 'D+' + (-diff) };
 }
 function aloneChallengePayload(){
   try{
@@ -7993,7 +8021,7 @@ function kDateWD(iso){ const d = parseISO(iso); return Number.isFinite(d.getTime
 window.__aloneApi = {
   ensureDone: aloneEnsureDone, getState: aloneGetState, roundCount: aloneRoundCount, roundRecs: aloneRoundRecs,
   dayNo: aloneDayNo, days: aloneDays, startRound: aloneStartRound, startNextRound: aloneStartNextRound,
-  dotDate: dotDate, dateWD: kDateWD
+  dotDate: dotDate, dateWD: kDateWD, dday: aloneDday
 };
 
 /* ---------- 저장 ---------- */
@@ -10282,6 +10310,21 @@ function aloneStarsHTML(n){
   }
   return '<div class="pa-stars" role="img" aria-label="100권 구간 별 10개 중 ' + Math.min(10, Math.floor(n / 100)) + '개 획득">' + h + '</div>';
 }
+/* v2.8.67: 보호자 「1,000권 읽기」 탭 — 목표 날짜·남은 일수(D-day) 한 줄 */
+function aloneGoalLine(st){
+  if(!st || !st.targetDate) return '<div class="pa-goal free">🎯 기간 설정 안 함 · <b>자유 도전</b> — 목표 날짜 없이 1,000권을 채워요</div>';
+  const dd = aloneDday(st.targetDate);
+  let tail = '';
+  if(st.done){
+    const doneD = st.doneDate;
+    const a = parseISO(doneD).getTime(), b = parseISO(st.targetDate).getTime();
+    const early = (Number.isFinite(a) && Number.isFinite(b)) ? Math.round((b - a) / 86400000) : 0;
+    tail = early > 0 ? ('목표일보다 <b>' + early + '일 먼저</b> 완주했어요!') : (early === 0 ? '목표일에 딱 맞춰 완주했어요!' : ('목표일보다 <b>' + (-early) + '일</b> 늦게 완주했어요'));
+  } else if(dd){
+    tail = dd.state === 'left' ? ('<b>' + dd.label + '</b> 남았어요') : (dd.state === 'today' ? '오늘이 <b>목표일 (D-DAY)</b>이에요!' : ('목표일이 지나 <b>' + dd.label + '</b>이에요'));
+  }
+  return '<div class="pa-goal">🎯 목표일 <b>' + dotDate(st.targetDate) + ' (' + kDateWD(st.targetDate) + ')</b> · ' + tail + '</div>';
+}
 function renderAlone1000(){
   const wrap = $('#enx1000Wrap');
   if(!wrap) return;
@@ -10303,6 +10346,7 @@ function renderAlone1000(){
       '<div class="pa-big"><b>' + fmtNum(n) + '</b><span>/ 1,000권</span><em>' + pct.toFixed(1) + '%</em></div>' +
       '<div class="pa-bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="pa-subline">다음 별(' + fmtNum(nextStar) + '권)까지 <b>' + fmtNum(left) + '권</b> 남았어요 · 별 ' + Math.min(10, Math.floor(n / 100)) + ' / 10개</div>' +
+      aloneGoalLine(st) +
       aloneStarsHTML(n) +
       '<div class="pa-note">🙋 혼자 읽었어요를 체크한 <b>영어책</b>만 세요. 1,000권을 채우면 그 회차가 완주 기록으로 <b>history</b>에 영구 보관돼요.</div>';
   } else {
@@ -10311,12 +10355,14 @@ function renderAlone1000(){
       '<div class="pa-big"><b style="color:#B97A16">1,000</b><span>/ 1,000권</span><em style="background:#FCF1D6;border-color:#F0D699;color:#B97A16">100%</em></div>' +
       '<div class="pa-bar"><i style="width:100%"></i></div>' +
       '<div class="pa-subline">' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + ' · <b>' + fmtNum(h.days) + '일</b> · 별 10 / 10</div>' +
+      aloneGoalLine({ targetDate: h.targetDate || '', doneDate: h.doneDate, done: true }) +
       aloneStarsHTML(1000) +
       '<div class="pa-cta">🌟 다음 1,000권 도전은 아직 시작 전이에요 — <b>아이 모드의 🌟 다음 1,000권 도전 시작</b>을 누르는 순간부터 ' + (st.round + 1) + '회차가 새로 세어져요. 저절로 시작되지 않아요!</div>';
   }
   const histHTML = hist.length ? hist.map(h =>
       '<div class="pa-hitem"><span class="medal" aria-hidden="true">🏅</span>' +
-      '<div class="tx"><b>' + h.round + '회차 · 1,000권 완주 🏅</b><span>' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + ' · ' + fmtNum(h.days) + '일 · 별 10 / 10</span></div>' +
+      '<div class="tx"><b>' + h.round + '회차 · 1,000권 완주 🏅</b><span>' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + ' · ' + fmtNum(h.days) + '일 · 별 10 / 10' +
+        (h.targetDate ? ' · 🎯 목표 ' + dotDate(h.targetDate) : ' · 자유 도전') + '</span></div>' +
       '<span class="badge">완주 배지</span></div>').join('')
     : '<div class="pa-empty">아직 완주한 회차가 없어요.<br>1,000권을 채우면 그 회차의 기록(회차 · 시작일 · 달성일 · 걸린 날 · 1,000권 완주 배지)이 여기에 영구 보관돼요.</div>';
   wrap.innerHTML =
@@ -30841,7 +30887,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.66',
+  version: '2.8.67',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -32618,6 +32664,13 @@ function addKidDirect(name, emoji, color, birth){
         var arow = $('#kReadAloneRow');
         if (arow) arow.classList.toggle('on', !!e.target.checked);
       }
+      /* v2.8.67: 1,000권 도전 — 목표 날짜 직접 지정 */
+      if (e.target && e.target.id === 'chGoalDate'){
+        var gv = String(e.target.value || '').trim();
+        chGoal.target = /^\d{4}-\d{2}-\d{2}$/.test(gv) ? gv : '';
+        chGoal.mode = chGoal.target ? 'date' : 'free';
+        var cgp = $('#kChallengePane'); if (cgp) paintChallenge();
+      }
     });
     /* v2.8.27: 책장의 「오늘의 신문」 — 새 탭이 아니라 같은 창으로 (전체 화면 모드 유지) */
     root.addEventListener('click', function(e){
@@ -32651,16 +32704,29 @@ function addKidDirect(name, emoji, color, birth){
     var tab = t.closest('[data-ktab]');
     if (tab){ setTab(tab.getAttribute('data-ktab')); return; }
     /* v2.8.63: 🚀 1,000권 도전 — 도전 시작!/다음 1,000권 도전 시작(버튼을 누를 때만 시작) */
-    if (t.closest('[data-chstart]')){
-      if (aloneStartRound()) kPersist();
+    /* v2.8.67: 목표 기간 빠른 선택(자유 도전·6개월·1년·2년) — 시작할 때 targetDate 로 저장된다 */
+    var gb = t.closest('[data-chgoal]');
+    if (gb){
+      var gk = gb.getAttribute('data-chgoal');
+      if (gk === 'free'){ chGoal.mode = 'free'; chGoal.target = ''; }
+      else { var gp = chGoalPresets()[gk]; if (gp){ chGoal.mode = 'quick'; chGoal.target = gp.iso; } }
       paintChallenge();
-      toast('🚀 영어책 1,000권 도전을 시작했어요! 오늘부터 혼자 읽은 영어책을 세요');
+      return;
+    }
+    if (t.closest('[data-chstart]')){
+      var tg0 = chGoal.target || '';
+      if (aloneStartRound(tg0)) kPersist();
+      chGoal = { mode: 'free', target: '' };
+      paintChallenge();
+      toast('🚀 영어책 1,000권 도전을 시작했어요!' + (tg0 ? ' 목표일 ' + dotDate(tg0) + '까지 1,000권을 채워 봐요' : ' 오늘부터 혼자 읽은 영어책을 세요'));
       return;
     }
     if (t.closest('[data-chnext]')){
-      if (aloneStartNextRound()) kPersist();
+      var tg1 = chGoal.target || '';
+      if (aloneStartNextRound(tg1)) kPersist();
+      chGoal = { mode: 'free', target: '' };
       paintChallenge();
-      toast('🌟 다음 1,000권 도전을 시작했어요! 지난 완주 기록은 그대로 보관돼요');
+      toast('🌟 다음 1,000권 도전을 시작했어요!' + (tg1 ? ' 목표일 ' + dotDate(tg1) : '') + ' 지난 완주 기록은 그대로 보관돼요');
       return;
     }
     if (t.closest('[data-kclose]')){ closeModal(t.closest('.k-modal')); return; }
@@ -32815,12 +32881,68 @@ function addKidDirect(name, emoji, color, birth){
   function aloneRoundRecs(st){ try{ return window.__aloneApi ? window.__aloneApi.roundRecs(st) : []; }catch(e){ return []; } }
   function aloneDayNo(sd){ try{ return window.__aloneApi ? window.__aloneApi.dayNo(sd) : 1; }catch(e){ return 1; } }
   function aloneDays(sd, dd){ try{ return window.__aloneApi ? window.__aloneApi.days(sd, dd) : 1; }catch(e){ return 1; } }
-  function aloneStartRound(){ try{ return !!(window.__aloneApi && window.__aloneApi.startRound()); }catch(e){ return false; } }
-  function aloneStartNextRound(){ try{ return !!(window.__aloneApi && window.__aloneApi.startNextRound()); }catch(e){ return false; } }
+  function aloneStartRound(targetDate){ try{ return !!(window.__aloneApi && window.__aloneApi.startRound(targetDate || '')); }catch(e){ return false; } }
+  function aloneStartNextRound(targetDate){ try{ return !!(window.__aloneApi && window.__aloneApi.startNextRound(targetDate || '')); }catch(e){ return false; } }
   function dotDate(iso){ try{ return window.__aloneApi ? window.__aloneApi.dotDate(iso) : ''; }catch(e){ return ''; } }
   function kDateWD(iso){ try{ return window.__aloneApi ? window.__aloneApi.dateWD(iso) : ''; }catch(e){ return ''; } }
   var ALONE_GOAL = 1000;
   function kPersist(){ try{ if (window.__rcBridge && window.__rcBridge.save) window.__rcBridge.save(); }catch(e){} }
+
+  /* ============================================================
+     v2.8.67: 🚀 1,000권 도전 — 목표 기간 설정 (선택)
+     · 기간 설정 안 함(자유 도전) / 6개월·1년·2년 빠른 선택 / 목표 날짜 직접 지정
+     · 고른 목표 날짜는 도전 시작(또는 다음 회차 시작)할 때만 targetDate 로 저장된다
+     ============================================================ */
+  var chGoal = { mode: 'free', target: '' };
+  function chPad2(n){ return (n < 10 ? '0' : '') + n; }
+  function chTodayISO(){ var d = new Date(); return d.getFullYear() + '-' + chPad2(d.getMonth() + 1) + '-' + chPad2(d.getDate()); }
+  function chAddMonths(iso, months){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); if(!m) return '';
+    var y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+    var t = new Date(y, mo + months, 1);
+    var last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    t.setDate(Math.min(d, last));
+    return t.getFullYear() + '-' + chPad2(t.getMonth() + 1) + '-' + chPad2(t.getDate());
+  }
+  function chGoalPresets(){
+    var t = chTodayISO();
+    return {
+      '6m': { label: '6개월', iso: chAddMonths(t, 6) },
+      '1y': { label: '1년', iso: chAddMonths(t, 12) },
+      '2y': { label: '2년', iso: chAddMonths(t, 24) }
+    };
+  }
+  function chDday(td){ try{ return (window.__aloneApi && window.__aloneApi.dday) ? window.__aloneApi.dday(td) : null; }catch(e){ return null; } }
+  function chGoalText(td){
+    if(!td) return '기간 설정 안 함 · 자유 도전';
+    var dd = chDday(td);
+    return '🎯 목표 ' + dotDate(td) + ' (' + kDateWD(td) + ')' + (dd ? ' · ' + dd.label : '');
+  }
+  function chGoalDoneText(h){
+    if(!h || !h.targetDate) return '기간 설정 안 함 · 자유 도전';
+    var a = new Date(String(h.doneDate).slice(0,4), Number(String(h.doneDate).slice(5,7)) - 1, Number(String(h.doneDate).slice(8,10))).getTime();
+    var b = new Date(String(h.targetDate).slice(0,4), Number(String(h.targetDate).slice(5,7)) - 1, Number(String(h.targetDate).slice(8,10))).getTime();
+    if(!Number.isFinite(a) || !Number.isFinite(b)) return '🎯 목표 ' + dotDate(h.targetDate);
+    var early = Math.round((b - a) / 86400000);
+    if(early > 0) return '🎯 목표보다 ' + early + '일 먼저 달성!';
+    if(early === 0) return '🎯 목표일에 딱 맞춰 달성!';
+    return '🎯 목표일보다 ' + (-early) + '일 늦게 달성';
+  }
+  function chGoalPickerHTML(){
+    var pre = chGoalPresets();
+    var cur = chGoal.target || '';
+    var isQuick = function(k){ return chGoal.mode === 'quick' && cur === pre[k].iso; };
+    var opts = '<button type="button" class="ch-goal-opt' + (!cur ? ' on' : '') + '" data-chgoal="free" aria-pressed="' + (!cur) + '">기간 설정 안 함 · 자유 도전</button>' +
+      Object.keys(pre).map(function(k){
+        return '<button type="button" class="ch-goal-opt' + (isQuick(k) ? ' on' : '') + '" data-chgoal="' + k + '" aria-pressed="' + isQuick(k) + '">' + pre[k].label + '</button>';
+      }).join('') +
+      '<label class="ch-goal-date' + (chGoal.mode === 'date' && cur ? ' on' : '') + '"><span>🗓 직접 지정</span>' +
+        '<input type="date" id="chGoalDate" aria-label="목표 날짜 직접 지정" min="' + chTodayISO() + '" value="' + esc(cur) + '"></label>';
+    return '<div class="ch-goalbox" aria-label="목표 기간 설정 (선택)">' +
+      '<div class="ch-goal-top"><b>🎯 목표 기간 <em>선택</em></b><span class="ch-goal-preview" id="chGoalPreview">' + esc(chGoalText(cur)) + (cur ? '' : ' — 언제든 1,000권까지 채우면 돼요') + '</span></div>' +
+      '<div class="ch-goal-opts">' + opts + '</div>' +
+    '</div>';
+  }
 
   function chStarsHTML(n){
     var hn = Math.floor(Number(n || 0) / 100);
@@ -32839,6 +32961,7 @@ function addKidDirect(name, emoji, color, birth){
       return '<div class="ch-hist-row"><span class="medal" aria-hidden="true">🏅</span>' +
         '<span class="rd">' + h.round + '회차</span>' +
         '<span class="dt">' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + '</span>' +
+        (h.targetDate ? '<span class="tg" title="목표일 ' + dotDate(h.targetDate) + '">🎯 ' + dotDate(h.targetDate) + '</span>' : '') +
         '<span class="dys">' + fmt(h.days) + '일</span><span class="bg">1,000권 완주</span></div>';
     }).join('');
     return '<div class="ch-hist" aria-label="' + esc(title) + '"><div class="ch-hist-h"><b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span></div>' +
@@ -32884,6 +33007,7 @@ function addKidDirect(name, emoji, color, birth){
           '<div class="ch-step-arrow" aria-hidden="true">›</div>' +
           '<div class="ch-step"><span class="num">3</span><span class="em" aria-hidden="true">⭐</span><div><b>100권마다 별</b><small>별 10개를 모으면 1,000권!</small></div></div>' +
         '</div>' +
+        chGoalPickerHTML() +
         '<div class="ch-msblock"><div class="ch-mshead"><b>⭐ 100권 구간 별</b><span>시작하면 100권마다 별이 하나씩 켜져요!</span></div>' + chStarsHTML(0) + '</div>' +
         '<div class="ch-bottom"><div class="ch-note"><span class="em" aria-hidden="true">⏳</span><div>' +
           '<b>도전 시작!을 누르기 전에는 세지 않아요</b><span>시작 전에 읽은 영어책은 세지 않고, 버튼을 누른 순간부터 1권씩 세어요.</span></div></div>' +
@@ -32903,9 +33027,17 @@ function addKidDirect(name, emoji, color, birth){
       var avg = days > 0 ? (n / days) : 0;
       var prev = (st.history || []).filter(function(h){ return h.round < st.round; }).sort(function(a, b){ return b.round - a.round; });
       var histBox = prev.length ? chHistHTML(prev, '🏅 지난 완주 기록', prev.length + '회차 · 영구 보관') : '';
+      var tgIso = st.targetDate || '';
+      var tgDd = chDday(tgIso);
+      var goalPill = tgIso
+        ? '<span class="ch-pill coral">🎯 목표 ' + dotDate(tgIso) + ' · ' + (tgDd ? tgDd.label : '') + '</span>'
+        : '<span class="ch-pill gray">🎯 자유 도전</span>';
+      var goalRow = tgIso
+        ? '<div class="ch-info-row"><span>목표일</span><b>' + dotDate(tgIso) + ' (' + kDateWD(tgIso) + ')<em>' + (tgDd ? tgDd.label : '') + '</em></b></div>'
+        : '<div class="ch-info-row"><span>목표 기간</span><b>자유 도전<em>설정 안 함</em></b></div>';
       html = '<div class="k-card ch-active" aria-label="영어책 1,000권 도전 — 진행 중">' +
         '<div class="ch-act-head"><div class="ch-act-l">' +
-          '<div class="ch-pills"><span class="ch-pill">🚀 영어책 1,000권 도전 · ' + st.round + '회차</span><span class="ch-pill green">🗓 ' + dotDate(st.startDate) + ' 시작 · ' + days + '일째</span></div>' +
+          '<div class="ch-pills"><span class="ch-pill">🚀 영어책 1,000권 도전 · ' + st.round + '회차</span><span class="ch-pill green">🗓 ' + dotDate(st.startDate) + ' 시작 · ' + days + '일째</span>' + goalPill + '</div>' +
           '<h1>혼자 읽은 영어책을 세는 중!</h1></div>' +
           '<div class="ch-act-count" aria-label="지금 ' + fmt(n) + ' / 1,000권, ' + pct + '퍼센트"><b>' + fmt(n) + '</b><span>/ 1,000권</span><em>' + pct.toFixed(1) + '%</em></div></div>' +
         '<div class="ch-barwrap">' +
@@ -32918,7 +33050,7 @@ function addKidDirect(name, emoji, color, birth){
           '<div class="ch-sec ch-info"><div class="ch-sec-h"><b>🗓 도전 기록</b><span>' + st.round + '회차</span></div>' +
             '<div class="ch-info-rows">' +
               '<div class="ch-info-row"><span>시작한 날</span><b>' + dotDate(st.startDate) + ' (' + kDateWD(st.startDate) + ')</b></div>' +
-              '<div class="ch-info-row"><span>시작한 지</span><b>' + days + '일째<em>D+' + Math.max(0, days - 1) + '</em></b></div>' +
+              goalRow +
               '<div class="ch-info-row"><span>하루 평균</span><b>' + avg.toFixed(1) + '권</b></div>' +
               '<div class="ch-info-row"><span>다음 별 ' + nextStar + '권까지</span><b>' + fmt(left) + '권 남음</b></div>' +
             '</div>' + histBox +
@@ -32928,18 +33060,20 @@ function addKidDirect(name, emoji, color, birth){
     } else {
       /* ── 1,000권 달성 (시안 05) ── */
       pane.classList.add('ch-done');
-      var h = st.history.find(function(x){ return x.round === st.round; }) || { round: st.round, startDate: st.startDate, doneDate: st.doneDate, days: aloneDays(st.startDate, st.doneDate), count: ALONE_GOAL };
+      var h = st.history.find(function(x){ return x.round === st.round; }) || { round: st.round, startDate: st.startDate, doneDate: st.doneDate, targetDate: st.targetDate || '', days: aloneDays(st.startDate, st.doneDate), count: ALONE_GOAL };
       var allHist = (st.history || []).slice().sort(function(a, b){ return b.round - a.round; });
       var histAllBox = chHistHTML(allHist, '🏅 완주 기록 보관함', allHist.length + '회차 · 영구 보관');
       html = '<div class="k-card ch-done-main ch-confetti" aria-label="영어책 1,000권 도전 — ' + h.round + '회차 달성 완료">' +
           '<span class="ch-fx" style="right:22px;top:14px;font-size:30px;transform:rotate(12deg)" aria-hidden="true">🎊</span>' +
           '<span class="ch-fx" style="right:74px;top:60px;font-size:20px;opacity:.8;transform:rotate(-10deg)" aria-hidden="true">✨</span>' +
-          '<div class="ch-done-hero"><div class="ch-pills"><span class="ch-pill gold">🏆 ' + h.round + '회차 완주</span><span class="ch-pill green">🗓 ' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + '</span></div>' +
+          '<div class="ch-done-hero"><div class="ch-pills"><span class="ch-pill gold">🏆 ' + h.round + '회차 완주</span><span class="ch-pill green">🗓 ' + dotDate(h.startDate) + ' ~ ' + dotDate(h.doneDate) + '</span>' +
+            (h.targetDate ? '<span class="ch-pill coral">' + esc(chGoalDoneText(h)) + '</span>' : '<span class="ch-pill gray">🎯 자유 도전</span>') + '</div>' +
             '<h1>1,000권 달성! 🎉</h1><p class="ch-sub gd">영어책 1,000권 도전, ' + h.round + '회차를 멋지게 완주했어요!</p></div>' +
           '<div class="ch-record" aria-label="' + h.round + '회차 기록 요약"><div class="ch-rec hi"><b>1,000권</b><span>혼자 읽은 영어책</span></div>' +
             '<div class="ch-rec"><b>' + fmt(h.days) + '일</b><span>걸린 날</span></div><div class="ch-rec"><b>10 / 10</b><span>모은 별</span></div></div>' +
           '<div class="ch-nextnote"><span class="em" aria-hidden="true">🌟</span><div><b>다음 1,000권은 아직 시작 전이에요</b>' +
             '<span><strong style="display:inline;color:#35577A;font-weight:800">🌟 다음 1,000권 도전 시작</strong>을 누르는 순간부터 ' + (st.round + 1) + '회차가 새로 세어져요. 저절로 시작되지 않아요!</span></div></div>' +
+          chGoalPickerHTML() +
           '<div class="ch-cta-wrap"><button type="button" class="ch-cta gold jua" data-chnext="1">🌟 다음 1,000권 도전 시작</button>' +
             '<span class="ch-cta-sub">누르기 전까지는 ' + (st.round + 1) + '회차 0 / 1,000권 그대로예요</span></div>' +
         '</div>' +
@@ -35566,7 +35700,7 @@ function addKidDirect(name, emoji, color, birth){
     var list = allIssues().filter(function(it){ return String(it.iso) <= t; });
     return list.length ? list : allIssues().slice(0, 1);
   }
-  var V = { iso: '', field: 'all', aid: '', sheet: '', wk: 'xw', q: null, flow: 'week', word: '', wordBack: '', whyAid: '' };
+  var V = { iso: '', field: 'all', aid: '', view: 'home', sheet: '', wk: 'xw', q: null, flow: 'week', word: '', wordBack: '', whyAid: '', wrong: {} };
   function issue(){
     var list = visibleIssues();
     var hit = list.filter(function(it){ return it.iso === V.iso; })[0];
@@ -35576,7 +35710,7 @@ function addKidDirect(name, emoji, color, birth){
     return allIssues().filter(function(it){ return it.iso === iso; })[0] || null;
   }
   function weekIssue(){
-    /* 오늘 기준 이번 주 호 — 이전 호를 펼쳐 봐도 도장판은 이번 주 호 기준 */
+    /* 오늘 기준 가장 최근 호 — 이전 호를 펼쳐 봐도 주말 놀이터 열림 조건은 이 주 기준 */
     var t = todayStr();
     return allIssues().filter(function(it){ return String(it.iso) <= t; })[0] || visibleIssues()[0] || null;
   }
@@ -35638,15 +35772,56 @@ function addKidDirect(name, emoji, color, birth){
   }
   function weekTotal(){ var it = weekIssue(); return it ? (it.articles || []).length : 0; }
   function isWeekendDay(){ var d = new Date().getDay(); return d === 0 || d === 6; }
-  function weekendOpen(){ return isWeekendDay() && weekTotal() > 0 && weekReadN() >= weekTotal(); }
+  /* ---------- v2.8.67: 일간 전환 — 이 주의 메인(필수) 기사와 주말 놀이터 열림 조건 ----------
+     · 열림 = (토요일 또는 일요일) AND 그 주(월~일)에 발행된 필수 메인 기사(들)를 다 읽었을 때
+     · 퍼즐·OX 퀴즈·1등 뉴스는 아이가 실제로 '다 읽었어요'를 누른 기사에서만 낸다 */
+  function isLead(a){ return !!(a && (a.lead === true || (a.tags || []).indexOf('1면 머리기사') >= 0)); }
+  function leadOf(it){ var arts = (it && it.articles) || []; return arts.filter(isLead)[0] || arts[0] || null; }
+  function othersOf(it){ var lead = leadOf(it); return ((it && it.articles) || []).filter(function(a){ return a !== lead; }); }
+  function weekIssues(){
+    var t = todayStr(), d = parseISO(t), dow = (d.getDay() + 6) % 7;   /* 0=월 … 6=일 */
+    var mon = addDays(t, -dow), sun = addDays(mon, 6);
+    return allIssues().filter(function(it){ return String(it.iso) >= mon && String(it.iso) <= sun && String(it.iso) <= t; });
+  }
+  function weekMainArts(){
+    var out = [];
+    weekIssues().forEach(function(it){
+      ((it && it.articles) || []).forEach(function(a){ if (isLead(a)) out.push(a); });
+    });
+    return out;
+  }
+  function weekMainUnreadN(){ return weekMainArts().filter(function(a){ return !isRead(a.id); }).length; }
+  function weekReadArts(){
+    var out = [];
+    weekIssues().forEach(function(it){
+      ((it && it.articles) || []).forEach(function(a){ if (isRead(a.id)) out.push(a); });
+    });
+    return out;
+  }
+  function weekendOpen(){ return isWeekendDay() && weekMainArts().length > 0 && weekMainUnreadN() === 0; }
   function weekendNote(){
     if (weekendOpen()) return '지금 놀 수 있어요!';
-    var left = weekTotal() - weekReadN();
-    if (left > 0) return isWeekendDay() ? ('도장 ' + left + '개 더 찍으면 열려요') : ('도장 ' + left + '개 더 찍고 토요일에 열려요');
-    return '토요일에 열려요';
+    if (weekMainUnreadN() > 0) return '이전 호 보기에서 이 주의 메인 기사를 읽으면 열려요';
+    return '토·일요일에 열려요';
+  }
+  function issueReadN(it){ return it ? (it.articles || []).filter(function(a){ return isRead(a.id); }).length : 0; }
+  function issueTotalN(it){ return it ? (it.articles || []).length : 0; }
+  /* 일간 날짜·호수·도표 수 도우미 — paper('오늘의 신문')는 화면에 표시하지 않는다 */
+  function koWD(iso){ var d = parseISO(iso); return ['일','월','화','수','목','금','토'][d.getDay()] || ''; }
+  function dateLabelOf(iso){ var d = parseISO(iso); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + koWD(iso) + '요일'; }
+  function dayNoLabel(iso){
+    var d = parseISO(iso);
+    var n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
+    return '제 ' + d.getFullYear() + '-' + n + '호';
+  }
+  function issueNoOf(it){ return (it && it.issue) ? it.issue : dayNoLabel(it ? it.iso : todayStr()); }
+  function chartCountOf(it){ return ((it && it.articles) || []).filter(function(a){ return !!a.chart; }).length; }
+  function countsOf(it){
+    var n = ((it && it.articles) || []).length, c = chartCountOf(it);
+    return '오늘 ' + n + '편' + (c ? ' · 도표 ' + c + '개' : '');
   }
 
-  /* 주간 표기 — 2026년 12월 둘째 주 (12.8~12.14) · 제 2026-50호 */
+  /* 날짜 표기 — 2026년 12월 둘째 주 (12.8~12.14) · 제 2026-50호 */
   var WEEK_NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
   function weekLabel(iso){
     /* v2.8.30: 날짜 범위는 그 주의 월~일(ISO 주) — 제호 아래 「제 2026-50호 (12.7~12.13)」 와 같게.
@@ -35734,165 +35909,343 @@ function addKidDirect(name, emoji, color, birth){
       : '<div class="kn-relb">📚 최근 읽은 「' + esc(hit[0]) + '」과 이어지는 기사</div>';
   }
 
-  /* ---------- 그리기: 지면 ---------- */
-  function thumbHTML(a){
-    var src = a.photo && a.photo.src ? a.photo.src : '';
-    var ph = '<span class="ph">' + fieldOf(a).emoji + '</span>';
-    if (!src) return '<span class="thumb">' + ph + '</span>';
-    return '<span class="thumb">' + ph +
-      '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"></span>';
+  /* ---------- 그리기: 지면 (v2.8.67 일간 — 1면 + 기사 읽기) ---------- */
+  /* 도표(chart) — 가로 막대 비교 그래프. 1면 우측(mini)과 기사 읽기 본문 아래(full)에 그린다 */
+  function chartIconSVG(item, cx, cy, size){
+    var sc = size / 24;
+    if (item.icon === 'moon'){
+      return '<path d="M' + (cx + 3 * sc).toFixed(1) + ' ' + (cy - 8 * sc).toFixed(1) + ' A' + (8.6 * sc).toFixed(1) + ' ' + (8.6 * sc).toFixed(1) + ' 0 1 0 ' + (cx + 9.5 * sc).toFixed(1) + ' ' + (cy + 6.5 * sc).toFixed(1) +
+        ' A' + (6.8 * sc).toFixed(1) + ' ' + (6.8 * sc).toFixed(1) + ' 0 1 1 ' + (cx + 3 * sc).toFixed(1) + ' ' + (cy - 8 * sc).toFixed(1) + ' Z" fill="#3B4873"/>';
+    }
+    if (item.icon === 'sun'){
+      var rays = '';
+      [[0,-1],[0,1],[-1,0],[1,0],[-0.72,-0.72],[0.72,0.72],[0.72,-0.72],[-0.72,0.72]].forEach(function(v){
+        rays += '<line x1="' + (cx + v[0] * 7.4 * sc).toFixed(1) + '" y1="' + (cy + v[1] * 7.4 * sc).toFixed(1) +
+          '" x2="' + (cx + v[0] * 10.6 * sc).toFixed(1) + '" y2="' + (cy + v[1] * 10.6 * sc).toFixed(1) + '"/>';
+      });
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="' + (5.6 * sc).toFixed(1) + '" fill="#F0B23F"/>' +
+        '<g stroke="#E9A32C" stroke-width="' + (2 * sc).toFixed(1) + '" stroke-linecap="round">' + rays + '</g>';
+    }
+    return '<rect x="' + (cx - 5 * sc).toFixed(1) + '" y="' + (cy - 5 * sc).toFixed(1) + '" width="' + (10 * sc).toFixed(1) + '" height="' + (10 * sc).toFixed(1) +
+      '" rx="' + (3 * sc).toFixed(1) + '" fill="' + esc(item.color || '#F0B23F') + '"/>';
   }
-  function rowHTML(a, no, sel){
-    var f = fieldOf(a);
-    var read = isRead(a.id);
-    var stamp = read ? '<span class="kn-stamp"><span class="s1">참 잘</span><span class="s2">했어요</span><i>✓</i></span>' : '';
-    return '<button type="button" class="kn-row' + (read ? ' read' : '') + (sel ? ' sel' : '') + '" data-aid="' + esc(a.id) + '">' +
-        '<span class="no">' + no + (read ? '<span class="star">★</span>' : '') + '</span>' +
-        thumbHTML(a) +
-        '<span class="txt"><span class="kn-rtop"><span class="fl" style="color:' + esc(f.color) + '">' + f.emoji + ' ' + esc(f.label) + '</span>' +
-          '<span class="dot">·</span><span class="src">' + esc(a.source) + '</span></span>' +
-          '<span class="t">' + esc(a.title) + '</span></span>' + stamp +
-      '</button>';
+  function chartSVG(ch, mode){
+    var mini = mode === 'mini';
+    var items = (ch && ch.items) || [];
+    if (!items.length) return '';
+    var W = mini ? 286 : 680;
+    var rowH = mini ? 24 : 30;
+    var gap = mini ? 18 : 24;
+    var top = mini ? 9 : 7;
+    var trackX = mini ? 44 : 76;
+    var trackW = mini ? 142 : 446;
+    var labelX = mini ? 27 : 42;
+    var iconX = mini ? 12 : 20;
+    var valX = mini ? 194 : 534;
+    var fs = mini ? 12 : 15;
+    var max = Number(ch.max) || 0;
+    if (!max){ items.forEach(function(it){ max = Math.max(max, Number(it.value) || 0); }); if (!max) max = 1; }
+    var H = top + items.length * rowH + (items.length - 1) * gap + (mini ? 14 : 30);
+    var s = '';
+    items.forEach(function(it, i){
+      var y = top + i * (rowH + gap);
+      var cy = y + rowH / 2;
+      var frac = Math.max(0, Math.min(1, (Number(it.value) || 0) / max));
+      var fillW = frac > 0 ? Math.max(5, frac * trackW) : 0;
+      s += '<g>' + chartIconSVG(it, iconX, cy, mini ? 12 : 20) +
+        '<text x="' + labelX + '" y="' + (cy + fs * 0.36).toFixed(1) + '" font-size="' + fs + '" font-weight="700" fill="' + esc(it.ink || '#3C3322') + '">' + esc(it.label || '') + '</text>' +
+        '<rect x="' + trackX + '" y="' + y + '" width="' + trackW + '" height="' + rowH + '" rx="' + (rowH / 2) + '" fill="' + esc(it.track || '#F1E8D8') + '"/>' +
+        (fillW ? '<rect x="' + trackX + '" y="' + y + '" width="' + fillW.toFixed(1) + '" height="' + rowH + '" rx="' + (rowH / 2) + '" fill="' + esc(it.color || '#F2B843') + '"/>' : '') +
+        '<text x="' + valX + '" y="' + (cy + fs * 0.36).toFixed(1) + '" font-size="' + fs + '" font-weight="700" fill="' + esc(it.ink || '#3C3322') + '">' + esc(it.display || '') + '</text>' +
+      '</g>';
+    });
+    var ticks = ch.ticks || [];
+    var ty = top + items.length * rowH + (items.length - 1) * gap + 2;
+    if (mini){
+      s += '<text x="' + trackX + '" y="' + (H - 3) + '" font-size="8.5" fill="#A39A88">' + esc(ticks[0] || '') + '</text>';
+      s += '<text x="' + (trackX + trackW) + '" y="' + (H - 3) + '" font-size="8.5" fill="#A39A88" text-anchor="end">' + esc(ticks.length ? ticks[ticks.length - 1] : '') + '</text>';
+    } else if (ticks.length){
+      ticks.forEach(function(tk, i){
+        var tx = trackX + (trackW * i) / Math.max(1, ticks.length - 1);
+        var anchor = i === 0 ? 'start' : (i === ticks.length - 1 ? 'end' : 'middle');
+        s += '<text x="' + tx.toFixed(1) + '" y="' + (ty + 14) + '" font-size="9.5" fill="#A39A88" text-anchor="' + anchor + '">' + esc(tk) + '</text>';
+        if (i > 0 && i < ticks.length - 1) s += '<line x1="' + tx.toFixed(1) + '" y1="' + (ty - 6) + '" x2="' + tx.toFixed(1) + '" y2="' + (ty - 2) + '" stroke="#D9CEBB" stroke-width="1"/>';
+      });
+    }
+    return '<svg class="' + (mini ? 'knd-mc-svg' : 'knd-graph-svg') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(ch.alt || ch.title || '') + '">' + s + '</svg>';
   }
-  function listHTML(it, cur){
-    var arts = (it.articles || []).filter(function(a){ return V.field === 'all' || a.field === V.field; });
-    var nos = {};
-    arts.forEach(function(a, i){ nos[a.id] = i + 1; });
-    var readN = arts.filter(function(a){ return isRead(a.id); }).length;
-    var ordered = arts.filter(function(a){ return !isRead(a.id); }).concat(arts.filter(function(a){ return isRead(a.id); }));
-    var rows = ordered.map(function(a){ return rowHTML(a, nos[a.id], cur && cur.id === a.id); }).join('');
-    var head = '<div class="kn-listhead"><b>이번 주 기사</b><span>' + arts.length + '편</span>' +
-      '<span class="right">' + readN + '편 읽음 · ' + (arts.length - readN) + '편 남음</span></div>';
-    return '<aside class="kn-list">' + head + '<div class="kn-rows">' + (rows || '<p class="kn-empty">이 호에는 기사가 없어요.</p>') + '</div></aside>';
-  }
-  function detailHTML(a){
-    if (!a) return '<section class="kn-detail"><p class="kn-empty">왼쪽에서 기사를 골라 주세요.</p></section>';
-    var f = fieldOf(a);
-    var read = isRead(a.id);
-    var words = a.words || [];
-    var wchips = words.map(function(w){
-      var def = WORD_DEFS()[w] || '';
-      return '<button type="button" class="kn-wchip" data-word="' + esc(w) + '" title="' + esc(def) + '"' +
-        ' aria-label="' + esc(w) + ' 뜻 보기">' + esc(w) + '<span class="qt" aria-hidden="true">?</span></button>';
+  function chartFootHTML(list){
+    return (list || []).map(function(x){
+      var m = String(x).match(/^(.*?)(\d{1,2}:\d{2})\s*$/);
+      return '<span>' + (m ? esc(m[1]) + '<b>' + esc(m[2]) + '</b>' : esc(x)) + '</span>';
     }).join('');
-    var qn = (a.quiz && a.quiz.content ? 1 : 0) + (a.quiz && a.quiz.word ? 1 : 0);
-    var photo = a.photo && a.photo.src
-      ? '<figure class="kn-figure"><div class="ph" style="display:none">' + f.emoji + '</div>' +
-        '<img src="' + esc(a.photo.src) + '" alt="' + esc(a.photo.alt || '') + '" referrerpolicy="no-referrer"' +
-        ' onerror="this.style.display=\'none\';var p=this.parentNode.querySelector(\'.ph\');if(p)p.style.display=\'grid\'">' +
-        '<figcaption>' + esc(a.photo.cap || '') + '</figcaption></figure>'
-      : '<figure class="kn-figure"><div class="ph">' + f.emoji + '</div><figcaption>' + esc(a.illoCap || ('그림 · ' + f.label)) + '</figcaption></figure>';
-    var body = (a.body || []).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('');
-    var total = (issue() && issue().articles ? issue().articles.length : 0);
-    var done = issue() && issue().articles ? issue().articles.filter(function(x){ return isRead(x.id); }).length : 0;
-    var left = Math.max(0, total - done);
-    var no = 0;
-    if (issue()) (issue().articles || []).forEach(function(x, i){ if (x.id === a.id) no = i + 1; });
-    return '<section class="kn-detail">' +
-      '<div class="kn-dtop">' +
-        '<div class="kn-dkick"><span class="kn-ftag" style="background:' + esc(f.color) + '">' + f.emoji + ' ' + esc(f.label) + '</span>' +
-          '<span>' + esc(a.source) + '</span><span class="dot">·</span><span>' + esc(a.date) + '</span>' +
-          '<span class="dot">·</span><span>' + no + '번째 기사</span>' +
-          '<span class="kn-dmeta-in">' + esc(a.chars || '') + ' · 낱말 ' + words.length + '개 · 퀴즈 ' + qn + '문제' +
-            (a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') + '</span>' +
-          '<span class="grow"></span>' +
-          (read ? '<span class="kn-readpill">✓ 읽었어요</span>' : '<span class="kn-unread"><span>●</span>아직 안 읽었어요</span>') +
-        '</div>' +
+  }
+  function miniChartHTML(ch){
+    if (!ch) return '';
+    var foot = chartFootHTML(ch.foot);
+    return '<div class="knd-mini-chart">' +
+      '<div class="knd-mc-head"><span class="knd-mc-title">' + esc(ch.title || '') + '</span><span class="knd-mc-sub">' + esc(ch.sub || '') + '</span></div>' +
+      chartSVG(ch, 'mini') +
+      (foot ? '<div class="knd-mc-foot">' + foot + '</div>' : '') +
+    '</div>';
+  }
+  function chartCardHTML(ch){
+    if (!ch) return '';
+    return '<figure class="knd-graph-card">' +
+      '<div class="knd-graph-head"><div class="knd-gh-title"><span class="em">📊</span> ' + esc(ch.title || '') +
+        (ch.sub ? ' <span class="knd-gh-sub">' + esc(ch.sub) + '</span>' : '') + '</div><span class="knd-gh-badge">오늘의 도표</span></div>' +
+      chartSVG(ch, 'full') +
+      '<figcaption class="knd-graph-foot">' + chartFootHTML(ch.foot) + (ch.note ? '<span class="end">' + esc(ch.note) + '</span>' : '') + '</figcaption>' +
+    '</figure>';
+  }
+
+  /* ── 1면 머리기사(필수) + 다른 기사 6편(선택) ── */
+  function dailyFiltersHTML(it){
+    var fields = FIELDS();
+    var pills = '<button type="button" class="knd-pill' + (V.field === 'all' ? ' on' : '') + '" data-field="all" aria-pressed="' + (V.field === 'all') + '">전체</button>' +
+      Object.keys(fields).map(function(k){
+        var f = fields[k];
+        return '<button type="button" class="knd-pill' + (V.field === k ? ' on' : '') + '" data-field="' + k + '" aria-pressed="' + (V.field === k) + '">' +
+          '<span class="em">' + f.emoji + '</span>' + esc(f.label) + '</button>';
+      }).join('');
+    var open = weekendOpen();
+    return '<div class="knd-filters">' +
+      '<div class="knd-pills">' + pills + '</div>' +
+      '<span class="knd-spacer"></span>' +
+      '<span class="knd-playground">' +
+        '<button type="button" class="knd-pgbtn' + (open ? ' open' : '') + '" data-weekend="1">🎉 주말 놀이터 <span class="lk">' + (open ? '열림' : '🔒') + '</span></button>' +
+        (open ? '' : '<span class="knd-pghint">' + esc(weekendNote()) + '</span>') +
+      '</span>' +
+      '<button type="button" class="knd-tool" data-sheet="scrap"><span class="em">📌</span> 스크랩 <span class="badge">' + (S.scraps || []).length + '</span></button>' +
+      '<button type="button" class="knd-tool" data-sheet="stats"><span class="em">📊</span> 통계</button>' +
+      '<button type="button" class="knd-tool" data-sheet="issues"><span class="em">🗞</span> 이전 호</button>' +
+    '</div>';
+  }
+  function leadBlockHTML(it, a){
+    if (!a) return '';
+    var f = fieldOf(a);
+    var leadPhoto = a.photo && a.photo.src ? a.photo : null;
+    var ch = a.chart || null;
+    var art = '';
+    if (leadPhoto || ch){
+      var ph = leadPhoto
+        ? '<figure class="knd-bowl"><img src="' + esc(leadPhoto.src) + '" alt="' + esc(leadPhoto.alt || '') + '" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'noimg\')"><figcaption>' + esc(leadPhoto.cap || '') + '</figcaption></figure>'
+        : '';
+      var mc = ch ? miniChartHTML(ch) : '';
+      art = '<div class="knd-lead-art' + ((ph && mc) ? '' : ' solo') + '">' + ph + mc + '</div>';
+    }
+    var words = (a.words || []).map(function(w){ return '<span class="knd-chip"><span class="lab">낱말</span>' + esc(w) + '</span>'; }).join('');
+    var read = isRead(a.id);
+    return '<section class="knd-lead' + (read ? ' read' : '') + '" aria-label="1면 머리기사">' +
+      '<div class="knd-mission">' +
+        '<span class="tag">🎯 오늘의 꼭 읽을 기사 · 읽고 퀴즈 풀기</span>' +
+        '<span class="must">필수</span>' +
+        '<span class="right">읽고 퀴즈 2문제까지 풀면 오늘 미션 완료</span>' +
       '</div>' +
-      '<div class="kn-dbody">' +
-        /* v2.8.31 시안 ③: 제목·소제목·밑줄을 왼쪽 열 안으로 — 오른쪽 사진·곁다리가 제목 옆까지 올라온다 */
-        '<div class="kn-dcol">' +
-          '<h2 class="kn-dtitle">' + esc(a.title) + '</h2>' +
-          '<p class="kn-ddek">' + esc(a.dek || '') + '</p>' +
-          '<div class="kn-drule" aria-hidden="true"></div>' +
-          '<div class="kn-prose"><div class="kn-paras">' + body + '</div></div>' +
+      '<div class="knd-lead-body' + (art ? '' : ' noart') + '">' +
+        '<div class="knd-lead-text">' +
+          '<div class="knd-kicker" style="color:' + esc(f.color) + '"><span class="dot"></span>' + esc(f.label) +
+            '<span class="tag front">1면 머리기사</span><span class="tag must-tag">필수</span><span class="knd-src">' + esc(a.source) + '</span></div>' +
+          '<h2 class="knd-lead-title">' + esc(a.title) + '</h2>' +
+          '<p class="knd-dek">' + esc(a.dek || '') + '</p>' +
+          (words ? '<div class="knd-chips">' + words + '</div>' : '') +
+          '<div class="knd-lead-foot">' +
+            '<span class="knd-meta">' + esc(a.source) + '<span class="sep">·</span>' + esc(a.date) + (a.chars ? '<span class="sep">·</span>' + esc(a.chars) : '') +
+              (read ? '<span class="knd-lead-done">✓ 읽었어요</span>' : '') + '</span>' +
+            '<button type="button" class="knd-btn-line" data-scraptoggle="' + esc(a.id) + '">' + (S.scraps.indexOf(a.id) >= 0 ? '📌 스크랩됨' : '📌 스크랩') + '</button>' +
+            '<button type="button" class="knd-btn-primary" data-aid="' + esc(a.id) + '">' + (read ? '기사 다시 보기 →' : '기사 읽고 퀴즈 풀기 →') + '</button>' +
+          '</div>' +
         '</div>' +
-        '<aside class="kn-dside">' + photo +
-          '<div class="kn-sidebox why" data-why="' + esc(a.id) + '" role="button" tabindex="0" aria-label="왜 그럴까? 전체 내용 보기">' +
-            '<div class="kn-st"><span>💡</span> 왜 그럴까?<span class="kn-more">더 보기 ›</span></div>' +
-            '<p class="kn-side-text" title="' + esc(a.why || '') + '">' + esc(a.why || '') + '</p></div>' +
-          '<div class="kn-sidebox"><div class="kn-st"><span>📖</span> 낱말 풀이</div>' +
-            '<div class="kn-words">' + (wchips || '<span class="kn-wchip">낱말 없음</span>') + '</div>' +
-            (relBadge(a.id, true) ? '<div class="kn-words">' + relBadge(a.id, true) + '</div>' : '') + '</div>' +
-          '<div class="kn-sidebox quiz"><div class="kn-st"><span>❓</span> 1분 퀴즈 <span class="kn-qnum">' + qn + '문제</span></div>' +
-            '<p class="kn-side-text">' + (quizDone(a.id, 'content') && quizDone(a.id, 'word') ? '두 문제를 모두 풀었어요. 별이 하나 쌓였어요!' : '이 기사의 퀴즈 두 문제를 풀어 보세요. 별이 하나 쌓여요.') + '</p>' +
-            '<button type="button" class="kn-quizgo" data-quiz="' + esc(a.id) + '">퀴즈 ' + (quizDone(a.id, 'content') || quizDone(a.id, 'word') ? '다시 보기' : '풀어 보기') + '</button></div>' +
-        '</aside>' +
-      '</div>' +
-      '<div class="kn-dfoot"><div class="after">이 기사를 다 읽으면 <b>' + done + ' / ' + total + '편</b>' +
-        (left ? ' · 주말 놀이터까지 <b>' + left + '편</b> 남아요' : ' · 이번 주 기사를 모두 읽었어요!') + '</div>' +
-        '<button type="button" class="kn-scrapbtn' + (S.scraps.indexOf(a.id) >= 0 ? ' on' : '') + '" data-scraptoggle="' + esc(a.id) + '">' +
-          (S.scraps.indexOf(a.id) >= 0 ? '📌 스크랩됨' : '📌 스크랩') + '</button>' +
-        '<span class="grow"></span>' +
-        '<button type="button" class="kn-readbtn' + (read ? ' done' : '') + '" data-read="' + esc(a.id) + '">' +
-          '다 읽었어요 <span class="ck">✓</span>' + '</button>' +
+        art +
       '</div>' +
     '</section>';
   }
-  function weekbarHTML(){
-    var it = weekIssue();
-    var arts = it ? (it.articles || []) : [];
+  function cardHTML(a){
+    var f = fieldOf(a);
+    var words = a.words || [];
+    var mini = words.length ? '<span class="knd-mini"><span class="lab">낱말 </span>' + esc(words[0]) + '</span>' : '';
+    var ch = a.chart ? '<span class="knd-mini chart"><span class="lab">📊 </span>도표</span>' : '';
+    var read = isRead(a.id) ? '<span class="knd-readmark">✓ 읽었어요</span>' : '';
+    return '<button type="button" class="knd-card' + (isRead(a.id) ? ' read' : '') + '" data-aid="' + esc(a.id) + '" aria-label="' + esc(a.title) + ' 기사 읽기">' +
+      '<div class="knd-kicker" style="color:' + esc(f.color) + '"><span class="dot"></span>' + esc(f.label) +
+        '<span class="knd-src">' + esc(a.source) + '</span></div>' +
+      '<h3 class="knd-card-title">' + esc(a.title) + '</h3>' +
+      '<p class="knd-card-sum">' + esc(a.dek || '') + '</p>' +
+      '<div class="knd-card-foot">' + mini + ch + read + '</div>' +
+    '</button>';
+  }
+  function dailyFooterHTML(it){
+    var arts = (it && it.articles) || [];
     var n = arts.filter(function(a){ return isRead(a.id); }).length;
-    var slots = arts.map(function(a, i){
+    var lead = leadOf(it);
+    var leadRead = lead ? isRead(lead.id) : true;
+    var left = Math.max(0, arts.length - n);
+    var stamps = arts.map(function(a, i){
       var on = isRead(a.id);
-      return '<span class="kn-wk-slot' + (on ? ' on' : '') + '" title="' + (i + 1) + '번 기사' + (on ? ' · 읽었어요' : '') + '">' + (on ? '✓' : (i + 1)) + '</span>';
+      return '<span class="knd-stamp' + (on ? ' on' : '') + '" title="' + (i + 1) + '번 기사' + (on ? ' · 읽었어요' : '') + '">' + (on ? '✓' : (i + 1)) + '</span>';
     }).join('');
-    var open = weekendOpen();
-    return '<div class="kn-weekbar">' +
-      '<span class="kn-wk-lab"><span class="em">🏅</span> 이번 주 칭찬 도장</span>' +
-      '<span class="kn-wk-count"><b>' + n + '</b><span>/ ' + arts.length + '개</span></span>' +
-      '<span class="kn-wk-slots">' + slots + '</span>' +
-      '<span class="kn-wk-grow"></span>' +
-      '<span class="kn-wk-hint">' + esc(weekendNote()) + '</span>' +
-      '<button type="button" class="kn-wk-play' + (open ? '' : ' locked') + '" data-weekend="1"><span class="em">🎉</span> 주말 놀이터 <span class="lk">' + (open ? '열림' : '🔒') + '</span></button>' +
+    return '<footer class="knd-footer">' +
+      '<span class="knd-stamps">' + stamps + '</span>' +
+      '<span>오늘의 도장 <b>' + n + ' / ' + arts.length + '</b></span>' +
+      '<span class="sep">·</span>' +
+      '<span>' + (leadRead ? '필수 기사를 읽었어요!' : '필수 기사 1편은 아직 안 읽었어요') + '</span>' +
+      '<span class="knd-spacer"></span>' +
+      '<span>' + (left ? '다 읽으면 오늘의 미션이 완성돼요' : '오늘의 미션 완료! 🎉') + '</span>' +
+    '</footer>';
+  }
+  function homeHTML(it){
+    var lead = leadOf(it);
+    var cards = othersOf(it).filter(function(a){ return V.field === 'all' || a.field === V.field; });
+    var w = it.weather || {};
+    return '<div class="knd-paper knd-home">' +
+      '<div class="knd-topline">' +
+        '<div class="left"><button type="button" class="knd-back" data-back="1"><span class="ar">←</span> 책장으로</button></div>' +
+        '<div class="mid">' + esc(it.date || dateLabelOf(it.iso)) + '</div>' +
+        '<div class="right">' + esc(issueNoOf(it)) + '</div>' +
+      '</div>' +
+      '<div class="knd-masthead"><span class="orn l"></span><h1>오늘의 신문</h1><span class="orn r"></span></div>' +
+      '<div class="knd-rule-double"></div>' +
+      '<div class="knd-weather">' +
+        '<div class="now"><span class="em">' + esc(w.icon || '☀️') + '</span><b>' + esc(w.text || '') + '</b><span class="sep">·</span>미세먼지 <span class="dust"><b>' + esc(w.dust || '보통') + '</b></span></div>' +
+        '<div class="greet">' + esc(it.greeting || '') + '</div>' +
+        '<div class="count">' + esc(countsOf(it)) + '</div>' +
+      '</div>' +
+      dailyFiltersHTML(it) +
+      leadBlockHTML(it, lead) +
+      '<div class="knd-gridhead">' +
+        '<span class="gh-left">오늘의 다른 기사 ' + othersOf(it).length + '편 <span class="sub">— 골라 읽어요 (선택)</span></span>' +
+        '<span class="gh-right">❓ 퀴즈는 읽은 기사에서만 나와요</span>' +
+      '</div>' +
+      '<section class="knd-grid' + (cards.length <= 3 ? ' few' : '') + '" aria-label="오늘의 다른 기사">' +
+        (cards.map(cardHTML).join('') || '<p class="knd-empty">이 분야 기사는 오늘 없어요. <b>전체</b>를 눌러 모든 기사를 봐요.</p>') +
+      '</section>' +
+      dailyFooterHTML(it) +
+    '</div>';
+  }
+
+  /* ── 기사 읽기 화면: 본문 + 도표 + 왜 그럴까? · 기사 속 낱말 풀이(인라인 뜻) · 오늘의 1분 퀴즈 2문제 ── */
+  function wordBlockHTML(a){
+    var words = a.words || [];
+    var chips = words.map(function(w){
+      var on = V.word === w;
+      return '<button type="button" class="knd-word-chip' + (on ? ' on' : '') + '" data-word="' + esc(w) + '" aria-pressed="' + on + '" aria-label="' + esc(w) + ' 뜻 보기">' + esc(w) + '</button>';
+    }).join('');
+    var out = '';
+    if (V.word && words.indexOf(V.word) >= 0){
+      var def = WORD_DEFS()[V.word] || '이 낱말의 뜻은 아직 준비 중이에요.';
+      out = '<div class="knd-word-row" aria-live="polite"><b>' + esc(V.word) + '</b><span>' + esc(def) + '</span></div>';
+    }
+    return '<section class="knd-sidebox words">' +
+      '<div class="knd-sb-head"><span class="knd-sb-title"><span class="em">📖</span> 기사 속 낱말 풀이</span><span class="sub">낱말을 눌러 뜻을 봐요</span></div>' +
+      '<div class="knd-word-wrap">' + (chips || '<span class="knd-wchip-empty">낱말 없음</span>') + '</div>' +
+      out +
+    '</section>';
+  }
+  function inlineQuizHTML(a){
+    var seq = [];
+    if (a.quiz && a.quiz.content) seq.push({ type: 'content', q: a.quiz.content, n: 1, label: '기사 내용 퀴즈' });
+    if (a.quiz && a.quiz.word) seq.push({ type: 'word', q: a.quiz.word, n: 2, label: '낱말 퀴즈' });
+    if (!seq.length) return '';
+    var doneN = seq.filter(function(it){ return quizDone(a.id, it.type); }).length;
+    var blocks = seq.map(function(it){
+      var prev = quizAns(a.id, it.type);
+      var wkey = a.id + ':' + it.type;
+      var wrongs = (!prev && V.wrong[wkey]) ? V.wrong[wkey] : [];
+      var opts = (it.q.options || []).map(function(o, i){
+        var cls = '';
+        if (prev){
+          if (i === it.q.answer) cls = ' right';
+          else if (prev.pick === i) cls = ' wrong';
+        } else if (wrongs.indexOf(i) >= 0) cls = ' wrong';
+        return '<button type="button" class="knd-qopt' + cls + '" data-qpick="' + esc(a.id) + '|' + it.type + '|' + i + '"' +
+          ((prev || wrongs.indexOf(i) >= 0) ? ' disabled' : '') + '>' +
+          '<span class="mark">' + (i + 1) + '</span>' + esc(o) + '</button>';
+      }).join('');
+      return '<div class="knd-qblock">' +
+        '<div class="knd-qtype">📖 ' + it.label + '</div>' +
+        '<p class="knd-qtext">' + it.n + '. ' + esc(it.q.q) + '</p>' +
+        '<div class="knd-qlist">' + opts + '</div>' +
+        (wrongs.length && !prev ? '<div class="knd-retry">아쉬워요! 한 번 더 생각해 볼까요? <span aria-hidden="true">💡</span></div>' : '') +
+        (prev ? '<div class="knd-qexp">' + esc(it.q.explain || '') + '</div>' : '') +
+      '</div>';
+    }).join('');
+    return '<section class="knd-sidebox quiz">' +
+      '<div class="knd-quiz-head"><div class="knd-sb-title"><span class="em">❓</span> 오늘의 1분 퀴즈</div><span class="qnum">' + seq.length + '문제</span></div>' +
+      blocks +
+      (doneN === seq.length ? '<div class="knd-quizdone">두 문제를 모두 풀었어요. 별이 하나 쌓였어요! 🌟</div>' : '') +
+    '</section>';
+  }
+  function articleHTML(a){
+    var it = issue();
+    var f = fieldOf(a);
+    var read = isRead(a.id);
+    var lead = isLead(a);
+    var chart = a.chart || null;
+    var photo = a.photo && a.photo.src ? a.photo : null;
+    var body = (a.body || []).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('');
+    var below = '';
+    if (chart) below = chartCardHTML(chart);
+    else if (photo) below = '<figure class="knd-photo-card"><img src="' + esc(photo.src) + '" alt="' + esc(photo.alt || '') + '" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"><figcaption>' + esc(photo.cap || '') + '</figcaption></figure>';
+    var crumb = lead
+      ? '<b>🎯 오늘의 꼭 읽을 기사</b><span class="sl">·</span><span>기사 읽기</span>'
+      : '<span>오늘의 기사</span><span class="sl">·</span><span>기사 읽기</span>';
+    var scrapped = S.scraps.indexOf(a.id) >= 0;
+    return '<div class="knd-paper knd-article">' +
+      '<div class="knd-readbar">' +
+        '<div class="rb-left">' +
+          '<button type="button" class="knd-back" data-back="1"><span class="ar">←</span> 책장으로</button>' +
+          '<div class="crumb">' + crumb + '</div>' +
+        '</div>' +
+        '<div class="rb-mid">' + esc(it.date || dateLabelOf(it.iso)) + '</div>' +
+        '<div class="rb-right">' +
+          (a.url ? '<a class="knd-rbtn link" href="' + esc(a.url) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '') +
+          '<button type="button" class="knd-rbtn' + (scrapped ? ' dark' : '') + '" data-scraptoggle="' + esc(a.id) + '">' + (scrapped ? '📌 스크랩됨' : '📌 스크랩') + '</button>' +
+          '<button type="button" class="knd-rbtn read' + (read ? ' done' : '') + '" data-read="' + esc(a.id) + '">' + (read ? '✓ 읽었어요' : '다 읽었어요 ✓') + '</button>' +
+          '<button type="button" class="knd-rclose" data-closeart="1" aria-label="닫기">✕</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="knd-read-body">' +
+        '<main class="knd-read-main">' +
+          '<div class="knd-kicker" style="color:' + esc(f.color) + '"><span class="dot"></span>' + esc(f.label) +
+            (lead ? '<span class="tag front">1면 머리기사</span><span class="tag must-tag">필수</span>' : '<span class="tag">오늘의 기사</span>') +
+            '<span class="knd-src">' + esc(a.source) + ' · ' + esc(a.date) + '</span></div>' +
+          '<h1 class="knd-read-title">' + esc(a.title) + '</h1>' +
+          '<p class="knd-read-dek">' + esc(a.dek || '') + '</p>' +
+          '<div class="knd-read-meta"><span>' + esc(a.source) + '</span><span class="sep">·</span><span>' + esc(a.date) + '</span>' +
+            (a.chars ? '<span class="sep">·</span><span>' + esc(a.chars) + '</span>' : '') +
+            '<span class="sep">·</span><span>' + (lead ? '필수' : '선택') + '</span>' +
+            '<span class="done-flag">' + (read ? '✓ 읽었어요' : '○ 아직 안 읽었어요') + '</span></div>' +
+          '<div class="knd-prose">' + body + '</div>' +
+          below +
+        '</main>' +
+        '<aside class="knd-read-side">' +
+          '<section class="knd-sidebox why" data-why="' + esc(a.id) + '" role="button" tabindex="0" aria-label="왜 그럴까? 크게 보기">' +
+            '<div class="knd-sb-head"><span class="knd-sb-title"><span class="em">💡</span> 왜 그럴까?</span><span class="knd-more">크게 보기 ›</span></div>' +
+            '<p class="knd-side-text">' + esc(a.why || '') + '</p>' +
+          '</section>' +
+          wordBlockHTML(a) +
+          inlineQuizHTML(a) +
+        '</aside>' +
+      '</div>' +
     '</div>';
   }
   function paperHTML(){
     var it = issue();
     var d = D();
     if (!d){
-      return '<div class="kn-paper"><div class="kn-empty">신문 데이터를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div></div>';
+      return '<div class="knd-paper"><div class="knd-empty">신문 데이터를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div></div>';
     }
     if (!it){
-      return '<div class="kn-paper"><div class="kn-topline"><span class="l"><button type="button" class="kn-back" data-back="1"><span class="ar">←</span> 책장으로</button></span></div>' +
-        '<div class="kn-rule-double"></div><div class="kn-empty">아직 펼칠 신문이 없어요.</div></div>';
+      return '<div class="knd-paper"><div class="knd-topline"><div class="left"><button type="button" class="knd-back" data-back="1"><span class="ar">←</span> 책장으로</button></div><div class="mid"></div><div class="right"></div></div>' +
+        '<div class="knd-rule-double"></div><div class="knd-empty">아직 펼칠 신문이 없어요.</div></div>';
     }
     if (V.iso !== it.iso) V.iso = it.iso;
-    var arts = it.articles || [];
-    var cur = article(V.aid) || null;
-    if (cur && V.field !== 'all' && cur.field !== V.field) cur = null;
-    if (!cur) cur = arts.filter(function(a){ return V.field === 'all' || a.field === V.field; })[0] || null;
-    if (!cur) V.aid = '';
-    else V.aid = cur.id;
-    var fields = FIELDS();
-    var pills = '<button type="button" class="kn-pill' + (V.field === 'all' ? ' on' : '') + '" data-field="all" aria-pressed="' + (V.field === 'all') + '">전체</button>' +
-      Object.keys(fields).map(function(k){
-        var f = fields[k];
-        return '<button type="button" class="kn-pill' + (V.field === k ? ' on' : '') + '" data-field="' + k + '" aria-pressed="' + (V.field === k) + '">' +
-          '<span class="em">' + f.emoji + '</span>' + esc(f.label) + '</button>';
-      }).join('');
-    var briefs = (it.briefs || []).map(function(b){
-      return '<span class="kn-brief"><span class="em">' + esc(b.emoji) + '</span>' + esc(b.text) + '</span>';
-    }).join('');
-    return '<div class="kn-paper">' +
-      '<div class="kn-topline"><span class="l">' +
-        '<button type="button" class="kn-back" data-back="1"><span class="ar">←</span> 책장으로</button>' +
-        '<span class="kn-brand">' + esc(it.paper || '어린이 주간 신문') + '</span></span>' +
-        '<span class="kn-headmid">' +
-          '<span class="kn-mastrow"><span class="kn-orn l"></span><h1 class="kn-mast">오늘의 신문</h1><span class="kn-orn r"></span></span>' +
-          '<span class="kn-subline">' + esc(issueLine(it.iso)) + '</span>' +
-        '</span>' +
-        '<span class="kn-menu">' +
-          '<button type="button" class="kn-mbtn" data-sheet="stats"><span class="em">📊</span> 통계</button>' +
-          '<button type="button" class="kn-mbtn" data-sheet="scrap"><span class="em">📌</span> 스크랩</button>' +
-          '<button type="button" class="kn-mbtn" data-sheet="issues"><span class="em">🗞</span> 이전 호</button>' +
-        '</span></div>' +
-      '<div class="kn-rule-double"></div>' +
-      '<div class="kn-tabbar"><div class="kn-filters">' + pills + '</div></div>' +
-      weekbarHTML() +
-      '<div class="kn-main">' + listHTML(it, cur, arts) + detailHTML(cur) + '</div>' +
-      '<footer class="kn-briefs"><span class="lab"><span>📎</span> 짧은 소식</span>' + briefs + '</footer>' +
-    '</div>';
+    if (V.view === 'article'){
+      var cur = article(V.aid);
+      if (cur){ V.aid = cur.id; return articleHTML(cur); }
+      V.view = 'home';
+    }
+    return homeHTML(it);
   }
 
   /* ---------- 판(시트) ---------- */
@@ -35968,13 +36321,17 @@ function addKidDirect(name, emoji, color, birth){
   }
   /* v2.8.31: 곁다리 「왜 그럴까?」가 잘렸을 때만 「더 보기 ›」를 보여 준다 */
   function markWhyClamp(){
-    var el = document.querySelector('#kNews .kn-sidebox.why');
+    var el = document.querySelector('#kNews .knd-sidebox.why');
     if (el){
-      var p = el.querySelector('.kn-side-text');
-      if (p) el.classList.toggle('clamp', p.scrollHeight - p.clientHeight > 1);
+      var p = el.querySelector('.knd-side-text');
+      if (p){
+        var clip = p.scrollHeight - p.clientHeight > 1;
+        el.classList.toggle('clamp', clip);
+        el.setAttribute('tabindex', clip ? '0' : '-1');
+      }
     }
     /* 본문이 한 화면보다 길 때만 가장자리를 부드럽게 */
-    var pr = document.querySelector('#kNews .kn-prose');
+    var pr = document.querySelector('#kNews .knd-prose');
     if (pr) pr.classList.toggle('more', pr.scrollHeight - pr.clientHeight > 1);
   }
   function sheetHead(title, sub){
@@ -36136,7 +36493,7 @@ function addKidDirect(name, emoji, color, birth){
     var goalPct = Math.min(100, Math.round(totalRead / d.goal * 100));
     return '<div class="kn-dpanel flow">' +
       '<div class="kn-dhead"><span class="em">📈</span> 읽기 흐름<span class="kn-dright">' + d.label + '</span>' +
-        '<span class="kn-dseg"><button type="button" data-flow="week" class="' + (V.flow === 'month' ? '' : 'on') + '">주간</button>' +
+        '<span class="kn-dseg"><button type="button" data-flow="week" class="' + (V.flow === 'month' ? '' : 'on') + '">일간</button>' +
         '<button type="button" data-flow="month" class="' + (V.flow === 'month' ? 'on' : '') + '">월간</button></span></div>' +
       '<div class="kn-dchart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="읽기 흐름 그래프">' + s + '</svg></div>' +
       '<p class="kn-dnote">' + note + '</p>' +
@@ -36270,8 +36627,8 @@ function addKidDirect(name, emoji, color, birth){
       var on = issue() && issue().iso === it.iso;
       var future = String(it.iso) > t;
       return '<button type="button" class="kn-issue' + (on ? ' on' : '') + '" data-issue="' + esc(it.iso) + '">' +
-        '<span><span class="d">' + esc(weekLabel(it.iso)) + '</span><br>' +
-        '<span class="s">' + (it.date ? esc(it.date) + ' · ' : '') + esc(issueNo(it.iso)) + ' · 기사 ' + (it.articles || []).length + '편' + (future ? ' · 아직 배포 전' : '') + '</span></span>' +
+        '<span><span class="d">' + esc(it.date || dateLabelOf(it.iso)) + '</span><br>' +
+        '<span class="s">' + esc(issueNoOf(it)) + ' · 기사 ' + (it.articles || []).length + '편' + (future ? ' · 아직 배포 전' : '') + '</span></span>' +
         '<span class="go">' + (on ? '지금 보는 중' : '펼쳐 보기 →') + '</span></button>';
     }).join('');
     return sheetHead('🗞 이전 호 보기', list.length + '호') + '<div class="kn-pbody"><div class="kn-issues">' + (body || '<p class="kn-empty">아직 지난 호가 없어요.</p>') + '</div></div>';
@@ -36333,7 +36690,8 @@ function addKidDirect(name, emoji, color, birth){
     }
   };
   function puzzleCandidates(){
-    var arts = weekIssue() ? (weekIssue().articles || []) : [];
+    /* v2.8.67: 퍼즐은 아이가 실제로 '다 읽었어요'를 누른 이 주의 기사에서만 낸다 */
+    var arts = weekReadArts();
     var out = [], seen = {};
     var push = function(w, clue, src, kind, aid){
       var norm = String(w || '').replace(/\s+/g, '');
@@ -36835,7 +37193,7 @@ function addKidDirect(name, emoji, color, birth){
   }
 
   function xwHTML(){
-    if (!XW && !xwInit()) return '<p class="kn-empty">이번 주에는 퍼즐 낱말이 없어요.</p>';
+    if (!XW && !xwInit()) return '<p class="kn-empty">오늘은 퍼즐 낱말이 없어요. 기사를 읽고 <b>다 읽었어요 ✓</b>를 누르면 낱말이 모여요.</p>';
     /* v2.8.63: 좁은 폰 화면(390px)에서도 퍼즐 판이 패널 밖으로 넘치지 않게 화면 너비를 반영한다 */
     var availW = Math.min(520, Math.max(260, (window.innerWidth || 1180) - 110));
     var cell = Math.max(28, Math.min(66, Math.floor(Math.min((availW - 6 * (XW.cols - 1)) / XW.cols, (400 - 6 * (XW.rows - 1)) / XW.rows))));
@@ -36878,7 +37236,8 @@ function addKidDirect(name, emoji, color, birth){
   }
   var OX = null;
   function buildOX(){
-    var arts = weekIssue() ? (weekIssue().articles || []) : [];
+    /* v2.8.67: OX 퀴즈도 '다 읽었어요'를 누른 이 주의 기사에서만 낸다 */
+    var arts = weekReadArts();
     var items = [];
     arts.forEach(function(a){
       if (a.ox && items.length < 5) items.push({ field: fieldOf(a), q: a.ox.q, a: !!a.ox.a, exp: a.ox.exp || '' });
@@ -36903,13 +37262,13 @@ function addKidDirect(name, emoji, color, birth){
   function oxHTML(){
     if (!OX){ OX = { items: buildOX(), i: 0, answered: false, last: null, score: 0, results: [] }; }
     var st = OX;
-    if (!st.items.length) return '<p class="kn-empty">이번 주는 OX 문제가 없어요.</p>';
+    if (!st.items.length) return '<p class="kn-empty">오늘은 OX 문제가 없어요. 기사를 읽고 <b>다 읽었어요 ✓</b>를 누르면 문제가 모여요.</p>';
     var stars = '<div class="kn-oxstars">' + st.items.map(function(_, i){ return '<span class="s' + (i < st.score ? ' on' : '') + '">★</span>'; }).join('') + '</div>';
     if (st.i >= st.items.length){
       var n = st.score, total = st.items.length;
       return '<div class="kn-final"><div class="big">' + (n >= 4 ? '🌟' : n >= 2 ? '😊' : '🌱') + '</div>' +
         '<h3>별을 ' + n + '개 모았어요!</h3><div class="stars">' + '⭐'.repeat(n) + '☆'.repeat(Math.max(0, total - n)) + '</div>' +
-        '<p>' + (n >= 4 ? '이번 주 기사를 아주 잘 읽었네요!' : n >= 2 ? '절반 넘게 맞혔어요. 틀린 문제는 해설을 다시 읽어 보면 좋아요.' : '하나씩 다시 읽어 보면 금방 늘어요.') + '</p>' +
+        '<p>' + (n >= 4 ? '오늘 기사를 아주 잘 읽었네요!' : n >= 2 ? '절반 넘게 맞혔어요. 틀린 문제는 해설을 다시 읽어 보면 좋아요.' : '하나씩 다시 읽어 보면 금방 늘어요.') + '</p>' +
         '<button type="button" class="kn-next" data-oxagain="1">다시 풀기</button></div>';
     }
     var q = st.items[st.i];
@@ -36928,7 +37287,8 @@ function addKidDirect(name, emoji, color, birth){
       '<button type="button" class="kn-next" data-oxnext="1">' + (st.i === st.items.length - 1 ? '별을 세어 볼까요 →' : '다음 문제 →') + '</button></div>';
   }
   function bestHTML(){
-    var arts = weekIssue() ? (weekIssue().articles || []) : [];
+    /* v2.8.67: 1등 뉴스 후보도 '다 읽었어요'를 누른 이 주의 기사에서만 낸다 */
+    var arts = weekReadArts();
     var grid = arts.map(function(a){
       var src = a.photo && a.photo.src ? esc(a.photo.src) : '';
       var on = S.vote === a.id;
@@ -36947,20 +37307,22 @@ function addKidDirect(name, emoji, color, birth){
   function weekendHTML(){
     var open = weekendOpen();
     if (!open){
-      var left = weekTotal() - weekReadN();
+      var unread = weekMainUnreadN();
+      var mainN = weekMainArts().length;
+      var curIt = issue();
       return sheetHead('🎉 주말 놀이터', '아직 잠겨 있어요') + '<div class="kn-pbody">' +
         '<div class="kn-final"><div class="big">🔒</div><h3>주말 놀이터는 아직 잠겨 있어요</h3>' +
-        '<p>' + (isWeekendDay() ? (left > 0 ? '토·일요일이지만 이번 주 7편을 다 읽어야 열려요.' : '이번 주 7편을 다 읽었어요!') : '주말 놀이터는 토요일과 일요일에 열려요.') +
-        '<br>' + (left > 0 ? '이번 주 ' + weekTotal() + '편 중 <b>' + left + '편</b>이 남았어요.' : '이번 주 ' + weekTotal() + '편을 모두 읽었어요.') + '</p>' +
-        '<div class="kn-done">칭찬 도장 ' + weekReadN() + ' / ' + weekTotal() + '</div>' +
-        '<p style="margin-top:10px">아직 안 읽은 기사를 읽고 <b>다 읽었어요 ✓</b>를 누르면 도장이 하나씩 찍혀요.</p></div></div>';
+        '<p>' + (unread > 0 ? '토·일요일에, 이 주에 낸 메인 기사를 다 읽으면 열려요.<br><b>이전 호 보기에서 이 주의 메인 기사를 읽으면 열려요</b>' : '주말 놀이터는 토요일과 일요일에 열려요.') +
+        '<br>' + (unread > 0 ? '이 주의 메인 기사 ' + mainN + '편 중 <b>' + unread + '편</b>이 남았어요.' : '이 주의 메인 기사 ' + mainN + '편을 모두 읽었어요.') + '</p>' +
+        '<div class="kn-done">오늘의 도장 ' + issueReadN(curIt) + ' / ' + issueTotalN(curIt) + '</div>' +
+        '<p style="margin-top:10px">' + (unread > 0 ? '이전 호 보기에서 메인 기사를 읽고 <b>다 읽었어요 ✓</b>를 누르면 열려요.' : '토·일요일에 다시 열어 주세요.') + '</p></div></div>';
     }
     var tabs = '<div class="kn-wktabs">' +
       '<button type="button" class="kn-wktab' + (V.wk === 'xw' ? ' on' : '') + '" data-wk="xw">가로세로 퍼즐</button>' +
-      '<button type="button" class="kn-wktab' + (V.wk === 'best' ? ' on' : '') + '" data-wk="best">이번 주 1등 뉴스</button>' +
+      '<button type="button" class="kn-wktab' + (V.wk === 'best' ? ' on' : '') + '" data-wk="best">오늘의 1등 뉴스</button>' +
       '<button type="button" class="kn-wktab' + (V.wk === 'ox' ? ' on' : '') + '" data-wk="ox">OX 퀴즈</button></div>';
     var body = V.wk === 'best' ? bestHTML() : V.wk === 'ox' ? oxHTML() : xwHTML();
-    return sheetHead('🎉 주말 놀이터', '이번 주 ' + weekTotal() + '편을 다 읽었어요!') + '<div class="kn-pbody">' + tabs +
+    return sheetHead('🎉 주말 놀이터', '이 주의 메인 기사를 읽었어요!') + '<div class="kn-pbody">' + tabs +
       '<div id="knWkBody">' + body + '</div></div>';
   }
   function sheetHTML(){
@@ -37029,19 +37391,33 @@ function addKidDirect(name, emoji, color, birth){
       try{ t.select(); }catch(e){}
     }
     if (t.closest('[data-back]')){
-      V.sheet = '';
+      V.sheet = ''; V.view = 'home'; V.word = ''; V.wrong = {};
+      xwBlurInput();
       if (window.__rcKid && window.__rcKid.setTab) window.__rcKid.setTab('home');
       return;
     }
+    if (t.closest('[data-closeart]')){
+      V.view = 'home'; V.word = ''; V.wrong = {}; V.sheet = '';
+      xwBlurInput();
+      render(); return;
+    }
     if ((el = t.closest('[data-why]'))){
+      if (V.sheet === 'stats' || V.sheet === 'scrap' || V.sheet === 'issues') return;
       V.whyAid = el.getAttribute('data-why');
       V.sheet = 'why';
       render(); return;
     }
     if ((el = t.closest('[data-word]'))){
-      V.word = el.getAttribute('data-word');
-      V.wordBack = (V.sheet === 'stats') ? 'stats' : '';   /* 통계 창에서 연 낱말은 닫으면 통계로 돌아온다 */
-      V.sheet = 'word';
+      var wsel = el.getAttribute('data-word');
+      /* v2.8.67: 기사 읽기 화면에서는 팝업 대신 오른쪽 '기사 속 낱말 풀이' 칸에 누른 낱말의 뜻만 인라인으로 (다시 누르면 닫힘)
+         통계 창의 '오늘 만난 낱말' 칩은 기존 낱말 풀이 팝업 그대로 */
+      if (V.sheet){
+        V.word = wsel;
+        V.wordBack = (V.sheet === 'stats') ? 'stats' : '';
+        V.sheet = 'word';
+        render(); return;
+      }
+      V.word = (V.word === wsel) ? '' : wsel;
       render(); return;
     }
     if (t.closest('[data-wprev]') || t.closest('[data-wnext]')){
@@ -37051,15 +37427,12 @@ function addKidDirect(name, emoji, color, birth){
     if (t === $('.kn-sheet')){ xwBlurInput(); V.sheet = ''; render(); return; }
     if ((el = t.closest('[data-field]'))){
       V.field = el.getAttribute('data-field');
-      var it = issue();
-      if (it && V.field !== 'all'){
-        var first = (it.articles || []).filter(function(a){ return a.field === V.field; })[0];
-        if (first) V.aid = first.id;
-      }
       render(); return;
     }
     if ((el = t.closest('[data-aid]')) && !t.closest('.kn-scrapcard')){
       V.aid = el.getAttribute('data-aid');
+      V.view = 'article'; V.word = ''; V.wrong = {}; V.sheet = '';
+      xwBlurInput();
       render(); return;
     }
     /* v2.8.30: 스크랩 빼기 — 카드(data-aid)보다 먼저 잡아야 실제로 빠진다(예전엔 카드 열기로 먼저 걸렸다) */
@@ -37072,7 +37445,7 @@ function addKidDirect(name, emoji, color, birth){
       V.aid = el.getAttribute('data-aid');
       var ia = anyArticle(V.aid);
       if (ia){ V.iso = issueOf(ia).iso; }
-      V.sheet = '';
+      V.sheet = ''; V.view = 'article'; V.word = ''; V.wrong = {};
       render(); return;
     }
     if ((el = t.closest('[data-read]'))){
@@ -37082,9 +37455,33 @@ function addKidDirect(name, emoji, color, birth){
       if (isRead(id)){ delete S.read[id]; save(); render(); toast('읽음 표시를 풀었어요'); return; }
       markRead(id, a);
       render();
-      toast('🏅 칭찬 도장을 하나 찍었어요 · ' + weekReadN() + ' / ' + weekTotal() + '편');
-      var next = (issue().articles || []).filter(function(x){ return !isRead(x.id); })[0];
-      if (next && next.id !== id){ V.aid = next.id; setTimeout(render, 650); }
+      var itr = issueOf(a);
+      toast('🏅 칭찬 도장을 하나 찍었어요 · 오늘 ' + issueReadN(itr) + ' / ' + issueTotalN(itr) + '편');
+      return;
+    }
+    /* v2.8.67: 기사 읽기 화면의 인라인 1분 퀴즈 — 첫 오답은 한 번 더 고르게 한다 */
+    if ((el = t.closest('[data-qpick]'))){
+      var parts = String(el.getAttribute('data-qpick') || '').split('|');
+      var qa = anyArticle(parts[0]), qtype = parts[1], qpick = Number(parts[2]);
+      if (!qa || !qtype) return;
+      var qq = qa.quiz && qa.quiz[qtype];
+      if (!qq) return;
+      if (quizAns(qa.id, qtype)) return;      /* 이미 답한 문제 */
+      var wkey = qa.id + ':' + qtype;
+      if (!Array.isArray(V.wrong[wkey])) V.wrong[wkey] = [];
+      var qRight = qpick === qq.answer;
+      if (!qRight && !V.wrong[wkey].length){
+        V.wrong[wkey] = [qpick];
+        render();
+        toast('아쉬워요! 한 번 더 생각해 볼까요? 💡');
+        return;
+      }
+      S.quiz.push({ aid: qa.id, type: qtype, pick: qpick, correct: qRight,
+        first: !V.wrong[wkey].length, tries: V.wrong[wkey].length + 1, at: todayStr() });
+      save();
+      V.wrong[wkey] = [];
+      render();
+      toast(qRight ? '⭐ 정답이에요!' : '아쉬워요 — 해설을 읽어 봐요');
       return;
     }
     if ((el = t.closest('[data-quiz]'))){
@@ -37139,10 +37536,8 @@ function addKidDirect(name, emoji, color, birth){
     }
     if ((el = t.closest('[data-issue]'))){
       V.iso = el.getAttribute('data-issue');
-      V.aid = '';
+      V.aid = ''; V.view = 'home'; V.field = 'all'; V.word = ''; V.wrong = {};
       V.sheet = '';
-      var nit = issueByIso(V.iso);
-      if (nit && nit.articles && nit.articles.length) V.aid = nit.articles[0].id;
       render(); return;
     }
     if (t.closest('[data-weekend]')){
@@ -37247,17 +37642,8 @@ function addKidDirect(name, emoji, color, birth){
   function enter(){
     if (!ensureMount()) return;
     var list = visibleIssues();
-    if (!V.iso || !issueByIso(V.iso)){
-      V.iso = list[0] ? list[0].iso : '';
-      V.aid = '';
-    }
-    if (!V.aid){
-      var it = issue();
-      if (it){
-        var unread = (it.articles || []).filter(function(a){ return !isRead(a.id); })[0];
-        V.aid = (unread || (it.articles || [])[0] || {}).id || '';
-      }
-    }
+    V.iso = list[0] ? list[0].iso : '';
+    V.view = 'home'; V.aid = ''; V.field = 'all'; V.word = ''; V.wrong = {}; V.sheet = '';
     buildRel();
     render();
     refreshLive();
@@ -37306,10 +37692,14 @@ function addKidDirect(name, emoji, color, birth){
         cells: cells };
     },
     issues: function(){ return allIssues().map(function(x){ return { iso: x.iso, n: (x.articles || []).length }; }); },
-    setIssue: function(iso){ V.iso = iso; V.aid = ''; render(); },
-    article: function(id){ V.aid = id; render(); },
+    setIssue: function(iso){ V.iso = iso; V.aid = ''; V.view = 'home'; V.word = ''; V.wrong = {}; render(); },
+    article: function(id){ V.aid = id; V.view = 'article'; V.word = ''; V.wrong = {}; render(); },
+    home: function(){ V.view = 'home'; V.word = ''; render(); },
+    view: function(){ return V.view; },
+    word: function(){ return V.word; },
     sheet: function(k){ V.sheet = k || ''; render(); },
-    weekendOpen: weekendOpen
+    weekendOpen: weekendOpen,
+    weekendNote: weekendNote
   };
 })();
 
@@ -39744,6 +40134,324 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 })();
 
 </script>
+
+
+<style id="v2867Style">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.67 (2026-12-23) — 《오늘의 신문》 일간 전환 (1180×690 한 화면)
+   · 1면: 🎯 오늘의 꼭 읽을 기사(필수) + 오늘의 다른 기사 6편(선택) 3×2 카드
+   · 기사 읽기: 본문 + 도표(chart) + 왜 그럴까? · 기사 속 낱말 풀이(누른 낱말 뜻만 인라인) · 오늘의 1분 퀴즈 2문제
+   · 제호·큰 제목만 신문 명조체, 본문·버튼은 기존 GowoonDodum 그대로
+   ══════════════════════════════════════════════════════════════════ */
+#kNews .knd-paper{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;
+  padding:8px 30px 7px;background:#F7F3EA;overflow:hidden;box-shadow:0 0 70px rgba(72,54,26,.14);color:#1E1D1A}
+#kNews .knd-paper *{box-sizing:border-box}
+#kNews .knd-empty{padding:30px 10px;text-align:center;font-size:13px;color:#8A7C66;line-height:1.6}
+
+/* 제목·제호만 신문 명조체 — 본문·버튼은 GowoonDodum(!important) 유지 */
+#kNews .knd-paper .knd-masthead h1,
+#kNews .knd-paper .knd-lead-title,
+#kNews .knd-paper .knd-card-title,
+#kNews .knd-paper .knd-read-title,
+#kNews .knd-paper .knd-mc-title,
+#kNews .knd-paper .knd-gh-title,
+#kNews .knd-paper .knd-gridhead .gh-left,
+#kNews .knd-paper .knd-topline .mid,
+#kNews .knd-paper .knd-readbar .rb-mid,
+#kNews .knd-paper .knd-weather .greet{
+  font-family:"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",Batang,serif !important}
+
+/* ── 상단: ← 책장으로 · 날짜 · 호수 ── */
+#kNews .knd-topline{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:30px;
+  font-size:11px;letter-spacing:.05em;color:#4E493D}
+#kNews .knd-topline .left{display:flex;align-items:center;min-width:0}
+#kNews .knd-topline .mid{text-align:center;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:#2B2820;white-space:nowrap}
+#kNews .knd-topline .right{text-align:right;font-size:11px;white-space:nowrap}
+#kNews .knd-back{height:28px;padding:0 13px 0 10px;border-radius:999px;border:1.4px solid #B89472;background:#FFFBF3;color:#6A4D35;
+  font-size:12.5px;font-weight:700;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  box-shadow:0 1px 3px rgba(92,72,40,.08)}
+#kNews .knd-back .ar{font-size:13px;line-height:1}
+#kNews .knd-back:hover{background:#FFF6E4;border-color:#A98F62}
+
+/* ── 제호 ── */
+#kNews .knd-masthead{flex:none;display:flex;align-items:center;justify-content:center;gap:24px;padding:0 0 1px}
+#kNews .knd-masthead h1{margin:0;font-weight:500;font-size:44px;line-height:1.08;letter-spacing:.32em;padding-left:.32em;color:#191814;white-space:nowrap}
+#kNews .knd-masthead .orn{width:96px;height:1px;background:#D5CCBA;position:relative;flex:none}
+#kNews .knd-masthead .orn::after{content:"";position:absolute;top:-2.5px;width:6px;height:6px;border-radius:50%;background:#A83B24;opacity:.55}
+#kNews .knd-masthead .orn.l::after{right:0}
+#kNews .knd-masthead .orn.r::after{left:0}
+#kNews .knd-rule-double{flex:none;height:5px;border-top:2px solid #1E1D1A;border-bottom:1px solid #1E1D1A;margin:4px 0 0}
+
+/* ── 날씨·한 마디·기사 수 ── */
+#kNews .knd-weather{flex:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;
+  padding:4px 2px;border-bottom:1px solid #1E1D1A;font-size:12.5px}
+#kNews .knd-weather .now{display:flex;align-items:center;gap:6px;color:#33302A;font-weight:500;white-space:nowrap}
+#kNews .knd-weather .now .em{font-size:14px;line-height:1}
+#kNews .knd-weather .now .sep{color:#B9AF9B}
+#kNews .knd-weather .dust b{color:#3C6B4E;font-weight:700;font-size:12px}
+#kNews .knd-weather .greet{text-align:center;font-size:13px;color:#4C4637;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kNews .knd-weather .count{font-size:11px;color:#7C7464;white-space:nowrap}
+
+/* ── 주제 탭 + 주말 놀이터 + 스크랩·통계·이전 호 ── */
+#kNews .knd-filters{flex:none;display:flex;align-items:center;gap:5px;padding:7px 0;min-width:0}
+#kNews .knd-pills{display:flex;align-items:center;gap:5px;min-width:0}
+#kNews .knd-pill{height:30px;border-radius:999px;border:1px solid #DCD3C2;background:#FFFDF8;color:#38342B;padding:0 10px;
+  font-size:11.5px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#kNews .knd-pill .em{font-size:11.5px;line-height:1}
+#kNews .knd-pill.on{background:#211F1A;border-color:#211F1A;color:#FFF6E7;font-weight:700;box-shadow:0 3px 9px rgba(30,29,26,.18)}
+#kNews .knd-spacer{flex:1 1 auto;min-width:4px}
+#kNews .knd-playground{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
+#kNews .knd-pgbtn{height:30px;border-radius:999px;border:1px dashed #C8B79A;background:#FBF4E6;color:#7A6A4E;padding:0 10px;
+  font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;flex:none}
+#kNews .knd-pgbtn .lk{font-size:11px;opacity:.85}
+#kNews .knd-pgbtn.open{border-style:solid;border-color:#E0A184;background:#FCEFE6;color:#A9502C}
+#kNews .knd-pghint{font-size:9.5px;color:#8A8171;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#kNews .knd-tool{height:30px;border-radius:999px;border:1px solid #DCD3C2;background:#FFFDF8;padding:0 9px;font-size:11.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:4px;color:#38342B;white-space:nowrap;flex:none}
+#kNews .knd-tool .em{font-size:11px}
+#kNews .knd-tool .badge{min-width:16px;height:16px;border-radius:99px;background:#C9BFAC;color:#FFFDF8;font-size:9.5px;font-weight:700;
+  display:inline-grid;place-items:center;padding:0 4px;line-height:1}
+
+/* ── 1면 머리기사(필수) ── */
+#kNews .knd-lead{flex:none;border:1.5px solid #A83B24;border-radius:12px;background:#FFFDF8;overflow:hidden;
+  box-shadow:0 6px 18px rgba(92,72,40,.07);display:flex;flex-direction:column}
+#kNews .knd-mission{flex:0 0 32px;background:linear-gradient(90deg,#AA3D25 0%,#9C341E 100%);color:#FFF4E4;display:flex;align-items:center;gap:8px;
+  padding:0 14px;font-size:12px;letter-spacing:-.01em;white-space:nowrap}
+#kNews .knd-mission .tag{background:#FFF8ED;color:#8E3019;border-radius:4px;padding:3px 9px 2px;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#kNews .knd-mission .must{border:1px solid rgba(255,244,228,.72);border-radius:4px;font-size:10px;font-weight:700;padding:2px 6px 1px;color:#FFF4E4}
+#kNews .knd-mission .right{margin-left:auto;font-size:10.5px;opacity:.95;white-space:nowrap}
+#kNews .knd-lead-body{display:grid;grid-template-columns:minmax(0,1fr) 438px;min-height:0}
+#kNews .knd-lead-body.noart{grid-template-columns:minmax(0,1fr)}
+#kNews .knd-lead-text{padding:10px 22px 11px;display:flex;flex-direction:column;min-width:0}
+#kNews .knd-kicker{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+#kNews .knd-kicker .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+#kNews .knd-kicker .tag{border:1px solid #DCD3C2;border-radius:3px;padding:0 5px;height:17px;line-height:15px;font-size:9.5px;font-weight:600;color:#6C6455;background:#FAF5E9}
+#kNews .knd-kicker .tag.front{border-color:#D9B9A9;background:#FBEFE7;color:#8E3019}
+#kNews .knd-kicker .tag.must-tag{border-color:#A83B24;background:#A83B24;color:#FFF7EC}
+#kNews .knd-kicker .knd-src{margin-left:auto;font-size:10px;color:#9A9282;font-weight:400}
+#kNews .knd-lead-title{font-size:35px;line-height:1.22;font-weight:600;letter-spacing:-.028em;margin:5px 0 0;color:#171613;word-break:keep-all}
+#kNews .knd-dek{font-size:14px;line-height:1.5;color:#514B3D;margin:4px 0 0;word-break:keep-all}
+#kNews .knd-chips{display:flex;align-items:center;gap:5px;margin-top:7px;flex-wrap:wrap}
+#kNews .knd-chip{font-size:11px;border:1px solid #DDD4C2;background:#FBF6EB;border-radius:999px;padding:3px 9px 2px;color:#5A5342;white-space:nowrap}
+#kNews .knd-chip .lab{color:#9A9282;font-size:10px;margin-right:3px}
+#kNews .knd-lead-foot{margin-top:auto;display:flex;align-items:center;gap:9px;padding-top:8px}
+#kNews .knd-meta{font-size:11px;color:#7C7464;letter-spacing:-.01em;white-space:nowrap}
+#kNews .knd-meta .sep{color:#C3B9A5;margin:0 3px}
+#kNews .knd-lead-done{margin-left:6px;font-size:10px;font-weight:700;color:#3E5F46;background:#EDF3EA;border:1px solid #C9D6C4;border-radius:999px;padding:2px 7px 1px}
+#kNews .knd-btn-line{height:34px;border-radius:8px;border:1px solid #DCD3C2;background:#FFFDF8;color:#3B372D;font-weight:700;font-size:12px;padding:0 11px;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+#kNews .knd-btn-line:hover{border-color:#C7B18A}
+#kNews .knd-btn-primary{height:36px;border-radius:9px;border:0;background:#A83B24;color:#FFF9F0;font-weight:700;font-size:13px;padding:0 16px;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none;box-shadow:0 4px 12px rgba(168,59,36,.24)}
+#kNews .knd-btn-primary:hover{background:#92311D}
+#kNews .knd-lead-art{position:relative;background:#F1E7D3;border-left:1px solid #E0D5C1;display:flex;align-items:center;gap:6px;padding:9px 12px 9px 9px;min-height:0}
+#kNews .knd-lead-art .knd-bowl{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;gap:1px;margin:0}
+#kNews .knd-lead-art .knd-bowl img{width:104px;height:100px;display:block;object-fit:contain}
+#kNews .knd-lead-art .knd-bowl figcaption{font-size:10px;color:#6B6353;letter-spacing:.01em;background:rgba(255,253,248,.75);border-radius:3px;padding:1px 6px}
+#kNews .knd-lead-art .knd-bowl.noimg{display:none}
+#kNews .knd-mini-chart{flex:1 1 auto;min-width:0;background:#FFFDF8;border:1px solid #E3D8C4;border-radius:10px;padding:7px 10px 6px;box-shadow:0 2px 8px rgba(92,72,40,.05)}
+#kNews .knd-mc-head{display:flex;align-items:baseline;gap:6px}
+#kNews .knd-mc-title{font-weight:700;font-size:13.5px;color:#221F19;letter-spacing:-.02em;white-space:nowrap}
+#kNews .knd-mc-sub{margin-left:auto;font-size:9px;color:#9A9282;white-space:nowrap}
+#kNews .knd-mc-svg{display:block;width:100%;height:auto;margin-top:3px}
+#kNews .knd-mc-foot{display:flex;justify-content:space-between;gap:4px;font-size:10px;color:#5D5546;padding-top:4px;border-top:1px dashed #DCD3C2;white-space:nowrap}
+#kNews .knd-mc-foot b{color:#2C2820;font-weight:700}
+
+/* ── 오늘의 다른 기사 6편 (3×2) ── */
+#kNews .knd-gridhead{flex:none;display:flex;align-items:center;gap:8px;margin:8px 2px 4px;white-space:nowrap}
+#kNews .knd-gridhead .gh-left{font-weight:700;font-size:12.5px;color:#2A2620;display:flex;align-items:baseline;gap:6px}
+#kNews .knd-gridhead .gh-left .sub{font-weight:400;font-size:10.5px;color:#7C7464}
+#kNews .knd-gridhead .gh-right{margin-left:auto;font-size:10.5px;color:#7C7464}
+#kNews .knd-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px}
+#kNews .knd-grid.few{grid-template-rows:minmax(0,1fr)}
+#kNews .knd-grid > .knd-empty{grid-column:1 / -1;align-self:center}
+#kNews .knd-card{background:#FFFDF8;border:1px solid #E4DCCB;border-radius:11px;padding:9px 14px 8px;display:flex;flex-direction:column;
+  min-height:0;min-width:0;overflow:hidden;box-shadow:0 2px 6px rgba(92,72,40,.03);text-align:left}
+#kNews .knd-card:hover{border-color:#C9B99C;background:#FFFEFB}
+#kNews .knd-card.read{background:#FBF9F2}
+#kNews .knd-card .knd-kicker{font-size:10.5px;gap:6px}
+#kNews .knd-card .knd-kicker .knd-src{font-size:9.5px}
+#kNews .knd-card-title{font-size:16.5px;line-height:1.34;font-weight:600;letter-spacing:-.02em;margin:4px 0 0;color:#1B1A16;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#kNews .knd-card-sum{font-size:11.5px;line-height:1.45;color:#6E6758;margin:3px 0 0;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
+#kNews .knd-card-foot{margin-top:auto;display:flex;align-items:center;gap:5px;padding-top:4px}
+#kNews .knd-mini{font-size:9.5px;border:1px solid #DCD3C2;border-radius:3px;padding:1px 6px 0;color:#5C5545;background:#FBF7EC;white-space:nowrap}
+#kNews .knd-mini .lab{color:#9A9282}
+#kNews .knd-readmark{margin-left:auto;font-size:9.5px;font-weight:700;color:#3E5F46;background:#EDF3EA;border:1px solid #C9D6C4;border-radius:999px;padding:2px 8px 1px;white-space:nowrap}
+
+/* ── 하단: 오늘의 도장 7칸 ── */
+#kNews .knd-footer{flex:0 0 22px;display:flex;align-items:center;gap:7px;padding:5px 2px 0;font-size:10.5px;color:#7C7464;white-space:nowrap}
+#kNews .knd-stamps{display:flex;gap:3px;align-items:center}
+#kNews .knd-stamp{width:14px;height:14px;border-radius:50%;border:1px solid #CFC4AF;background:#FFFDF8;display:grid;place-items:center;font-size:8px;color:#B7AC97;line-height:1}
+#kNews .knd-stamp.on{background:#47704F;border-color:#47704F;color:#fff;font-size:8.5px}
+#kNews .knd-footer .sep{color:#C3B9A5}
+#kNews .knd-footer b{color:#4C4637;font-weight:700}
+
+/* ── 기사 읽기 화면 ── */
+#kNews .knd-article .knd-readbar{flex:0 0 44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 30px;
+  border-bottom:1px solid #1E1D1A;background:#F9F5EB;margin:-8px -30px 0}
+#kNews .knd-readbar .rb-left{display:flex;align-items:center;gap:10px;min-width:0}
+#kNews .knd-readbar .crumb{display:flex;align-items:center;gap:6px;font-size:11px;color:#7C7464;white-space:nowrap}
+#kNews .knd-readbar .crumb b{color:#8E3019;font-weight:700}
+#kNews .knd-readbar .crumb .sl{color:#C5BBA7}
+#kNews .knd-readbar .rb-mid{text-align:center;font-size:12px;font-weight:600;letter-spacing:.02em;color:#2B2820;white-space:nowrap}
+#kNews .knd-readbar .rb-right{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+#kNews .knd-rbtn{height:28px;border-radius:999px;border:1px solid #DCD3C2;background:#FFFDF8;padding:0 11px;font-size:11.5px;font-weight:600;color:#3B372D;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;text-decoration:none}
+#kNews .knd-rbtn:hover{border-color:#C7B18A}
+#kNews .knd-rbtn.dark{background:#211F1A;border-color:#211F1A;color:#FFF6E7;font-weight:700}
+#kNews .knd-rbtn.read{background:#A83B24;border-color:#A83B24;color:#FFF9F0;font-weight:700;box-shadow:0 3px 9px rgba(168,59,36,.22)}
+#kNews .knd-rbtn.read.done{background:#E9F4E7;border-color:#A9CBA2;color:#2F6B39;box-shadow:none}
+#kNews .knd-rclose{width:28px;height:28px;border-radius:999px;border:1px solid #DCD3C2;background:#FFFDF8;font-size:13px;color:#4A4538;display:grid;place-items:center;margin-left:1px}
+
+#kNews .knd-read-body{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:22px;padding:9px 0 6px;min-height:0}
+#kNews .knd-read-main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#kNews .knd-read-main .knd-kicker{font-size:11.5px;gap:7px;flex:none}
+#kNews .knd-read-main .knd-kicker .tag{height:18px;line-height:16px;font-size:10px}
+#kNews .knd-read-main .knd-kicker .knd-src{font-size:10.5px}
+#kNews .knd-read-title{font-size:38px;line-height:1.2;font-weight:600;letter-spacing:-.03em;margin:4px 0 0;color:#161511;word-break:keep-all;flex:none}
+#kNews .knd-read-dek{font-size:14.5px;line-height:1.5;color:#4F493B;margin:4px 0 0;word-break:keep-all;flex:none}
+#kNews .knd-read-meta{display:flex;align-items:center;font-size:11px;color:#7C7464;margin:6px 0 0;padding-bottom:8px;border-bottom:1px solid #DCD3C2;white-space:nowrap;flex:none}
+#kNews .knd-read-meta .sep{color:#C6BCA8;margin:0 5px}
+#kNews .knd-read-meta .done-flag{margin-left:auto;color:#7C7464;font-weight:600;font-size:10.5px}
+#kNews .knd-prose{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-top:10px;scrollbar-width:thin;
+  font-size:19px;line-height:1.78;letter-spacing:-.012em;color:#262319}
+#kNews .knd-prose p{margin:0 0 15px;word-break:keep-all}
+#kNews .knd-prose p:last-child{margin-bottom:0}
+#kNews .knd-prose.more{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 13px,#000 calc(100% - 13px),transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 13px,#000 calc(100% - 13px),transparent 100%)}
+
+#kNews .knd-graph-card{flex:0 0 auto;margin:9px 0 0;border:1px solid #E0D5C1;border-radius:12px;background:#FFFDF8;padding:8px 14px 7px;box-shadow:0 3px 10px rgba(92,72,40,.05)}
+#kNews .knd-graph-head{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#kNews .knd-gh-title{font-size:14.5px;font-weight:700;color:#221F19;letter-spacing:-.02em;display:flex;align-items:baseline;gap:6px}
+#kNews .knd-gh-title .em{font-size:13px}
+#kNews .knd-gh-sub{font-weight:400;font-size:10.5px;color:#9A9282}
+#kNews .knd-gh-badge{margin-left:auto;font-size:9.5px;color:#8E3019;border:1px solid #E2C6B8;background:#FBF0E9;border-radius:999px;padding:2px 8px 1px;font-weight:700}
+#kNews .knd-graph-svg{display:block;width:100%;height:auto;margin-top:2px}
+#kNews .knd-graph-foot{font-size:11px;color:#5D5546;border-top:1px dashed #DCD3C2;padding-top:4px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#kNews .knd-graph-foot b{color:#2C2820;font-weight:700}
+#kNews .knd-graph-foot .end{margin-left:auto;color:#9A9282;font-size:10px}
+#kNews .knd-photo-card{flex:0 0 auto;margin:9px 0 0;border:1px solid #E0D5C1;border-radius:12px;background:#FFFDF8;padding:8px;display:flex;align-items:center;gap:10px}
+#kNews .knd-photo-card img{max-height:140px;max-width:100%;object-fit:contain;border-radius:8px;display:block}
+#kNews .knd-photo-card figcaption{font-size:11px;color:#7C7464;line-height:1.4}
+
+/* 오른쪽 곁다리: 왜 그럴까? · 기사 속 낱말 풀이 · 오늘의 1분 퀴즈 */
+#kNews .knd-read-side{min-height:0;overflow:hidden;border-left:1px solid #DCD3C2;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+#kNews .knd-sidebox{background:#FFFDF8;border:1px solid #DCD3C2;border-radius:11px;padding:9px 13px 9px;box-shadow:0 3px 10px rgba(92,72,40,.04);min-height:0;flex:0 0 auto}
+#kNews .knd-sb-head{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#kNews .knd-sb-title{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#2E2A21;letter-spacing:-.01em}
+#kNews .knd-sb-title .em{font-size:14px}
+#kNews .knd-sb-head .sub{margin-left:auto;font-size:10px;color:#9A9282;font-weight:500}
+#kNews .knd-sidebox.why .knd-more{display:none;margin-left:auto;font-size:10.5px;font-weight:700;color:#8A5A32;white-space:nowrap}
+#kNews .knd-sidebox.why.clamp{cursor:pointer}
+#kNews .knd-sidebox.why.clamp .knd-more{display:inline-flex}
+#kNews .knd-sidebox.why.clamp:hover{background:#F9F1DE;border-color:#D8C39B}
+#kNews .knd-side-text{font-size:14px;line-height:1.62;color:#413C30;margin:5px 0 0;letter-spacing:-.012em;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#kNews .knd-sidebox.why.clamp .knd-side-text{-webkit-mask-image:linear-gradient(180deg,#000 76%,rgba(0,0,0,.28))}
+#kNews .knd-word-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+#kNews .knd-word-chip{border:1px solid #D9CFBC;background:#FBF6EA;border-radius:999px;padding:4px 11px 3px;font-size:13px;color:#4E4737;transition:background .12s,border-color .12s}
+#kNews .knd-word-chip:hover{background:#F6EEDA;border-color:#C3A87C}
+#kNews .knd-word-chip.on{background:#211F1A;border-color:#211F1A;color:#FFF6E7;font-weight:700}
+#kNews .knd-wchip-empty{font-size:11px;color:#9A9282}
+#kNews .knd-word-row{margin-top:8px;padding-top:7px;border-top:1px dashed #DCD3C2;display:flex;align-items:baseline;gap:6px;font-size:12.5px;line-height:1.5;color:#4A4437;word-break:keep-all}
+#kNews .knd-word-row b{flex:none;color:#8E3019;font-weight:700}
+#kNews .knd-word-row b::after{content:"—";color:#C7BCA7;margin-left:4px;font-weight:400}
+
+#kNews .knd-sidebox.quiz{flex:1 1 auto;overflow-y:auto;scrollbar-width:thin}
+#kNews .knd-quiz-head{display:flex;align-items:center;gap:6px}
+#kNews .knd-quiz-head .qnum{margin-left:auto;font-size:10px;color:#8E3019;border:1px solid #E2C6B8;background:#FBF0E9;border-radius:999px;padding:2px 8px 1px;font-weight:700;white-space:nowrap}
+#kNews .knd-qblock{margin-top:7px;padding-top:7px;border-top:1px dashed #DCD3C2}
+#kNews .knd-qblock:first-of-type{border-top:0;padding-top:4px;margin-top:2px}
+#kNews .knd-qtype{display:flex;align-items:center;gap:4px;font-size:10px;color:#9A9282;font-weight:700}
+#kNews .knd-qtext{font-size:13.5px;line-height:1.42;font-weight:700;color:#2A261D;margin:2px 0 5px;letter-spacing:-.015em;word-break:keep-all}
+#kNews .knd-qlist{display:flex;flex-direction:column;gap:4px}
+#kNews .knd-qopt{text-align:left;border:1px solid #DCD3C1;background:#FEFBF3;border-radius:7px;padding:5px 9px;font-size:12.5px;line-height:1.4;color:#33302B;
+  display:flex;align-items:center;gap:6px;letter-spacing:-.012em;min-height:30px}
+#kNews .knd-qopt:hover:not([disabled]){background:#FBF3E2;border-color:#C7B18A}
+#kNews .knd-qopt .mark{flex:none;width:15px;height:15px;border-radius:50%;border:1px solid #CDC2AC;display:grid;place-items:center;font-size:9px;color:#8E8674;background:#FFFDF8}
+#kNews .knd-qopt.right{background:#E9F4E7;border-color:#A9CBA2;color:#2F6B39;font-weight:700}
+#kNews .knd-qopt.right .mark{background:#2F6B39;border-color:#2F6B39;color:#fff}
+#kNews .knd-qopt.wrong{background:#FBEAE7;border-color:#E7B8AC;color:#A33D26}
+#kNews .knd-qopt.wrong .mark{background:#A33D26;border-color:#A33D26;color:#fff}
+#kNews .knd-qopt[disabled]{cursor:default}
+#kNews .knd-retry{margin-top:6px;padding:6px 9px;border-radius:8px;background:#FFF3D9;border:1px solid #E8CF9A;font-size:11.5px;font-weight:700;color:#8A5A1E;line-height:1.4}
+#kNews .knd-qexp{margin-top:6px;font-size:11.5px;line-height:1.55;color:#5C5545;background:#F6F1E6;border-radius:8px;padding:7px 9px}
+#kNews .knd-quizdone{margin-top:7px;font-size:11.5px;font-weight:700;color:#3F7A46;background:#E9F4E7;border-radius:8px;padding:6px 9px;text-align:center}
+
+/* ── 좁은 아이패드(≈1024) ── */
+@media (min-width:901px) and (max-width:1120px){
+  #kNews .knd-paper{padding:7px 20px 6px}
+  #kNews .knd-masthead h1{font-size:36px}
+  #kNews .knd-masthead{gap:18px}
+  #kNews .knd-masthead .orn{width:64px}
+  #kNews .knd-lead-body{grid-template-columns:minmax(0,1fr) 370px}
+  #kNews .knd-lead-title{font-size:29px}
+  #kNews .knd-lead-art{padding:7px 9px}
+  #kNews .knd-lead-art .knd-bowl{flex-basis:82px}
+  #kNews .knd-lead-art .knd-bowl img{width:82px;height:80px}
+  #kNews .knd-card-title{font-size:14.5px}
+  #kNews .knd-pill,#kNews .knd-tool,#kNews .knd-pgbtn{font-size:10.5px;padding:0 8px;height:28px}
+  #kNews .knd-filters{gap:4px}
+  #kNews .knd-pghint{display:none}
+  #kNews .knd-article .knd-readbar{padding:0 20px;margin:-7px -20px 0}
+  #kNews .knd-read-body{grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+  #kNews .knd-read-title{font-size:30px}
+  #kNews .knd-prose{font-size:17px;line-height:1.7}
+  #kNews .knd-read-side{padding-left:14px}
+}
+/* ── 폰(≤900): 위에서 아래로 ── */
+@media (max-width:900px){
+  #kNews{overflow-y:auto;display:block}
+  #kNews .knd-paper{min-height:100%;height:auto;overflow:visible;padding:8px 12px 14px}
+  #kNews .knd-masthead h1{font-size:28px;letter-spacing:.26em;padding-left:.26em}
+  #kNews .knd-masthead .orn{width:26px}
+  #kNews .knd-weather{grid-template-columns:1fr auto;gap:4px 8px}
+  #kNews .knd-weather .greet{grid-column:1 / -1;order:3;text-align:left;white-space:normal}
+  #kNews .knd-mission{height:auto;min-height:32px;flex-wrap:wrap;padding:4px 10px;white-space:normal}
+  #kNews .knd-mission .right{display:none}
+  #kNews .knd-filters{flex-wrap:wrap}
+  #kNews .knd-pills{flex-wrap:wrap}
+  #kNews .knd-pghint{display:none}
+  #kNews .knd-lead-body{grid-template-columns:1fr}
+  #kNews .knd-lead-title{font-size:26px}
+  #kNews .knd-lead-art{border-left:0;border-top:1px solid #E0D5C1}
+  #kNews .knd-lead-foot{flex-wrap:wrap}
+  #kNews .knd-grid{grid-template-columns:1fr;grid-template-rows:none}
+  #kNews .knd-card{min-height:96px}
+  #kNews .knd-footer{flex:0 0 auto;flex-wrap:wrap;white-space:normal;padding-top:8px}
+  #kNews .knd-article .knd-readbar{display:flex;flex-wrap:wrap;height:auto;padding:6px 12px;margin:-8px -12px 0;gap:6px}
+  #kNews .knd-readbar .rb-mid{display:none}
+  #kNews .knd-read-body{display:block}
+  #kNews .knd-read-main{overflow:visible}
+  #kNews .knd-read-title{font-size:24px}
+  #kNews .knd-prose{font-size:18px;line-height:1.72;overflow:visible}
+  #kNews .knd-read-side{border-left:0;padding-left:0;margin-top:12px;overflow:visible}
+  #kNews .knd-sidebox.quiz{overflow:visible}
+}
+
+/* ══ v2.8.67 — 🚀 1,000권 도전 목표 기간 설정 ══ */
+.ch-goalbox{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 12px 9px;border-radius:16px;background:var(--ch-cream);border:1px solid var(--ch-cream-line)}
+.ch-goal-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ch-goal-top b{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:15px;color:#6B573C}
+.ch-goal-top b em{font-style:normal;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:10.5px;font-weight:800;color:#B8523A;background:#FCE6DD;border:1px solid #F4C7B6;border-radius:999px;padding:1px 6px;margin-left:3px}
+.ch-goal-preview{margin-left:auto;font-size:12px;font-weight:800;color:#8E7B62;letter-spacing:-.15px;white-space:nowrap}
+.ch-goal-opts{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ch-goal-opt{height:31px;padding:0 11px;border-radius:999px;border:1.5px solid #E3D3B8;background:#FFFDF8;color:#8E7B62;font-size:12px;font-weight:800;letter-spacing:-.15px;white-space:nowrap}
+.ch-goal-opt:hover{border-color:#D2BB92}
+.ch-goal-opt.on{background:#4A3A28;border-color:#4A3A28;color:#FFF8EA}
+.ch-goal-date{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 6px 0 10px;border-radius:999px;border:1.5px dashed #E0CFB2;background:#FFFDF8;color:#8E7B62;font-size:12px;font-weight:800;white-space:nowrap}
+.ch-goal-date.on{border-style:solid;border-color:#B8523A;background:#FCE6DD;color:#8A3A22}
+.ch-goal-date span{font-size:11.5px}
+.ch-goal-date input{height:25px;border:0;background:#FFFDF8;border-radius:999px;font-family:inherit;font-size:11.5px;font-weight:800;color:#4A3A28;padding:0 6px;outline:none;max-width:132px}
+.ch-goal-date.on input{background:#FFF8F2}
+.ch-hist-row .tg{flex:none;font-size:10px;font-weight:800;color:#6C86A0;background:#EFF5FB;border:1px solid #CFE0F0;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.pa-pill.blue{background:#EAF1FA;color:#3E6A99;border-color:#C9DBEC}
+.pa-goal{margin-top:7px;padding:7px 10px;border-radius:12px;background:#EFF5FB;border:1px solid #CFE0F0;font-size:12px;font-weight:700;color:#5B7895;line-height:1.5}
+.pa-goal b{color:#35577A}
+.pa-goal.free{background:#FBF5E8;border-color:#EADCC4;color:#8E7B62}
+.pa-goal.free b{color:#6B4F2E}
+</style>
 
 </body>
 </html>
