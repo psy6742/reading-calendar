@@ -8,6 +8,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.64 (2026-12-22): 한자사전 도전 퀴즈 · 오늘의 퀴즈 다시 풀기 · 서랍 간격 · 국어사전 한자로 보면 한 줄 · 사전 출처 우선 · 발음 안정화
+     · 한자사전: 「오늘의 퀴즈」에 ↺ 다시 풀기 추가 — 누르면 현재 한자의 7문제 푼 흔적(선택·정오답·입력값)을 모두 지우고 1번 유형부터 다시 푼다.
+     · 한자사전: 「도전 퀴즈」 탭 추가(오늘의 퀴즈 바로 옆) — 배운 한자 전체의 350문제 중 배운 한자 문제만 7유형 랜덤 7문제 한 세트로 낸다.
+       「새로 풀기」는 앞서 풀지 않은 문제 우선(푼 문제 ID 는 localStorage readingCalendar.kidHanjaDrill.v1, 다 풀면 자연 리셋, ↺ 처음부터 초기화 때 함께 리셋).
+       배운 한자가 없으면 「먼저 한자를 1자 이상 배워 주세요!」 안내 + 오늘의 한자 이동 버튼.
+     · 한자 서랍: 50자 도감 칸의 한자와 아래 훈음 사이 간격을 넓혀 답답하지 않게.
+     · 국어사전 「한자로 보면」: 라벨 바로 옆 같은 줄에 「溫 따뜻할 온  氣 기운 기」 — 글자를 줄여 가로 한 줄 배치(오른쪽 카드는 그대로).
+     · 국어사전 출처 우선순위(앱 normEntries + Worker v8): 같은 표제어는 표준국어대사전 → 고려대 한국어대사전 → 그 외 순으로 한 사전만
+       (온기¹·온기²처럼 뜻이 다른 동음이의어는 모두 유지).
+     · 사전 발음: <audio playsinline> 단일 요소 재사용 · Worker v8 /dict/audio 우선 → 기존 pronAudio →
+       영어 dictionaryapi.dev 실제 MP3 → speechSynthesis(en-US/ko-KR) 폴백. Worker 파일은 downloads/ar-proxy-worker-v8.txt. -->
 <!-- v2.8.63 (2026-12-22): 🙋 혼자 읽었어요 · 🚀 영어책 1,000권 도전 · 한자사전 한국어문회 8급 50자 · 사전/신문 수정
      · 영어책 기록 창·아이 기록 모달에 🙋 혼자 읽었어요 체크(영어책·완독일 때만). 기록에 alone 필드, 구글 시트 읽은기록 「혼자읽음」 열(O/빈칸).
      · 아이 모드 🚀 1,000권 도전 탭 — 도전 시작!/다음 1,000권 도전 시작 버튼을 누를 때만 시작(자동 시작·자동 리셋 없음),
@@ -37802,16 +37813,72 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   .h-dsec-r{gap:9px}
 }
 
-/* v2.8.63 — 국어사전 「한자로 보면」: 한자 · 뜻 · 음 한 줄씩 */
-.d-hanja .hrows{display:flex;flex-direction:column;gap:6px}
-.d-hanja .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.2}
-.d-hanja .hrow .hch{flex:none;min-width:44px;text-align:center;font-family:"Ma Shan Zheng","Noto Serif CJK KR",serif;font-weight:400;
-  font-size:34px;line-height:1.1;color:#3B2E1F;padding:0 4px}
-.d-hanja .hrow .hhun,.d-hanja .hrow .heum{display:inline-flex;align-items:baseline;gap:5px;padding:3px 9px;border-radius:9px;
-  background:#FFFDF8;border:1px solid #E6D6BA;font-size:14px;font-weight:800;color:#5E4B33;letter-spacing:-.01em}
-.d-hanja .hrow i{font-style:normal;font-size:10.5px;font-weight:800;color:#A08A66;letter-spacing:.02em}
-.d-hanja .hrow em{font-style:normal;color:#3B2E1F;font-weight:800}
-.d-hanja .hrow .heum{background:#F6F1E7}
+/* v2.8.64 — 국어사전 「한자로 보면」: 라벨 바로 옆 같은 줄에 溫 따뜻할 온  氣 기운 기 (작은 글씨, 가로 한 줄) */
+.d-hanja{flex-direction:row;align-items:center;gap:11px;padding:8px 14px 9px}
+.d-hanja .lab{flex:none;white-space:nowrap}
+.d-hanja .hlist{display:flex;align-items:baseline;flex-wrap:nowrap;gap:15px;min-width:0;overflow:hidden}
+.d-hanja .hitem{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;min-width:0}
+.d-hanja .hitem .hch{flex:none;font-family:"Ma Shan Zheng","Noto Serif CJK KR",serif;font-weight:400;
+  font-size:20px;line-height:1;color:#3B2E1F}
+.d-hanja .hitem .hh{font-size:12.5px;font-weight:800;color:#5E4B33;letter-spacing:-.01em}
+</style>
+<style id="v2864Style">
+/* ══ v2.8.64 — 한자사전 도전 퀴즈 · ↺ 다시 풀기 · 서랍 간격 ══ */
+/* 한자 서랍: 한자와 아래 훈음 사이 간격을 넓혀 여유 있게 */
+.h-main.drawer2 .dr-cell{gap:7px}
+.h-main.drawer2 .dr-cell .ch{transform:none}
+.h-main.drawer2 .dr-cell .he{line-height:1.2}
+
+/* 오늘의 퀴즈 ↺ 다시 풀기 · 도전 퀴즈 ↺ 새로 풀기 */
+.qz-resetbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:31px;margin-top:7px;padding:0 12px;border-radius:999px;
+  border:1.5px solid #E3D1B2;background:#FFFDF8;color:#7A6444;font-size:12px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(120,95,55,.10)}
+.qz-resetbtn:hover{background:#FFF3E0;border-color:#D2BB92;color:#5A4732}
+.qz-resetbtn:active{transform:translateY(1px)}
+.qz-newbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:35px;margin-top:8px;border-radius:12px;
+  border:1.5px solid #8E3220;background:linear-gradient(180deg,#B94A33,#973521);color:#FFF6EC;font-size:13px;font-weight:800;letter-spacing:-.01em;
+  cursor:pointer;white-space:nowrap;box-shadow:0 4px 11px rgba(150,60,40,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+.qz-newbtn:hover{filter:brightness(1.06)}
+.qz-newbtn:active{transform:translateY(1px)}
+.qz-newbtn.big{width:auto;min-width:190px;height:46px;padding:0 24px;font-size:15px;border-radius:14px;margin-top:0}
+.qz-prog{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;
+  background:#F6E3D9;border:1px solid #EBC8B6;color:var(--h-seal);font-size:12.5px;font-weight:800;white-space:nowrap}
+
+/* 도전 퀴즈 빈 안내 · 결과 카드 */
+.qz-drill-empty{align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px}
+.qz-drill-empty .big{font-size:52px;line-height:1}
+.qz-drill-empty h3{margin:8px 0 0;font-size:24px;font-weight:800;color:var(--h-ink);letter-spacing:-.02em}
+.qz-drill-empty p{margin:4px 0 0;font-size:14.5px;line-height:1.55;font-weight:700;color:var(--h-sub)}
+.qz-drill-empty p b{color:var(--h-seal)}
+.qz-drill-go{display:inline-flex;align-items:center;gap:7px;height:46px;margin-top:14px;padding:0 22px;border-radius:14px;cursor:pointer;
+  border:1.5px solid #8E3220;background:linear-gradient(180deg,#B94A33,#973521);color:#FFF6EC;font-size:15px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 5px 13px rgba(150,60,40,.24),inset 0 1px 0 rgba(255,255,255,.22)}
+.qz-drill-go .ar{font-size:17px;color:#F3C9A8}
+.qz-drill-done{padding:14px 24px 14px;gap:9px}
+.qd-head{flex:none}
+.qd-head h2{margin:6px 0 0;font-size:27px;font-weight:800;letter-spacing:-.02em;color:var(--h-ink)}
+.qd-head h2 b{color:var(--h-accent);font-size:33px}
+.qd-head p{margin:3px 0 0;font-size:13px;font-weight:700;color:var(--h-sub)}
+.qd-list{flex:1;min-height:0;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.qd-list li{display:flex;align-items:center;gap:9px;padding:5px 10px;border-radius:11px;background:#FAF6EC;border:1px solid #EDE0C9}
+.qd-list li.ok{background:#EEF5E7;border-color:#CDE0BE}
+.qd-list li.no{background:#FBEAE7;border-color:#EBC9BD}
+.qd-list .mk{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;background:#E3F0DC;color:#3F6B34}
+.qd-list li.no .mk{background:#F9E1DA;color:#A3402E}
+.qd-list .tx{min-width:0;flex:1}
+.qd-list .tx b{display:block;font-size:12.5px;font-weight:800;color:#3A3127;line-height:1.2}
+.qd-list .tx small{display:block;font-size:11px;font-weight:700;color:#8D7E69;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qd-acts{flex:none;display:flex;justify-content:center;padding-top:2px}
+
+@media (max-height:760px){
+  .qz-info{padding:9px 13px 10px}
+  .qz-newbtn{height:32px;margin-top:7px;font-size:12.5px}
+  .qz-resetbtn{height:28px;margin-top:6px;font-size:11.5px}
+  .qz-drill-done{padding:12px 20px 12px;gap:7px}
+  .qd-head h2{font-size:23px}
+  .qd-head h2 b{font-size:28px}
+  .qd-list li{padding:4px 9px}
+}
 </style>
 <script src="hanja-data.js"></script>
 <script src="hanja-huneum.js"></script>
@@ -37834,6 +37901,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 
   var WORKER = 'https://ar-proxy.psy6742.workers.dev/dict';
   var HKEY = 'readingCalendar.kidHanja.v1';
+  var HKEY_DRILL = 'readingCalendar.kidHanjaDrill.v1';   /* v2.8.64: 도전 퀴즈에서 이미 푼 문제 ID 목록 */
 
   var ds = {
     ko: { q:'', data:null, loading:false, tried:false, error:'' },
@@ -37876,19 +37944,26 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     });
   }
 
-  /* v2.8.62: 국어사전 중복 제거 — 표제어(word) · 어깨번호(sup) · 한자(hanja)가 같은 항목은
-     표준국어대사전 출처를 우선해 1개만 남긴다(온기² 溫器 — 표준국어대사전 · 고려대 한국어대사전).
-     같은 자리(key)에 표준국어대사전이 없으면 먼저 온 항목을 그대로 둔다. Worker 재배포 없이 화면에서 처리. */
+  /* v2.8.64: 국어사전 출처 우선순위 — 같은 표제어(word)는 표준국어대사전 → 고려대 한국어대사전 → 그 외
+     순으로 가장 좋은 사전의 항목만 남긴다. 냉기/냉기¹처럼 어깨번호·한자 표기가 달라도 같은 표제어면 한 사전만,
+     온기¹·온기²처럼 그 사전 안의 뜻이 다른 진짜 동음이의어는 모두 유지한다. (Worker v8 도 같은 규칙) */
+  function koSrcRank(src){
+    var s = String(src || '').trim();
+    if (s === '표준국어대사전') return 0;
+    if (s === '고려대 한국어대사전') return 1;
+    return 2;
+  }
+  function koWordKey(e){
+    return String((e && e.word) || '').replace(/\s+/g, ' ').trim();
+  }
   function dedupeKoEntries(es){
-    var out = [], at = {};
-    (Array.isArray(es) ? es : []).forEach(function(e){
-      if (!e || typeof e !== 'object') return;
-      var key = String(e.word || '') + '\u0001' + String(e.sup || '') + '\u0001' + String(e.hanja || '');
-      if (!(key in at)){ at[key] = out.length; out.push(e); return; }
-      var i = at[key];
-      if (out[i].source !== '표준국어대사전' && e.source === '표준국어대사전') out[i] = e;
+    var list = (Array.isArray(es) ? es : []).filter(function(e){ return e && typeof e === 'object'; });
+    var best = {};
+    list.forEach(function(e){
+      var k = koWordKey(e), r = koSrcRank(e.source);
+      if (!(k in best) || r < best[k]) best[k] = r;
     });
-    return out;
+    return list.filter(function(e){ return koSrcRank(e.source) === best[koWordKey(e)]; });
   }
 
   /* v7 entries → 화면용 공통 모양. v6 응답이면 한 항목으로 바꿔 준다 */
@@ -38085,8 +38160,8 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     var v = t[c];
     return (typeof v === 'string') ? v : '';
   }
-  /* v2.8.63: 「한자로 보면」 — 한자 중복을 없애고 한자 · 뜻 · 음을 한 줄씩 깔끔하게 보여 준다
-     (큰 글씨로 한자어를 또 그리고 아래에 같은 한자를 되풀이하던 것을 없앴다) */
+  /* v2.8.64: 「한자로 보면」 — 한자 중복을 없애고, 라벨 바로 옆 같은 줄에 「溫 따뜻할 온  氣 기운 기」를
+     작은 글씨로 가로 한 줄 배치한다. (v2.8.63 의 한 줄씩 세로 나열·큰 한자 글씨는 없앰) */
   function hHunEumOfChar(c){
     var e8 = null;
     try{ e8 = (typeof hByCh === 'function') ? hByCh(c) : null; }catch(e){ e8 = null; }
@@ -38113,13 +38188,13 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       seen[c] = 1; uniq.push(c);
     });
     if (!uniq.length) return '';
-    var rows = uniq.map(function(c){
+    var items = uniq.map(function(c){
       var he = hSplitHunEum(hHunEumOfChar(c));
-      return '<span class="hrow"><b class="hch">' + esc(c) + '</b>' +
-        '<span class="hhun"><i>뜻</i><em>' + esc(he.hun || '—') + '</em></span>' +
-        '<span class="heum"><i>음</i><em>' + esc(he.eum || '—') + '</em></span></span>';
+      var full = (he.hun && he.eum) ? (he.hun + ' ' + he.eum) : (he.hun || he.eum || '');
+      return '<span class="hitem"><b class="hch">' + esc(c) + '</b>' +
+        (full ? '<span class="hh">' + esc(full) + '</span>' : '') + '</span>';
     }).join('');
-    return '<div class="d-xblock d-hanja"><span class="lab">🖌️ 한자로 보면</span><div class="hrows">' + rows + '</div></div>';
+    return '<div class="d-xblock d-hanja"><span class="lab">🖌️ 한자로 보면</span><span class="hlist">' + items + '</span></div>';
   }
   function koMainHTML(d, st){
     var entries = normEntries('ko', d);
@@ -38266,9 +38341,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       '<aside class="d-side">' + side + '</aside></main>';
   }
 
-  /* v2.8.63: 음원 재생 실패 수정 — 예전에는 p.catch(function(){}) 로 오류를 삼키고 끝나서
-     fun 등 일부 단어가 소리 없이 멈췄다. 이제 재생을 실패하면(play() 거부·error 이벤트)
-     speechSynthesis 로 확실히 읽어 준다(영어는 en-US). */
+  /* 맨 마지막 폴백: speechSynthesis 로 읽어 준다(영어는 en-US, 국어는 ko-KR) */
   function speechFallback(kind, word){
     if (!(window.speechSynthesis && window.SpeechSynthesisUtterance)) return false;
     try{
@@ -38282,42 +38355,154 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       return true;
     }catch(e){ return false; }
   }
+  /* v2.8.64: 발음 재생 안정화 — <audio playsinline> 요소 하나만 만들어 계속 다시 쓴다(아이패드 사파리).
+     순서: Worker v8 /dict/audio(항상 신선한 네이버 MP3) → 기존 pronAudio(구 Worker 배포 상태) →
+     영어는 api.dictionaryapi.dev 의 실제 원어민 MP3 → speechSynthesis(en-US / ko-KR). */
+  var sayAudioEl = null, sayToken = 0, sayStopActive = null;
+  function sayEl(){
+    if (sayAudioEl && sayAudioEl.parentNode) return sayAudioEl;
+    var a = document.createElement('audio');
+    a.setAttribute('playsinline', '');
+    a.setAttribute('webkit-playsinline', '');
+    a.setAttribute('preload', 'auto');
+    a.setAttribute('aria-hidden', 'true');
+    a.style.display = 'none';
+    (document.body || document.documentElement).appendChild(a);
+    sayAudioEl = a;
+    return a;
+  }
+  /* Worker 가 정말 소리 파일을 돌려주는지 먼저 확인 — v7 Worker 는 /dict/audio 를 모르고 JSON(200)을 돌려준다 */
+  function sayFetchAudio(url, cb){
+    if (typeof fetch !== 'function'){ cb(true); return; }
+    var ctrl = null, timer = 0;
+    if (typeof AbortController === 'function'){
+      ctrl = new AbortController();
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000);
+    }
+    fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!r || !r.ok){ cb(false); return; }
+      var ct = (r.headers && r.headers.get) ? String(r.headers.get('content-type') || '') : '';
+      cb(/^audio\//i.test(ct));
+    }).catch(function(){
+      if (timer) clearTimeout(timer);
+      cb(false);
+    });
+  }
+  function dictApiAudio(word, cb){
+    if (typeof fetch !== 'function' || !word){ cb(''); return; }
+    var url = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word);
+    var ctrl = null, timer = 0;
+    if (typeof AbortController === 'function'){
+      ctrl = new AbortController();
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 6000);
+    }
+    fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(r){
+      if (!r || !r.ok) return null;
+      return r.json().catch(function(){ return null; });
+    }).then(function(j){
+      if (timer) clearTimeout(timer);
+      var found = '';
+      try{
+        (Array.isArray(j) ? j : []).forEach(function(en){
+          ((en && en.phonetics) || []).forEach(function(p){
+            var src = (p && p.audio) ? String(p.audio) : '';
+            if (src && !found){
+              if (src.indexOf('//') === 0) src = 'https:' + src;
+              found = src;
+            }
+          });
+        });
+      }catch(e){}
+      cb(found);
+    }).catch(function(){
+      if (timer) clearTimeout(timer);
+      cb('');
+    });
+  }
+  function sayPlayUrl(url, token, onFail){
+    var a = sayEl();
+    if (sayStopActive){ try{ sayStopActive(); }catch(e){} sayStopActive = null; }
+    var done = false, timer = 0;
+    var finish = function(ok){
+      if (done) return; done = true;
+      if (timer){ clearTimeout(timer); timer = 0; }
+      a.removeEventListener('error', onErr);
+      a.removeEventListener('playing', onPlaying);
+      if (sayStopActive) sayStopActive = null;
+      if (token !== sayToken) return;      /* 다른 발음 요청이 이미 시작됐으면 이어 받지 않는다 */
+      if (!ok){ try{ a.pause(); }catch(e){} onFail(); }
+    };
+    var onErr = function(){ finish(false); };
+    var onPlaying = function(){ finish(true); };
+    sayStopActive = function(){ finish(false); };
+    a.addEventListener('error', onErr);
+    a.addEventListener('playing', onPlaying);
+    timer = setTimeout(function(){ finish(false); }, 6000);
+    try{
+      try{ a.pause(); }catch(e){}
+      a.src = url;
+      try{ a.load(); }catch(e){}
+      var p = a.play();
+      if (p && typeof p.then === 'function') p.then(function(){ finish(true); }, function(){ finish(false); });
+    }catch(e){ finish(false); }
+  }
   function say(kind){
     var d = ds[kind] && ds[kind].data;
     if (!d) return;
     var es = normEntries(kind, d);
-    var audio = '';
-    for (var i = 0; i < es.length; i++){ if (es[i] && es[i].pronAudio){ audio = es[i].pronAudio; break; } }
+    var existing = '';
+    for (var i = 0; i < es.length; i++){ if (es[i] && es[i].pronAudio){ existing = String(es[i].pronAudio); break; } }
     var word = (es[0] && es[0].word) || (ds[kind] && ds[kind].q) || '';
-    var spoke = false;
-    var fallback = function(){
-      if (spoke) return; spoke = true;
+    if (!word) return;
+    var token = ++sayToken;
+    try{ if (window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    if (sayStopActive){ try{ sayStopActive(); }catch(e){} sayStopActive = null; }
+    var base = WORKER.replace(/\/dict\/?$/, '');
+    var proxyUrl = base + '/dict/audio?type=' + (kind === 'en' ? 'enen' : 'ko') + '&q=' + encodeURIComponent(word);
+    var next = function(){
+      if (token !== sayToken) return;
+      /* 1순위: Worker v8 /dict/audio — 소리 파일이면 재생, 아니면(404·v7 JSON) 다음 순서로 */
+      sayFetchAudio(proxyUrl, function(isAudio){
+        if (token !== sayToken) return;
+        if (isAudio){ sayPlayUrl(proxyUrl, token, nextExisting); return; }
+        nextExisting();
+      });
+    };
+    var nextExisting = function(){
+      if (token !== sayToken) return;
+      /* 2순위: /dict 응답의 pronAudio (v7 Worker 에서도 그대로 동작) */
+      if (existing){
+        var old = existing; existing = '';
+        sayPlayUrl(old, token, function(){
+          if (token === sayToken) nextLast();
+        });
+        return;
+      }
+      nextLast();
+    };
+    var nextLast = function(){
+      if (token !== sayToken) return;
+      /* 3순위(영어만): dictionaryapi.dev 의 실제 원어민 MP3 */
+      if (kind === 'en'){
+        dictApiAudio(word, function(u){
+          if (token !== sayToken) return;
+          if (u) sayPlayUrl(u, token, function(){ if (token === sayToken) speechFallback(kind, word); });
+          else speechFallback(kind, word);
+        });
+        return;
+      }
       speechFallback(kind, word);
     };
-    if (audio){
-      try{
-        var a = new Audio(audio);
-        var settled = false;
-        var fail = function(){
-          if (settled) return; settled = true;
-          try{ a.pause(); }catch(e){}
-          fallback();
-        };
-        a.addEventListener('error', fail);
-        var p = a.play();
-        if (p && typeof p.then === 'function') p.then(function(){ settled = true; }, fail);
-        else if (p === undefined){ /* 아주 옛 브라우저: error 이벤트가 오면 fail 이 돈다 */ }
-        return;
-      }catch(e){ /* Audio 를 못 만들면 아래 speechSynthesis 로 */ }
-    }
-    if (kind === 'en') fallback();
+    next();
   }
 
-  /* ---------- 한자사전 (v2.8.63: 한국어문회 8급 50자) ----------
+  /* ---------- 한자사전 (v2.8.64: 한국어문회 8급 50자) ----------
      · 50자(한국어문회 8급 배정한자) — 장음 표시 없음
-     · 4탭: 오늘의 한자 · 획순 따라 쓰기 · 오늘의 퀴즈 · 한자 서랍
+     · 5탭: 오늘의 한자 · 획순 따라 쓰기 · 오늘의 퀴즈 · 도전 퀴즈 · 한자 서랍
      · 저장: localStorage(HKEY) { v:2, start, learned:{ch:{date}} } · JSON·구글 백업의 hanja 항목
-     · 오늘의 퀴즈: HANJA8.questions 350문제(50자×7유형) 정적 내장, 보기 선택지 한자는 모두 8급 50자 안 */
+     · 오늘의 퀴즈: HANJA8.questions 350문제(50자×7유형) 정적 내장, 보기 선택지 한자는 모두 8급 50자 안
+     · 도전 퀴즈: 배운 한자 문제만 7유형 랜덤 7문제 한 세트 · 푼 문제 ID 는 localStorage(HKEY_DRILL) */
   var HANJA_START = '2026-12-22';
   function isoDateOk(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
   function hData(){ return (window.HANJA8 && Array.isArray(window.HANJA8.chars)) ? window.HANJA8 : null; }
@@ -38404,7 +38589,8 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     if (!m) return '';
     return Number(m[2]) + '월 ' + Number(m[3]) + '일';
   }
-  var hs = { cur: 'today', curCh: '', sel: '', qtype: 1, answers: {}, strokeCur: 0, anim: { playing: false, token: 0, raf: 0, timer: 0 }, resetArmed: false, armedTimer: 0 };
+  var hs = { cur: 'today', curCh: '', sel: '', qtype: 1, answers: {}, strokeCur: 0, anim: { playing: false, token: 0, raf: 0, timer: 0 }, resetArmed: false, armedTimer: 0,
+    drill: { qids: [], idx: 0, ans: {} } };
 
   function openHanja(){
     ensureLayers();
@@ -38415,6 +38601,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     hs.qtype = 1;
     hs.answers = {};
     hs.strokeCur = 0;
+    hs.drill = { qids: [], idx: 0, ans: {} };
     paintHanja();
   }
   function paintHanja(){
@@ -38452,18 +38639,20 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       '<button type="button" class="h-tab' + (hs.cur === 'today' ? ' on' : '') + '" data-htab="today" role="tab" aria-selected="' + (hs.cur === 'today') + '">오늘의 한자</button>' +
       '<button type="button" class="h-tab' + (hs.cur === 'stroke' ? ' on' : '') + '" data-htab="stroke" role="tab" aria-selected="' + (hs.cur === 'stroke') + '">획순 따라 쓰기</button>' +
       '<button type="button" class="h-tab' + (hs.cur === 'quiz' ? ' on' : '') + '" data-htab="quiz" role="tab" aria-selected="' + (hs.cur === 'quiz') + '">오늘의 퀴즈</button>' +
+      '<button type="button" class="h-tab' + (hs.cur === 'drill' ? ' on' : '') + '" data-htab="drill" role="tab" aria-selected="' + (hs.cur === 'drill') + '">도전 퀴즈</button>' +
       '<button type="button" class="h-tab' + (hs.cur === 'drawer' ? ' on' : '') + '" data-htab="drawer" role="tab" aria-selected="' + (hs.cur === 'drawer') + '">한자 서랍 <span class="n">' + learnedN + '</span></button>' +
       '</nav>';
     var main;
     if (hs.cur === 'stroke') main = strokeHTML(list, o);
     else if (hs.cur === 'quiz') main = quizHTML(list, o);
+    else if (hs.cur === 'drill') main = drillHTML(list, o);
     else if (hs.cur === 'drawer') main = drawerHTML(list, o, learnedN);
     else main = todayHTML(list, o);
     return '<div class="h-wrap">' +
       '<header class="h-head">' +
         '<a class="h-back" href="#" data-dback="1"><span class="ar">←</span> 책장으로</a>' +
         '<div class="h-brand"><span class="h-seal" aria-hidden="true">漢</span>' +
-          '<div><h1>한자사전</h1><p>한국어문회 8급 50자 · 훈음·획순·오늘의 퀴즈</p></div></div>' +
+          '<div><h1>한자사전</h1><p>한국어문회 8급 50자 · 훈음·획순·퀴즈</p></div></div>' +
         '<div class="h-prog">' +
           '<span class="h-pill"><i class="dot" aria-hidden="true"></i> 배운 한자 <b>' + learnedN + '</b> / ' + list.length + '자</span>' +
           '<span class="h-pill on">한국어문회 <b>8급</b> 50자</span>' +
@@ -38897,9 +39086,168 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
             '<button type="button" class="sg-navch" data-hchstep="1" aria-label="다음 글자">›</button>' +
           '</div>' +
           '<div class="qz-quick">' + quick.join('') + '</div>' +
+          '<button type="button" class="qz-resetbtn" id="qzQuizReset" data-hquizreset="1" title="이 한자의 7문제를 모두 지우고 처음부터 다시 풀어요">↺ 다시 풀기</button>' +
         '</div>' +
         '<div class="qz-types"><div class="qz-typeshead"><b>7가지 유형</b><span>' + esc(c.ch) + ' · 7문제</span></div>' +
           '<div class="qz-tlist">' + typeBtns + '</div></div>' +
+      '</aside>' + card + '</main>';
+  }
+
+  /* ── 도전 퀴즈 (v2.8.64) — 배운 한자 전체에서 7유형 랜덤 7문제 한 세트 ──
+     · 「새로 풀기」: 앞서 풀지 않은 문제 우선. 푼 문제 ID 목록은 localStorage(HKEY_DRILL).
+       다 풀었을 땐 기록을 자연스럽게 리셋해 다시 순환하고, ↺ 처음부터 초기화 때도 함께 지운다. */
+  function hDrillLoad(){
+    try{
+      var o = JSON.parse(localStorage.getItem(HKEY_DRILL) || 'null');
+      if (o && Array.isArray(o.done)) return o.done.filter(function(x){ return typeof x === 'string' && x; });
+    }catch(e){}
+    return [];
+  }
+  function hDrillSave(done){
+    try{ localStorage.setItem(HKEY_DRILL, JSON.stringify({ v: 1, done: (done || []).slice(0, 400) })); }catch(e){}
+  }
+  function hDrillPool(o){
+    var D = hData(); if (!D) return [];
+    return (D.questions || []).filter(function(q){ return q && o && o.learned && o.learned[q.ch]; });
+  }
+  function hDrillDraw(o){
+    var pool = hDrillPool(o);
+    if (!pool.length) return [];
+    var inPool = {};
+    pool.forEach(function(q){ inPool[q.qid] = 1; });
+    var done = hDrillLoad().filter(function(id){ return inPool[id]; });
+    /* 다 풀었을 땐 푼 문제 기록을 자연스럽게 리셋해 다시 처음부터 순환한다 */
+    if (pool.every(function(q){ return done.indexOf(q.qid) >= 0; })) done = [];
+    var types = (hData().types || []).map(function(t){ return t.id; });
+    var picked = [];
+    types.forEach(function(t){
+      var cands = pool.filter(function(q){ return q.type === t && picked.indexOf(q.qid) < 0; });
+      if (!cands.length) return;
+      var unseen = cands.filter(function(q){ return done.indexOf(q.qid) < 0; });
+      var from = unseen.length ? unseen : cands;
+      picked.push(from[Math.floor(Math.random() * from.length)].qid);
+    });
+    hDrillSave(done);
+    return picked;
+  }
+  function hDrillStart(o){
+    hs.drill = { qids: hDrillDraw(o), idx: 0, ans: {} };
+  }
+  function hDrillEnsure(o){
+    if (!hs.drill || !Array.isArray(hs.drill.qids)) hs.drill = { qids: [], idx: 0, ans: {} };
+    var pool = hDrillPool(o);
+    var ok = hs.drill.qids.length > 0 && hs.drill.qids.every(function(id){
+      for (var i = 0; i < pool.length; i++) if (pool[i].qid === id) return true;
+      return false;
+    });
+    if (!ok) hDrillStart(o);
+  }
+  function hQuizByQid(qid){
+    var D = hData(); if (!D) return null;
+    var qs = D.questions || [];
+    for (var i = 0; i < qs.length; i++) if (qs[i].qid === qid) return qs[i];
+    return null;
+  }
+  function hDrillMark(qid){
+    if (!qid) return;
+    var done = hDrillLoad();
+    if (done.indexOf(qid) < 0){ done.push(qid); hDrillSave(done); }
+  }
+  function hDrillResult(q, ans){
+    if (!q || !ans) return false;
+    var write = (q.type === 1 && q.mode === 'write') || q.type === 4;
+    return write ? !!ans.ok : (ans.pick === q.ans);
+  }
+  function hQuizFbHTML(q, p){
+    if (!q) return '';
+    var kind = (q.type === 1 && q.mode === 'write') || q.type === 4 ? 'write' : 'choice';
+    if (!p) return '<div class="qz-fb"><span class="mark">안내</span> ' + (kind === 'write' ? '답을 쓰고 <b>확인</b>을 눌러 보세요.' : '보기에서 번호를 골라 보세요.') + '</div>';
+    var ok = kind === 'write' ? !!p.ok : (p.pick === q.ans);
+    var ansTxt = '';
+    if (q.options) ansTxt = q.options[q.ans];
+    if (q.type === 2 || q.type === 3){
+      var hb = hByCh(q.options[q.ans]);
+      ansTxt = q.options[q.ans] + (hb ? ' ' + hb.hunEum : '');
+    }
+    if (!ansTxt) ansTxt = q.answer || q.show || '';
+    return '<div class="qz-fb ' + (ok ? 'right' : 'wrong') + '"><span class="mark">' + (ok ? '정답' : '아쉬워요') + '</span> ' +
+      (ok ? '<b>' + esc(q.ex) + '</b>' : '정답은 <b>' + esc(ansTxt) + '</b> · ' + esc(q.ex)) + '</div>';
+  }
+  function hDrillNext(){
+    var n = (hs.drill.qids || []).length;
+    if (hs.drill.idx < n) hs.drill.idx = Math.min(n, hs.drill.idx + 1);
+  }
+  function drillHTML(list, o){
+    var D = hData();
+    if (!D) return '<main class="h-main"><div class="h-empty"><div class="big">📝</div><h3>퀴즈 데이터를 읽지 못했어요</h3></div></main>';
+    var learnedN = hLearnedCount(list, o);
+    if (!learnedN){
+      return '<main class="h-main drill"><section class="qz-card qz-drill-empty" aria-label="도전 퀴즈">' +
+        '<div class="big" aria-hidden="true">📝</div>' +
+        '<h3>먼저 한자를 1자 이상 배워 주세요!</h3>' +
+        '<p>「오늘의 한자」에서 <b>✓ 배웠어요</b>를 누르면<br>배운 한자로 도전 퀴즈를 낼 수 있어요.</p>' +
+        '<button type="button" class="qz-drill-go" data-htab="today">오늘의 한자로 가기 <span class="ar">→</span></button>' +
+      '</section></main>';
+    }
+    hDrillEnsure(o);
+    var types = D.types || [];
+    var qids = hs.drill.qids;
+    if (!qids.length) return '<main class="h-main drill"><section class="qz-card qz-drill-empty"><h3>도전 문제를 만들지 못했어요</h3></section></main>';
+    var idx = Math.max(0, Math.min(hs.drill.idx, qids.length));
+    var q = idx < qids.length ? hQuizByQid(qids[idx]) : null;
+    var p = q ? (hs.drill.ans[q.qid] || null) : null;
+    var solved = 0;
+    qids.forEach(function(id){ if (hDrillResult(hQuizByQid(id), hs.drill.ans[id])) solved++; });
+    var sideRows = qids.map(function(id, i){
+      var qq = hQuizByQid(id); if (!qq) return '';
+      var tInfo = null;
+      for (var ti = 0; ti < types.length; ti++) if (types[ti].id === qq.type) tInfo = types[ti];
+      var ans = hs.drill.ans[id];
+      var mark = '';
+      if (ans) mark = hDrillResult(qq, ans) ? '✓' : '·';
+      return '<button type="button" class="qz-tbtn' + (i === idx ? ' on' : '') + '" data-hdrillgo="' + i + '">' +
+        '<span class="no">' + qq.type + '</span><span class="nm">' + esc((tInfo ? tInfo.name : '') + ' · ' + qq.ch) + '</span>' +
+        '<span class="cn">' + (mark || (i + 1)) + '</span></button>';
+    }).join('');
+    var card = '';
+    if (q){
+      var tInfo2 = null;
+      for (var tj = 0; tj < types.length; tj++) if (types[tj].id === q.type) tInfo2 = types[tj];
+      var qc = hByCh(q.ch);
+      var last = (idx === qids.length - 1);
+      card = '<section class="qz-card" aria-label="도전 퀴즈">' +
+        '<div class="qz-top"><span class="qz-no">[' + q.type + ']</span>' +
+          '<p class="qz-prompt">' + esc(D.prompts[q.type] || '') + '<small>' + esc(tInfo2 ? tInfo2.name : '') + ' · ' + esc(q.ch + (qc ? ' ' + qc.hunEum : '')) + '</small></p>' +
+          '<span class="qz-prog">' + (idx + 1) + ' / ' + qids.length + '</span></div>' +
+        hQuizBogiHTML(q, p) + hQuizStemHTML(q, p) +
+        '<div class="qz-foot">' + hQuizFbHTML(q, p) + '<button type="button" class="qz-next" id="qzNext" data-hqnext="1">' + (last ? '결과 보기' : '다음 문제') + ' <span class="ar">→</span></button></div>' +
+      '</section>';
+    } else {
+      var pct = qids.length ? Math.round(solved / qids.length * 100) : 0;
+      var rows = qids.map(function(id){
+        var qq = hQuizByQid(id); var okk = hDrillResult(qq, hs.drill.ans[id]);
+        var tInfo3 = null;
+        for (var tk = 0; tk < types.length; tk++) if (types[tk].id === (qq && qq.type)) tInfo3 = types[tk];
+        return '<li class="' + (okk ? 'ok' : 'no') + '"><span class="mk">' + (okk ? '✓' : '✗') + '</span>' +
+          '<span class="tx"><b>' + (qq ? qq.type + '번 ' + esc(tInfo3 ? tInfo3.name : '') + ' · ' + esc(qq.ch) : '') + '</b><small>' + esc(qq ? qq.ex : '') + '</small></span></li>';
+      }).join('');
+      card = '<section class="qz-card qz-drill-done" aria-label="도전 퀴즈 결과">' +
+        '<div class="qd-head"><span class="qz-badge">한국어문회 8급 · 도전 퀴즈</span>' +
+          '<h2>' + qids.length + '문제 중 <b>' + solved + '</b>개 정답!</h2>' +
+          '<p>한 세트를 다 풀었어요' + (pct === 100 ? ' · 모두 맞혔어요 🎉' : ' · 틀린 문제는 「새로 풀기」로 다시 만날 수 있어요') + '</p></div>' +
+        '<ul class="qd-list">' + rows + '</ul>' +
+        '<div class="qd-acts"><button type="button" class="qz-newbtn big" data-hdrillnew="1">↺ 새로 풀기</button></div>' +
+      '</section>';
+    }
+    return '<main class="h-main quiz drill">' +
+      '<aside class="qz-side">' +
+        '<div class="qz-info"><span class="qz-badge">한국어문회 8급 · 도전 퀴즈</span>' +
+          '<h2>배운 한자 <b>' + learnedN + '</b>자 도전</h2>' +
+          '<p>7유형 랜덤 출제 · 한 세트 ' + qids.length + '문제</p>' +
+          '<button type="button" class="qz-newbtn" id="qzDrillNew" data-hdrillnew="1">↺ 새로 풀기</button>' +
+        '</div>' +
+        '<div class="qz-types"><div class="qz-typeshead"><b>이번 세트</b><span>' + Math.min(idx + 1, qids.length) + ' / ' + qids.length + '</span></div>' +
+          '<div class="qz-tlist">' + sideRows + '</div></div>' +
       '</aside>' + card + '</main>';
   }
 
@@ -38966,7 +39314,10 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     var o = hLoad();
     o.learned = {}; o.start = todayStr();
     hSave(o);
+    /* v2.8.64: 도전 퀴즈에서 푼 문제 기록도 함께 리셋 */
+    try{ localStorage.removeItem(HKEY_DRILL); }catch(e){}
     hs.strokeCur = 0; hs.answers = {};
+    hs.drill = { qids: [], idx: 0, ans: {} };
     var list = hChars(); hs.curCh = list[0] ? list[0].ch : ''; hs.sel = hs.curCh;
     paintHanja();
   }
@@ -38974,8 +39325,9 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     var el;
     if ((el = t.closest('[data-htab]'))){
       var tab = el.getAttribute('data-htab');
-      hs.cur = (tab === 'stroke' || tab === 'quiz' || tab === 'drawer') ? tab : 'today';
+      hs.cur = (tab === 'stroke' || tab === 'quiz' || tab === 'drill' || tab === 'drawer') ? tab : 'today';
       if (hs.cur === 'stroke' || hs.cur === 'quiz'){ if (!hs.curCh || !hByCh(hs.curCh)){ var tp = todayPick(hLoad()); hs.curCh = tp ? tp.entry.ch : ''; } }
+      if (hs.cur === 'drill'){ hDrillEnsure(hLoad()); }
       if (hs.cur === 'drawer' && (!hs.sel || !hByCh(hs.sel))) hs.sel = hs.curCh;
       paintHanja(); return true;
     }
@@ -39022,16 +39374,55 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       if (qch && hByCh(qch)){ hs.curCh = qch; hs.sel = qch; hs.strokeCur = 0; paintHanja(); }
       return true;
     }
+    /* ── 오늘의 퀴즈 ↺ 다시 풀기 (v2.8.64): 현재 한자의 7문제 푼 흔적을 모두 지운다 ── */
+    if (t.closest('[data-hquizreset]')){
+      var Dr = hData();
+      if (Dr) (Dr.questions || []).forEach(function(qq){ if (qq.ch === hs.curCh) delete hs.answers[qq.qid]; });
+      hs.qtype = 1;
+      paintHanja(); return true;
+    }
+    /* ── 도전 퀴즈 ── */
+    if (t.closest('[data-hdrillnew]')){
+      hDrillStart(hLoad());
+      paintHanja(); return true;
+    }
+    if ((el = t.closest('[data-hdrillgo]'))){
+      var gi = Number(el.getAttribute('data-hdrillgo')) || 0;
+      if (gi >= 0 && gi < hs.drill.qids.length){ hs.drill.idx = gi; paintHanja(); }
+      return true;
+    }
     if ((el = t.closest('[data-hqpick]'))){
+      var idxP = Number(el.getAttribute('data-hqpick')) || 0;
+      if (hs.cur === 'drill'){
+        var dq = hs.drill.idx < hs.drill.qids.length ? hQuizByQid(hs.drill.qids[hs.drill.idx]) : null;
+        if (dq && !hs.drill.ans[dq.qid]){
+          hs.drill.ans[dq.qid] = { pick: idxP };
+          hDrillMark(dq.qid);
+          paintHanja();
+        }
+        return true;
+      }
       var q = hQuizQ(); if (!q) return true;
       if (!hs.answers[q.qid]){
-        var idxP = Number(el.getAttribute('data-hqpick')) || 0;
         hs.answers[q.qid] = { pick: idxP };
         paintHanja();
       }
       return true;
     }
     if (t.closest('#qzCheck')){
+      if (hs.cur === 'drill'){
+        var dw = hs.drill.idx < hs.drill.qids.length ? hQuizByQid(hs.drill.qids[hs.drill.idx]) : null;
+        if (dw && !hs.drill.ans[dw.qid]){
+          var dinp = document.getElementById('qzInput');
+          var draw = dinp ? String(dinp.value || '').trim() : '';
+          if (!draw){ if (dinp) dinp.focus(); return true; }
+          var dokW = (dw.accept || []).some(function(a){ return hNormHangul(a) === hNormHangul(draw); });
+          hs.drill.ans[dw.qid] = { text: draw, ok: dokW };
+          hDrillMark(dw.qid);
+          paintHanja();
+        }
+        return true;
+      }
       var qw = hQuizQ(); if (!qw) return true;
       if (!hs.answers[qw.qid]){
         var inp = document.getElementById('qzInput');
@@ -39044,6 +39435,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       return true;
     }
     if ((el = t.closest('[data-hqnext]'))){
+      if (hs.cur === 'drill'){ hDrillNext(); paintHanja(); return true; }
       hs.qtype = hs.qtype >= 7 ? 1 : hs.qtype + 1;
       paintHanja(); return true;
     }
@@ -39162,7 +39554,9 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
           today: hp.entry ? hp.entry.ch : '', day: hp.day || 0, cur: hs.curCh, sel: hs.sel,
           qtype: hs.qtype, answered: Object.keys(hs.answers).length,
           stroke: { ch: hs.curCh, cur: hs.strokeCur, total: ((hStrokeData()[hs.curCh] || {}).strokes || []).length },
-          resetArmed: !!hs.resetArmed }
+          resetArmed: !!hs.resetArmed,
+          drill: { qids: (hs.drill.qids || []).slice(), idx: hs.drill.idx, answered: Object.keys(hs.drill.ans || {}).length,
+                   done: hDrillLoad().length } }
       };
     }
   };
