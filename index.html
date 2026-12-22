@@ -8,6 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.65 (2026-12-22): 한자사전 퀴즈 정리 · 국어사전 동음이의어 번호순 · 신문 가로세로 퍼즐 칸 직접 입력
+     · 한자사전 「오늘의 퀴즈」·「도전 퀴즈」: 왼쪽 위 상자(글자 고르기·오늘의 한자 칩·안내)를 통째로 지우고, ↺ 다시 풀기 / ↺ 새로 풀기 버튼만
+       「7가지 유형」·「이번 세트」 헤더 오른쪽으로 옮겼다(校 · 7문제 문구 삭제).
+     · 유형 목록의 · 校(도전 퀴즈), 상단 작은 부제(유형 · 校 학교 교), 가운데 중복 안내(.qz-stemlab), 낱말 힌트(이 글자가 들어간 낱말),
+       입력 예시(독음 쓰기 — 예) 교)를 모두 삭제 — 채점 전 화면에 정답 한자·훈·음·예시 0건(350문제 전수 검증).
+     · 1번 유형(독음 쓰기·고르기): 문장·낱말 속 괄호 한자(예: (校)문 앞에서…)를 50자 모두에 추가해 단독 (校)과 랜덤 혼합 출제.
+     · 3번 유형(밑줄 친 글자의 한자): 50자 전부 한글 뜻(고유어) 문장 밑줄로 교체 — 밑줄 부분에 한자의 음(소리)이 나오지 않게.
+     · 국어사전: 같은 표제어 동음이의어(행복¹·행복², 온기¹·온기²)는 위첨자 번호 오름차순(번호 없음 0).
+     · 오늘의 신문 가로세로 퍼즐: 숨김 #xwInput 꼼수 제거 → 각 빈 칸 자체가 실제 <input type="text"> — 한글 IME 조합·칸 이동·백스페이스. -->
 <!-- v2.8.64 (2026-12-22): 한자사전 도전 퀴즈 · 오늘의 퀴즈 다시 풀기 · 서랍 간격 · 국어사전 한자로 보면 한 줄 · 사전 출처 우선 · 발음 안정화
      · 한자사전: 「오늘의 퀴즈」에 ↺ 다시 풀기 추가 — 누르면 현재 한자의 7문제 푼 흔적(선택·정오답·입력값)을 모두 지우고 1번 유형부터 다시 푼다.
      · 한자사전: 「도전 퀴즈」 탭 추가(오늘의 퀴즈 바로 옆) — 배운 한자 전체의 350문제 중 배운 한자 문제만 7유형 랜덤 7문제 한 세트로 낸다.
@@ -5304,11 +5313,6 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
 #kNews .kn-dpanel.birth .kn-lvlab{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #kNews .kn-dpanel.birth .kn-lvf{float:none;flex:none}
 #kNews .kn-lvinput{max-width:100%;min-width:0;box-sizing:border-box}
-/* 가로세로 퍼즐 — 진짜 입력칸을 지금 칸 위에 겹쳐 둔다(아이패드 사파리 키보드·한글 조합) */
-#xwInput{position:fixed !important;left:0;top:0;width:28px;height:28px;opacity:0.02 !important;
-  z-index:120 !important;pointer-events:none;font-size:16px !important;line-height:1;
-  color:transparent !important;background:transparent !important;border:0 !important;padding:0 !important;
-  caret-color:transparent !important;-webkit-user-select:text;user-select:text}
 
 
 /* v2.8.63: 좁은 화면의 가로세로 퍼즐 칸 글씨·여백 */
@@ -30831,7 +30835,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.63',
+  version: '2.8.65',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -36490,44 +36494,96 @@ function addKidDirect(name, emoji, color, birth){
     return true;
   }
   function xwSolvedN(){ return XW ? XW.words.filter(function(w){ return w.done; }).length : 0; }
-  /* v2.8.60: 칸에 직접 한 글자씩 — 맞으면 초록, 틀리면 살짝 흔들었다가 되돌린다 */
-  function xwPlace(ch){
-    if (!XW || !XW.sel) return;
-    var sel = XW.sel;
-    if (sel.done){ toast('이 낱말은 다 맞혔어요 ✓ · 다른 낱말을 골라 보세요'); return; }
-    var target = XW.active;
-    var c0 = target ? XW.cells[target] : null;
-    if (!target || !c0 || sel.keys.indexOf(target) < 0 || c0.got){
-      target = null;
-      for (var i = 0; i < sel.keys.length; i++){ if (!XW.cells[sel.keys[i]].got){ target = sel.keys[i]; break; } }
+  /* v2.8.65: 가로세로 퍼즐 — 각 빈 칸 자체가 진짜 <input type="text">.
+     · 숨김 #xwInput 꼼수 제거(아이패드 사파리에서 키보드는 떠도 입력이 전혀 안 되던 것).
+     · 한글 조합(compositionstart → input[isComposing] → compositionend) 중에는 글자를 자르지 않고,
+       조합이 끝나면 마지막 1글자(v.slice(-1))를 칸에 넣고 — 맞으면 초록으로 남기고 다음 빈 칸으로 포커스를 옮긴다.
+     · 탭하면 그 칸에 바로 포커스 + 지금 가로/세로 낱말 강조 유지, 백스페이스는 지우기/이전 칸, 방향키는 낱말 안 이동. */
+  var xwComp = { on: false, key: '' };
+  function xwCellInput(t){ return (t && t.closest) ? t.closest('#xwGrid input.kn-tile') : null; }
+  function xwCellInp(key){ return document.querySelector('#xwGrid input.kn-tile[data-k="' + String(key || '').replace(/"/g, '') + '"]'); }
+  function xwFocusActive(){
+    if (!XW || !XW.active) return;
+    var inp = xwCellInp(XW.active);
+    if (!inp) return;
+    try{ inp.focus({ preventScroll: true }); }catch(e){ try{ inp.focus(); }catch(e2){} }
+    try{ if (inp.value && XW.cells[XW.active] && !XW.cells[XW.active].given) inp.select(); }catch(e){}
+  }
+  function xwBlurInput(){
+    try{
+      var a = document.activeElement;
+      if (a && a.closest && a.closest('#xwGrid')) a.blur();
+    }catch(e){}
+  }
+  function xwRestoreCell(key){
+    var cell = (XW && XW.cells) ? XW.cells[key] : null;
+    var inp = xwCellInp(key);
+    if (inp && cell) inp.value = cell.ok ? (cell.got || cell.ch) : '';
+  }
+  function xwEraseKey(key){
+    if (!XW || !key || !XW.cells[key]) return;
+    var c = XW.cells[key];
+    if (c.given) return;
+    c.got = ''; c.ok = false;
+    XW.words.forEach(function(w){ if (w.keys.indexOf(key) >= 0) w.done = false; });
+    XW.active = key;
+    renderSheetBody();
+    xwFocusActive();
+  }
+  /* 칸에 글자 하나 — 맞으면 초록, 틀리면 살짝 흔들었다가 되돌린다 (v2.8.60 흐름 그대로, 칸은 input) */
+  function xwPlaceAt(key, ch){
+    if (!XW || !key || !XW.cells[key]) return;
+    var cell = XW.cells[key];
+    if (cell.given){ xwRestoreCell(key); return; }
+    XW.active = key;
+    if (!XW.sel || XW.sel.keys.indexOf(key) < 0){
+      for (var wi = 0; wi < XW.words.length; wi++){
+        if (XW.words[wi].keys.indexOf(key) >= 0){ XW.sel = XW.words[wi]; break; }
+      }
     }
-    if (!target){ toast('이 낱말은 다 채웠어요'); return; }
-    var cell = XW.cells[target];
+    var sel = XW.sel;
+    if (!sel) return;
     if (ch === cell.ch){
       cell.got = ch; cell.ok = true;
       var finished = [];
       XW.words.forEach(function(w){
         if (!w.done && w.keys.every(function(kk){ return XW.cells[kk].ok; })){ w.done = true; finished.push(w); }
       });
-      var next = null;
-      for (var j = 0; j < sel.keys.length; j++){ if (!XW.cells[sel.keys[j]].got){ next = sel.keys[j]; break; } }
-      XW.active = next || target;
+      var next = null, k0 = sel.keys.indexOf(key);
+      for (var j = k0 + 1; j < sel.keys.length; j++){ if (!XW.cells[sel.keys[j]].got){ next = sel.keys[j]; break; } }
+      if (!next){
+        for (var j2 = 0; j2 < k0; j2++){ if (!XW.cells[sel.keys[j2]].got){ next = sel.keys[j2]; break; } }
+      }
+      XW.active = next || key;
       if (finished.length){
         toast(XW.words.every(function(w){ return w.done; }) ? '모든 낱말을 맞혔어요! 🎉' : '낱말을 맞혔어요! 🌟');
       }
       renderSheetBody();
-      xwFocusInput();
+      xwFocusActive();
     }else{
-      var el = $('.kn-tile[data-k="' + target + '"]');
-      if (el){
-        el.classList.add('wrong');
-        var chEl = el.querySelector('.ch');
-        var before = chEl ? chEl.textContent : '';
-        if (chEl) chEl.textContent = ch;
-        setTimeout(function(){ if (el.classList.contains('wrong')){ el.classList.remove('wrong'); if (chEl) chEl.textContent = before; } }, 480);
+      var inp = xwCellInp(key);
+      if (inp){
+        inp.classList.add('wrong');
+        inp.value = ch;
+        setTimeout(function(){
+          var now = xwCellInp(key);
+          if (now && now.classList.contains('wrong')){
+            now.classList.remove('wrong');
+            var c2 = (XW && XW.cells) ? XW.cells[key] : null;
+            if (c2) now.value = c2.ok ? (c2.got || c2.ch) : '';
+          }
+        }, 480);
+        try{ inp.select(); }catch(e){}
       }
       toast('음, 다시 한 번 볼까요?');
     }
+  }
+  function xwCommitCell(key, ch){
+    if (!XW || !key || !XW.cells[key]) return;
+    var cell = XW.cells[key];
+    if (cell.given){ xwRestoreCell(key); return; }
+    if (!ch){ xwRestoreCell(key); return; }
+    xwPlaceAt(key, ch);
   }
   var XW_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
   function xwCho(ch){
@@ -36547,7 +36603,7 @@ function addKidDirect(name, emoji, color, birth){
       sel.done = false;
       XW.active = key;
       renderSheetBody();
-      xwFocusInput();
+      xwFocusActive();
     }
   }
   function xwMove(delta){
@@ -36559,7 +36615,66 @@ function addKidDirect(name, emoji, color, birth){
     if (j < 0 || j >= ks.length) j = Math.max(0, Math.min(ks.length - 1, idx + delta));
     XW.active = ks[j];
     renderSheetBody();
-    xwFocusInput();
+    xwFocusActive();
+  }
+  /* v2.8.65: 칸을 누르면(focusin) 그 칸으로 선택을 옮기고 가로/세로 낱말 강조를 맞춘다 — 판 전체를 다시 그리지 않는다 */
+  function xwOnFocusIn(e){
+    if (!XW) return;
+    var inp = xwCellInput(e.target); if (!inp) return;
+    var key = inp.getAttribute('data-k');
+    if (!key || !XW.cells[key]) return;
+    var cell = XW.cells[key];
+    if (!XW.sel || XW.sel.keys.indexOf(key) < 0){
+      for (var i = 0; i < XW.words.length; i++){
+        if (XW.words[i].keys.indexOf(key) >= 0){ XW.sel = XW.words[i]; break; }
+      }
+    }
+    if (cell.given){
+      /* 주어진 글자 칸을 누르면 그 낱말을 고르고 그 낱말의 첫 빈 칸으로 포커스를 옮긴다 */
+      var tgt = XW.sel ? (XW.sel.keys.filter(function(kk){ return !XW.cells[kk].got; })[0] || key) : key;
+      if (tgt === key){ XW.active = key; xwSyncHighlight(); return; }
+      XW.active = tgt;
+      xwSyncHighlight();
+      xwFocusActive();
+      return;
+    }
+    if (key === XW.active && XW.sel && XW.sel.keys.indexOf(key) >= 0) return;
+    XW.active = key;
+    xwSyncHighlight();
+    try{ if (inp.value) inp.select(); }catch(e){}
+  }
+  function xwOnCompStart(e){
+    var inp = xwCellInput(e.target); if (!inp) return;
+    xwComp.on = true; xwComp.key = inp.getAttribute('data-k') || '';
+  }
+  function xwOnCompEnd(e){
+    var inp = xwCellInput(e.target); if (!inp) return;
+    var key = inp.getAttribute('data-k') || xwComp.key;
+    xwComp.on = false; xwComp.key = '';
+    var v = String(inp.value || '');
+    if (!v){ xwRestoreCell(key); return; }
+    xwCommitCell(key, v.slice(-1));   /* 조합이 끝났을 때 완성된 마지막 1글자 */
+  }
+  function xwOnInput(e){
+    var inp = xwCellInput(e.target); if (!inp) return;
+    if (xwComp.on || (e && e.isComposing)) return;   /* 한글 조합 중에는 글자를 자르지 않는다 */
+    var key = inp.getAttribute('data-k') || '';
+    var v = String(inp.value || '');
+    if (!v){
+      var c = (XW && XW.cells) ? XW.cells[key] : null;
+      if (c && c.ok && !c.given) xwEraseKey(key); else xwRestoreCell(key);
+      return;
+    }
+    xwCommitCell(key, v.slice(-1));
+  }
+  function xwOnKeyDown(e){
+    var inp = xwCellInput(e.target); if (!inp) return;
+    if (e.isComposing || xwComp.on) return;
+    if (e.key === 'Backspace'){ e.preventDefault(); xwErase(); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); xwMove(-1); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); xwMove(1); }
+    else if (e.key === 'Escape'){ xwBlurInput(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); xwBlurInput(); }
   }
   /* v2.8.60: 📰 나온 기사 보기 — 이 단서 낱말이 나온 기사를 찾는다(기사 id → 제목·본문·낱말 매칭) */
   function xwArticleFor(w){
@@ -36604,84 +36719,48 @@ function addKidDirect(name, emoji, color, birth){
     render();
     toast('📰 「' + a.title.slice(0, 18) + (a.title.length > 18 ? '…' : '') + '」 기사를 펼쳤어요');
   }
-  /* v2.8.63: 가로세로 퍼즐 입력 — iPad 사파리에서도 키보드·한글 조합이 확실히 동작하도록 고쳤다.
-     · 진짜 <input> 하나를 지금 고른 칸 바로 위에 겹쳐 둔다(칸 크기 그대로 · 글씨는 투명)
-     · input · compositionend 둘 다에서 마지막 한글 음절을 받는다(조합 중 input 은 건너뜀)
-     · 칸을 다시 그린 뒤에는 반드시 새 칸 위치로 입력칸을 옮기고 초점을 준다 */
-  var xwInp = null, xwComposing = false;
-  function xwCommit(raw){
-    var v = String(raw == null ? '' : raw);
-    if (!v) return;
-    var ch = v.slice(-1);
-    if (ch >= '가' && ch <= '힣') xwPlace(ch);
+
+  function xwTrayHTML(){
+    if (!XW || !XW.sel) return '';
+    var sel = XW.sel;
+    var slots = sel.keys.map(function(k){
+      var c = XW.cells[k];
+      var curSlot = (k === XW.active && !c.ok);
+      return '<span class="kn-slot' + (c.given ? ' given' : (c.ok ? ' ok' : '')) + (curSlot ? ' on' : '') + '">' +
+        (c.ok ? esc(c.got || c.ch) : (curSlot ? '<span class="caret" aria-hidden="true"></span>' : '')) + '</span>';
+    }).join('');
+    return '<div class="kn-tray"><span class="kn-traylab">지금 푸는 낱말</span><b>' + sel.n + '번 ' + (sel.dir === 'A' ? '가로' : '세로') + '</b> · ' + esc(sel.clue) +
+      (sel.done ? '<div class="kn-done">이 낱말은 다 맞혔어요 ✓</div>' : '<div class="kn-slots">' + slots + '</div>') + '</div>';
   }
-  function xwEnsureInput(){
-    if (xwInp && document.body.contains(xwInp)) return xwInp;
-    xwInp = document.getElementById('xwInput');
-    if (!xwInp){
-      xwInp = document.createElement('input');
-      xwInp.id = 'xwInput';
-      xwInp.type = 'text';
-      xwInp.setAttribute('inputmode', 'text');
-      xwInp.setAttribute('enterkeyhint', 'done');
-      xwInp.setAttribute('autocomplete', 'off');
-      xwInp.setAttribute('autocapitalize', 'off');
-      xwInp.setAttribute('autocorrect', 'off');
-      xwInp.setAttribute('spellcheck', 'false');
-      xwInp.setAttribute('aria-label', '칸에 쓸 글자');
-      document.body.appendChild(xwInp);
-      xwInp.addEventListener('compositionstart', function(){ xwComposing = true; });
-      xwInp.addEventListener('compositionend', function(){
-        xwComposing = false;
-        var v = xwInp.value; xwInp.value = '';
-        if (v) xwCommit(v);
-      });
-      xwInp.addEventListener('input', function(e){
-        if (xwComposing || (e && e.isComposing)) return;
-        var v = xwInp.value; if (!v) return;
-        xwInp.value = '';
-        xwCommit(v);
-      });
-      xwInp.addEventListener('keydown', function(e){
-        if (e.isComposing || xwComposing) return;
-        if (e.key === 'Backspace'){ e.preventDefault(); xwErase(); }
-        else if (e.key === 'ArrowLeft'){ e.preventDefault(); xwMove(-1); }
-        else if (e.key === 'ArrowRight'){ e.preventDefault(); xwMove(1); }
-        else if (e.key === 'Escape'){ xwBlurInput(); }
-        else if (e.key === 'Enter'){ e.preventDefault(); xwBlurInput(); }
-      });
-      /* 한글 IME 조합이 끝난 바로 그 순간의 입력은 중복으로 들어오지 않게 비운다 */
-      xwInp.addEventListener('compositionupdate', function(){ xwComposing = true; });
-    }
-    return xwInp;
+  function xwHintHTML(){
+    if (!XW || !XW.sel || !XW.hintOn) return '';
+    var sel = XW.sel;
+    var chs = sel.w.split('').map(function(ch){ return '<b>' + esc(xwCho(ch)) + '</b>'; }).join('');
+    return '<div class="xw-hintbox on" id="xwHintBox" aria-live="polite"><div class="top"><span class="lab">💡 초성 힌트</span>' +
+      '<span class="who">' + sel.n + '번 ' + (sel.dir === 'A' ? '가로' : '세로') + ' · 답 ' + sel.w.length + '글자</span></div>' +
+      '<span class="chs">' + chs + '</span><span class="note">답 글자의 첫소리예요</span></div>';
   }
-  function xwPositionInput(){
-    if (!xwInp) return;
-    var el = (XW && XW.active) ? document.querySelector('.kn-tile[data-k="' + XW.active + '"]') : null;
-    var r = el ? el.getBoundingClientRect() : null;
-    xwInp.style.position = 'fixed';
-    if (r && r.width > 0 && r.height > 0){
-      xwInp.style.left = Math.round(r.left) + 'px';
-      xwInp.style.top = Math.round(r.top) + 'px';
-      xwInp.style.width = Math.max(28, Math.round(r.width)) + 'px';
-      xwInp.style.height = Math.max(28, Math.round(r.height)) + 'px';
-    } else {
-      xwInp.style.left = '12px'; xwInp.style.top = '12px';
-      xwInp.style.width = '28px'; xwInp.style.height = '28px';
-    }
+  /* 판 전체를 다시 그리지 않고 낱말 강조 · 단서 · 지금 푸는 낱말 · 초성 힌트만 맞춘다(초점 유지) */
+  function xwSyncHighlight(){
+    if (!XW) return;
+    var grid = document.getElementById('xwGrid'); if (!grid) return;
+    var sel = XW.sel;
+    Array.prototype.forEach.call(grid.querySelectorAll('input.kn-tile'), function(inp){
+      var k = inp.getAttribute('data-k');
+      var c = XW.cells[k]; if (!c) return;
+      inp.classList.toggle('word', !!(sel && sel.keys.indexOf(k) >= 0 && !c.ok));
+      inp.classList.toggle('sel', !!(k === XW.active && !c.ok));
+    });
+    var clueEls = document.querySelectorAll('#xwClues .kn-clue');
+    Array.prototype.forEach.call(clueEls, function(el, i){
+      var w = XW.words[i]; if (!w) return;
+      el.classList.toggle('on', sel === w);
+      el.classList.toggle('done', !!w.done);
+      el.setAttribute('aria-pressed', sel === w ? 'true' : 'false');
+    });
+    var trayBox = document.getElementById('xwTrayBox'); if (trayBox) trayBox.innerHTML = xwTrayHTML();
+    var hintSlot = document.getElementById('xwHintSlot'); if (hintSlot) hintSlot.innerHTML = xwHintHTML();
   }
-  function xwFocusInput(){
-    var inp = xwEnsureInput();
-    xwPositionInput();
-    try{ inp.focus({ preventScroll: true }); }catch(e){ try{ inp.focus(); }catch(e2){} }
-    /* iPad 사파리: 칸을 다시 그리느라 초점이 풀렸으면 한 번 더 잡아 준다 */
-    setTimeout(function(){
-      try{
-        if (document.getElementById('xwGrid') && document.activeElement !== inp){ xwPositionInput(); inp.focus({ preventScroll: true }); }
-      }catch(e){}
-    }, 30);
-  }
-  function xwBlurInput(){ if (xwInp){ try{ xwInp.blur(); }catch(e){} xwInp.value = ''; } }
 
   function xwHTML(){
     if (!XW && !xwInit()) return '<p class="kn-empty">이번 주에는 퍼즐 낱말이 없어요.</p>';
@@ -36690,36 +36769,21 @@ function addKidDirect(name, emoji, color, birth){
     var cell = Math.max(28, Math.min(66, Math.floor(Math.min((availW - 6 * (XW.cols - 1)) / XW.cols, (400 - 6 * (XW.rows - 1)) / XW.rows))));
     var tiles = Object.keys(XW.cells).map(function(k){
       var c = XW.cells[k];
-      var isCur = (k === XW.active && !c.ok);
       var cls = 'kn-tile' + (c.given ? ' given' : '') + (c.ok ? ' ok' : '') +
         (XW.sel && XW.sel.keys.indexOf(k) >= 0 && !c.ok ? ' word' : '') + (k === XW.active && !c.ok ? ' sel' : '');
-      return '<button type="button" class="' + cls + '" data-k="' + k + '" style="width:' + cell + 'px;height:' + cell +
-        'px;grid-row:' + (c.r - XW.minR + 1) + ';grid-column:' + (c.c - XW.minC + 1) + '"' +
-        ' aria-label="' + (c.num ? c.num + '번 ' : '') + (c.r - XW.minR + 1) + '행 ' + (c.c - XW.minC + 1) + '열 칸' + (c.got ? ' ' + esc(c.got) : '') + '">' +
-        (c.num ? '<span class="num">' + c.num + '</span>' : '') +
-        '<span class="ch">' + (c.ok ? esc(c.got || c.ch) : (isCur ? '<span class="caret" aria-hidden="true"></span>' : esc(c.got || ''))) + '</span></button>';
+      var label = (c.num ? c.num + '번 ' : '') + (c.r - XW.minR + 1) + '행 ' + (c.c - XW.minC + 1) + '열 칸' + (c.given ? ' (주어진 글자)' : '');
+      return '<div class="kn-cell" style="width:' + cell + 'px;height:' + cell +
+        'px;grid-row:' + (c.r - XW.minR + 1) + ';grid-column:' + (c.c - XW.minC + 1) + '">' +
+        (c.num ? '<span class="num" aria-hidden="true">' + c.num + '</span>' : '') +
+        '<input type="text" class="' + cls + '" data-k="' + k + '" value="' + esc(c.ok ? (c.got || c.ch) : '') + '"' +
+        (c.given ? ' readonly tabindex="-1"' : '') +
+        ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"' +
+        ' aria-label="' + esc(label) + '"></div>';
     }).join('');
     var clues = XW.words.map(function(w){
       return '<button type="button" class="kn-clue' + (XW.sel === w ? ' on' : '') + (w.done ? ' done' : '') +
         '" data-bi="' + XW.words.indexOf(w) + '" aria-pressed="' + (XW.sel === w) + '"><b>' + w.n + '번 ' + (w.dir === 'A' ? '가로' : '세로') + '</b> · ' + esc(w.clue) + '</button>';
     }).join('');
-    var sel = XW.sel, tray = '', hintBox = '';
-    if (sel){
-      var slots = sel.keys.map(function(k){
-        var c = XW.cells[k];
-        var curSlot = (k === XW.active && !c.ok);
-        return '<span class="kn-slot' + (c.given ? ' given' : (c.ok ? ' ok' : '')) + (curSlot ? ' on' : '') + '">' +
-          (c.ok ? esc(c.ch) : (curSlot ? '<span class="caret" aria-hidden="true"></span>' : '')) + '</span>';
-      }).join('');
-      tray = '<div class="kn-tray"><span class="kn-traylab">지금 푸는 낱말</span><b>' + sel.n + '번 ' + (sel.dir === 'A' ? '가로' : '세로') + '</b> · ' + esc(sel.clue) +
-        (sel.done ? '<div class="kn-done">이 낱말은 다 맞혔어요 ✓</div>' : '<div class="kn-slots">' + slots + '</div>') + '</div>';
-      if (XW.hintOn){
-        var chs = sel.w.split('').map(function(ch){ return '<b>' + esc(xwCho(ch)) + '</b>'; }).join('');
-        hintBox = '<div class="xw-hintbox on" id="xwHintBox" aria-live="polite"><div class="top"><span class="lab">💡 초성 힌트</span>' +
-          '<span class="who">' + sel.n + '번 ' + (sel.dir === 'A' ? '가로' : '세로') + ' · 답 ' + sel.w.length + '글자</span></div>' +
-          '<span class="chs">' + chs + '</span><span class="note">답 글자의 첫소리예요</span></div>';
-      } else hintBox = '';   /* v2.8.63: 초성 힌트는 버튼을 눌렀을 때만 그린다(처음엔 숨김) */
-    }
     var allDone = XW.words.length && XW.words.every(function(w){ return w.done; });
     return '<div class="kn-xw xw-v2">' +
         '<div class="xw-left">' +
@@ -36728,13 +36792,14 @@ function addKidDirect(name, emoji, color, birth){
             '<span class="xw-tip">👆 칸을 콕 누르면 키보드가 떠요 · 한 글자씩 써요</span></div>' +
         '</div>' +
         '<div class="xw-right">' +
-          '<div class="kn-clues" id="xwClues">' + clues + '</div>' + tray +
+          '<div class="kn-clues" id="xwClues">' + clues + '</div>' +
+          '<div id="xwTrayBox">' + xwTrayHTML() + '</div>' +
           '<div class="xw-actions">' +
             '<button type="button" class="xw-hint' + (XW.hintOn ? ' on' : '') + '" id="xwHintBtn" data-xwhint="1" aria-pressed="' + (!!XW.hintOn) + '"><span class="sw" aria-hidden="true"></span>💡 초성 힌트</button>' +
             '<button type="button" class="xw-article" id="xwArticleBtn" data-xwart="1">📰 나온 기사 보기</button>' +
           '</div>' +
           '<div class="xw-actions2"><button type="button" class="xw-erase" id="xwEraseBtn" data-xwerase="1">⌫ 한 칸 지우기</button></div>' +
-          hintBox +
+          '<div id="xwHintSlot">' + xwHintHTML() + '</div>' +
         '</div>' +
       '</div>';
   }
@@ -36905,7 +36970,7 @@ function addKidDirect(name, emoji, color, birth){
     if (t.closest('[data-wprev]') || t.closest('[data-wnext]')){
       wordStep(t.closest('[data-wprev]') ? -1 : 1); return;
     }
-    if (t.closest('[data-close-sheet]')){ V.sheet = V.wordBack || ''; V.wordBack = ''; render(); return; }
+    if (t.closest('[data-close-sheet]')){ xwBlurInput(); V.sheet = V.wordBack || ''; V.wordBack = ''; render(); return; }
     if (t === $('.kn-sheet')){ xwBlurInput(); V.sheet = ''; render(); return; }
     if ((el = t.closest('[data-field]'))){
       V.field = el.getAttribute('data-field');
@@ -37021,17 +37086,6 @@ function addKidDirect(name, emoji, color, birth){
       if (V.wk === 'ox') OX = null;
       render(); return;
     }
-    if ((el = t.closest('[data-k]'))){
-      if (XW){
-        var key = el.getAttribute('data-k');
-        for (var i = 0; i < XW.words.length; i++){
-          if (XW.words[i].keys.indexOf(key) >= 0){ XW.sel = XW.words[i]; XW.active = key; break; }
-        }
-        renderSheetBody();
-        xwFocusInput();
-      }
-      return;
-    }
     if ((el = t.closest('[data-bi]'))){
       if (XW){
         var w = XW.words[Number(el.getAttribute('data-bi'))];
@@ -37040,12 +37094,12 @@ function addKidDirect(name, emoji, color, birth){
           XW.active = w.done ? w.keys[0] : (w.keys.filter(function(kk){ return !XW.cells[kk].got; })[0] || w.keys[0]);
         }
         renderSheetBody();
-        xwFocusInput();
+        xwFocusActive();
       }
       return;
     }
     if (t.closest('[data-xwhint]')){
-      if (XW){ XW.hintOn = !XW.hintOn; renderSheetBody(); xwFocusInput(); }
+      if (XW){ XW.hintOn = !XW.hintOn; renderSheetBody(); xwFocusActive(); }
       return;
     }
     if (t.closest('[data-xwart]')){ xwOpenArticle(); return; }
@@ -37103,6 +37157,12 @@ function addKidDirect(name, emoji, color, birth){
       mount.__knBound = 1;
       mount.addEventListener('click', onClick);
       mount.addEventListener('change', onChange);
+      /* v2.8.65: 가로세로 퍼즐 — 칸 input 하나하나의 초점·한글 조합·입력·키 */
+      mount.addEventListener('focusin', xwOnFocusIn);
+      mount.addEventListener('keydown', xwOnKeyDown);
+      mount.addEventListener('compositionstart', xwOnCompStart, true);
+      mount.addEventListener('compositionend', xwOnCompEnd, true);
+      mount.addEventListener('input', xwOnInput, true);
     }
     return mount;
   }
@@ -37157,6 +37217,16 @@ function addKidDirect(name, emoji, color, birth){
     reload: function(){ S = load(); if (mount) render(); return S; },
     level: function(){ return levelInfo(); },
     state: function(){ return JSON.parse(JSON.stringify(S)); },
+    /* v2.8.65: 가로세로 퍼즐 상태 읽기(칸 = 실제 input) — 검증·디버그용 */
+    xwState: function(){
+      if (!XW) return null;
+      var cells = {};
+      Object.keys(XW.cells).forEach(function(k){ var c = XW.cells[k]; cells[k] = { ch: c.ch, got: c.got, ok: !!c.ok, given: !!c.given }; });
+      return { rows: XW.rows, cols: XW.cols, active: XW.active, hintOn: !!XW.hintOn,
+        sel: XW.sel ? XW.sel.w : null, selN: XW.sel ? XW.sel.n : 0, selDir: XW.sel ? XW.sel.dir : '',
+        words: XW.words.map(function(w){ return { w: w.w, dir: w.dir, n: w.n, keys: w.keys.slice(), done: !!w.done }; }),
+        cells: cells };
+    },
     issues: function(){ return allIssues().map(function(x){ return { iso: x.iso, n: (x.articles || []).length }; }); },
     setIssue: function(iso){ V.iso = iso; V.aid = ''; render(); },
     article: function(id){ V.aid = id; render(); },
@@ -37615,7 +37685,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   border:1.5px solid #E0C382;color:#6B4520;font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:25px;letter-spacing:0;
   box-shadow:0 2px 5px rgba(160,120,50,.13)}
 #kNews .xw-v2 .xw-hintbox .note{font-size:11.5px;font-weight:700;color:#A08A66;line-height:1.4;flex:1;min-width:64px;word-break:keep-all}
-#xwInput{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:.01;border:0;padding:0}
 
 /* v2.8.60: 우리 집 책장 사전 3종 · 가로세로 퍼즐 직접 입력 */
 #kNews .xw-panel{width:min(960px,96%)}
@@ -37687,9 +37756,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   .h-saved{height:30px;font-size:11.5px;padding:0 11px}
 }
 
-/* 신문 가로세로 퍼즐 직접 입력 — 화면 밖에 두는 진짜 입력칸(아이패드 사파리 키보드용) */
-#xwInput{position:fixed;left:-60px;top:8px;width:1px;height:1px;opacity:.01;border:0;padding:0;
-  font-size:16px;font-family:inherit;background:transparent;color:transparent;caret-color:transparent;z-index:-1}
 /* 낮은 화면(1180×690)에서도 사전 책등이 선반 높이 안에 들어오게 */
 @media (max-height:760px){
   .k-dict{width:46px;padding:8px 0 8px}
@@ -37880,6 +37946,36 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   .qd-list li{padding:4px 9px}
 }
 </style>
+<style id="v2865Style">
+/* ══ v2.8.65 — 한자사전 퀴즈 정리 · 퍼즐 칸=input ══ */
+/* 한자사전 퀴즈: 유형 헤더 오른쪽의 ↺ 다시 풀기 / ↺ 새로 풀기 작은 버튼 */
+.qz-typeshead{align-items:center;gap:8px}
+.qz-typeshead .qz-resetbtn{height:28px;margin-top:0;padding:0 11px;font-size:11.5px}
+.qz-typeshead .qz-newbtn{width:auto;height:28px;margin-top:0;padding:0 11px;font-size:11.5px;border-radius:999px;box-shadow:0 3px 8px rgba(150,60,40,.20)}
+/* 1번 유형 문장 속 괄호 한자 — (校) 강조 */
+.h-root .qz-sent .qz-paren .hj{font-family:'Noto Serif CJK KR','Nanum Myeongjo',serif!important;font-weight:700;font-size:1.16em;color:#2B251E;vertical-align:-2px}
+.qz-sent.qz-ctx{max-width:720px}
+
+/* 오늘의 신문 가로세로 퍼즐 — 각 칸 자체가 실제 input (v2.8.65) */
+#kNews .xw-v2 .kn-cell{position:relative;display:block;margin:0;padding:0}
+#kNews .xw-v2 .kn-cell .num{position:absolute;left:7px;top:5px;z-index:2;font-family:"Apple SD Gothic Neo",sans-serif;font-size:11.5px;font-weight:800;color:#A08A66;line-height:1;pointer-events:none}
+#kNews .xw-v2 .kn-cell .kn-tile{display:block;width:100%;height:100%;box-sizing:border-box;margin:0;padding:0 0 2px;
+  text-align:center;font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:35px;line-height:normal;
+  color:#2B2721;border:1.5px solid #DCCFB6;border-radius:13px;background:#FFFDF8;outline:none;caret-color:#C08A45;
+  -webkit-appearance:none;appearance:none;box-shadow:inset 0 -3px 0 rgba(150,120,80,.09);
+  transition:background .12s,border-color .12s,box-shadow .12s;-webkit-user-select:text;user-select:text}
+#kNews .xw-v2 .kn-cell .kn-tile:focus{outline:none}
+#kNews .xw-v2 .kn-cell .kn-tile.word{background:#FCF3E1}
+#kNews .xw-v2 .kn-cell .kn-tile.sel{background:#F7E4BF;border-color:#C08A45;
+  box-shadow:inset 0 0 0 2.5px #C08A45, 0 0 0 4px rgba(232,180,100,.20), inset 0 -3px 0 rgba(150,110,50,.12)}
+#kNews .xw-v2 .kn-cell .kn-tile.ok{background:#E9F4E7;border-color:#A9CBA2;color:#2F6B39}
+#kNews .xw-v2 .kn-cell .kn-tile.given{background:#EFE7D6;border-color:#DCCFB6;color:#7A6A52}
+#kNews .xw-v2 .kn-cell .kn-tile.wrong{animation:knShake .3s;background:#FBEAE7;border-color:#E7B8AC;color:#A33D26}
+@media (max-width:600px){
+  #kNews .xw-v2 .kn-cell .kn-tile{font-size:22px}
+  #kNews .xw-v2 .kn-cell .num{font-size:9px;left:4px;top:3px}
+}
+</style>
 <script src="hanja-data.js"></script>
 <script src="hanja-huneum.js"></script>
 <script src="hanja8-data.js"></script>
@@ -37956,6 +38052,11 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   function koWordKey(e){
     return String((e && e.word) || '').replace(/\s+/g, ' ').trim();
   }
+  function koSupNum(e){
+    var s = String((e && e.sup) || '').replace(/[^0-9]/g, '');
+    var n = parseInt(s, 10);
+    return isNaN(n) ? 0 : n;
+  }
   function dedupeKoEntries(es){
     var list = (Array.isArray(es) ? es : []).filter(function(e){ return e && typeof e === 'object'; });
     var best = {};
@@ -37963,7 +38064,21 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       var k = koWordKey(e), r = koSrcRank(e.source);
       if (!(k in best) || r < best[k]) best[k] = r;
     });
-    return list.filter(function(e){ return koSrcRank(e.source) === best[koWordKey(e)]; });
+    var kept = list.filter(function(e){ return koSrcRank(e.source) === best[koWordKey(e)]; });
+    /* v2.8.65: 같은 표제어의 동음이의어(행복¹·행복², 온기¹·온기² …)는 위첨자 번호 오름차순으로.
+       번호가 없는 항목(sup '')은 0으로 보아 먼저 두고, 번호가 같으면 원래 순서를 지킨다. */
+    var groups = [], gidx = {};
+    kept.forEach(function(e, i){
+      var k = koWordKey(e);
+      if (!(k in gidx)){ gidx[k] = groups.length; groups.push([]); }
+      groups[gidx[k]].push({ e: e, i: i });
+    });
+    var out = [];
+    groups.forEach(function(g){
+      g.sort(function(a, b){ return (koSupNum(a.e) - koSupNum(b.e)) || (a.i - b.i); });
+      g.forEach(function(x){ out.push(x.e); });
+    });
+    return out;
   }
 
   /* v7 entries → 화면용 공통 모양. v6 응답이면 한 항목으로 바꿔 준다 */
@@ -38589,7 +38704,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     if (!m) return '';
     return Number(m[2]) + '월 ' + Number(m[3]) + '일';
   }
-  var hs = { cur: 'today', curCh: '', sel: '', qtype: 1, answers: {}, strokeCur: 0, anim: { playing: false, token: 0, raf: 0, timer: 0 }, resetArmed: false, armedTimer: 0,
+  var hs = { cur: 'today', curCh: '', sel: '', qtype: 1, answers: {}, qvar: {}, strokeCur: 0, anim: { playing: false, token: 0, raf: 0, timer: 0 }, resetArmed: false, armedTimer: 0,
     drill: { qids: [], idx: 0, ans: {} } };
 
   function openHanja(){
@@ -38600,6 +38715,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     hs.sel = hs.curCh;
     hs.qtype = 1;
     hs.answers = {};
+    hs.qvar = {};
     hs.strokeCur = 0;
     hs.drill = { qids: [], idx: 0, ans: {} };
     paintHanja();
@@ -38977,6 +39093,21 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     }).join('');
     return '<div class="qz-bogi"><span class="qz-bogilab">보기</span><div class="qz-choices ' + cols + '">' + btns + '</div></div>';
   }
+  /* v2.8.65: 1번 유형은 단독 (校)과 문장 속 (校)… 를 무작위로 섞어 낸다 — 고른 형태는 다시 그려도 유지 */
+  function hQuizVariant(q){
+    if (!q) return null;
+    if (q.type === 1 && Array.isArray(q.sents) && q.sents.length){
+      if (!(q.qid in hs.qvar)) hs.qvar[q.qid] = (Math.random() < 0.5) ? -1 : Math.floor(Math.random() * q.sents.length);
+      var vi = hs.qvar[q.qid];
+      if (vi >= 0 && q.sents[vi]) return { sent: q.sents[vi] };
+    }
+    return null;
+  }
+  function hQuizSentHTML(s){
+    return esc(String(s || '')).replace(/\(([^)]+)\)/g, function(_, h){
+      return '<span class="qz-paren">(<span class="hj">' + h + '</span>)</span>';
+    });
+  }
   function hQuizStemHTML(q, p){
     var writeCls = p ? (p.ok ? ' right' : ' wrong') : '';
     var inputHTML = function(ph, val){
@@ -38984,37 +39115,35 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
         (p ? '' : '<button type="button" class="qz-checkbtn" id="qzCheck">확인</button>') + '</div>';
     };
     if (q.type === 1){
-      if (q.mode === 'write'){
-        return '<div class="qz-stem"><div class="qz-stemlab">（ ） 안 漢字의 讀音(읽는 소리)을 써 보세요</div>' +
-          '<div class="qz-ask hjbig">（' + esc(q.hanzi) + '）</div>' +
-          '<div class="qz-hintline">이 글자가 들어간 낱말 · ' + esc(q.word) + '</div>' +
-          inputHTML('독음 쓰기 — 예) 교', p && p.text) + '</div>';
+      var v = hQuizVariant(q);
+      if (v){
+        return '<div class="qz-stem"><div class="qz-sent qz-ctx">' + hQuizSentHTML(v.sent) + '</div>' +
+          (q.mode === 'write' ? inputHTML('독음 쓰기', p && p.text) : '') + '</div>';
       }
-      return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 讀音(읽는 소리)을 골라 보세요</div>' +
-        '<div class="qz-ask hjbig">' + esc(q.hanzi) + '</div>' +
-        '<div class="qz-hintline">이 글자가 들어간 낱말 · ' + esc(q.word) + '</div></div>';
+      if (q.mode === 'write'){
+        return '<div class="qz-stem"><div class="qz-ask hjbig">（' + esc(q.hanzi) + '）</div>' +
+          inputHTML('독음 쓰기', p && p.text) + '</div>';
+      }
+      return '<div class="qz-stem"><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
     }
     if (q.type === 2){
-      return '<div class="qz-stem"><div class="qz-stemlab">찾는 ' + esc(q.askKind) + ' — 이 ' + (q.askKind === '음(소리)' ? '소리' : '뜻') + '에 맞는 漢字를 보기에서 골라요</div>' +
-        '<div class="qz-ask">' + esc(q.ask) + '</div></div>';
+      return '<div class="qz-stem"><div class="qz-ask">' + esc(q.ask) + '</div></div>';
     }
     if (q.type === 3){
-      return '<div class="qz-stem"><div class="qz-stemlab">밑줄 친 글자에 해당하는 漢字를 보기에서 골라요</div>' +
-        '<div class="qz-sent">' + q.sentence + '</div></div>';
+      return '<div class="qz-stem"><div class="qz-sent">' + q.sentence + '</div></div>';
     }
     if (q.type === 4){
-      return '<div class="qz-stem"><div class="qz-stemlab">漢字의 訓(뜻)과 音(소리)을 띄어 써 보세요</div>' +
-        '<div class="qz-ask hjbig">' + esc(q.hanzi) + '</div>' +
-        inputHTML('뜻과 소리 — 예) 학교 교', p && p.text) + '</div>';
+      return '<div class="qz-stem"><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div>' +
+        inputHTML('훈·음 쓰기', p && p.text) + '</div>';
     }
     if (q.type === 5){
-      return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 訓(뜻)은?</div><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
+      return '<div class="qz-stem"><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
     }
     if (q.type === 6){
-      return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 音(소리)은?</div><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
+      return '<div class="qz-stem"><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
     }
     if (q.type === 7){
-      return '<div class="qz-stem"><div class="qz-stemlab">진하게 표시한 획은 몇 번째 쓰는지 고르세요</div>' + hHanjiHiSVG(q.hanzi, q.hi) + '</div>';
+      return '<div class="qz-stem">' + hHanjiHiSVG(q.hanzi, q.hi) + '</div>';
     }
     return '';
   }
@@ -39024,18 +39153,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     var q = hQuizQ();
     var p = q ? hs.answers[q.qid] : null;
     var types = D.types || [];
-    var tp = todayPick(o);
-    var todayCh = tp ? tp.entry.ch : list[0].ch;
-    var learned = list.filter(function(x){ return o.learned && o.learned[x.ch]; }).sort(function(a, b){
-      var da = String(o.learned[a.ch].date || ''), db2 = String(o.learned[b.ch].date || '');
-      if (da !== db2) return da < db2 ? 1 : -1;
-      return a.no - b.no;
-    });
-    var quick = ['<button type="button" class="qz-qchip' + (c.ch === todayCh ? ' on' : '') + '" data-hqchar="' + esc(todayCh) + '">오늘의 한자 ' + esc(todayCh) + '</button>'];
-    learned.slice(0, 6).forEach(function(x){
-      if (x.ch === todayCh) return;
-      quick.push('<button type="button" class="qz-qchip" data-hqchar="' + esc(x.ch) + '"><span class="done">✓</span> ' + esc(x.ch + ' ' + x.hunEum) + '</button>');
-    });
     var typeBtns = types.map(function(t){
       var qq = null;
       for (var i = 0; i < D.questions.length; i++) if (D.questions[i].ch === c.ch && D.questions[i].type === t.id){ qq = D.questions[i]; break; }
@@ -39070,25 +39187,15 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       for (var ti = 0; ti < types.length; ti++) if (types[ti].id === q.type) tInfo = types[ti];
       card = '<section class="qz-card" aria-label="오늘의 퀴즈">' +
         '<div class="qz-top"><span class="qz-no">[' + q.type + ']</span>' +
-          '<p class="qz-prompt">' + esc(D.prompts[q.type] || '') + '<small>' + esc(tInfo ? tInfo.name : '') + ' · ' + esc(c.ch + ' ' + c.hunEum) + '</small></p></div>' +
+          '<p class="qz-prompt">' + esc(D.prompts[q.type] || '') + '</p></div>' +
         hQuizBogiHTML(q, p) + hQuizStemHTML(q, p) +
         '<div class="qz-foot">' + fb + '<button type="button" class="qz-next" id="qzNext" data-hqnext="1">다음 문제 <span class="ar">→</span></button></div>' +
       '</section>';
     }
     return '<main class="h-main quiz">' +
       '<aside class="qz-side">' +
-        '<div class="qz-info"><span class="qz-badge">한국어문회 8급 · 오늘의 퀴즈</span>' +
-          '<h2>「' + esc(c.ch + ' ' + c.hunEum) + '」 ' + c.no + '번째 한자</h2>' +
-          '<p>50자 × 7유형 = 350문제 · 100% 오프라인</p>' +
-          '<div class="qz-pickrow">' +
-            '<button type="button" class="sg-navch" data-hchstep="-1" aria-label="이전 글자">‹</button>' +
-            '<select class="h-chsel" data-hchar="1" aria-label="퀴즈 글자 고르기">' + hOptionsHTML(list, c.ch, o) + '</select>' +
-            '<button type="button" class="sg-navch" data-hchstep="1" aria-label="다음 글자">›</button>' +
-          '</div>' +
-          '<div class="qz-quick">' + quick.join('') + '</div>' +
-          '<button type="button" class="qz-resetbtn" id="qzQuizReset" data-hquizreset="1" title="이 한자의 7문제를 모두 지우고 처음부터 다시 풀어요">↺ 다시 풀기</button>' +
-        '</div>' +
-        '<div class="qz-types"><div class="qz-typeshead"><b>7가지 유형</b><span>' + esc(c.ch) + ' · 7문제</span></div>' +
+        '<div class="qz-types"><div class="qz-typeshead"><b>7가지 유형</b>' +
+          '<button type="button" class="qz-resetbtn" id="qzQuizReset" data-hquizreset="1" title="이 한자의 7문제를 모두 지우고 처음부터 다시 풀어요">↺ 다시 풀기</button></div>' +
           '<div class="qz-tlist">' + typeBtns + '</div></div>' +
       '</aside>' + card + '</main>';
   }
@@ -39132,6 +39239,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   }
   function hDrillStart(o){
     hs.drill = { qids: hDrillDraw(o), idx: 0, ans: {} };
+    hs.qvar = {};   /* v2.8.65: 새 세트는 1번 유형 문장/단독 형태도 다시 고른다 */
   }
   function hDrillEnsure(o){
     if (!hs.drill || !Array.isArray(hs.drill.qids)) hs.drill = { qids: [], idx: 0, ans: {} };
@@ -39206,18 +39314,15 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       var mark = '';
       if (ans) mark = hDrillResult(qq, ans) ? '✓' : '·';
       return '<button type="button" class="qz-tbtn' + (i === idx ? ' on' : '') + '" data-hdrillgo="' + i + '">' +
-        '<span class="no">' + qq.type + '</span><span class="nm">' + esc((tInfo ? tInfo.name : '') + ' · ' + qq.ch) + '</span>' +
+        '<span class="no">' + qq.type + '</span><span class="nm">' + esc(tInfo ? tInfo.name : '') + '</span>' +
         '<span class="cn">' + (mark || (i + 1)) + '</span></button>';
     }).join('');
     var card = '';
     if (q){
-      var tInfo2 = null;
-      for (var tj = 0; tj < types.length; tj++) if (types[tj].id === q.type) tInfo2 = types[tj];
-      var qc = hByCh(q.ch);
       var last = (idx === qids.length - 1);
       card = '<section class="qz-card" aria-label="도전 퀴즈">' +
         '<div class="qz-top"><span class="qz-no">[' + q.type + ']</span>' +
-          '<p class="qz-prompt">' + esc(D.prompts[q.type] || '') + '<small>' + esc(tInfo2 ? tInfo2.name : '') + ' · ' + esc(q.ch + (qc ? ' ' + qc.hunEum : '')) + '</small></p>' +
+          '<p class="qz-prompt">' + esc(D.prompts[q.type] || '') + '</p>' +
           '<span class="qz-prog">' + (idx + 1) + ' / ' + qids.length + '</span></div>' +
         hQuizBogiHTML(q, p) + hQuizStemHTML(q, p) +
         '<div class="qz-foot">' + hQuizFbHTML(q, p) + '<button type="button" class="qz-next" id="qzNext" data-hqnext="1">' + (last ? '결과 보기' : '다음 문제') + ' <span class="ar">→</span></button></div>' +
@@ -39241,12 +39346,8 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     }
     return '<main class="h-main quiz drill">' +
       '<aside class="qz-side">' +
-        '<div class="qz-info"><span class="qz-badge">한국어문회 8급 · 도전 퀴즈</span>' +
-          '<h2>배운 한자 <b>' + learnedN + '</b>자 도전</h2>' +
-          '<p>7유형 랜덤 출제 · 한 세트 ' + qids.length + '문제</p>' +
-          '<button type="button" class="qz-newbtn" id="qzDrillNew" data-hdrillnew="1">↺ 새로 풀기</button>' +
-        '</div>' +
-        '<div class="qz-types"><div class="qz-typeshead"><b>이번 세트</b><span>' + Math.min(idx + 1, qids.length) + ' / ' + qids.length + '</span></div>' +
+        '<div class="qz-types"><div class="qz-typeshead"><b>이번 세트</b>' +
+          '<button type="button" class="qz-newbtn" id="qzDrillNew" data-hdrillnew="1">↺ 새로 풀기</button></div>' +
           '<div class="qz-tlist">' + sideRows + '</div></div>' +
       '</aside>' + card + '</main>';
   }
@@ -39316,7 +39417,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     hSave(o);
     /* v2.8.64: 도전 퀴즈에서 푼 문제 기록도 함께 리셋 */
     try{ localStorage.removeItem(HKEY_DRILL); }catch(e){}
-    hs.strokeCur = 0; hs.answers = {};
+    hs.strokeCur = 0; hs.answers = {}; hs.qvar = {};
     hs.drill = { qids: [], idx: 0, ans: {} };
     var list = hChars(); hs.curCh = list[0] ? list[0].ch : ''; hs.sel = hs.curCh;
     paintHanja();
@@ -39377,7 +39478,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     /* ── 오늘의 퀴즈 ↺ 다시 풀기 (v2.8.64): 현재 한자의 7문제 푼 흔적을 모두 지운다 ── */
     if (t.closest('[data-hquizreset]')){
       var Dr = hData();
-      if (Dr) (Dr.questions || []).forEach(function(qq){ if (qq.ch === hs.curCh) delete hs.answers[qq.qid]; });
+      if (Dr) (Dr.questions || []).forEach(function(qq){ if (qq.ch === hs.curCh){ delete hs.answers[qq.qid]; delete hs.qvar[qq.qid]; } });
       hs.qtype = 1;
       paintHanja(); return true;
     }
@@ -39553,6 +39654,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
         hanja: { tab: hs.cur, learned: Object.keys(ho.learned), total: hChars().length, start: ho.start,
           today: hp.entry ? hp.entry.ch : '', day: hp.day || 0, cur: hs.curCh, sel: hs.sel,
           qtype: hs.qtype, answered: Object.keys(hs.answers).length,
+          qvar: JSON.parse(JSON.stringify(hs.qvar || {})),
           stroke: { ch: hs.curCh, cur: hs.strokeCur, total: ((hStrokeData()[hs.curCh] || {}).strokes || []).length },
           resetArmed: !!hs.resetArmed,
           drill: { qids: (hs.drill.qids || []).slice(), idx: hs.drill.idx, answered: Object.keys(hs.drill.ans || {}).length,
