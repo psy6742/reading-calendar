@@ -38798,12 +38798,12 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
       if (q.mode === 'write'){
         return '<div class="qz-stem"><div class="qz-stemlab">（ ） 안 漢字의 讀音(읽는 소리)을 써 보세요</div>' +
           '<div class="qz-ask hjbig">（' + esc(q.hanzi) + '）</div>' +
-          '<div class="qz-hintline">이 글자가 들어간 낱말: ' + esc(q.word) + '</div>' +
-          inputHTML('독음 쓰기 (예: 교)', p && p.text) + '</div>';
+          '<div class="qz-hintline">이 글자가 들어간 낱말 · ' + esc(q.word) + '</div>' +
+          inputHTML('독음 쓰기 — 예) 교', p && p.text) + '</div>';
       }
       return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 讀音(읽는 소리)을 골라 보세요</div>' +
         '<div class="qz-ask hjbig">' + esc(q.hanzi) + '</div>' +
-        '<div class="qz-hintline">이 글자가 들어간 낱말: ' + esc(q.word) + '</div></div>';
+        '<div class="qz-hintline">이 글자가 들어간 낱말 · ' + esc(q.word) + '</div></div>';
     }
     if (q.type === 2){
       return '<div class="qz-stem"><div class="qz-stemlab">찾는 ' + esc(q.askKind) + ' — 이 ' + (q.askKind === '음(소리)' ? '소리' : '뜻') + '에 맞는 漢字를 보기에서 골라요</div>' +
@@ -38816,7 +38816,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
     if (q.type === 4){
       return '<div class="qz-stem"><div class="qz-stemlab">漢字의 訓(뜻)과 音(소리)을 띄어 써 보세요</div>' +
         '<div class="qz-ask hjbig">' + esc(q.hanzi) + '</div>' +
-        inputHTML('뜻과 소리 (예: 학교 교)', p && p.text) + '</div>';
+        inputHTML('뜻과 소리 — 예) 학교 교', p && p.text) + '</div>';
     }
     if (q.type === 5){
       return '<div class="qz-stem"><div class="qz-stemlab">이 漢字의 訓(뜻)은?</div><div class="qz-ask hjbig">' + esc(q.hanzi) + '</div></div>';
