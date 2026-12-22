@@ -8,6 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.66 (2026-12-22): 가로세로 퍼즐 느린 한글 타이핑 자동 삭제 근본 수정 · 책장 사전 알약 제거
+     · 오늘의 신문 가로세로 퍼즐: 타이핑 중(자모 ㅈ · 미완성 글자 저 · 오타)에는 어떤 글자도 자동 삭제·오답 흔들림·커서 이동을 하지 않는다.
+       칸 값이 정답 한 글자와 정확히 같을 때만 초록 확정(ok) + 다음 칸 이동, 낱말의 모든 칸이 맞을 때만 done + 축하 메시지.
+       칸에 2글자 이상 들어오면 조합 종료 시 마지막 1글자(v.slice(-1))로 정리. Enter=확정/다음 칸/정답 확인, Tab=다음 칸.
+     · ✓ 정답 확인 버튼 추가(⌫ 한 칸 지우기 옆) — 틀린 칸에만 빨간 테두리·흔들림, 글자는 지우지 않아 아이가 보며 고친다.
+     · 아이 모드 책장 메인: 국어·영어·한자사전 책등 3권 위의 작은 `사전` 알약 배지(.k-dicts::before) 삭제. -->
 <!-- v2.8.65 (2026-12-22): 한자사전 퀴즈 정리 · 국어사전 동음이의어 번호순 · 신문 가로세로 퍼즐 칸 직접 입력
      · 한자사전 「오늘의 퀴즈」·「도전 퀴즈」: 왼쪽 위 상자(글자 고르기·오늘의 한자 칩·안내)를 통째로 지우고, ↺ 다시 풀기 / ↺ 새로 풀기 버튼만
        「7가지 유형」·「이번 세트」 헤더 오른쪽으로 옮겼다(校 · 7문제 문구 삭제).
@@ -30835,7 +30841,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.65',
+  version: '2.8.66',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -36469,7 +36475,7 @@ function addKidDirect(name, emoji, color, birth){
         var r = word.r + (word.dir === 'D' ? i : 0);
         var c = word.c + (word.dir === 'A' ? i : 0);
         var k = r + '-' + c;
-        if (!XW.cells[k]) XW.cells[k] = { r: r, c: c, ch: word.w[i], num: 0, got: '', ok: false, given: false };
+        if (!XW.cells[k]) XW.cells[k] = { r: r, c: c, ch: word.w[i], num: 0, got: '', ok: false, given: false, typed: '', wrong: false };
         XW.cells[k].ch = word.w[i];
         keys.push(k);
       }
@@ -36494,11 +36500,12 @@ function addKidDirect(name, emoji, color, birth){
     return true;
   }
   function xwSolvedN(){ return XW ? XW.words.filter(function(w){ return w.done; }).length : 0; }
-  /* v2.8.65: 가로세로 퍼즐 — 각 빈 칸 자체가 진짜 <input type="text">.
-     · 숨김 #xwInput 꼼수 제거(아이패드 사파리에서 키보드는 떠도 입력이 전혀 안 되던 것).
-     · 한글 조합(compositionstart → input[isComposing] → compositionend) 중에는 글자를 자르지 않고,
-       조합이 끝나면 마지막 1글자(v.slice(-1))를 칸에 넣고 — 맞으면 초록으로 남기고 다음 빈 칸으로 포커스를 옮긴다.
-     · 탭하면 그 칸에 바로 포커스 + 지금 가로/세로 낱말 강조 유지, 백스페이스는 지우기/이전 칸, 방향키는 낱말 안 이동. */
+  /* v2.8.66: 가로세로 퍼즐 — 느린 한글 입력에도 어떤 글자도 자동 삭제하지 않는다.
+     · 타이핑 중(자모 ㅈ, 미완성 글자 저, 오타)에는 자동 삭제·오답 흔들림·커서 이동을 하지 않는다.
+     · 칸 값이 정답 한 글자와 정확히 같을 때만 초록 확정(ok)하고, 낱말의 모든 칸이 맞을 때만 done + 축하 메시지.
+     · 다음 칸 자동 이동은 현재 칸이 정답과 정확히 같고 조합 중이 아닐 때만. Enter·Tab·방향키·직접 탭도 이동.
+     · 칸에 2글자 이상 들어오면 조합 종료 시 마지막 1글자(v.slice(-1))로 정리.
+     · ✓ 정답 확인 버튼: 틀린 칸에만 빨간 테두리·흔들림(글자는 그대로) — Enter 도 확인/이동. */
   var xwComp = { on: false, key: '' };
   function xwCellInput(t){ return (t && t.closest) ? t.closest('#xwGrid input.kn-tile') : null; }
   function xwCellInp(key){ return document.querySelector('#xwGrid input.kn-tile[data-k="' + String(key || '').replace(/"/g, '') + '"]'); }
@@ -36517,92 +36524,116 @@ function addKidDirect(name, emoji, color, birth){
   function xwRestoreCell(key){
     var cell = (XW && XW.cells) ? XW.cells[key] : null;
     var inp = xwCellInp(key);
-    if (inp && cell) inp.value = cell.ok ? (cell.got || cell.ch) : '';
+    if (!inp || !cell) return;
+    inp.value = cell.ok ? (cell.got || cell.ch) : (cell.typed || '');
+    inp.classList.toggle('ok', !!cell.ok);
+    inp.classList.toggle('wrong', !!cell.wrong);
+  }
+  /* 낱말의 모든 칸이 초록(ok)이 된 순간에만 done — 새로 끝난 낱말 목록을 돌려준다 */
+  function xwRecomputeDone(){
+    var finished = [];
+    if (!XW) return finished;
+    XW.words.forEach(function(w){
+      var all = w.keys.every(function(kk){ return XW.cells[kk].ok; });
+      if (all && !w.done){ w.done = true; finished.push(w); }
+      else if (!all && w.done){ w.done = false; }
+    });
+    return finished;
   }
   function xwEraseKey(key){
     if (!XW || !key || !XW.cells[key]) return;
     var c = XW.cells[key];
     if (c.given) return;
-    c.got = ''; c.ok = false;
-    XW.words.forEach(function(w){ if (w.keys.indexOf(key) >= 0) w.done = false; });
+    c.got = ''; c.ok = false; c.typed = ''; c.wrong = false;
+    xwRecomputeDone();
     XW.active = key;
     renderSheetBody();
     xwFocusActive();
   }
-  /* 칸에 글자 하나 — 맞으면 초록, 틀리면 살짝 흔들었다가 되돌린다 (v2.8.60 흐름 그대로, 칸은 input) */
-  function xwPlaceAt(key, ch){
-    if (!XW || !key || !XW.cells[key]) return;
+  /* v2.8.66: 칸에 들어온 값을 살핀다 — 타이핑 중에는 지우지도, 흔들지도, 조합 중에 커서를 옮기지도 않는다.
+     맞는 한 글자(v === cell.ch)일 때만 초록 확정 + 다음 칸 이동. 나머지(자모·미완성·오타)는 쓴 그대로 둔다. */
+  function xwApplyValue(key, inp){
+    if (!XW || !key || !XW.cells[key] || !inp) return;
     var cell = XW.cells[key];
     if (cell.given){ xwRestoreCell(key); return; }
-    XW.active = key;
     if (!XW.sel || XW.sel.keys.indexOf(key) < 0){
       for (var wi = 0; wi < XW.words.length; wi++){
         if (XW.words[wi].keys.indexOf(key) >= 0){ XW.sel = XW.words[wi]; break; }
       }
     }
-    var sel = XW.sel;
-    if (!sel) return;
-    if (ch === cell.ch){
-      cell.got = ch; cell.ok = true;
-      var finished = [];
-      XW.words.forEach(function(w){
-        if (!w.done && w.keys.every(function(kk){ return XW.cells[kk].ok; })){ w.done = true; finished.push(w); }
-      });
-      var next = null, k0 = sel.keys.indexOf(key);
-      for (var j = k0 + 1; j < sel.keys.length; j++){ if (!XW.cells[sel.keys[j]].got){ next = sel.keys[j]; break; } }
-      if (!next){
-        for (var j2 = 0; j2 < k0; j2++){ if (!XW.cells[sel.keys[j2]].got){ next = sel.keys[j2]; break; } }
-      }
-      XW.active = next || key;
+    XW.active = key;
+    var v = String(inp.value || '');
+    /* 칸에 2글자 이상 들어오면(이전 글자를 두고 다음 글자를 완성 등) 마지막 1글자로 정리.
+       자모 1개(ㅈ)나 미완성 글자(저)는 1글자라 여기 걸리지 않고 손대지 않는다. */
+    if (v.length > 1){
+      v = v.slice(-1);
+      inp.value = v;
+      try{ inp.setSelectionRange(v.length, v.length); }catch(e){}
+    }
+    if (cell.wrong){ cell.wrong = false; inp.classList.remove('wrong'); }   /* 다시 치면 빨간 표시는 풀린다 */
+    if (!v){
+      cell.typed = ''; cell.ok = false; cell.got = '';
+      inp.classList.remove('ok');
+      xwRecomputeDone();
+      xwSyncHighlight();
+      return;
+    }
+    if (v === cell.ch){
+      /* 정답 한 글자와 완벽히 일치 — 이때만 초록 확정 */
+      cell.ok = true; cell.got = v; cell.typed = ''; cell.wrong = false;
+      var finished = xwRecomputeDone();
       if (finished.length){
         toast(XW.words.every(function(w){ return w.done; }) ? '모든 낱말을 맞혔어요! 🎉' : '낱말을 맞혔어요! 🌟');
       }
+      /* 다음 칸으로 자동 이동 — 지금 낱말에서 아직 초록이 아닌 다음 칸 */
+      var sel = XW.sel, k0 = sel ? sel.keys.indexOf(key) : -1, next = null;
+      if (sel && k0 >= 0){
+        for (var j = k0 + 1; j < sel.keys.length; j++){ if (!XW.cells[sel.keys[j]].ok){ next = sel.keys[j]; break; } }
+        if (!next){ for (var j2 = 0; j2 < k0; j2++){ if (!XW.cells[sel.keys[j2]].ok){ next = sel.keys[j2]; break; } } }
+      }
+      XW.active = next || key;
       renderSheetBody();
       xwFocusActive();
-    }else{
-      var inp = xwCellInp(key);
-      if (inp){
-        inp.classList.add('wrong');
-        inp.value = ch;
-        setTimeout(function(){
-          var now = xwCellInp(key);
-          if (now && now.classList.contains('wrong')){
-            now.classList.remove('wrong');
-            var c2 = (XW && XW.cells) ? XW.cells[key] : null;
-            if (c2) now.value = c2.ok ? (c2.got || c2.ch) : '';
-          }
-        }, 480);
-        try{ inp.select(); }catch(e){}
-      }
-      toast('음, 다시 한 번 볼까요?');
+      return;
     }
-  }
-  function xwCommitCell(key, ch){
-    if (!XW || !key || !XW.cells[key]) return;
-    var cell = XW.cells[key];
-    if (cell.given){ xwRestoreCell(key); return; }
-    if (!ch){ xwRestoreCell(key); return; }
-    xwPlaceAt(key, ch);
+    /* 정답이 아닌 글자(자모 ㅈ, 미완성 저, 오타)는 절대 지우거나 흔들지 않고 그대로 둔다 — 커서도 그대로 */
+    if (cell.ok){ cell.ok = false; cell.got = ''; xwRecomputeDone(); }
+    cell.typed = v;
+    inp.classList.remove('ok');
+    xwSyncHighlight();
   }
   var XW_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
   function xwCho(ch){
     var n = ch.charCodeAt(0) - 0xAC00;
     return (n >= 0 && n < 11172) ? XW_CHO[Math.floor(n / 588)] : ch;
   }
+  /* ⌫ 한 칸 지우기 — 지금 칸에 쓴 글자가 있으면 그 칸만, 비어 있으면 낱말 안의 이전 칸을 지운다 */
   function xwErase(){
     if (!XW || !XW.sel) return;
     var sel = XW.sel, ks = sel.keys, key = XW.active, idx = ks.indexOf(key), i;
-    if (idx < 0 || !XW.cells[key] || !XW.cells[key].got || XW.cells[key].given){
-      for (i = Math.min(idx < 0 ? ks.length - 1 : idx - 1, ks.length - 1); i >= 0; i--){
-        if (XW.cells[ks[i]].got && !XW.cells[ks[i]].given){ key = ks[i]; break; }
-      }
+    var cur = (key && XW.cells[key]) ? XW.cells[key] : null;
+    var inp = key ? xwCellInp(key) : null;
+    var curVal = inp ? String(inp.value || '') : '';
+    if (cur && !cur.given && (curVal || cur.ok || cur.typed)){
+      cur.got = ''; cur.ok = false; cur.typed = ''; cur.wrong = false;
+      xwRecomputeDone();
+      if (inp){ inp.value = ''; inp.classList.remove('ok', 'wrong'); }
+      xwSyncHighlight();
+      xwFocusActive();
+      return;
     }
-    if (key && XW.cells[key] && XW.cells[key].got && !XW.cells[key].given){
-      XW.cells[key].got = ''; XW.cells[key].ok = false;
-      sel.done = false;
+    for (i = Math.min(idx < 0 ? ks.length - 1 : idx - 1, ks.length - 1); i >= 0; i--){
+      if ((XW.cells[ks[i]].ok || XW.cells[ks[i]].typed) && !XW.cells[ks[i]].given){ key = ks[i]; break; }
+    }
+    var c2 = key ? XW.cells[key] : null;
+    if (c2 && !c2.given && (c2.ok || c2.typed)){
+      c2.got = ''; c2.ok = false; c2.typed = ''; c2.wrong = false;
+      xwRecomputeDone();
       XW.active = key;
       renderSheetBody();
       xwFocusActive();
+    }else{
+      xwFocusActive();   /* 지울 칸이 없어도 버튼에서 초점을 퍼즐 칸으로 돌려놓는다 */
     }
   }
   function xwMove(delta){
@@ -36610,11 +36641,46 @@ function addKidDirect(name, emoji, color, birth){
     var ks = XW.sel.keys, idx = ks.indexOf(XW.active);
     if (idx < 0) idx = 0;
     var j = idx + delta;
-    while (j >= 0 && j < ks.length && XW.cells[ks[j]].got) j += delta;
+    while (j >= 0 && j < ks.length && XW.cells[ks[j]].ok) j += delta;
     if (j < 0 || j >= ks.length) j = Math.max(0, Math.min(ks.length - 1, idx + delta));
     XW.active = ks[j];
     renderSheetBody();
     xwFocusActive();
+  }
+  /* v2.8.66: ✓ 정답 확인 — 다 쓴 뒤 누르면 틀린 칸에만 빨간 테두리·흔들림(글자는 지우지 않는다) */
+  function xwCheckAnswers(){
+    if (!XW) return;
+    var bad = 0, blank = 0;
+    Object.keys(XW.cells).forEach(function(k){
+      var c = XW.cells[k]; if (c.given) return;
+      var inp = xwCellInp(k);
+      var v = inp ? String(inp.value || '') : (c.ok ? (c.got || c.ch) : (c.typed || ''));
+      if (c.ok){ c.wrong = false; return; }
+      if (!v){ blank++; c.typed = ''; c.wrong = false; return; }
+      if (v === c.ch){ c.ok = true; c.got = v; c.typed = ''; c.wrong = false; }
+      else { bad++; c.typed = v; c.wrong = true; }
+    });
+    var finished = xwRecomputeDone();
+    var allDone = XW.words.length && XW.words.every(function(w){ return w.done; });
+    if (allDone) toast('모든 낱말을 맞혔어요! 🎉');
+    else if (bad) toast('빨간 칸 ' + bad + '개를 다시 써 볼까요? ✏️');
+    else if (blank) toast('아직 비어 있는 칸이 ' + blank + '개 있어요');
+    else if (finished.length) toast('낱말을 맞혔어요! 🌟');
+    renderSheetBody();
+    xwFocusActive();
+  }
+  /* Enter — 정답이면 초록 확정 + 다음 칸, 아니면 낱말의 다음 빈 칸, 낱말이 다 찼으면 ✓ 정답 확인 */
+  function xwEnter(){
+    if (!XW || !XW.active) return;
+    var key = XW.active, cell = XW.cells[key], inp = xwCellInp(key);
+    if (cell && !cell.given && inp && !cell.ok && String(inp.value || '') !== ''){
+      xwApplyValue(key, inp);
+      if (cell.ok) return;
+    }
+    var ks = XW.sel ? XW.sel.keys : [], idx = ks.indexOf(XW.active), next = null;
+    for (var j = idx + 1; j < ks.length; j++){ if (!XW.cells[ks[j]].ok){ next = ks[j]; break; } }
+    if (next){ XW.active = next; renderSheetBody(); xwFocusActive(); return; }
+    xwCheckAnswers();
   }
   /* v2.8.65: 칸을 누르면(focusin) 그 칸으로 선택을 옮기고 가로/세로 낱말 강조를 맞춘다 — 판 전체를 다시 그리지 않는다 */
   function xwOnFocusIn(e){
@@ -36630,7 +36696,7 @@ function addKidDirect(name, emoji, color, birth){
     }
     if (cell.given){
       /* 주어진 글자 칸을 누르면 그 낱말을 고르고 그 낱말의 첫 빈 칸으로 포커스를 옮긴다 */
-      var tgt = XW.sel ? (XW.sel.keys.filter(function(kk){ return !XW.cells[kk].got; })[0] || key) : key;
+      var tgt = XW.sel ? (XW.sel.keys.filter(function(kk){ return !XW.cells[kk].ok; })[0] || key) : key;
       if (tgt === key){ XW.active = key; xwSyncHighlight(); return; }
       XW.active = tgt;
       xwSyncHighlight();
@@ -36645,26 +36711,27 @@ function addKidDirect(name, emoji, color, birth){
   function xwOnCompStart(e){
     var inp = xwCellInput(e.target); if (!inp) return;
     xwComp.on = true; xwComp.key = inp.getAttribute('data-k') || '';
+    var c = (XW && XW.cells) ? XW.cells[xwComp.key] : null;
+    if (c && c.wrong) c.wrong = false;
+    inp.classList.remove('wrong');
   }
   function xwOnCompEnd(e){
     var inp = xwCellInput(e.target); if (!inp) return;
     var key = inp.getAttribute('data-k') || xwComp.key;
     xwComp.on = false; xwComp.key = '';
-    var v = String(inp.value || '');
-    if (!v){ xwRestoreCell(key); return; }
-    xwCommitCell(key, v.slice(-1));   /* 조합이 끝났을 때 완성된 마지막 1글자 */
+    xwApplyValue(key, inp);   /* 조합이 끝났을 때 — 정답과 정확히 같을 때만 초록 확정·이동 */
   }
   function xwOnInput(e){
     var inp = xwCellInput(e.target); if (!inp) return;
-    if (xwComp.on || (e && e.isComposing)) return;   /* 한글 조합 중에는 글자를 자르지 않는다 */
-    var key = inp.getAttribute('data-k') || '';
-    var v = String(inp.value || '');
-    if (!v){
-      var c = (XW && XW.cells) ? XW.cells[key] : null;
-      if (c && c.ok && !c.given) xwEraseKey(key); else xwRestoreCell(key);
+    if (xwComp.on || (e && e.isComposing)){
+      /* 한글 조합 중에는 글자를 자르지도, 지우지도, 흔들지도 않고 그대로 둔다 */
+      var k = inp.getAttribute('data-k');
+      var c = (XW && XW.cells) ? XW.cells[k] : null;
+      if (c && c.wrong) c.wrong = false;
+      inp.classList.remove('wrong');
       return;
     }
-    xwCommitCell(key, v.slice(-1));
+    xwApplyValue(inp.getAttribute('data-k') || '', inp);
   }
   function xwOnKeyDown(e){
     var inp = xwCellInput(e.target); if (!inp) return;
@@ -36672,8 +36739,9 @@ function addKidDirect(name, emoji, color, birth){
     if (e.key === 'Backspace'){ e.preventDefault(); xwErase(); }
     else if (e.key === 'ArrowLeft'){ e.preventDefault(); xwMove(-1); }
     else if (e.key === 'ArrowRight'){ e.preventDefault(); xwMove(1); }
+    else if (e.key === 'Tab'){ e.preventDefault(); xwMove(e.shiftKey ? -1 : 1); }
     else if (e.key === 'Escape'){ xwBlurInput(); }
-    else if (e.key === 'Enter'){ e.preventDefault(); xwBlurInput(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); xwEnter(); }
   }
   /* v2.8.60: 📰 나온 기사 보기 — 이 단서 낱말이 나온 기사를 찾는다(기사 id → 제목·본문·낱말 매칭) */
   function xwArticleFor(w){
@@ -36726,7 +36794,7 @@ function addKidDirect(name, emoji, color, birth){
       var c = XW.cells[k];
       var curSlot = (k === XW.active && !c.ok);
       return '<span class="kn-slot' + (c.given ? ' given' : (c.ok ? ' ok' : '')) + (curSlot ? ' on' : '') + '">' +
-        (c.ok ? esc(c.got || c.ch) : (curSlot ? '<span class="caret" aria-hidden="true"></span>' : '')) + '</span>';
+        (c.ok ? esc(c.got || c.ch) : (c.typed ? esc(c.typed) : (curSlot ? '<span class="caret" aria-hidden="true"></span>' : ''))) + '</span>';
     }).join('');
     return '<div class="kn-tray"><span class="kn-traylab">지금 푸는 낱말</span><b>' + sel.n + '번 ' + (sel.dir === 'A' ? '가로' : '세로') + '</b> · ' + esc(sel.clue) +
       (sel.done ? '<div class="kn-done">이 낱말은 다 맞혔어요 ✓</div>' : '<div class="kn-slots">' + slots + '</div>') + '</div>';
@@ -36759,6 +36827,11 @@ function addKidDirect(name, emoji, color, birth){
     });
     var trayBox = document.getElementById('xwTrayBox'); if (trayBox) trayBox.innerHTML = xwTrayHTML();
     var hintSlot = document.getElementById('xwHintSlot'); if (hintSlot) hintSlot.innerHTML = xwHintHTML();
+    var progEl = document.getElementById('xwProg');
+    if (progEl){
+      var allDone2 = XW.words.length && XW.words.every(function(w){ return w.done; });
+      progEl.textContent = xwSolvedN() + ' / ' + XW.words.length + ' 낱말' + (allDone2 ? ' — 다 풀었어요! 🎉' : '');
+    }
   }
 
   function xwHTML(){
@@ -36768,13 +36841,13 @@ function addKidDirect(name, emoji, color, birth){
     var cell = Math.max(28, Math.min(66, Math.floor(Math.min((availW - 6 * (XW.cols - 1)) / XW.cols, (400 - 6 * (XW.rows - 1)) / XW.rows))));
     var tiles = Object.keys(XW.cells).map(function(k){
       var c = XW.cells[k];
-      var cls = 'kn-tile' + (c.given ? ' given' : '') + (c.ok ? ' ok' : '') +
+      var cls = 'kn-tile' + (c.given ? ' given' : '') + (c.ok ? ' ok' : '') + (c.wrong ? ' wrong' : '') +
         (XW.sel && XW.sel.keys.indexOf(k) >= 0 && !c.ok ? ' word' : '') + (k === XW.active && !c.ok ? ' sel' : '');
       var label = (c.num ? c.num + '번 ' : '') + (c.r - XW.minR + 1) + '행 ' + (c.c - XW.minC + 1) + '열 칸' + (c.given ? ' (주어진 글자)' : '');
       return '<div class="kn-cell" style="width:' + cell + 'px;height:' + cell +
         'px;grid-row:' + (c.r - XW.minR + 1) + ';grid-column:' + (c.c - XW.minC + 1) + '">' +
         (c.num ? '<span class="num" aria-hidden="true">' + c.num + '</span>' : '') +
-        '<input type="text" class="' + cls + '" data-k="' + k + '" value="' + esc(c.ok ? (c.got || c.ch) : '') + '"' +
+        '<input type="text" class="' + cls + '" data-k="' + k + '" value="' + esc(c.ok ? (c.got || c.ch) : (c.typed || '')) + '"' +
         (c.given ? ' readonly tabindex="-1"' : '') +
         ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"' +
         ' aria-label="' + esc(label) + '"></div>';
@@ -36797,7 +36870,8 @@ function addKidDirect(name, emoji, color, birth){
             '<button type="button" class="xw-hint' + (XW.hintOn ? ' on' : '') + '" id="xwHintBtn" data-xwhint="1" aria-pressed="' + (!!XW.hintOn) + '"><span class="sw" aria-hidden="true"></span>💡 초성 힌트</button>' +
             '<button type="button" class="xw-article" id="xwArticleBtn" data-xwart="1">📰 나온 기사 보기</button>' +
           '</div>' +
-          '<div class="xw-actions2"><button type="button" class="xw-erase" id="xwEraseBtn" data-xwerase="1">⌫ 한 칸 지우기</button></div>' +
+          '<div class="xw-actions2"><button type="button" class="xw-erase" id="xwEraseBtn" data-xwerase="1">⌫ 한 칸 지우기</button>' +
+            '<button type="button" class="xw-check" id="xwCheckBtn" data-xwcheck="1">✓ 정답 확인</button></div>' +
           '<div id="xwHintSlot">' + xwHintHTML() + '</div>' +
         '</div>' +
       '</div>';
@@ -36950,6 +37024,10 @@ function addKidDirect(name, emoji, color, birth){
     var t = e.target;
     if (!t || !t.closest) return;
     var el;
+    /* v2.8.66: 글자가 적혀 있는 퍼즐 칸을 직접 누르면 그 내용을 선택 — 바로 다시 써서 고칠 수 있게 */
+    if (t.matches && t.matches('#xwGrid input.kn-tile') && !t.readOnly && t.value){
+      try{ t.select(); }catch(e){}
+    }
     if (t.closest('[data-back]')){
       V.sheet = '';
       if (window.__rcKid && window.__rcKid.setTab) window.__rcKid.setTab('home');
@@ -37103,6 +37181,7 @@ function addKidDirect(name, emoji, color, birth){
     }
     if (t.closest('[data-xwart]')){ xwOpenArticle(); return; }
     if (t.closest('[data-xwerase]')){ xwErase(); return; }
+    if (t.closest('[data-xwcheck]')){ xwCheckAnswers(); return; }
     if ((el = t.closest('[data-ox]'))){
       if (!OX) return;
       var val = el.getAttribute('data-ox') === '1';
@@ -37220,7 +37299,7 @@ function addKidDirect(name, emoji, color, birth){
     xwState: function(){
       if (!XW) return null;
       var cells = {};
-      Object.keys(XW.cells).forEach(function(k){ var c = XW.cells[k]; cells[k] = { ch: c.ch, got: c.got, ok: !!c.ok, given: !!c.given }; });
+      Object.keys(XW.cells).forEach(function(k){ var c = XW.cells[k]; cells[k] = { ch: c.ch, got: c.got, ok: !!c.ok, given: !!c.given, typed: c.typed || '', wrong: !!c.wrong }; });
       return { rows: XW.rows, cols: XW.cols, active: XW.active, hintOn: !!XW.hintOn,
         sel: XW.sel ? XW.sel.w : null, selN: XW.sel ? XW.sel.n : 0, selDir: XW.sel ? XW.sel.dir : '',
         words: XW.words.map(function(w){ return { w: w.w, dir: w.dir, n: w.n, keys: w.keys.slice(), done: !!w.done }; }),
@@ -37562,11 +37641,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 .k-dict.d1{height:162px;background:linear-gradient(90deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 24%),linear-gradient(90deg,rgba(0,0,0,0) 70%,rgba(80,40,10,.14) 100%),#E3A084;color:#5A2C1A}
 .k-dict.d2{height:154px;background:linear-gradient(90deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 24%),linear-gradient(90deg,rgba(0,0,0,0) 70%,rgba(20,40,70,.14) 100%),#9FC0DC;color:#27425F}
 .k-dict.d3{height:166px;background:linear-gradient(90deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 24%),linear-gradient(90deg,rgba(0,0,0,0) 70%,rgba(90,60,10,.14) 100%),#E2BF7E;color:#5A3F12}
-/* 책등 하나가 더 기대어 보이는 색 구분선 — '사전은 여기' 작은 이름표 */
-.k-dicts::before{content:"사전";position:absolute;left:50%;top:-24px;transform:translateX(-50%);
-  font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-size:11.5px;letter-spacing:.02em;color:#9B7B52;
-  background:#FFF6E4;border:1px solid #EAD8B8;border-radius:999px;padding:1px 9px 2px;white-space:nowrap;line-height:1.4;
-  box-shadow:0 1px 3px rgba(140,100,50,.12)}
 
 /* 1024×700 같은 좁은 아이패드 — 사전 책등·표지·책등이 선반 높이(약 136px) 안에 들어오게 */
 @media (max-width:1150px){
@@ -37577,7 +37651,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   .k-dict.d1{height:128px}
   .k-dict.d2{height:122px}
   .k-dict.d3{height:132px}
-  .k-dicts::before{top:-21px;font-size:10.5px;padding:0 7px 1px}
   .k-deco svg{width:232px;height:auto}
   /* 좁은 아이패드에서 작아진 표지에 👑 버튼·×배지가 제목을 가리지 않게 함께 줄인다 */
   .k-book .k-crownbtn{width:24px;height:24px;border-radius:8px}
@@ -37764,7 +37837,6 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   .k-dict.d1{height:128px}
   .k-dict.d2{height:122px}
   .k-dict.d3{height:132px}
-  .k-dicts::before{top:-21px;font-size:10.5px;padding:0 7px 1px}
 }
 @media (max-width:860px){
   .k-dicts{display:none}
@@ -37778,8 +37850,15 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 #kNews .xw-v2 .xw-article:hover{background:#E4EFFA}
 #kNews .xw-v2 .xw-article:active{transform:translateY(1px)}
 #kNews .xw-v2 .xw-hint{font-size:18px}
-#kNews .xw-v2 .xw-actions2{display:flex;margin-top:8px}
+#kNews .xw-v2 .xw-actions2{display:flex;gap:8px;margin-top:8px}
 #kNews .xw-v2 .xw-actions2 .xw-erase{flex:1;height:40px;font-size:13px}
+/* v2.8.66: ✓ 정답 확인 — 틀린 칸에만 빨간 테두리·흔들림(글자는 그대로) */
+#kNews .xw-v2 .xw-actions2 .xw-check{flex:1;height:40px;padding:0 15px;border-radius:15px;border:1.5px solid #A9CBA2;
+  background:#E9F4E7;color:#2F6B39;font-family:"Apple SD Gothic Neo",sans-serif;font-size:13.5px;font-weight:800;
+  letter-spacing:-.02em;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .1s,background .12s}
+#kNews .xw-v2 .xw-actions2 .xw-check:hover{background:#DDF0DA}
+#kNews .xw-v2 .xw-actions2 .xw-check:active{transform:translateY(1px)}
 
 
 /* ══════════════════════════════════════════════════════════════════
@@ -37839,6 +37918,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   #kNews .xw-v2 .xw-article{height:46px;font-size:15px}
   #kNews .xw-v2 .xw-actions2{margin-top:5px}
   #kNews .xw-v2 .xw-actions2 .xw-erase{height:34px}
+  #kNews .xw-v2 .xw-actions2 .xw-check{height:34px}
   #kNews .xw-v2 .kn-clues{gap:5px}
   #kNews .xw-v2 .kn-clue{padding:7px 11px;font-size:12.5px}
   #kNews .xw-v2 .kn-tray{margin-top:7px;padding-top:7px}
