@@ -29,6 +29,423 @@ const FIELDS = {
 
 const ISSUES = [
   {
+    iso: '2026-12-24',
+    paper: '오늘의 신문',
+    date: '2026년 12월 24일 목요일',
+    issue: '제 2026-358호',
+    weather: {
+      icon: '☀️',
+      text: '맑음 1°/5°',
+      dust: '보통·초미세 나쁨'
+    },
+    greeting: '“크리스마스 이브! 오늘은 선물 같은 이야기를 읽어 볼까요?”',
+    counts: '오늘 7편 · 도표 1개',
+    articles: [
+      {
+        id: 'd20261224a1',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170637',
+        isMain: true,
+        lead: true,
+        age: 6,
+        field: 'eco',
+        source: '어린이동아',
+        date: '12월 22일',
+        chars: '248자',
+        title: '크리스마스 선물 상자 20억 원어치를 나눠요!',
+        dek: '아가방앤컴퍼니가 어려운 가정의 아기와 어린이에게 따뜻한 겨울 옷과 물건을 ‘크리스마스 박스’에 담아 20억 원어치 보냈어요.',
+        words: ['나눔', '기부', '복지시설'],
+        keys: ['크리스마스 박스', '아가방앤컴퍼니', '나눔', '기부', '겨울 옷', '어린이', '아기', '사랑의열매', '세이브더칠드런', '복지시설', '선물 상자'],
+        tags: ['1면 머리기사'],
+        illo: 'santa',
+        illoCap: '그림 · 크리스마스 선물 상자를 든 아이들',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Christmas_gifts_under_Christmas_tree_in_Brisbane%2C_2020.jpg/960px-Christmas_gifts_under_Christmas_tree_in_Brisbane%2C_2020.jpg',
+          w: 960,
+          h: 648,
+          alt: '크리스마스트리 아래에 놓인 예쁘게 포장한 선물 상자들 (자료 사진)',
+          cap: '사진 · 크리스마스트리 아래 선물 상자 (자료 사진) · Chris Olszewski · Wikimedia Commons (CC BY-SA 4.0)'
+        },
+        body: ['연말을 맞아 아기 옷과 물건을 만드는 ‘아가방앤컴퍼니’가 어려운 가정의 아기와 어린이에게 큰 선물 상자를 보냈어요. 약 20억 원어치예요.', '상자에는 따뜻한 겨울 옷과 생활에 필요한 물건이 들어 있어요. 이름은 ‘크리스마스 박스’예요. 산타 할아버지 선물처럼 예쁘게 포장했어요.', '이 상자는 ‘세이브더칠드런’이라는 단체를 통해 전국 어려운 가정과 복지시설에 전해져요.', '이 회사는 오래전부터 어려운 아이들을 도와왔어요. 나누면 마음이 두 배로 따뜻해져요.'],
+        why: '아기는 빨리 자라서 계절마다 새 옷이 필요해요. 그래서 어려운 가정에는 겨울 옷과 물건이 늘 모자라요. 나눔은 그런 마음을 채워 주는 멋진 선물이에요.',
+        ox: {
+          a: true,
+          q: '아가방앤컴퍼니는 어려운 가정의 아기와 어린이에게 ‘크리스마스 박스’를 보냈어요.',
+          exp: '겨울 옷과 생활용품을 크리스마스 박스에 담아 20억 원어치 보냈어요.'
+        },
+        quiz: {
+          content: {
+            q: '아가방앤컴퍼니가 준비한 선물 상자의 이름은 무엇일까요?',
+            options: ['생일 박스', '크리스마스 박스', '여름 박스'],
+            answer: 1,
+            explain: '겨울 옷과 물건을 담은 선물 상자의 이름은 ‘크리스마스 박스’예요.'
+          },
+          word: {
+            term: '복지시설',
+            q: '어려운 사람을 돕고 돌보는 곳을 무엇이라고 할까요?',
+            options: ['놀이공원', '가게', '복지시설'],
+            answer: 2,
+            explain: '복지시설은 어려운 사람을 돕고 돌보는 곳이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261224a2',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170640',
+        isMain: false,
+        age: 6,
+        field: 'sci',
+        source: '어린이동아',
+        date: '12월 23일',
+        chars: '246자',
+        title: '25년 동안 화성을 지킨 탐사선의 마지막 사진',
+        dek: '미국의 우주 탐사선 ‘2001 마스 오디세이’가 25년 동안 화성을 돌며 일한 뒤 마지막으로 찍은 사진 3장을 공개했어요.',
+        words: ['탐사선', '화성', '모래언덕'],
+        keys: ['마스 오디세이', '화성', '탐사선', 'NASA', '사진', '모래언덕', '충돌구', '큐리오시티', '얼음', '통신'],
+        tags: ['낱말 탐사선'],
+        illo: 'rocket',
+        illoCap: '그림 · 화성 주위를 도는 탐사선',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Mars_Odyssey_over_Valles_Marineris_illustration.jpg/960px-Mars_Odyssey_over_Valles_Marineris_illustration.jpg',
+          w: 960,
+          h: 883,
+          alt: '화성의 거대한 협곡 위를 도는 ‘2001 마스 오디세이’ 탐사선 상상 그림',
+          cap: '사진 · 화성 위를 도는 마스 오디세이 (상상 그림) · NASA/JPL/Corby Waste · Wikimedia Commons (PD)'
+        },
+        chart: {
+          title: '마스 오디세이가 일한 기간',
+          sub: '(계획과 실제, 년)',
+          max: 25,
+          items: [
+            {
+              label: '계획',
+              value: 2.5,
+              display: '약 2년 반',
+              color: '#5B8FB9',
+              track: '#E3EDF5',
+              ink: '#23415C'
+            },
+            {
+              label: '실제',
+              value: 25,
+              display: '25년 넘게',
+              color: '#C8643B',
+              track: '#F6E3D8',
+              ink: '#7A3A1E'
+            }
+          ],
+          ticks: ['0년', '10', '20', '25년'],
+          foot: ['📅 2001년 4월 7일 발사', '🔭 2026년 11월 6일 문제가 생기기 전 촬영'],
+          note: '25년 동안 화성 땅속의 물 얼음과 광물을 조사했어요',
+          alt: '마스 오디세이 일한 기간: 계획 약 2년 반, 실제 25년 넘게'
+        },
+        body: ['미국 항공우주국 NASA가 화성 탐사선 ‘2001 마스 오디세이’가 마지막으로 찍은 사진 3장을 보여 줬어요. 25년 동안 화성 곁을 돌며 일한 탐사선이에요.', '사진에는 커다란 움푹 파인 곳과 높은 산, 하얀 모래언덕이 담겨 있어요. 탐사선은 화성 땅속에 물이 얼음으로 있다는 단서도 찾았어요.', '또 화성에서 일하는 로봇 탐사차가 보낸 정보를 지구로 전해 주는 역할도 했어요.', '처음에는 약 2년 반만 일하려고 했는데, 25년 넘게 화성을 지켰답니다.'],
+        why: '화성은 지구보다 태양에서 멀고 공기가 아주 얇아요. 그래서 화성 주위를 돌며 얼음과 돌을 살피는 탐사선이 꼭 필요해요.',
+        ox: {
+          a: true,
+          q: '마스 오디세이는 약 25년 동안 화성을 돌며 탐사했어요.',
+          exp: '2001년에 화성에 도착한 마스 오디세이는 25년 넘게 일했어요.'
+        },
+        quiz: {
+          content: {
+            q: '마스 오디세이가 화성을 돌며 찾은 중요한 단서는 무엇일까요?',
+            options: ['화성 땅속의 물 얼음', '화성의 나무 숲', '화성의 물고기'],
+            answer: 0,
+            explain: '화성 땅속에 물이 얼음 형태로 있다는 단서를 찾았어요.'
+          },
+          word: {
+            term: '탐사선',
+            q: '모르는 곳을 살펴보러 가는 배나 우주선을 무엇이라고 할까요?',
+            options: ['뗏목', '탐사선', '택시'],
+            answer: 1,
+            explain: '탐사선은 우주나 바다처럼 모르는 곳을 살펴보러 가는 배나 우주선이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261224a3',
+        url: 'https://www.bbc.co.uk/newsround/articles/ck799ngxqprqo',
+        isMain: false,
+        age: 6,
+        field: 'sci',
+        source: 'BBC Newsround',
+        date: '12월 23일',
+        chars: '249자',
+        title: '우주 로켓을 공중에서 ‘쏙’ 잡아냈어요!',
+        dek: '미국의 우주 회사 스페이스X가 이번 주 로켓 두 부분을 모두 공중에서 받아 냈어요. 같은 로켓을 두 번이나 잡은 건 처음이에요.',
+        words: ['로켓', '스타십', '재사용'],
+        keys: ['스페이스X', '스타십', '로켓', '부스터', '공중', '집게', '탑', '텍사스', '재사용', '우주'],
+        tags: ['낱말 재사용'],
+        illo: 'rocket',
+        illoCap: '그림 · 탑의 집게가 로켓을 붙잡는 모습',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Starship_Booster_Landing_on_Mechzilla_%2854064036815%29.jpg/960px-Starship_Booster_Landing_on_Mechzilla_%2854064036815%29.jpg',
+          w: 960,
+          h: 1077,
+          alt: '거대한 발사 탑의 집게가 공중에서 로켓 아래 부분을 잡고 있는 모습',
+          cap: '사진 · 탑의 집게가 로켓 아래 부분을 잡는 모습 (자료 사진) · Steve Jurvetson · Wikimedia Commons (CC BY 2.0)'
+        },
+        body: ['미국의 우주 회사 스페이스X가 우주로 쏘아 올린 로켓을 공중에서 ‘쏙’ 잡아냈어요. 아주 특별한 일이에요.', '21일 미국 텍사스에서 우주선 ‘스타십’이 하늘로 올라갔어요. 몇 분 뒤 거대한 탑이 로켓 아래쪽 부분을 집게처럼 받아 냈어요.', '이튿날에는 더 멀리 갔던 위쪽 부분도 22시간 반 만에 잡았어요. 한 로켓의 두 부분을 모두 잡은 건 처음이에요.', '다시 쓸 수 있는 로켓은 우주로 가는 길을 더 쉽고 싸게 만들어요. 잡아낸 로켓은 또 날려 보낸대요.'],
+        why: '로켓을 한 번 쓰고 버리면 값이 아주 비싸요. 낙하산 대신 탑으로 받아 내면 로켓을 아껴 다시 쓸 수 있어요.',
+        ox: {
+          a: true,
+          q: '스페이스X는 한 번 쏘아 올린 로켓의 아래·위 두 부분을 모두 공중에서 잡았어요.',
+          exp: '같은 로켓의 두 부분을 모두 잡은 것은 이번이 처음이에요.'
+        },
+        quiz: {
+          content: {
+            q: '스페이스X는 하늘에서 내려오는 로켓을 어떻게 받아 냈을까요?',
+            options: ['거대한 탑의 집게로', '바다 위 그물로', '커다란 낙하산으로'],
+            answer: 0,
+            explain: '발사 탑에 달린 집게가 로켓을 공중에서 그대로 붙잡았어요.'
+          },
+          word: {
+            term: '재사용',
+            q: '한 번 쓴 물건을 버리지 않고 다시 쓰는 것을 무엇이라고 할까요?',
+            options: ['고철', '폐기', '재사용'],
+            answer: 2,
+            explain: '재사용은 한 번 쓴 물건을 버리지 않고 다시 쓰는 것이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261224a4',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170639',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '어린이동아',
+        date: '12월 23일',
+        chars: '242자',
+        title: '산타 할아버지 썰매가 전기 썰매로 바뀔까요?',
+        dek: '동물보호단체가 산타 추적 누리집에 순록 대신 전기 썰매를 보여 달라고 제안했어요. 순록들이 크리스마스 행사에서 힘들지 않게 하려는 거예요.',
+        words: ['순록', '전기 썰매', '제안'],
+        keys: ['산타', '전기 썰매', '순록', '루돌프', '노라드', '페타', '크리스마스이브', '동물보호', '추적'],
+        tags: ['낱말 전기 썰매'],
+        illo: 'santa',
+        illoCap: '그림 · 순록이 끄는 산타 할아버지의 썰매',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Santa_with_toys_in_a_sleigh%2C_drawn_by_reindeer%2C_with_a_church_on_the_right_and_another_in_the_distance_LCCN2015651615.jpg/960px-Santa_with_toys_in_a_sleigh%2C_drawn_by_reindeer%2C_with_a_church_on_the_right_and_another_in_the_distance_LCCN2015651615.jpg',
+          w: 960,
+          h: 605,
+          alt: '순록들이 끄는 썰매를 타고 선물을 나르는 산타 할아버지 (옛 그림)',
+          cap: '사진 · 순록 썰매를 탄 산타 할아버지 (옛 그림, 의회도서관 소장) · Library of Congress · Wikimedia Commons (PD)'
+        },
+        body: ['크리스마스이브인 12월 24일, 산타 할아버지가 어디쯤 가는지 알려 주는 ‘노라드 산타 추적’이 올해로 71번째 열려요.', '그런데 동물보호단체 ‘페타’가 썰매를 순록이 끄는 대신 ‘전기 썰매’로 바꿔 보여 달라고 제안했어요.', '실제 크리스마스 행사에 나오는 순록은 좁은 곳이나 시끄러운 곳에서 오래 있어 스트레스를 받을 수 있대요.', '페타는 “루돌프와 순록 친구들이 쉴 수 있게 해 주자”고 했어요. 산타 할아버지는 어떤 썰매를 타고 오실까요?'],
+        why: '순록은 털이 두껍고 다리가 길어서 눈이 많이 쌓인 추운 곳에서도 잘 걸어요. 하지만 시끄럽고 낯선 곳에서는 무서워할 수 있어요.',
+        ox: {
+          a: true,
+          q: '동물보호단체 페타는 산타의 썰매를 전기 썰매로 바꿔 보여 달라고 제안했어요.',
+          exp: '페타는 노라드에 순록 썰매 대신 전기 썰매 그림을 보여 달라고 했어요.'
+        },
+        quiz: {
+          content: {
+            q: '동물보호단체 페타가 산타 썰매를 무엇으로 바꾸자고 했을까요?',
+            options: ['자전거', '전기 썰매', '기차'],
+            answer: 1,
+            explain: '페타는 순록이 쉴 수 있게 전기 썰매로 바꾸자고 제안했어요.'
+          },
+          word: {
+            term: '제안',
+            q: '다른 사람에게 어떤 일을 해 보자고 말하는 것을 무엇이라고 할까요?',
+            options: ['제안', '훈련', '신고'],
+            answer: 0,
+            explain: '제안은 다른 사람에게 어떤 일을 해 보자고 말하는 것이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261224a5',
+        url: 'https://www.kidshankook.kr/news/articleView.html?idxno=19172',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '소년한국일보',
+        date: '12월 22일',
+        chars: '242자',
+        title: '도서관과 복도가 꿈의 무대가 됐어요!',
+        dek: '화성 아인초등학교가 크리스마스가 있는 한 주를 ‘아인꿈마당 주간’으로 열었어요. 크리스마스 이브인 24일에는 도서관과 로비에서 공연이 열려요.',
+        words: ['버스킹', '도서관', '동아리'],
+        keys: ['아인초등학교', '아인꿈마당', '버스킹', '도서관', '드림스페이스', '동아리', '연극', '피아노', '크리스마스 이브', '공연'],
+        tags: ['낱말 버스킹'],
+        illo: 'books',
+        illoCap: '그림 · 도서관에서 공연을 준비하는 어린이들',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Biblioteca_escolar..JPG/960px-Biblioteca_escolar..JPG',
+          w: 960,
+          h: 640,
+          alt: '학교 도서관에서 책을 읽고 있는 어린이들 (자료 사진)',
+          cap: '사진 · 책이 가득한 학교 도서관 (자료 사진) · CeciliaSJ · Wikimedia Commons (CC BY-SA 3.0)'
+        },
+        body: ['화성의 아인초등학교가 크리스마스가 있는 한 주를 ‘아인꿈마당 주간’으로 정했어요. 1학년부터 6학년까지 모두 함께해요.', '크리스마스 이브인 24일 아침에는 1층 로비에서 학생자치회가 준비한 겨울 공연이 등교하는 친구들을 맞이해요.', '5학년 친구들은 책을 읽던 계단식 도서관에서 피아노, 노래, 연극을 발표해요. 8개 동아리도 재주를 보여 주지요.', '“도서관이 꿈을 펼치는 무대가 됐어요.” 친구들이 서로의 첫 관객이 되어 주는 특별한 날이에요.'],
+        why: '공연은 잘하는 것만 중요한 게 아니에요. 친구 앞에서 용기를 내어 보여 주고, 함께 박수를 보내 주는 것이 참 소중해요.',
+        ox: {
+          a: true,
+          q: '아인초등학교는 크리스마스 이브인 24일에 도서관과 로비에서 공연을 열어요.',
+          exp: '24일 로비 겨울 공연과 도서관 발표, 동아리 발표회가 열려요.'
+        },
+        quiz: {
+          content: {
+            q: '아인초등학교가 크리스마스 이브에 등교하는 친구들을 맞이한 것은 무엇일까요?',
+            options: ['수영 대회', '씨름 대회', '겨울 공연(버스킹)'],
+            answer: 2,
+            explain: '학생자치회가 준비한 겨울 공연(버스킹)으로 친구들을 맞이해요.'
+          },
+          word: {
+            term: '버스킹',
+            q: '거리나 로비처럼 사람들이 지나다니는 곳에서 하는 짧은 공연을 무엇이라고 할까요?',
+            options: ['전시회', '버스킹', '운동회'],
+            answer: 1,
+            explain: '버스킹은 사람들이 지나다니는 곳에서 짧게 하는 공연이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261224a6',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170651',
+        isMain: false,
+        age: 6,
+        field: 'sport',
+        source: '어린이동아',
+        date: '12월 23일',
+        chars: '239자',
+        title: '인기 없는 올림픽 종목, 빠질 수도 있을까요?',
+        dek: '국제올림픽위원회가 2032년 브리즈번 올림픽에 넣을 종목을 다시 골랐어요. 근대5종과 수구 같은 9개 종목은 우선 포함에서 빠졌어요.',
+        words: ['근대5종', '수구', '올림픽'],
+        keys: ['올림픽', '종목', '브리즈번', 'IOC', '근대5종', '수구', '골프', '하키', '야구', '풋살', '오륜기'],
+        tags: ['낱말 수구'],
+        illo: 'skate',
+        illoCap: '그림 · 올림픽 오륜기 아래에서 겨루는 선수들',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Olympic_rings_%287662576984%29.jpg/960px-Olympic_rings_%287662576984%29.jpg',
+          w: 960,
+          h: 638,
+          alt: '파란 하늘 아래 설치된 다섯 가지 색의 올림픽 오륜기',
+          cap: '사진 · 올림픽 오륜기 (자료 사진) · Department for Culture, Media and Sport · Wikimedia Commons (CC BY 2.0)'
+        },
+        body: ['국제올림픽위원회 IOC가 2032년 브리즈번 올림픽에 넣을 38개 분야를 골랐어요. 그런데 100년 넘게 이어진 근대5종·수구와 골프, 하키 등 9개 분야는 빠졌어요.', '야구, 소프트볼, 크리켓, 풋살 같은 새로운 후보 9개 분야가 그 자리를 놓고 겨뤄요.', '찬성하는 사람들은 인기가 많고 돈이 적게 드는 종목을 넣어야 한다고 해요. 반대하는 사람들은 오랜 전통을 지켜야 한다고 말해요.', '여러분은 어떤 종목이 올림픽에 남았으면 좋겠나요?'],
+        why: '올림픽 경기장을 짓고 운영하려면 돈이 아주 많이 들어요. 그래서 IOC는 어떤 종목을 남길지 늘 고민해요.',
+        ox: {
+          a: false,
+          q: '2032년 브리즈번 올림픽 우선 포함 대상에 근대5종과 수구가 들어갔어요.',
+          exp: '근대5종과 수구, 골프, 하키 등 9개 분야는 우선 포함에서 빠졌어요.'
+        },
+        quiz: {
+          content: {
+            q: '2032년 브리즈번 올림픽 우선 포함에서 빠진 종목은 무엇일까요?',
+            options: ['수구', '풋살', '야구'],
+            answer: 0,
+            explain: '수구와 근대5종, 골프, 하키 등 9개 분야가 우선 포함에서 빠졌어요.'
+          },
+          word: {
+            term: '수구',
+            q: '수영장에서 헤엄치며 공을 골대에 넣는 운동은 무엇일까요?',
+            options: ['승마', '수구', '펜싱'],
+            answer: 1,
+            explain: '수구는 수영장에서 헤엄치며 두 팀이 공을 골대에 넣어 점수를 내는 운동이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261224a7',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170642',
+        isMain: false,
+        age: 6,
+        field: 'think',
+        source: '어린이동아',
+        date: '12월 23일',
+        chars: '244자',
+        title: '미래에서 온 소녀가 알려 준 뜨거운 지구',
+        dek: '책 ‘점점 뜨거워지는 지구, 기후 변화와 열대화’는 2095년에서 온 소녀 린과 제주도에서 여름을 보내는 시오의 이야기예요.',
+        words: ['온실 효과', '해수면', '해녀'],
+        keys: ['기후 변화', '지구', '제주도', '숲', '바다', '해녀', '온실 효과', '해수면', '미래', '환경'],
+        tags: ['낱말 해수면'],
+        illo: 'tree',
+        illoCap: '그림 · 제주도의 푸른 숲과 바다',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Seongsan_Ilchulbong%2C_Jeju_Island.jpg/960px-Seongsan_Ilchulbong%2C_Jeju_Island.jpg',
+          w: 960,
+          h: 638,
+          alt: '푸른 바다와 하늘 사이에 우뚝 솟은 제주 성산일출봉',
+          cap: '사진 · 제주 성산일출봉 (자료 사진) · Justin De La Ornellas · Wikimedia Commons (CC BY 2.0)'
+        },
+        body: ['제주도에서 여름을 보내던 시오는 방독면을 쓴 수상한 소녀 ‘린’을 만나요. 린은 2095년의 지구에서 왔다고 해요.', '린이 사는 미래에는 공기가 나쁘고 물이 모자라 살기 힘들대요. 두 아이는 숲과 바다를 다니며 달라진 지구를 살펴봐요.', '바닷물이 따뜻해지면 해녀 할머니들이 만나는 바다 생물도 달라져요. 나무를 베면 숲이 나쁜 공기를 걸러 주지 못한대요.', '지구를 지키려면 내가 할 일과 나라가 할 일 중 무엇이 더 중요할까요? 함께 생각해 봐요.'],
+        why: '지구가 점점 따뜻해지면 바닷물이 불어나고 날씨가 이상해져요. 작은 불을 끄고 물을 아끼는 일부터 시작할 수 있어요.',
+        ox: {
+          a: true,
+          q: '책 속 소녀 린은 2095년의 지구에서 왔다고 말해요.',
+          exp: '린은 2095년의 지구에서 온 소녀로 나오는 이야기 책이에요.'
+        },
+        quiz: {
+          content: {
+            q: '시오가 제주도에서 만난 소녀 린은 어디에서 왔다고 했을까요?',
+            options: ['달', '바다 밑', '2095년의 지구'],
+            answer: 2,
+            explain: '린은 2095년의 지구에서 왔다고 말해요.'
+          },
+          word: {
+            term: '해녀',
+            q: '바다에 들어가 직접 해산물을 캐는 제주도의 여성을 무엇이라고 할까요?',
+            options: ['해녀', '어부', '농부'],
+            answer: 0,
+            explain: '해녀는 바다에 들어가 직접 해산물을 캐는 제주도의 여성이에요.'
+          }
+        }
+      }
+    ],
+    credits: [
+      {
+        id: 'd20261224a1',
+        author: 'Chris Olszewski',
+        lic: 'CC BY-SA 4.0',
+        file: 'Christmas gifts under Christmas tree in Brisbane, 2020.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Christmas_gifts_under_Christmas_tree_in_Brisbane%2C_2020.jpg/960px-Christmas_gifts_under_Christmas_tree_in_Brisbane%2C_2020.jpg'
+      },
+      {
+        id: 'd20261224a2',
+        author: 'NASA/JPL/Corby Waste',
+        lic: 'Public domain',
+        file: 'Mars Odyssey over Valles Marineris illustration.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Mars_Odyssey_over_Valles_Marineris_illustration.jpg/960px-Mars_Odyssey_over_Valles_Marineris_illustration.jpg'
+      },
+      {
+        id: 'd20261224a3',
+        author: 'Steve Jurvetson',
+        lic: 'CC BY 2.0',
+        file: 'Starship Booster Landing on Mechzilla (54064036815).jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Starship_Booster_Landing_on_Mechzilla_%2854064036815%29.jpg/960px-Starship_Booster_Landing_on_Mechzilla_%2854064036815%29.jpg'
+      },
+      {
+        id: 'd20261224a4',
+        author: 'Library of Congress',
+        lic: 'Public domain',
+        file: 'Santa with toys in a sleigh, drawn by reindeer, with a church on the right and another in the distance LCCN2015651615.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Santa_with_toys_in_a_sleigh%2C_drawn_by_reindeer%2C_with_a_church_on_the_right_and_another_in_the_distance_LCCN2015651615.jpg/960px-Santa_with_toys_in_a_sleigh%2C_drawn_by_reindeer%2C_with_a_church_on_the_right_and_another_in_the_distance_LCCN2015651615.jpg'
+      },
+      {
+        id: 'd20261224a5',
+        author: 'CeciliaSJ',
+        lic: 'CC BY-SA 3.0',
+        file: 'Biblioteca escolar..JPG',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Biblioteca_escolar..JPG/960px-Biblioteca_escolar..JPG'
+      },
+      {
+        id: 'd20261224a6',
+        author: 'Department for Culture, Media and Sport',
+        lic: 'CC BY 2.0',
+        file: 'Olympic rings (7662576984).jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Olympic_rings_%287662576984%29.jpg/960px-Olympic_rings_%287662576984%29.jpg'
+      },
+      {
+        id: 'd20261224a7',
+        author: 'Justin De La Ornellas',
+        lic: 'CC BY 2.0',
+        file: 'Seongsan Ilchulbong, Jeju Island.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Seongsan_Ilchulbong%2C_Jeju_Island.jpg/960px-Seongsan_Ilchulbong%2C_Jeju_Island.jpg'
+      }
+    ]
+  },
+
+  {
     iso: '2026-12-23',
     paper: '오늘의 신문',
     date: '2026년 12월 23일 수요일',
@@ -1969,7 +2386,26 @@ const WORD_DEFS = {
   '격파': '손이나 발로 단단한 물건을 세게 쳐서 깨뜨리는 것이에요.',
   '갑각류': '바닷가재와 게처럼 껍데기가 단단하고 다리에 마디가 있는 동물이에요.',
   '고통': '몸이나 마음이 몹시 아프고 괴로운 것이에요.',
-  '규제': '법이나 규칙으로 제한하는 것이에요.'
+  '규제': '법이나 규칙으로 제한하는 것이에요.',
+  '나눔': '내 것을 다른 사람과 함께 쓰고 나누는 일이에요.',
+  '복지시설': '어려운 사람을 돕고 돌보는 곳이에요.',
+  '탐사선': '우주나 바다처럼 모르는 곳을 살펴보러 가는 배나 우주선이에요.',
+  '화성': '태양에서 네 번째로 가까운, 흙과 돌이 붉게 덮인 행성이에요.',
+  '모래언덕': '바람이 모래를 쌓아 만든 언덕이에요.',
+  '로켓': '우주로 날아가는 데 쓰는, 불꽃을 뿜으며 높이 솟아오르는 탈것이에요.',
+  '스타십': '스페이스X가 만든, 사람을 우주로 실어 갈 커다란 우주선이에요.',
+  '재사용': '한 번 쓴 물건을 버리지 않고 다시 쓰는 것이에요.',
+  '전기 썰매': '배터리와 모터의 힘으로 스스로 움직이는 썰매예요.',
+  '제안': '다른 사람에게 어떤 일을 해 보자고 말하는 것이에요.',
+  '버스킹': '거리나 로비처럼 사람들이 지나다니는 곳에서 하는 짧은 공연이에요.',
+  '도서관': '책을 모아 두고 빌려 주며 읽을 수 있는 곳이에요.',
+  '동아리': '같은 관심사를 가진 친구들이 모여 함께 활동하는 모임이에요.',
+  '근대5종': '펜싱·수영·승마·사격·달리기 다섯 가지 경기를 하루에 이어서 하는 종목이에요.',
+  '수구': '수영장에서 헤엄치며 두 팀이 골대에 공을 넣어 점수를 내는 운동이에요.',
+  '올림픽': '세계의 선수들이 4년마다 모여 겨루는 큰 운동 대회예요.',
+  '온실 효과': '지구가 받은 열을 우주로 다 보내지 못하게 붙잡아 두는 현상이에요.',
+  '해수면': '바다의 물 높이예요.',
+  '해녀': '바다에 들어가 직접 해산물을 캐는 제주도의 여성이에요.'
 };
 
 /* 뉴스앱·독서 캘린더가 함께 읽는 이름 — data.js 의 세 목록을 window 에 한 번 올려 둔다 */
