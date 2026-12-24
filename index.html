@@ -3,11 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F3EA">
+<meta name="theme-color" content="#59112F">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.68 (2026-12-24): 《오늘의 신문》 UI 다듬기 · 주말 이번 주 기사 전체 그리드 · 1,000권 도전 기간 정리 · 홈 아이콘 D1
+     · 홈 화면 아이콘 — D1 딥 버건디(펼친 책 + 골드 별) 512·192·180(apple-touch-icon)·32 PNG + manifest.json(theme_color #59112F · background_color #8E2447).
+     · 1,000권 도전 목표 기간 — 1년·2년을 빼고 자유 도전 / 3개월 / 6개월 / 직접 지정 4가지.
+     · 오늘의 신문 1면(1180×690 스크롤 0) — 메인기사 오른쪽 사진·도표 칸 고정 438px 해제(내용에 맞는 유동 너비),
+       제호 아래 한 마디(소제목)를 1fr auto 1fr 로 정중앙 정렬, `오늘 7편 · 도표 1개` 삭제하고 그 자리에 `제 2026-NNN호` 이동,
+       `주말 놀이터` 옆 설명 삭제(버튼은 스크랩 앞), `? 퀴즈는 읽은 기사에서만 나와요`·`다 읽으면 오늘의 미션이 완성돼요` 삭제,
+       하단 `오늘의 도장` 전체를 오른쪽으로 이동, 작은 기사 6편에도 `낱말` 3개 알약, 도표 라벨 칸 폭을 3글자 라벨에 맞춰 늘려(최소 12px 여유) 겹침 제거.
+     · 주말(토·일) 화면 — 별도 메인 기사 없이 그 주 월~금 기사 전체(최대 35편)를 3열 카드 그리드(세로 스크롤)로.
+       안 읽은 기사 위 · 읽은 기사 아래(회색 배경만 — opacity/filter 금지), 읽은 기사도 눌러 다시 읽는다.
+       주말 놀이터(퍼즐·OX·1등 뉴스)는 그 주 평일 메인 기사 5편에서만 출제, 메인 5편 완독 시 열림. -->
 <!-- v2.8.67 (2026-12-23): 《오늘의 신문》 일간 전환 · 🚀 1,000권 도전 목표 기간 설정
      · 오늘의 신문 — 첫 샘플 디자인으로 복귀: 1180×690 한 화면(메인 스크롤 0) 1면 = 🎯 오늘의 꼭 읽을 기사(필수) + 오늘의 다른 기사 6편(선택) 3×2 카드.
        좌측 상단 문구는 ← 책장으로만, 이번 주/주간 → 오늘/일간, 짧은 소식(단신) 영역 삭제, 루틴 앱에도 자동 체크·약 N분 삭제.
@@ -180,9 +190,11 @@
      전집 낱권은 `📚 3/8 ›` 칩) · 추천 이유 한 줄 말줄임 · 기록한 책이 띄어쓰기만 다른 제목도 읽을 목록에서 빠짐 -->
 <!-- v2.8.42: 읽을 책 직접 추가 시트를 한 화면으로 접음(검색 한 줄 · 읽음 확인 배너 · 46×64 표지+다른 표지 찾기 · 2열 지은이/구분 · 접히는 선택 입력) · 메모 칸 제거
      · 내 책장 1안(슬림 리스트 — 전집도 정보 한 줄 `한글 · 출판사 · 총 N권 · N권 읽음`, 낱권 보기 버튼 제거) -->
-<!-- v2.8.23: 아이패드 홈 화면 아이콘 — 🎈 2D 책과 풍선 열기구 (180 · 512 · 32 PNG) -->
+<!-- v2.8.68: 홈 화면 아이콘 — D1 딥 버건디(책 + 별) (180 · 192 · 512 · 32 PNG + manifest) -->
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <style>
 :root{
@@ -30887,7 +30899,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.67',
+  version: '2.8.68',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -32705,6 +32717,7 @@ function addKidDirect(name, emoji, color, birth){
     if (tab){ setTab(tab.getAttribute('data-ktab')); return; }
     /* v2.8.63: 🚀 1,000권 도전 — 도전 시작!/다음 1,000권 도전 시작(버튼을 누를 때만 시작) */
     /* v2.8.67: 목표 기간 빠른 선택(자유 도전·6개월·1년·2년) — 시작할 때 targetDate 로 저장된다 */
+    /* v2.8.68: 1년·2년 제거 → 자유 도전 / 3개월 / 6개월 / 직접 지정 */
     var gb = t.closest('[data-chgoal]');
     if (gb){
       var gk = gb.getAttribute('data-chgoal');
@@ -32891,6 +32904,7 @@ function addKidDirect(name, emoji, color, birth){
   /* ============================================================
      v2.8.67: 🚀 1,000권 도전 — 목표 기간 설정 (선택)
      · 기간 설정 안 함(자유 도전) / 6개월·1년·2년 빠른 선택 / 목표 날짜 직접 지정
+     · v2.8.68: 1년·2년을 빼고 자유 도전 / 3개월 / 6개월 / 직접 지정 4가지로 정리
      · 고른 목표 날짜는 도전 시작(또는 다음 회차 시작)할 때만 targetDate 로 저장된다
      ============================================================ */
   var chGoal = { mode: 'free', target: '' };
@@ -32906,10 +32920,10 @@ function addKidDirect(name, emoji, color, birth){
   }
   function chGoalPresets(){
     var t = chTodayISO();
+    /* v2.8.68: 1년·2년 옵션을 빼고 자유 도전 / 3개월 / 6개월 / 직접 지정 4가지 */
     return {
-      '6m': { label: '6개월', iso: chAddMonths(t, 6) },
-      '1y': { label: '1년', iso: chAddMonths(t, 12) },
-      '2y': { label: '2년', iso: chAddMonths(t, 24) }
+      '3m': { label: '3개월', iso: chAddMonths(t, 3) },
+      '6m': { label: '6개월', iso: chAddMonths(t, 6) }
     };
   }
   function chDday(td){ try{ return (window.__aloneApi && window.__aloneApi.dday) ? window.__aloneApi.dday(td) : null; }catch(e){ return null; } }
@@ -32932,7 +32946,7 @@ function addKidDirect(name, emoji, color, birth){
     var pre = chGoalPresets();
     var cur = chGoal.target || '';
     var isQuick = function(k){ return chGoal.mode === 'quick' && cur === pre[k].iso; };
-    var opts = '<button type="button" class="ch-goal-opt' + (!cur ? ' on' : '') + '" data-chgoal="free" aria-pressed="' + (!cur) + '">기간 설정 안 함 · 자유 도전</button>' +
+    var opts = '<button type="button" class="ch-goal-opt' + (!cur ? ' on' : '') + '" data-chgoal="free" aria-pressed="' + (!cur) + '">자유 도전</button>' +
       Object.keys(pre).map(function(k){
         return '<button type="button" class="ch-goal-opt' + (isQuick(k) ? ' on' : '') + '" data-chgoal="' + k + '" aria-pressed="' + isQuick(k) + '">' + pre[k].label + '</button>';
       }).join('') +
@@ -35717,7 +35731,9 @@ function addKidDirect(name, emoji, color, birth){
   function article(id){
     var it = issue();
     if (!it) return null;
-    return (it.articles || []).filter(function(a){ return a.id === id; })[0] || null;
+    var hit = (it.articles || []).filter(function(a){ return a.id === id; })[0];
+    /* v2.8.68: 주말 그리드에서는 여러 호의 기사를 보여 주므로 다른 호의 기사도 찾는다 */
+    return hit || anyArticle(id);
   }
   function anyArticle(id){
     var all = allIssues();
@@ -35786,17 +35802,33 @@ function addKidDirect(name, emoji, color, birth){
   function weekMainArts(){
     var out = [];
     weekIssues().forEach(function(it){
-      ((it && it.articles) || []).forEach(function(a){ if (isLead(a)) out.push(a); });
+      var l = leadOf(it);
+      if (l) out.push(l);
     });
     return out;
   }
   function weekMainUnreadN(){ return weekMainArts().filter(function(a){ return !isRead(a.id); }).length; }
+  /* v2.8.68: 주말 놀이터(퍼즐·OX·1등 뉴스)는 그 주 평일 메인 기사 5편에서만 출제한다 */
+  function weekMainReadArts(){ return weekMainArts().filter(function(a){ return isRead(a.id); }); }
   function weekReadArts(){
     var out = [];
     weekIssues().forEach(function(it){
       ((it && it.articles) || []).forEach(function(a){ if (isRead(a.id)) out.push(a); });
     });
     return out;
+  }
+  /* v2.8.68: 주말(토·일) 화면 — 그 주 월~금 기사 전체(최대 35편) */
+  function weekAllArts(){
+    var out = [];
+    weekIssues().slice().sort(function(a, b){ return String(a.iso).localeCompare(String(b.iso)); }).forEach(function(it){
+      ((it && it.articles) || []).forEach(function(a){ out.push(a); });
+    });
+    return out;
+  }
+  function isWeekendHome(){
+    if (!isWeekendDay()) return false;
+    var list = visibleIssues();
+    return V.view === 'home' && !!list.length && V.iso === list[0].iso;
   }
   function weekendOpen(){ return isWeekendDay() && weekMainArts().length > 0 && weekMainUnreadN() === 0; }
   function weekendNote(){
@@ -35937,12 +35969,19 @@ function addKidDirect(name, emoji, color, birth){
     var rowH = mini ? 24 : 30;
     var gap = mini ? 18 : 24;
     var top = mini ? 9 : 7;
-    var trackX = mini ? 44 : 76;
-    var trackW = mini ? 142 : 446;
     var labelX = mini ? 27 : 42;
     var iconX = mini ? 12 : 20;
     var valX = mini ? 194 : 534;
     var fs = mini ? 12 : 15;
+    /* v2.8.68: 라벨 칸 폭을 가장 긴 라벨(3글자 햄버거 등)에 맞춰 늘리고 막대 트랙 시작을 밀어 겹침 제거 — 라벨 끝에서 최소 12px 여유 */
+    var labW = fs;
+    items.forEach(function(it){
+      var s = String(it.label == null ? '' : it.label), w = 0;
+      for (var ci = 0; ci < s.length; ci++) w += s.charCodeAt(ci) > 255 ? fs : fs * 0.56;
+      if (w > labW) labW = w;
+    });
+    var trackX = Math.ceil(labelX + labW + 12);
+    var trackW = Math.max(36, valX - 8 - trackX);
     var max = Number(ch.max) || 0;
     if (!max){ items.forEach(function(it){ max = Math.max(max, Number(it.value) || 0); }); if (!max) max = 1; }
     var H = top + items.length * rowH + (items.length - 1) * gap + (mini ? 14 : 30);
@@ -36014,7 +36053,6 @@ function addKidDirect(name, emoji, color, birth){
       '<span class="knd-spacer"></span>' +
       '<span class="knd-playground">' +
         '<button type="button" class="knd-pgbtn' + (open ? ' open' : '') + '" data-weekend="1">🎉 주말 놀이터 <span class="lk">' + (open ? '열림' : '🔒') + '</span></button>' +
-        (open ? '' : '<span class="knd-pghint">' + esc(weekendNote()) + '</span>') +
       '</span>' +
       '<button type="button" class="knd-tool" data-sheet="scrap"><span class="em">📌</span> 스크랩 <span class="badge">' + (S.scraps || []).length + '</span></button>' +
       '<button type="button" class="knd-tool" data-sheet="stats"><span class="em">📊</span> 통계</button>' +
@@ -36060,18 +36098,20 @@ function addKidDirect(name, emoji, color, birth){
       '</div>' +
     '</section>';
   }
-  function cardHTML(a){
+  function cardHTML(a, dayTag){
     var f = fieldOf(a);
-    var words = a.words || [];
-    var mini = words.length ? '<span class="knd-mini"><span class="lab">낱말 </span>' + esc(words[0]) + '</span>' : '';
+    /* v2.8.68: 작은 기사 6편에도 낱말 3개 알약 표시 */
+    var words = (a.words || []).slice(0, 3);
+    var chips = words.map(function(w){ return '<span class="knd-chip sm"><span class="lab">낱말</span>' + esc(w) + '</span>'; }).join('');
     var ch = a.chart ? '<span class="knd-mini chart"><span class="lab">📊 </span>도표</span>' : '';
     var read = isRead(a.id) ? '<span class="knd-readmark">✓ 읽었어요</span>' : '';
     return '<button type="button" class="knd-card' + (isRead(a.id) ? ' read' : '') + '" data-aid="' + esc(a.id) + '" aria-label="' + esc(a.title) + ' 기사 읽기">' +
       '<div class="knd-kicker" style="color:' + esc(f.color) + '"><span class="dot"></span>' + esc(f.label) +
+        (dayTag ? '<span class="knd-daytag">' + esc(dayTag) + '</span>' : '') +
         '<span class="knd-src">' + esc(a.source) + '</span></div>' +
       '<h3 class="knd-card-title">' + esc(a.title) + '</h3>' +
       '<p class="knd-card-sum">' + esc(a.dek || '') + '</p>' +
-      '<div class="knd-card-foot">' + mini + ch + read + '</div>' +
+      '<div class="knd-card-foot">' + chips + ch + read + '</div>' +
     '</button>';
   }
   function dailyFooterHTML(it){
@@ -36079,21 +36119,60 @@ function addKidDirect(name, emoji, color, birth){
     var n = arts.filter(function(a){ return isRead(a.id); }).length;
     var lead = leadOf(it);
     var leadRead = lead ? isRead(lead.id) : true;
-    var left = Math.max(0, arts.length - n);
     var stamps = arts.map(function(a, i){
       var on = isRead(a.id);
       return '<span class="knd-stamp' + (on ? ' on' : '') + '" title="' + (i + 1) + '번 기사' + (on ? ' · 읽었어요' : '') + '">' + (on ? '✓' : (i + 1)) + '</span>';
     }).join('');
+    /* v2.8.68: `다 읽으면 오늘의 미션이 완성돼요` 삭제, 오늘의 도장 전체를 오른쪽으로 이동 */
     return '<footer class="knd-footer">' +
-      '<span class="knd-stamps">' + stamps + '</span>' +
-      '<span>오늘의 도장 <b>' + n + ' / ' + arts.length + '</b></span>' +
-      '<span class="sep">·</span>' +
-      '<span>' + (leadRead ? '필수 기사를 읽었어요!' : '필수 기사 1편은 아직 안 읽었어요') + '</span>' +
+      '<span class="knd-leadstat">' + (leadRead ? '필수 기사를 읽었어요!' : '필수 기사 1편은 아직 안 읽었어요') + '</span>' +
       '<span class="knd-spacer"></span>' +
-      '<span>' + (left ? '다 읽으면 오늘의 미션이 완성돼요' : '오늘의 미션 완료! 🎉') + '</span>' +
+      '<span class="knd-done">오늘의 도장 <span class="knd-stamps">' + stamps + '</span> <b>' + n + ' / ' + arts.length + '</b></span>' +
     '</footer>';
   }
+  /* v2.8.68: 주말(토·일) 홈 — 별도 메인 기사 없이 그 주 월~금 기사 전체를 카드 그리드로.
+     · 안 읽은 기사가 위, 읽은 기사는 아래(회색 배경만 — 흐리게 하지 않음) · 읽은 기사도 눌러서 다시 읽는다 */
+  function weekendCardHTML(a){
+    var it = issueOf(a);
+    var day = it ? (mdLabel(it.iso) + ' ' + koWD(it.iso)) : '';
+    return cardHTML(a, day);
+  }
+  function weekendHomeHTML(){
+    var today = todayStr();
+    var all = weekAllArts();
+    var shown = all.filter(function(a){ return V.field === 'all' || a.field === V.field; });
+    var cards = shown.filter(function(a){ return !isRead(a.id); }).concat(shown.filter(function(a){ return isRead(a.id); }));
+    var total = all.length, readN = all.filter(function(a){ return isRead(a.id); }).length;
+    var mainN = weekMainArts().length, mainUnread = weekMainUnreadN();
+    return '<div class="knd-paper knd-home knd-weekend">' +
+      '<div class="knd-topline">' +
+        '<div class="left"><button type="button" class="knd-back" data-back="1"><span class="ar">←</span> 책장으로</button></div>' +
+        '<div class="mid">' + esc(dateLabelOf(today)) + '</div>' +
+        '<div class="right"></div>' +
+      '</div>' +
+      '<div class="knd-masthead"><span class="orn l"></span><h1>오늘의 신문</h1><span class="orn r"></span></div>' +
+      '<div class="knd-rule-double"></div>' +
+      '<div class="knd-weather">' +
+        '<div class="now"><span class="em">🗓</span><b>이번 주 월~금</b></div>' +
+        '<div class="greet">주말엔 이번 주 기사를 모두 모아 봐요</div>' +
+        '<div class="count">이번 주 ' + total + '편 · 읽은 ' + readN + '편</div>' +
+      '</div>' +
+      dailyFiltersHTML(issue()) +
+      '<div class="knd-gridhead">' +
+        '<span class="gh-left">이번 주 기사 ' + total + '편 <span class="sub">— 안 읽은 기사가 먼저 나와요</span></span>' +
+      '</div>' +
+      '<section class="knd-grid knd-wkgrid" aria-label="이번 주 기사 전체">' +
+        (cards.map(weekendCardHTML).join('') || '<p class="knd-empty">' + (total ? '이 분야 기사는 이번 주에 없어요. <b>전체</b>를 눌러 모든 기사를 봐요.' : '이번 주 기사가 아직 없어요.') + '</p>') +
+      '</section>' +
+      '<footer class="knd-footer">' +
+        '<span>' + (mainN ? (mainUnread ? '이번 주 메인 기사 ' + mainN + '편 중 ' + mainUnread + '편 남았어요' : '이번 주 메인 기사 ' + mainN + '편을 모두 읽었어요') : '') + '</span>' +
+        '<span class="knd-spacer"></span>' +
+        '<span>이번 주 읽음 <b>' + readN + ' / ' + total + '</b></span>' +
+      '</footer>' +
+    '</div>';
+  }
   function homeHTML(it){
+    if (isWeekendHome()) return weekendHomeHTML();
     var lead = leadOf(it);
     var cards = othersOf(it).filter(function(a){ return V.field === 'all' || a.field === V.field; });
     var w = it.weather || {};
@@ -36101,23 +36180,22 @@ function addKidDirect(name, emoji, color, birth){
       '<div class="knd-topline">' +
         '<div class="left"><button type="button" class="knd-back" data-back="1"><span class="ar">←</span> 책장으로</button></div>' +
         '<div class="mid">' + esc(it.date || dateLabelOf(it.iso)) + '</div>' +
-        '<div class="right">' + esc(issueNoOf(it)) + '</div>' +
+        '<div class="right"></div>' +
       '</div>' +
       '<div class="knd-masthead"><span class="orn l"></span><h1>오늘의 신문</h1><span class="orn r"></span></div>' +
       '<div class="knd-rule-double"></div>' +
       '<div class="knd-weather">' +
         '<div class="now"><span class="em">' + esc(w.icon || '☀️') + '</span><b>' + esc(w.text || '') + '</b><span class="sep">·</span>미세먼지 <span class="dust"><b>' + esc(w.dust || '보통') + '</b></span></div>' +
         '<div class="greet">' + esc(it.greeting || '') + '</div>' +
-        '<div class="count">' + esc(countsOf(it)) + '</div>' +
+        '<div class="count">' + esc(issueNoOf(it)) + '</div>' +
       '</div>' +
       dailyFiltersHTML(it) +
       leadBlockHTML(it, lead) +
       '<div class="knd-gridhead">' +
         '<span class="gh-left">오늘의 다른 기사 ' + othersOf(it).length + '편 <span class="sub">— 골라 읽어요 (선택)</span></span>' +
-        '<span class="gh-right">❓ 퀴즈는 읽은 기사에서만 나와요</span>' +
       '</div>' +
       '<section class="knd-grid' + (cards.length <= 3 ? ' few' : '') + '" aria-label="오늘의 다른 기사">' +
-        (cards.map(cardHTML).join('') || '<p class="knd-empty">이 분야 기사는 오늘 없어요. <b>전체</b>를 눌러 모든 기사를 봐요.</p>') +
+        (cards.map(function(a){ return cardHTML(a); }).join('') || '<p class="knd-empty">이 분야 기사는 오늘 없어요. <b>전체</b>를 눌러 모든 기사를 봐요.</p>') +
       '</section>' +
       dailyFooterHTML(it) +
     '</div>';
@@ -36176,7 +36254,7 @@ function addKidDirect(name, emoji, color, birth){
     '</section>';
   }
   function articleHTML(a){
-    var it = issue();
+    var it = issueOf(a) || issue();
     var f = fieldOf(a);
     var read = isRead(a.id);
     var lead = isLead(a);
@@ -36691,7 +36769,8 @@ function addKidDirect(name, emoji, color, birth){
   };
   function puzzleCandidates(){
     /* v2.8.67: 퍼즐은 아이가 실제로 '다 읽었어요'를 누른 이 주의 기사에서만 낸다 */
-    var arts = weekReadArts();
+    /* v2.8.68: 그 주 평일 메인 기사 5편에서만 출제 */
+    var arts = weekMainReadArts();
     var out = [], seen = {};
     var push = function(w, clue, src, kind, aid){
       var norm = String(w || '').replace(/\s+/g, '');
@@ -37237,7 +37316,8 @@ function addKidDirect(name, emoji, color, birth){
   var OX = null;
   function buildOX(){
     /* v2.8.67: OX 퀴즈도 '다 읽었어요'를 누른 이 주의 기사에서만 낸다 */
-    var arts = weekReadArts();
+    /* v2.8.68: 그 주 평일 메인 기사 5편에서만 출제 */
+    var arts = weekMainReadArts();
     var items = [];
     arts.forEach(function(a){
       if (a.ox && items.length < 5) items.push({ field: fieldOf(a), q: a.ox.q, a: !!a.ox.a, exp: a.ox.exp || '' });
@@ -37288,7 +37368,8 @@ function addKidDirect(name, emoji, color, birth){
   }
   function bestHTML(){
     /* v2.8.67: 1등 뉴스 후보도 '다 읽었어요'를 누른 이 주의 기사에서만 낸다 */
-    var arts = weekReadArts();
+    /* v2.8.68: 그 주 평일 메인 기사 5편에서만 */
+    var arts = weekMainReadArts();
     var grid = arts.map(function(a){
       var src = a.photo && a.photo.src ? esc(a.photo.src) : '';
       var on = S.vote === a.id;
@@ -37314,7 +37395,7 @@ function addKidDirect(name, emoji, color, birth){
         '<div class="kn-final"><div class="big">🔒</div><h3>주말 놀이터는 아직 잠겨 있어요</h3>' +
         '<p>' + (unread > 0 ? '토·일요일에, 이 주에 낸 메인 기사를 다 읽으면 열려요.<br><b>이전 호 보기에서 이 주의 메인 기사를 읽으면 열려요</b>' : '주말 놀이터는 토요일과 일요일에 열려요.') +
         '<br>' + (unread > 0 ? '이 주의 메인 기사 ' + mainN + '편 중 <b>' + unread + '편</b>이 남았어요.' : '이 주의 메인 기사 ' + mainN + '편을 모두 읽었어요.') + '</p>' +
-        '<div class="kn-done">오늘의 도장 ' + issueReadN(curIt) + ' / ' + issueTotalN(curIt) + '</div>' +
+        '<div class="kn-done">이번 주 읽음 ' + weekAllArts().filter(function(a){ return isRead(a.id); }).length + ' / ' + weekAllArts().length + '</div>' +
         '<p style="margin-top:10px">' + (unread > 0 ? '이전 호 보기에서 메인 기사를 읽고 <b>다 읽었어요 ✓</b>를 누르면 열려요.' : '토·일요일에 다시 열어 주세요.') + '</p></div></div>';
     }
     var tabs = '<div class="kn-wktabs">' +
@@ -37322,7 +37403,7 @@ function addKidDirect(name, emoji, color, birth){
       '<button type="button" class="kn-wktab' + (V.wk === 'best' ? ' on' : '') + '" data-wk="best">오늘의 1등 뉴스</button>' +
       '<button type="button" class="kn-wktab' + (V.wk === 'ox' ? ' on' : '') + '" data-wk="ox">OX 퀴즈</button></div>';
     var body = V.wk === 'best' ? bestHTML() : V.wk === 'ox' ? oxHTML() : xwHTML();
-    return sheetHead('🎉 주말 놀이터', '이 주의 메인 기사를 읽었어요!') + '<div class="kn-pbody">' + tabs +
+    return sheetHead('🎉 주말 놀이터', '평일 메인 기사 ' + weekMainArts().length + '편을 읽었어요!') + '<div class="kn-pbody">' + tabs +
       '<div id="knWkBody">' + body + '</div></div>';
   }
   function sheetHTML(){
@@ -37699,7 +37780,10 @@ function addKidDirect(name, emoji, color, birth){
     word: function(){ return V.word; },
     sheet: function(k){ V.sheet = k || ''; render(); },
     weekendOpen: weekendOpen,
-    weekendNote: weekendNote
+    weekendNote: weekendNote,
+    /* v2.8.68: 주말 홈 검증용 — 주말 화면 여부·이번 주 기사 수 */
+    weekendHome: isWeekendHome,
+    weekCounts: function(){ return { all: weekAllArts().length, main: weekMainArts().length, mainRead: weekMainReadArts().length, read: weekReadArts().length }; }
   };
 })();
 
@@ -40451,6 +40535,79 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 .pa-goal b{color:#35577A}
 .pa-goal.free{background:#FBF5E8;border-color:#EADCC4;color:#8E7B62}
 .pa-goal.free b{color:#6B4F2E}
+</style>
+
+<style id="v2868Style">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.68 (2026-12-24) — 《오늘의 신문》 UI 다듬기 · 주말 이번 주 기사 전체 그리드
+   · 소제목(한 마디) 정중앙 · 메인기사 오른쪽 사진·도표 칸 유동 너비(438px 고정 해제)
+   · 작은 기사 6편 낱말 3개 알약 · 읽은 카드는 회색 배경만(opacity/filter 금지)
+   · 주말(토·일): 별도 메인 없이 이번 주 월~금 기사 전체 카드 그리드(세로 스크롤)
+   ══════════════════════════════════════════════════════════════════ */
+/* 제호 아래 한 마디(소제목)를 제호처럼 정중앙에 — 좌우 날씨·호수 폭과 상관없이 1fr auto 1fr */
+#kNews .knd-weather{grid-template-columns:1fr auto 1fr}
+#kNews .knd-weather .now{justify-self:start}
+#kNews .knd-weather .greet{justify-self:center;text-align:center;max-width:100%}
+#kNews .knd-weather .count{justify-self:end}
+
+/* 메인기사 오른쪽 사진·도표 칸 — 고정 438px를 풀고 실제 내용에 맞는 너비로 (여백 낭비 제거) */
+#kNews .knd-lead-body{grid-template-columns:minmax(0,1fr) auto}
+#kNews .knd-lead-body.noart{grid-template-columns:minmax(0,1fr)}
+#kNews .knd-lead-art{width:auto;max-width:438px;min-width:0}
+#kNews .knd-lead-art .knd-bowl{flex:0 0 104px;width:104px}
+#kNews .knd-lead-art .knd-bowl figcaption{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;max-width:104px;word-break:keep-all}
+#kNews .knd-lead-art .knd-mini-chart{flex:0 1 368px;width:368px}
+
+/* 작은 기사 6편 — 낱말 3개 알약 (리드 알약과 같은 결, 카드용 작은 크기) */
+#kNews .knd-gridhead{margin:6px 2px 3px}
+#kNews .knd-footer{flex:0 0 20px;padding-top:3px}
+#kNews .knd-card{padding:8px 12px 7px}
+#kNews .knd-card-title{font-size:16px;line-height:1.3;margin-top:3px}
+#kNews .knd-card-sum{font-size:11px;line-height:1.4;margin-top:2px}
+#kNews .knd-card-foot{flex-wrap:nowrap;gap:4px;min-width:0;padding-top:2px}
+#kNews .knd-chip.sm{font-size:10px;line-height:1.3;padding:2px 6px 1px;letter-spacing:-.02em}
+#kNews .knd-chip.sm .lab{font-size:9px;margin-right:2px}
+#kNews .knd-card-foot .knd-mini{margin-left:auto;line-height:1.4}
+#kNews .knd-card-foot .knd-readmark{margin-left:auto}
+#kNews .knd-card-foot .knd-mini + .knd-readmark{margin-left:4px}
+
+/* 읽은 카드 — 주말은 회색 배경만. 흐리게(opacity/filter) 하지 않는다 */
+#kNews .knd-daytag{font-size:9px;font-weight:700;color:#7C7464;border:1px solid #E0D7C6;background:#FAF6EC;border-radius:999px;padding:1px 6px 0;white-space:nowrap}
+
+/* 하단 도장 묶음(오른쪽으로 이동) — 도장 알약이 글자 줄과 나란히 */
+#kNews .knd-footer .knd-done{display:inline-flex;align-items:center;gap:5px}
+#kNews .knd-footer .knd-stamps{gap:3px}
+
+/* ── 주말(토·일) — 이번 주 월~금 기사 전체 카드 그리드 (세로 스크롤) ── */
+#kNews .knd-weekend .knd-grid{flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:124px;align-content:start;
+  overflow-y:auto;overflow-x:hidden;padding:0 4px 2px 0;scrollbar-width:thin;scrollbar-color:#D8C9AB transparent}
+#kNews .knd-weekend .knd-grid::-webkit-scrollbar{width:7px}
+#kNews .knd-weekend .knd-grid::-webkit-scrollbar-thumb{background:#DCD0B8;border-radius:99px;border:2px solid #F7F3EA}
+#kNews .knd-weekend .knd-card{min-height:0;overflow:hidden;opacity:1;filter:none}
+#kNews .knd-weekend .knd-card.read{background:#ECE8DE;border-color:#D5CFC0;opacity:1;filter:none}
+#kNews .knd-weekend .knd-card.read:hover{background:#E7E2D7;border-color:#C9C2B1}
+
+/* 좁은 아이패드(≈1024) */
+@media (min-width:901px) and (max-width:1120px){
+  #kNews .knd-lead-art{max-width:370px}
+  #kNews .knd-lead-art .knd-mini-chart{flex:0 1 330px;width:330px}
+  #kNews .knd-lead-art .knd-bowl{flex-basis:82px;width:82px}
+  #kNews .knd-lead-art .knd-bowl img{width:82px;height:80px}
+  #kNews .knd-lead-art .knd-bowl figcaption{max-width:82px}
+  #kNews .knd-chip.sm{font-size:9.5px;padding:1px 6px 0}
+  #kNews .knd-weekend .knd-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* 폰(≤900) */
+@media (max-width:900px){
+  #kNews .knd-weather{grid-template-columns:1fr auto}
+  #kNews .knd-weather .greet{grid-column:1 / -1;order:3;text-align:left;justify-self:start;white-space:normal}
+  #kNews .knd-lead-body{grid-template-columns:1fr}
+  #kNews .knd-lead-art{max-width:none}
+  #kNews .knd-lead-art .knd-mini-chart{flex:1 1 auto;width:auto}
+  #kNews .knd-card-foot{flex-wrap:wrap}
+  #kNews .knd-card-foot .knd-mini{margin-left:0}
+  #kNews .knd-weekend .knd-grid{grid-template-columns:1fr;grid-auto-rows:auto;overflow:visible}
+}
 </style>
 
 </body>
