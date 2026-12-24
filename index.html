@@ -8,6 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.69 (2026-12-24): 《오늘의 신문》 1면 폰트·사진·UI 6가지
+     · 신문 전체 GowoonDodum 통일 — v2.8.67 명조체(!important) 오버라이드를 전부 제거해 제호·제목·본문·버튼까지 같은 둥근 손글씨체.
+     · 메인기사 오른쪽 사진 크게 — 사진만 있는 호는 300px 폭 · 카드 높이 꽉 채우는 object-fit:cover, 캡션은 사진 폭 아래 2줄.
+     · 오늘의 다른 기사 6편 — 제목 19px · 내용 미리보기 13px · 낱말 알약 12.5px로 확대(1180×690 스크롤 0 · 잘림 0).
+     · 카드의 `📊 도표` 배지 제거 · 메인기사 붉은 바의 중복 `필수` 알약 제거하고 왼쪽 문구를 바 세로 정중앙에.
+     · 이전 호 보기 — 각 호마다 1면 메인 기사 제목을 함께 보여 바로 고른다. -->
 <!-- v2.8.68 (2026-12-24): 《오늘의 신문》 UI 다듬기 · 주말 이번 주 기사 전체 그리드 · 1,000권 도전 기간 정리 · 홈 아이콘 D1
      · 홈 화면 아이콘 — D1 딥 버건디(펼친 책 + 골드 별) 512·192·180(apple-touch-icon)·32 PNG + manifest.json(theme_color #59112F · background_color #8E2447).
      · 1,000권 도전 목표 기간 — 1년·2년을 빼고 자유 도전 / 3개월 / 6개월 / 직접 지정 4가지.
@@ -30899,7 +30905,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.68',
+  version: '2.8.69',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -36070,14 +36076,14 @@ function addKidDirect(name, emoji, color, birth){
         ? '<figure class="knd-bowl"><img src="' + esc(leadPhoto.src) + '" alt="' + esc(leadPhoto.alt || '') + '" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'noimg\')"><figcaption>' + esc(leadPhoto.cap || '') + '</figcaption></figure>'
         : '';
       var mc = ch ? miniChartHTML(ch) : '';
-      art = '<div class="knd-lead-art' + ((ph && mc) ? '' : ' solo') + '">' + ph + mc + '</div>';
+      /* v2.8.69: 사진만 있는 호(.solo-photo)만 큰 사진 칸 — 도표만 있는 호는 예전 그대로 */
+      art = '<div class="knd-lead-art' + ((ph && mc) ? '' : (ph ? ' solo solo-photo' : ' solo')) + '">' + ph + mc + '</div>';
     }
     var words = (a.words || []).map(function(w){ return '<span class="knd-chip"><span class="lab">낱말</span>' + esc(w) + '</span>'; }).join('');
     var read = isRead(a.id);
     return '<section class="knd-lead' + (read ? ' read' : '') + '" aria-label="1면 머리기사">' +
       '<div class="knd-mission">' +
         '<span class="tag">🎯 오늘의 꼭 읽을 기사 · 읽고 퀴즈 풀기</span>' +
-        '<span class="must">필수</span>' +
         '<span class="right">읽고 퀴즈 2문제까지 풀면 오늘 미션 완료</span>' +
       '</div>' +
       '<div class="knd-lead-body' + (art ? '' : ' noart') + '">' +
@@ -36103,7 +36109,8 @@ function addKidDirect(name, emoji, color, birth){
     /* v2.8.68: 작은 기사 6편에도 낱말 3개 알약 표시 */
     var words = (a.words || []).slice(0, 3);
     var chips = words.map(function(w){ return '<span class="knd-chip sm"><span class="lab">낱말</span>' + esc(w) + '</span>'; }).join('');
-    var ch = a.chart ? '<span class="knd-mini chart"><span class="lab">📊 </span>도표</span>' : '';
+    /* v2.8.69: 카드의 `📊 도표` 배지 제거 */
+    var ch = '';
     var read = isRead(a.id) ? '<span class="knd-readmark">✓ 읽었어요</span>' : '';
     return '<button type="button" class="knd-card' + (isRead(a.id) ? ' read' : '') + '" data-aid="' + esc(a.id) + '" aria-label="' + esc(a.title) + ' 기사 읽기">' +
       '<div class="knd-kicker" style="color:' + esc(f.color) + '"><span class="dot"></span>' + esc(f.label) +
@@ -36398,6 +36405,17 @@ function addKidDirect(name, emoji, color, birth){
       '</div></div>';
   }
   /* v2.8.31: 곁다리 「왜 그럴까?」가 잘렸을 때만 「더 보기 ›」를 보여 준다 */
+  /* v2.8.69: 1면 제목이 길어 두 줄이 되면 아래 작은 기사 6편이 눌려 잘리므로, 한 줄에 들어오도록 글씨를 조금 줄인다 */
+  function fitLeadTitle(){
+    var t = document.querySelector('#kNews .knd-lead-title');
+    if (!t) return;
+    t.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(t).fontSize) || 35;
+    var fs = base;
+    while (fs > 26 && t.getBoundingClientRect().height > base * 1.5){
+      fs -= 1; t.style.fontSize = fs + 'px';
+    }
+  }
   function markWhyClamp(){
     var el = document.querySelector('#kNews .knd-sidebox.why');
     if (el){
@@ -36704,9 +36722,11 @@ function addKidDirect(name, emoji, color, birth){
     var body = list.map(function(it){
       var on = issue() && issue().iso === it.iso;
       var future = String(it.iso) > t;
+      var lead = leadOf(it);
       return '<button type="button" class="kn-issue' + (on ? ' on' : '') + '" data-issue="' + esc(it.iso) + '">' +
-        '<span><span class="d">' + esc(it.date || dateLabelOf(it.iso)) + '</span><br>' +
+        '<span class="ki-txt"><span class="ki-top"><span class="d">' + esc(it.date || dateLabelOf(it.iso)) + '</span>' +
         '<span class="s">' + esc(issueNoOf(it)) + ' · 기사 ' + (it.articles || []).length + '편' + (future ? ' · 아직 배포 전' : '') + '</span></span>' +
+        (lead && lead.title ? '<span class="t"><span class="mt">1면</span>' + esc(lead.title) + '</span>' : '') + '</span>' +
         '<span class="go">' + (on ? '지금 보는 중' : '펼쳐 보기 →') + '</span></button>';
     }).join('');
     return sheetHead('🗞 이전 호 보기', list.length + '호') + '<div class="kn-pbody"><div class="kn-issues">' + (body || '<p class="kn-empty">아직 지난 호가 없어요.</p>') + '</div></div>';
@@ -37433,6 +37453,7 @@ function addKidDirect(name, emoji, color, birth){
     if (!mount) return;
     mount.innerHTML = paperHTML() + sheetHTML();
     markWhyClamp();
+    fitLeadTitle();
   }
   function renderSheetBody(){
     var box = $('#knWkBody');
@@ -37754,9 +37775,11 @@ function addKidDirect(name, emoji, color, birth){
     finally{ liveBusy = false; }
   }
 
+  window.addEventListener('resize', function(){ if (document.querySelector('#kNews .knd-lead-title')) fitLeadTitle(); });
   window.__rcNews = {
     enter: enter,
     render: render,
+    fitLeadTitle: fitLeadTitle,
     today: todayStr,
     /* v2.8.30: 책장 설정의 JSON·☁️ 백업을 받은 뒤 신문 화면도 최신 기록으로 */
     reload: function(){ S = load(); if (mount) render(); return S; },
@@ -40232,18 +40255,7 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
 #kNews .knd-paper *{box-sizing:border-box}
 #kNews .knd-empty{padding:30px 10px;text-align:center;font-size:13px;color:#8A7C66;line-height:1.6}
 
-/* 제목·제호만 신문 명조체 — 본문·버튼은 GowoonDodum(!important) 유지 */
-#kNews .knd-paper .knd-masthead h1,
-#kNews .knd-paper .knd-lead-title,
-#kNews .knd-paper .knd-card-title,
-#kNews .knd-paper .knd-read-title,
-#kNews .knd-paper .knd-mc-title,
-#kNews .knd-paper .knd-gh-title,
-#kNews .knd-paper .knd-gridhead .gh-left,
-#kNews .knd-paper .knd-topline .mid,
-#kNews .knd-paper .knd-readbar .rb-mid,
-#kNews .knd-paper .knd-weather .greet{
-  font-family:"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",Batang,serif !important}
+/* v2.8.69: 명조체 오버라이드 제거 — 제호·제목·본문·버튼 모두 GowoonDodum 통일(#kNews,#kNews * 규칙) */
 
 /* ── 상단: ← 책장으로 · 날짜 · 호수 ── */
 #kNews .knd-topline{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:30px;
@@ -40607,6 +40619,90 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   #kNews .knd-card-foot{flex-wrap:wrap}
   #kNews .knd-card-foot .knd-mini{margin-left:0}
   #kNews .knd-weekend .knd-grid{grid-template-columns:1fr;grid-auto-rows:auto;overflow:visible}
+}
+</style>
+
+<style id="v2869Style">
+/* ══════════════════════════════════════════════════════════════════
+   v2.8.69 (2026-12-24) — 《오늘의 신문》 1면 다듬기 (1180×690 스크롤 0)
+   · 신문 전체 GowoonDodum 통일 — v2.8.67 명조체 !important 오버라이드 제거
+   · 메인기사 오른쪽 사진 크게 — 사진만 있는 호(.solo-photo)는 300px 폭 · 카드 높이 꽉 채움(object-fit:cover) · 캡션은 사진 폭 아래 2줄
+   · 오늘의 다른 기사 6편 제목·미리보기·낱말 알약 글씨 확대
+   · 메인기사 붉은 바: 중복 `필수` 알약 제거 · 왼쪽 문구 세로 정중앙 정렬
+   · 이전 호 보기: 호마다 1면 메인 기사 제목 표시
+   ══════════════════════════════════════════════════════════════════ */
+/* ── 세로 여백 아껴 작은 기사 6편 카드에 공간을 준다 ── */
+#kNews .knd-paper{padding:7px 30px 6px}
+#kNews .knd-masthead h1{font-size:40px}
+#kNews .knd-weather{padding:3px 2px}
+#kNews .knd-filters{padding:4px 0}
+#kNews .knd-lead-text{padding:8px 22px 9px}
+#kNews .knd-lead-title{margin:4px 0 0}
+#kNews .knd-dek{margin:3px 0 0}
+#kNews .knd-chips{margin-top:5px}
+#kNews .knd-lead-foot{padding-top:6px}
+#kNews .knd-gridhead{margin:4px 2px 2px}
+
+/* ── 메인기사 붉은 바 — 필수 알약 제거, 문구 바 세로 정중앙 (앱 전체 .tag 의 margin-top:5px 제거) ── */
+#kNews .knd-mission{flex:0 0 31px;line-height:1;padding:0 14px}
+#kNews .knd-mission .tag{height:21px;padding:0 10px;margin:0;line-height:1;align-items:center;justify-content:center}
+#kNews .knd-mission .right{line-height:1}
+#kNews .knd-kicker .tag{margin:0}
+
+/* ── 메인기사 오른쪽 사진(.solo-photo: 사진만 있는 호) 크게 ── */
+#kNews .knd-lead-art.solo-photo{width:300px;max-width:300px;padding:0;align-items:stretch;position:relative}
+#kNews .knd-lead-art.solo-photo .knd-bowl{position:absolute;inset:8px 10px 8px 8px;display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  width:auto;height:auto;min-height:0;flex:none}
+#kNews .knd-lead-art.solo-photo .knd-bowl img{flex:1 1 0;width:100%;height:0;min-height:0;max-height:none;display:block;
+  object-fit:cover;object-position:50% 55%;border-radius:9px;box-shadow:0 2px 7px rgba(92,72,40,.14)}
+#kNews .knd-lead-art.solo-photo .knd-bowl figcaption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  max-width:none;width:100%;font-size:10.5px;line-height:1.32;color:#6B6353;text-align:center;letter-spacing:.01em;
+  background:none;padding:0 2px;border-radius:0;word-break:keep-all}
+
+/* ── 오늘의 다른 기사 6편 — 제목·미리보기·낱말 알약 글씨 확대 ── */
+#kNews .knd-card{padding:9px 13px 8px}
+#kNews .knd-card .knd-kicker{font-size:11.5px;gap:6px}
+#kNews .knd-card .knd-kicker .tag{height:18px;line-height:16px;font-size:10px}
+#kNews .knd-card .knd-kicker .knd-src{font-size:10.5px}
+#kNews .knd-card-title{font-size:19px;line-height:1.3;margin-top:3px}
+#kNews .knd-card-sum{font-size:13px;line-height:1.45;margin-top:2px}
+#kNews .knd-card-foot{gap:5px;padding-top:3px}
+#kNews .knd-chip.sm{font-size:12.5px;line-height:1.3;padding:3px 8px 2px;letter-spacing:-.02em}
+#kNews .knd-chip.sm .lab{font-size:10.5px;margin-right:3px}
+#kNews .knd-readmark{font-size:10.5px;padding:3px 8px 2px}
+/* 주말 이번 주 전체 그리드 — 커진 카드 글씨에 맞춰 칸 높이 */
+#kNews .knd-weekend .knd-grid{grid-auto-rows:136px}
+
+/* ── 이전 호 보기 — 호마다 1면 메인 기사 제목 ── */
+#kNews .kn-issues{gap:6px}
+#kNews .kn-issue{padding:7px 12px;gap:10px;align-items:center}
+#kNews .kn-issue .ki-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+#kNews .kn-issue .ki-top{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kNews .kn-issue .d{font-size:12.5px;line-height:1.3;flex:none}
+#kNews .kn-issue .s{font-size:10.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+#kNews .kn-issue .t{display:block;margin-top:2px;font-size:12.5px;font-weight:700;line-height:1.35;color:#33291C;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+#kNews .kn-issue .t .mt{display:inline-block;font-size:9.5px;font-weight:800;color:#8E3019;background:#FBEDE4;border:1px solid #E7C9B8;
+  border-radius:999px;padding:0 6px;margin-right:5px;line-height:1.5;vertical-align:1px}
+#kNews .kn-issue .go{flex:none;margin-left:auto}
+
+/* ── 좁은 아이패드(≈1024) ── */
+@media (min-width:901px) and (max-width:1120px){
+  #kNews .knd-lead-art.solo-photo{width:244px;max-width:244px}
+  #kNews .knd-lead-art.solo-photo .knd-bowl{inset:7px 8px 7px 7px}
+  #kNews .knd-card-title{font-size:16.5px}
+  #kNews .knd-card-sum{font-size:11.5px}
+  #kNews .knd-chip.sm{font-size:11px;padding:2px 7px 1px}
+  #kNews .knd-chip.sm .lab{font-size:9.5px}
+  #kNews .knd-card .knd-kicker{font-size:11px}
+  #kNews .knd-card .knd-kicker .knd-src{font-size:10px}
+}
+/* ── 폰(≤900) ── */
+@media (max-width:900px){
+  #kNews .knd-lead-art.solo-photo{width:auto;max-width:none;padding:8px}
+  #kNews .knd-lead-art.solo-photo .knd-bowl{position:static;inset:auto;height:auto;align-items:center}
+  #kNews .knd-lead-art.solo-photo .knd-bowl img{flex:none;height:auto;aspect-ratio:16/10;min-height:0}
+  #kNews .knd-lead-art.solo-photo .knd-bowl figcaption{max-width:100%}
 }
 </style>
 
