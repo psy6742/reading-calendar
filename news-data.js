@@ -28,6 +28,423 @@ const FIELDS = {
 };
 
 const ISSUES = [
+ {
+    iso: '2026-12-25',
+    paper: '오늘의 신문',
+    date: '2026년 12월 25일 금요일',
+    issue: '제 2026-359호',
+    weather: {
+      icon: '⛅',
+      text: '구름많음 0°/2°',
+      dust: '보통·초미세 나쁨'
+    },
+    greeting: '“메리 크리스마스! 오늘은 반짝이는 겨울 이야기를 읽어 볼까요?”',
+    counts: '오늘 7편 · 도표 1개',
+    articles: [
+      {
+        id: 'd20261225a1',
+        url: 'https://www.bbc.co.uk/newsround/articles/cqgmmv2mj20no',
+        isMain: true,
+        lead: true,
+        age: 6,
+        field: 'sci',
+        source: 'BBC Newsround',
+        date: '12월 24일',
+        chars: '232자',
+        title: '크리스마스 이브에 뜬 슈퍼문',
+        dek: '올해 가장 크고 밝은 보름달 ‘슈퍼문’이 크리스마스 이브인 24일 밤 하늘에 떴어요. 200년이 넘게 만에 가장 가까이 다가온 크리스마스 이브 보름달이에요.',
+        words: ['슈퍼문', '보름달', '근지점'],
+        keys: ['슈퍼문', '보름달', '근지점', '한국천문연구원', 'NASA', '타원', '지구', '달', '크리스마스 이브', '밀물'],
+        tags: ['1면 머리기사'],
+        illo: 'rocket',
+        illoCap: '그림 · 크리스마스 이브 밤하늘에 뜬 보름달',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/960px-FullMoon2010.jpg',
+          w: 960,
+          h: 912,
+          alt: '까만 밤하늘에 동그랗게 꽉 찬 밝은 보름달',
+          cap: '사진 · 동그랗게 꽉 찬 보름달 (자료 사진) · Gregory H. Revera · Wikimedia Commons (CC BY-SA 3.0)'
+        },
+        body: ['크리스마스 이브인 24일 밤, 올해 가장 큰 보름달 ‘슈퍼문’이 떴어요. 한국천문연구원이 밝혔어요.', '달의 길은 길쭉한 타원이에요. 이날 오후 5시 29분에 달이 지구에서 약 35만 6700km까지 다가왔어요.', 'NASA는 달이 가장 가까운 곳의 90% 안에 들면 ‘슈퍼문’이라고 해요. 5월 가장 작았던 보름달보다 약 14% 더 커 보여요.', 'BBC는 이렇게 가까운 크리스마스 이브 보름달이 200년이 넘게 만이라고 했어요.'],
+        why: '달의 길은 길쭉한 타원이라 가까워졌다 멀어졌다 해요. 가까울 때 보름달이 되면 더 크고 밝게 보이고, 바닷물도 평소보다 더 높이 들어와요.',
+        ox: {
+          a: true,
+          q: '이번 크리스마스 이브에는 올해 가장 큰 보름달인 ‘슈퍼문’이 떴어요.',
+          exp: '24일 밤 달이 지구에 바짝 다가와 올해 보름달 중 가장 크게 보였어요.'
+        },
+        quiz: {
+          content: {
+            q: '이번 슈퍼문이 평소보다 크게 보이는 까닭은 무엇일까요?',
+            options: ['달이 지구에 더 가까워져서', '달이 스스로 커져서', '밤하늘이 더 어두워져서'],
+            answer: 0,
+            explain: '달이 지구에 가까워지면 우리 눈에 더 크고 밝게 보여요.'
+          },
+          word: {
+            term: '근지점',
+            q: '달이 지구에 가장 가까워지는 곳을 무엇이라고 할까요?',
+            options: ['원지점', '근지점', '적도'],
+            answer: 1,
+            explain: '근지점은 달이 지구에 가장 가까워지는 지점이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261225a2',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170648',
+        isMain: false,
+        age: 6,
+        field: 'sci',
+        source: '어린이동아',
+        date: '12월 24일',
+        chars: '246자',
+        title: '동물마다 기쁜 소리를 내는 방법이 달라요',
+        dek: '미국 인디애나대학교 연구진이 침팬지와 큰돌고래, 케아 앵무새가 내는 소리를 살펴봤어요. 동물마다 기쁜 마음을 알리는 소리가 달랐어요.',
+        words: ['침팬지', '큰돌고래', '앵무새'],
+        keys: ['침팬지', '큰돌고래', '앵무새', '케아 앵무새', '기쁜 감정', '웃음소리', '폭발음 펄스', '미국 국립과학원회보', '인디애나대학교', '관찰'],
+        tags: ['낱말 침팬지'],
+        illo: 'sloth',
+        illoCap: '그림 · 기쁠 때 소리를 내는 동물 친구들',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Tursiops_truncatus_01.jpg/960px-Tursiops_truncatus_01.jpg',
+          w: 960,
+          h: 638,
+          alt: '푸른 물살을 가르며 헤엄치는 큰돌고래',
+          cap: '사진 · 물살을 가르며 헤엄치는 큰돌고래 (자료 사진) · NASA · Wikimedia Commons (PD)'
+        },
+        body: ['친구들과 놀 때 웃음이 터지는 것처럼, 동물들도 기쁠 때 특별한 소리를 내요. 그런데 동물마다 방법이 달랐어요.', '미국 인디애나대학교 연구진은 침팬지와 큰돌고래, 케아 앵무새의 소리를 비교했어요. 결과는 국제학술지에 실렸어요.', '침팬지는 사람처럼 놀 때 웃음소리를 냈어요. 살펴본 웃음소리 66건은 모두 놀 때 나온 소리였어요.', '큰돌고래와 케아 앵무새는 놀지 않을 때도 기분이 좋으면 특정한 소리를 냈어요. 기쁜 마음을 알리는 방법이 저마다 달라요.'],
+        why: '기쁜 마음을 소리로 어떻게 알리는지는 동물마다 달라요. 사람도 웃거나 소리를 내어 기분을 보여 주는 것처럼요.',
+        ox: {
+          a: true,
+          q: '큰돌고래와 케아 앵무새는 놀지 않을 때도 즐거운 상황에서 특정한 소리를 냈어요.',
+          exp: '연구진은 두 동물이 놀이 말고도 기분이 좋은 상황에서 특별한 소리를 낸다는 것을 찾았어요.'
+        },
+        quiz: {
+          content: {
+            q: '연구진이 소리를 비교한 동물이 아닌 것은 무엇일까요?',
+            options: ['침팬지', '큰돌고래', '토끼'],
+            answer: 2,
+            explain: '연구진은 침팬지, 큰돌고래, 케아 앵무새의 소리를 비교했어요.'
+          },
+          word: {
+            term: '앵무새',
+            q: '사람 말을 흉내 내기도 하는, 부리가 굽은 새는 무엇일까요?',
+            options: ['앵무새', '돌고래', '침팬지'],
+            answer: 0,
+            explain: '앵무새는 부리가 굽고 색이 화려하며 사람 말을 흉내 내기도 해요.'
+          }
+        }
+      },
+      {
+        id: 'd20261225a3',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170641',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '어린이동아',
+        date: '12월 23일',
+        chars: '246자',
+        title: '28년 만에 돌아온 코페르니쿠스 책',
+        dek: '폴란드에서 도난당했던 천문학자 코페르니쿠스의 책 초판본이 28년 만에 제자리를 찾았어요.',
+        words: ['코페르니쿠스', '초판본', '지동설'],
+        keys: ['코페르니쿠스', '천체의 회전에 관하여', '초판본', '지동설', '천동설', '폴란드', '런던', '천문학자', '도난', '반환', '1543년'],
+        tags: ['낱말 지동설'],
+        illo: 'books',
+        illoCap: '그림 · 오래된 책의 첫 장',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/De_revolutionibus_orbium_coelestium_%28Nuremberg_Johann_Petreius_1543%29_title_page.jpg/960px-De_revolutionibus_orbium_coelestium_%28Nuremberg_Johann_Petreius_1543%29_title_page.jpg',
+          w: 960,
+          h: 1380,
+          alt: '코페르니쿠스가 쓴 ‘천체의 회전에 관하여’ 초판본의 첫 장',
+          cap: '사진 · ‘천체의 회전에 관하여’ 초판본 첫 장 (1543) · Wikimedia Commons (PD)'
+        },
+        chart: {
+          title: '코페르니쿠스 책의 시간',
+          sub: '(년)',
+          max: 500,
+          items: [
+            {
+              label: '태어난 지',
+              value: 483,
+              display: '483년',
+              color: '#5B8FB9',
+              track: '#E3EDF5',
+              ink: '#23415C'
+            },
+            {
+              label: '도난당한 시간',
+              value: 28,
+              display: '28년',
+              color: '#C8643B',
+              track: '#F6E3D8',
+              ink: '#7A3A1E'
+            }
+          ],
+          ticks: ['0년', '250년', '500년'],
+          foot: ['📖 1543년 처음 출간', '🏛 1998년 도난 → 2026년 반환'],
+          note: '483살 책이 28년 동안 도서관을 비웠어요',
+          alt: '코페르니쿠스 책의 시간: 태어난 지 483년, 도난당한 시간 28년'
+        },
+        body: ['28년 전 폴란드에서 도난당했던 책이 영국 런던에서 발견됐어요. 천문학자 코페르니쿠스의 ‘천체의 회전에 관하여’ 초판본이에요.', '이 책은 지구가 태양 주위를 돈다는 ‘지동설’을 담아 1543년에 나왔어요. 지금 남은 초판본은 수백 권뿐이에요.', '1998년 도서관에서 사라진 뒤 행방을 몰랐어요. 그러다 런던의 고서점 직원이 기록이 지워진 흔적을 찾아 알렸어요.', '폴란드 문화부는 18일 이 책을 돌려받았어요. 483살 책이 28년 만에 돌아온 거예요.'],
+        why: '코페르니쿠스는 당시 사람들이 믿던 것과 반대로 지구가 태양 주위를 돈다고 했어요. 뒤에 갈릴레이 같은 과학자들이 이 생각을 이어받아 천문학이 크게 발전했어요.',
+        ox: {
+          a: true,
+          q: '코페르니쿠스의 책은 28년 전에 도난당했다가 폴란드로 돌아왔어요.',
+          exp: '1998년 사라진 책이 2026년 영국 런던에서 발견되어 폴란드로 돌아왔어요.'
+        },
+        quiz: {
+          content: {
+            q: '코페르니쿠스가 책에서 주장한 것은 무엇일까요?',
+            options: ['태양이 지구 주위를 돈다', '지구가 태양 주위를 돈다', '달이 지구 주위를 돈다'],
+            answer: 1,
+            explain: '코페르니쿠스는 지구가 태양 주위를 돈다는 지동설을 주장했어요.'
+          },
+          word: {
+            term: '초판본',
+            q: '책을 처음 찍어 낸 가장 첫 번째 책을 무엇이라고 할까요?',
+            options: ['그림책', '복사본', '초판본'],
+            answer: 2,
+            explain: '초판본은 책을 처음 만들었을 때 찍어 낸 가장 첫 번째 책이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261225a4',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170647',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '어린이동아',
+        date: '12월 24일',
+        chars: '248자',
+        title: '물속에서 “메리 크리스마스”',
+        dek: '일본 도쿄의 선샤인 수족관에서 산타 복장을 한 아쿠아리스트가 물속에 들어가 관람객에게 인사했어요.',
+        words: ['아쿠아리스트', '수족관', '잠수'],
+        keys: ['산타클로스', '아쿠아리스트', '수족관', '선샤인 수족관', '도쿄', '잠수', '수조', '물고기', '크리스마스'],
+        tags: ['낱말 아쿠아리스트'],
+        illo: 'santa',
+        illoCap: '그림 · 물속에서 손짓하는 산타',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/%E6%B5%B7%E9%81%8A%E9%A4%A8%E3%82%B5%E3%83%B3%E3%82%BF_2008_%283134642093%29.jpg/960px-%E6%B5%B7%E9%81%8A%E9%A4%A8%E3%82%B5%E3%83%B3%E3%82%BF_2008_%283134642093%29.jpg',
+          w: 960,
+          h: 1444,
+          alt: '푸른 수조 안에서 잠수 장비를 차고 산타 복장을 한 사람이 손을 흔드는 모습',
+          cap: '사진 · 수조 안에서 손짓하는 산타 복장 잠수사 (자료 사진) · Kenta Morigami · Wikimedia Commons (CC BY-SA 2.0)'
+        },
+        body: ['크리스마스를 앞둔 22일, 일본 도쿄의 선샤인 수족관에 특별한 손님이 찾아왔어요. 산타클로스 복장을 한 다이버예요.', '산타는 썰매 대신 잠수 장비를 차고 물속에 풍덩 들어갔어요. 물고기들이 헤엄치는 큰 수조 안에서 관람객들에게 손을 흔들며 인사했어요.', '물속으로 들어간 사람은 생물의 건강과 먹이, 수조 환경을 돌보는 아쿠아리스트예요. 때로 잠수 장비를 차고 직접 수조에 들어가기도 해요.', '물속 산타를 본 관람객들은 색다른 크리스마스 추억을 쌓았답니다.'],
+        why: '물고기는 아가미로 물속의 산소를 쉬어요. 사람은 물속에서 숨을 쉴 수 없어서 산소통 같은 잠수 장비를 차고 들어가요.',
+        ox: {
+          a: true,
+          q: '일본 도쿄의 수족관에서 산타 복장을 한 아쿠아리스트가 물속에서 인사했어요.',
+          exp: '선샤인 수족관의 아쿠아리스트가 잠수 장비를 차고 수조 안에서 관람객에게 손짓했어요.'
+        },
+        quiz: {
+          content: {
+            q: '물속 산타는 원래 어떤 일을 하는 사람일까요?',
+            options: ['수족관 생물을 돌보는 아쿠아리스트', '기념품 가게 직원', '표를 검사하는 안내원'],
+            answer: 0,
+            explain: '수족관 생물의 건강과 먹이, 수조 환경을 돌보는 아쿠아리스트예요.'
+          },
+          word: {
+            term: '수족관',
+            q: '물고기와 바다 생물을 들여다볼 수 있게 모아 둔 곳은 무엇일까요?',
+            options: ['박물관', '수족관', '도서관'],
+            answer: 1,
+            explain: '수족관은 물고기와 바다 생물을 모아 두고 사람들이 구경하는 곳이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261225a5',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170649',
+        isMain: false,
+        age: 6,
+        field: 'eco',
+        source: '어린이동아',
+        date: '12월 24일',
+        chars: '249자',
+        title: '게임 시간 스스로 조절하면 공부도 즐거워요',
+        dek: '문화체육관광부와 한국콘텐츠진흥원이 게임을 즐기는 방식을 조사했어요. 스스로 시간을 조절하는 초등학생은 공부에 대한 만족도가 높았어요.',
+        words: ['조절', '학업 성취', '게임 문해력'],
+        keys: ['게임', '초등학생', '학업 성취', '학습 동기', '게임 문해력', '문화체육관광부', '한국콘텐츠진흥원', '조절', '패널 연구'],
+        tags: ['낱말 조절'],
+        illo: 'books',
+        illoCap: '그림 · 게임 시간을 스스로 정하는 아이',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Child_playing_with_video_game_console_at_home_closeup.jpg/960px-Child_playing_with_video_game_console_at_home_closeup.jpg',
+          w: 960,
+          h: 641,
+          alt: '집에서 게임기를 두 손으로 들고 게임을 하는 아이',
+          cap: '사진 · 게임기를 들고 게임을 하는 아이 (자료 사진) · Shixart1985 · Wikimedia Commons (CC BY 2.0)'
+        },
+        body: ['재미있는 게임은 시간 가는 줄 모르고 하게 돼요. 그런데 얼마나 오래 하느냐보다 스스로 조절하는 힘이 중요해요.', '문화체육관광부와 한국콘텐츠진흥원은 22일 ‘게임이용자 패널 연구’ 결과를 발표했어요. 3567명을 조사했어요.', '게임 시간을 스스로 조절하는 초등학생은 공부하려는 마음과 학업 성취 만족도가 높았어요. 점수가 높다는 뜻은 아니에요.', '부모님이 아이의 생각을 존중해 줄수록 아이도 시간을 잘 조절했어요. 게임에서 목표를 이루면 만족도도 높아져요.'],
+        why: '게임은 재미있어서 그만두기 어려워요. “이만큼 하고 멈춰야지” 하고 스스로 시간을 정하면, 공부할 때도 마음을 잘 다스릴 수 있어요.',
+        ox: {
+          a: true,
+          q: '게임 시간을 스스로 조절하는 초등학생은 학업 성취에 대한 만족도가 높았어요.',
+          exp: '스스로 게임 시간을 조절하는 아이일수록 공부하려는 마음과 만족도가 높았어요.'
+        },
+        quiz: {
+          content: {
+            q: '게임 시간을 스스로 조절하는 데 도움이 되는 것은 무엇일까요?',
+            options: ['게임을 아예 못 하게 하기', '하루 종일 게임을 하게 두기', '부모님이 아이의 생각을 존중해 주기'],
+            answer: 2,
+            explain: '부모님이 아이의 생각과 마음을 존중해 줄수록 아이도 게임 시간을 잘 조절했어요.'
+          },
+          word: {
+            term: '조절',
+            q: '어떤 정도로 할지 스스로 알맞게 맞추는 것을 무엇이라고 할까요?',
+            options: ['조절', '정지', '반복'],
+            answer: 0,
+            explain: '조절은 어떤 정도로 할지 스스로 알맞게 맞추는 것이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261225a6',
+        url: 'https://www.kidshankook.kr/news/articleView.html?idxno=19176',
+        isMain: false,
+        age: 6,
+        field: 'think',
+        source: '소년한국일보',
+        date: '12월 24일',
+        chars: '250자',
+        title: '성탄절 앞두고 이어지는 따뜻한 나눔',
+        dek: '경남의 한 익명 기부천사는 10년째 연말마다 성금을 보내요. 초등학생도 모은 용돈을 어려운 이웃에게 전했어요.',
+        words: ['성금', '자선냄비', '익명'],
+        keys: ['성탄절', '기부', '성금', '익명', '기부천사', '자선냄비', '구세군', '용돈', '모금', '이웃', '저금통'],
+        tags: ['낱말 성금'],
+        illo: 'santa',
+        illoCap: '그림 · 자선냄비에 마음을 담는 사람들',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Salvation_Army_Sketch_02_%288231197825%29.jpg/960px-Salvation_Army_Sketch_02_%288231197825%29.jpg',
+          w: 960,
+          h: 674,
+          alt: '서울광장에서 빨간 구세군 자선냄비 앞에 모인 사람들',
+          cap: '사진 · 서울광장의 구세군 자선냄비 (자료 사진) · Korea.net / Jeon Han · Wikimedia Commons (CC BY-SA 2.0)'
+        },
+        body: ['연말에도 어려운 이웃을 돕는 마음이 전국에서 이어지고 있어요. 경남에서는 10년째 이름을 숨긴 기부천사가 성금을 보내왔어요.', '이분은 성탄절을 앞두고 현금 5700여만 원과 손 편지를 남겼어요. 10년 동안 보낸 성금은 8억 원이 넘어요.', '전북 김제의 초등학생은 모은 용돈 23만 7000원을 기부했어요. 서울의 한 초등학생은 저금통을 자선냄비에 넣었어요.', '이름을 알리지 않아도 좋은 일은 마음에 남아요. 오늘 내가 나눌 수 있는 작은 친절은 무엇일까요?'],
+        why: '누군가를 돕는 마음은 돈의 크기보다 “나누고 싶다”는 생각에서 시작해요. 작은 용돈과 손 편지도 누군가에겐 큰 힘이 돼요.',
+        ox: {
+          a: true,
+          q: '초등학생도 모은 용돈을 어려운 이웃에게 기부했어요.',
+          exp: '전북 김제의 한 초등학생은 1년 동안 모은 용돈 23만 7000원을 기부했어요.'
+        },
+        quiz: {
+          content: {
+            q: '경남에서 10년째 성금을 보내온 분은 누구일까요?',
+            options: ['유명한 운동선수', '이름을 숨긴 기부천사', '가게 주인'],
+            answer: 1,
+            explain: '경남에서는 10년째 이름을 숨긴 기부천사가 연말마다 성금을 보내고 있어요.'
+          },
+          word: {
+            term: '자선냄비',
+            q: '겨울마다 길에 놓고 모금하는, 구세군의 빨간 냄비를 무엇이라고 할까요?',
+            options: ['보물 상자', '저금통', '자선냄비'],
+            answer: 2,
+            explain: '자선냄비는 겨울마다 길에 놓고 이웃을 돕는 돈을 모으는 구세군의 빨간 냄비예요.'
+          }
+        }
+      },
+      {
+        id: 'd20261225a7',
+        url: 'https://www.kidshankook.kr/news/articleView.html?idxno=19171',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '소년한국일보',
+        date: '12월 22일',
+        chars: '244자',
+        title: '얼음조각으로 먼저 만나는 산천어 축제',
+        dek: '2027 화천산천어축제를 앞두고 실내얼음조각광장이 26일 문을 열어요. 개장한 날 하루는 무료로 들어갈 수 있어요.',
+        words: ['얼음조각', '산천어', '개장'],
+        keys: ['화천산천어축제', '얼음조각광장', '산천어', '얼음 블록', '개장', '화천군', '실내얼음조각광장', '겨울 축제'],
+        tags: ['낱말 개장'],
+        illo: 'skate',
+        illoCap: '그림 · 반짝이는 얼음조각 광장',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg/960px-Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg',
+          w: 960,
+          h: 640,
+          alt: '겨울 화천산천어축제 얼음광장에 모인 사람들',
+          cap: '사진 · 화천산천어축제 얼음광장 (자료 사진) · KOCIS (Republic of Korea) · Wikimedia Commons (CC BY-SA 2.0)'
+        },
+        body: ['2027 화천산천어축제가 열리기 전에 강원 화천의 실내얼음조각광장이 먼저 문을 열어요. 26일 오후 5시 30분에 개장하고, 그날 하루는 무료예요.', '광장은 1700㎡나 되는 넓이예요. 산천어를 타고 있는 캐릭터 얼음조각을 비롯해 커다란 얼음 작품들이 전시돼요.', '작품에는 개당 약 130kg이나 되는 큰 얼음 블록 8600여 개가 쓰였어요. 얼음을 쌓고 깎아 만든 거예요.', '추운 겨울, 반짝이는 얼음 나라를 눈으로 먼저 만나 보는 건 어떨까요?'],
+        why: '얼음은 0℃ 아래에서 굳어요. 단단한 얼음 블록을 깎고 이어 붙이면 큰 조각품을 만들 수 있어요.',
+        ox: {
+          a: true,
+          q: '화천의 실내얼음조각광장은 26일 개장하고, 그날 하루는 무료로 들어갈 수 있어요.',
+          exp: '26일 오후 5시 30분에 개장하며, 개장한 날 하루 무료로 입장할 수 있어요.'
+        },
+        quiz: {
+          content: {
+            q: '실내얼음조각광장에 무료로 들어갈 수 있는 날은 언제일까요?',
+            options: ['26일 개장하는 날 하루', '매주 월요일', '크리스마스인 25일'],
+            answer: 0,
+            explain: '26일 오후 5시 30분에 개장하며, 개장한 날 하루는 무료로 입장할 수 있어요.'
+          },
+          word: {
+            term: '산천어',
+            q: '강과 냇물에 사는, 송어와 비슷하게 생긴 고기를 무엇이라고 할까요?',
+            options: ['고등어', '산천어', '참치'],
+            answer: 1,
+            explain: '산천어는 맑은 강과 냇물에 사는, 송어와 비슷하게 생긴 고기예요.'
+          }
+        }
+      }
+    ],
+    credits: [
+      {
+        id: 'd20261225a1',
+        author: 'Gregory H. Revera',
+        lic: 'CC BY-SA 3.0',
+        file: 'FullMoon2010.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/960px-FullMoon2010.jpg'
+      },
+      {
+        id: 'd20261225a2',
+        author: 'NASA',
+        lic: 'Public domain',
+        file: 'Tursiops truncatus 01.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Tursiops_truncatus_01.jpg/960px-Tursiops_truncatus_01.jpg'
+      },
+      {
+        id: 'd20261225a3',
+        author: 'Johann Petreius (1543)',
+        lic: 'Public domain',
+        file: 'De revolutionibus orbium coelestium (Nuremberg Johann Petreius 1543) title page.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/De_revolutionibus_orbium_coelestium_%28Nuremberg_Johann_Petreius_1543%29_title_page.jpg/960px-De_revolutionibus_orbium_coelestium_%28Nuremberg_Johann_Petreius_1543%29_title_page.jpg'
+      },
+      {
+        id: 'd20261225a4',
+        author: 'Kenta Morigami',
+        lic: 'CC BY-SA 2.0',
+        file: '海遊館サンタ 2008 (3134642093).jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/%E6%B5%B7%E9%81%8A%E9%A4%A8%E3%82%B5%E3%83%B3%E3%82%BF_2008_%283134642093%29.jpg/960px-%E6%B5%B7%E9%81%8A%E9%A4%A8%E3%82%B5%E3%83%B3%E3%82%BF_2008_%283134642093%29.jpg'
+      },
+      {
+        id: 'd20261225a5',
+        author: 'Shixart1985',
+        lic: 'CC BY 2.0',
+        file: 'Child playing with video game console at home closeup.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Child_playing_with_video_game_console_at_home_closeup.jpg/960px-Child_playing_with_video_game_console_at_home_closeup.jpg'
+      },
+      {
+        id: 'd20261225a6',
+        author: 'Korea.net / Jeon Han',
+        lic: 'CC BY-SA 2.0',
+        file: 'Salvation Army Sketch 02 (8231197825).jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Salvation_Army_Sketch_02_%288231197825%29.jpg/960px-Salvation_Army_Sketch_02_%288231197825%29.jpg'
+      },
+      {
+        id: 'd20261225a7',
+        author: 'KOCIS (Republic of Korea)',
+        lic: 'CC BY-SA 2.0',
+        file: 'Hwacheon Sancheoneo Ice Festival 01 (52620586388).jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg/960px-Hwacheon_Sancheoneo_Ice_Festival_01_%2852620586388%29.jpg'
+      }
+    ]
+  },
+
   {
     iso: '2026-12-24',
     paper: '오늘의 신문',
@@ -2405,7 +2822,28 @@ const WORD_DEFS = {
   '올림픽': '세계의 선수들이 4년마다 모여 겨루는 큰 운동 대회예요.',
   '온실 효과': '지구가 받은 열을 우주로 다 보내지 못하게 붙잡아 두는 현상이에요.',
   '해수면': '바다의 물 높이예요.',
-  '해녀': '바다에 들어가 직접 해산물을 캐는 제주도의 여성이에요.'
+  '해녀': '바다에 들어가 직접 해산물을 캐는 제주도의 여성이에요.',
+  '슈퍼문': '보름달이 지구에 아주 가까워져 평소보다 크고 밝게 보이는 달이에요.',
+  '보름달': '음력 보름날에 동그랗게 꽉 찬 달이에요.',
+  '근지점': '달이 지구에 가장 가까워지는 지점이에요.',
+  '침팬지': '아프리카 숲에 사는, 사람과 닮은 원숭이과의 동물이에요. 무리를 지어 살아요.',
+  '큰돌고래': '몸집이 크고 머리가 둥근 돌고래예요. 물속에서 딸깍거리는 소리로 서로 이야기해요.',
+  '앵무새': '부리가 굽고 색이 화려한 새예요. 사람 말을 흉내 내기도 해요.',
+  '코페르니쿠스': '지구가 태양 주위를 돈다고 주장한 폴란드의 천문학자예요.',
+  '초판본': '책을 처음 만들었을 때 찍어 낸 가장 첫 번째 책이에요.',
+  '지동설': '지구가 태양 주위를 돌며 움직인다는 생각이에요.',
+  '아쿠아리스트': '수족관에서 물고기를 돌보고 수조 환경을 관리하는 사람이에요.',
+  '수족관': '물고기와 바다 생물을 우리가 들여다볼 수 있게 모아 둔 곳이에요.',
+  '잠수': '물속에 들어가 오래 있으려고 특별한 장비를 차고 물에 들어가는 일이에요.',
+  '조절': '어떤 정도로 할지 스스로 알맞게 맞추는 것이에요.',
+  '학업 성취': '배우고 공부해서 이룬 결과예요.',
+  '게임 문해력': '게임을 올바르게 이해하고 알맞게 즐겨 쓰는 힘이에요.',
+  '성금': '어려운 사람을 돕기 위해 내는 돈이에요.',
+  '자선냄비': '겨울마다 길에 놓고 모금하는, 구세군의 빨간 냄비예요.',
+  '익명': '이름을 밝히지 않는 것이에요.',
+  '얼음조각': '얼음을 깎고 다듬어 만든 입체 작품이에요.',
+  '산천어': '맑은 강과 냇물에 사는, 송어와 비슷하게 생긴 고기예요.',
+  '개장': '문을 열어 사람들이 이용할 수 있게 하는 것이에요.'
 };
 
 /* 뉴스앱·독서 캘린더가 함께 읽는 이름 — data.js 의 세 목록을 window 에 한 번 올려 둔다 */
