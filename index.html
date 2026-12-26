@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.71 (2026-12-27): 도서관 소장 팝업 「도서관 홈페이지 열기」 검색어 — 제목 끝 괄호 제거
+     · libHomeLink(book, site)의 검색어 q에 libCleanTitle(rawQ) || rawQ 적용 — `내 동생은 고릴라 입니다 (미세기 우리 그림책 #01)` → `내 동생은 고릴라 입니다`.
+     · libCleanTitle = libTitleNoTailBracket: 제목 **끝**의 괄호(시리즈·권수 메모)만 떼고 가운데 괄호는 그대로 두며, 떼고 나서 2글자 미만이면 원본을 유지.
+     · home.href(searchKeyword=)·home.title 모두 정리된 제목을 쓴다. 다른 곳은 변경 없음. -->
 <!-- v2.8.70 (2026-12-24): 《오늘의 신문》 기사 화면 상단 잘림 수정 · 「← 1면으로」
      · 기사 화면(.knd-article)에 아이패드 상태바 아래 안전 여백 max(22px, env(safe-area-inset-top)) 추가 — 1면·주말 화면은 그대로.
      · 늘어난 여백만큼 기사 화면 안쪽 여백·제목/본문 간격을 미세하게 줄여 1180×690 한 화면 스크롤 0 유지(오늘 7편 전부).
@@ -27632,7 +27636,9 @@ function libBookLine(book){
 function libHomeLink(book, site){
   const home = $('#lpHome');
   if(!home) return;
-  const q = String(book.fullTitle || book.title || '').trim();
+  /* v2.8.71: 홈페이지 검색어도 제목 끝 괄호(시리즈·권수 메모)를 떼고 넘긴다 — 가운데 괄호는 libCleanTitle이 그대로 둔다 */
+  const rawQ = String(book.fullTitle || book.title || '').trim();
+  const q = libCleanTitle(rawQ) || rawQ;
   if(!q){ home.href = 'https://www.l4d.or.kr/'; home.title = '동대문구통합도서관'; return; }
   const key = LIB_LINK[site] ? site : 'intro';
   home.href = LIB_LINK[key] + encodeURIComponent(q);
@@ -30909,7 +30915,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.70',
+  version: '2.8.71',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
