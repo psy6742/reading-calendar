@@ -29,6 +29,429 @@ const FIELDS = {
 
 const ISSUES = [
  {
+    iso: '2026-12-28',
+    paper: '오늘의 신문',
+    date: '2026년 12월 28일 월요일',
+    issue: '제 2026-360호',
+    weather: {
+      icon: '⛅',
+      text: '구름많고 한때 눈 -4°/2°',
+      dust: '보통·초미세 좋음'
+    },
+    greeting: '“한 해의 마지막 월요일! 오늘은 어떤 이야기가 기다리고 있을까요?”',
+    counts: '오늘 7편 · 도표 2개',
+    articles: [
+      {
+        id: 'd20261228a1',
+        url: 'https://www.bbc.co.uk/newsround/articles/c639910jxyj1o',
+        isMain: true,
+        lead: true,
+        age: 6,
+        field: 'world',
+        source: 'BBC Newsround',
+        date: '12월 27일',
+        chars: '247자',
+        title: '크리스마스 1위 노래, 세 번째 만에 꼭대기에',
+        dek: '영국의 그룹 ‘왬!’의 ‘Last Christmas’가 올해 크리스마스 1위 노래가 됐어요. 같은 노래로 세 번이나 1위를 한 것은 처음이에요.',
+        words: ['스트리밍', '1위', '크리스마스'],
+        keys: ['왬', 'Last Christmas', '스트리밍', '1위', '크리스마스', '영국', '공식 차트', '1984년', '밴드 에이드', '마라이어 캐리', '올해의 노래'],
+        tags: ['1면 머리기사'],
+        illo: 'music',
+        illoCap: '그림 · 반짝이는 크리스마스 거리',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Dyker_Lights_%2862317%29.jpg/960px-Dyker_Lights_%2862317%29.jpg',
+          w: 960,
+          h: 712,
+          alt: '반짝이는 전구로 가득한 크리스마스 거리',
+          cap: '사진 · 반짝이는 크리스마스 불빛 (자료 사진) · Rhododendrites · Wikimedia Commons (CC BY-SA 4.0)'
+        },
+        body: ['영국에서 올해 크리스마스에 가장 사랑받은 노래가 정해졌어요. 그룹 ‘왬!’의 ‘Last Christmas’가 1위에 올랐어요.', '같은 노래로 세 번 1위를 한 것은 처음이에요. 크리스마스 전 일주일 동안 영국에서 1,980만 번 들렸어요.', '이 노래는 1984년에 나와 그해 2위에 머물렀고, 39년이 지나서야 1위가 됐어요.', '지금까지 6억 6,270만 번 들려 영국에서 가장 많이 들은 크리스마스 노래가 됐어요. 오래된 노래도 1등이 될 수 있어요.'],
+        why: '노래를 인터넷으로 스트리밍할 때마다 횟수가 하나씩 세어져요. 해마다 크리스마스가 돌아오면 다시 많이 들으니, 오래된 노래도 1위에 오를 수 있어요.',
+        ox: {
+          a: true,
+          q: '왬!의 ‘Last Christmas’는 같은 노래로 세 번 1위를 한 첫 노래예요.',
+          exp: '이 노래는 세 번 크리스마스 1위에 올라 음악 역사에 처음으로 이름을 남겼어요.'
+        },
+        quiz: {
+          content: {
+            q: '왬!의 ‘Last Christmas’가 처음 나온 해는 언제일까요?',
+            options: ['1984년', '1994년', '2004년'],
+            answer: 0,
+            explain: '1984년에 나온 이 노래는 39년이 지나서야 1위에 올랐어요.'
+          },
+          word: {
+            term: '스트리밍',
+            q: '인터넷으로 음악을 바로 듣는 것을 무엇이라고 할까요?',
+            options: ['종이 악보를 파는 것', '인터넷으로 음악을 바로 듣는 것', '노래를 직접 만드는 것'],
+            answer: 1,
+            explain: '스트리밍은 인터넷으로 노래나 영상을 바로 듣고 보는 것이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261228a2',
+        url: 'https://www.bbc.co.uk/newsround/articles/ckx224004ry4o',
+        isMain: false,
+        age: 6,
+        field: 'sci',
+        source: 'BBC Newsround',
+        date: '12월 27일',
+        chars: '241자',
+        title: '비가 안 와서 영국 물탱크가 비었어요',
+        dek: '영국 잉글랜드는 올해 비가 아주 적게 와서 물이 부족해요. 내년에는 정원에 물을 주는 호스를 못 쓰게 될 수도 있어요.',
+        words: ['저수지', '가뭄', '호스파이프'],
+        keys: ['영국', '잉글랜드', '저수지', '가뭄', '호스파이프', '환경청', '비', '여름', '물 부족', '제한'],
+        tags: ['낱말 가뭄'],
+        illo: 'droplet',
+        illoCap: '그림 · 물이 줄어든 저수지',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Usk_Reservoir_after_the_2022_drought_%28geograph_7311574%29.jpg/960px-Usk_Reservoir_after_the_2022_drought_%28geograph_7311574%29.jpg',
+          w: 960,
+          h: 720,
+          alt: '가뭄 뒤 물이 많이 줄어 바닥이 드러난 저수지',
+          cap: '사진 · 가뭄으로 물이 줄어든 저수지 (자료 사진) · Alan Hughes · Wikimedia Commons (CC BY-SA 2.0)'
+        },
+        body: ['영국 잉글랜드에는 올해 비가 아주 적게 와서 물이 부족해요. 그래서 내년에 정원에 물을 주는 ‘호스파이프’를 못 쓸 수도 있어요.', '전문가들은 저수지 물이 보통 때의 절반도 안 되는 곳이 있다고 했어요. 올여름이 아주 건조했기 때문이에요.', '영국 환경청은 겨울과 봄에 비가 훨씬 많이 와야 한다고 했어요. 잉글랜드는 2년째 가뭄이 이어지고 있어요.', '물이 부족하면 정원에 물을 주거나 차를 씻기 어려워져요. 물 한 방울도 소중히 아껴야 해요.'],
+        why: '비가 오지 않으면 땅속과 저수지에 물이 채워지지 않아요. 겨울과 봄에 눈이나 비가 많이 와야 내년에 쓸 물이 넉넉해져요.',
+        ox: {
+          a: false,
+          q: '영국 잉글랜드의 저수지에는 지금 물이 가득 차 있어요.',
+          exp: '올여름이 아주 건조해서 물이 보통 때의 절반도 안 되는 저수지가 있어요.'
+        },
+        quiz: {
+          content: {
+            q: '영국 잉글랜드에 물이 부족한 까닭은 무엇일까요?',
+            options: ['사람이 너무 적어서', '물이 얼어서', '비가 아주 적게 와서'],
+            answer: 2,
+            explain: '기록적으로 건조한 여름이 지나 저수지에 물이 많이 줄었어요.'
+          },
+          word: {
+            term: '가뭄',
+            q: '‘가뭄’은 무엇을 뜻할까요?',
+            options: ['오랫동안 비가 오지 않아 물이 부족한 것', '비가 너무 많이 오는 것', '물이 얼음이 되는 것'],
+            answer: 0,
+            explain: '가뭄은 오랫동안 비가 오지 않아 땅과 저수지가 마르는 것이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261228a3',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170657',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '어린이동아',
+        date: '12월 25일',
+        chars: '247자',
+        title: '박물관에서 함께한 ‘특별한 동행’',
+        dek: '서울시가 장애가 있는 학생들이 박물관과 미술관을 볼 수 있도록 돕는 사업을 했어요. 올해 126개 학교의 5,902명이 함께했어요.',
+        words: ['수어', '활동보조', '전시'],
+        keys: ['서울시', '특별한 동행', '장애학생', '박물관', '미술관', '수어 통역사', '활동보조', '현장 관람', '학교 방문 교육', '리움미술관', '국립항공박물관'],
+        tags: ['낱말 수어'],
+        illo: 'museum',
+        illoCap: '그림 · 미술관에서 그림을 보는 친구들',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E7%BE%8E%E8%A1%93%E5%8D%9A%E7%89%A9%E9%A4%A8_University_Museum_and_Art_Gallery_UMAG_hall_visitors_May-2012_Mr_Yeung.JPG/960px-HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E7%BE%8E%E8%A1%93%E5%8D%9A%E7%89%A9%E9%A4%A8_University_Museum_and_Art_Gallery_UMAG_hall_visitors_May-2012_Mr_Yeung.JPG',
+          w: 960,
+          h: 720,
+          alt: '미술관 전시실에서 작품을 바라보는 사람들',
+          cap: '사진 · 박물관 전시실에서 작품을 보는 사람들 (자료 사진) · Shaibariheis · Wikimedia Commons (CC BY-SA 3.0)'
+        },
+        chart: {
+          title: '‘특별한 동행’에 참여한 학생',
+          sub: '(명)',
+          max: 4000,
+          items: [
+            {
+              label: '박물관에 직접 간 학생',
+              value: 3262,
+              display: '3,262명',
+              color: '#5B8FB9',
+              track: '#E3EDF5',
+              ink: '#23415C'
+            },
+            {
+              label: '학교로 찾아온 학생',
+              value: 2640,
+              display: '2,640명',
+              color: '#C8643B',
+              track: '#F6E3D8',
+              ink: '#7A3A1E'
+            }
+          ],
+          ticks: ['0명', '2,000명', '4,000명'],
+          foot: ['🏫 126개 학교 · 39개 기관', '👟 현장 관람 + 학교 방문 교육'],
+          note: '모두 5,902명이 박물관과 미술관을 만났어요',
+          alt: '특별한 동행에 참여한 학생: 박물관에 직접 간 학생 3,262명, 학교로 찾아온 학생 2,640명'
+        },
+        body: ['서울시가 장애가 있는 학생들이 박물관·미술관을 보도록 돕는 ‘특별한 동행’을 했어요. 올해 126개 학교 5,902명이 함께했어요.', '국립항공박물관, 리움미술관 등 39곳에서 전시를 보고 체험했어요. 차와 입장료, 수어 통역사도 도와줬어요.', '박물관에 직접 간 학생은 3,262명이에요. 걷기 어려운 친구들에게는 선생님이 교실로 찾아가 설명해 줬어요(2,640명).', '서울시는 2022년부터 몸이 불편해도 누구나 그림과 유물을 볼 수 있도록 도와줬어요.'],
+        why: '어떤 친구는 먼 길을 걷거나 계단을 오르기 어려워요. 차와 통역사, 교실로 찾아오는 선생님이 있으면 모두가 같은 전시를 볼 수 있어요.',
+        ox: {
+          a: true,
+          q: '서울시는 장애가 있는 학생들이 박물관과 미술관을 볼 수 있도록 도와줬어요.',
+          exp: '서울시의 ‘특별한 동행’으로 올해 5,902명이 박물관과 미술관을 만났어요.'
+        },
+        quiz: {
+          content: {
+            q: '선생님이 학교로 찾아가 전시를 설명해 준 학생은 몇 명일까요?',
+            options: ['2,640명', '3,262명', '5,902명'],
+            answer: 0,
+            explain: '학교로 찾아간 교육에는 2,640명, 직접 간 현장 관람에는 3,262명이 참여했어요.'
+          },
+          word: {
+            term: '수어',
+            q: '‘수어’는 무엇일까요?',
+            options: ['아주 빠른 말', '컴퓨터로 하는 말', '손으로 말을 전하는 말'],
+            answer: 2,
+            explain: '수어는 손과 표정으로 뜻을 전하는 말이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261228a4',
+        url: 'https://www.kidshankook.kr/news/articleView.html?idxno=19185',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '소년한국일보',
+        date: '12월 24일',
+        chars: '248자',
+        title: '한 해를 마무리하는 음악회가 열려요',
+        dek: '한 해의 마지막 밤을 음악과 함께 보내는 송년 음악회가 전국에서 열려요. 베토벤의 합창 교향곡도 많이 연주돼요.',
+        words: ['교향곡', '제야', '창극'],
+        keys: ['송년 음악회', '제야 음악회', '베토벤', '합창 교향곡', '예술의전당', '국립심포니오케스트라', '호두까기 인형', '국립창극단', '호두까기', '대구', '부산'],
+        tags: ['낱말 제야'],
+        illo: 'music',
+        illoCap: '그림 · 오케스트라가 연주하는 무대',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Student_orchestra_concert_in_Stockholm.jpg/960px-Student_orchestra_concert_in_Stockholm.jpg',
+          w: 960,
+          h: 720,
+          alt: '무대에서 함께 연주하는 오케스트라',
+          cap: '사진 · 무대에서 연주하는 오케스트라 (자료 사진) · Megaost · Wikimedia Commons (CC BY 4.0)'
+        },
+        body: ['한 해의 마지막 밤을 음악과 함께 보내는 음악회가 전국에서 열려요. 12월에는 베토벤의 ‘합창 교향곡’을 자주 들려줘요.', '서울 예술의전당에서는 31일 밤 10시에 음악회가 열려요. 국립심포니오케스트라가 연주하고 발레 ‘호두까기 인형’도 나와요.', '국립극장에서는 창극 송년 음악회가 열리고, 대구와 부산에서도 베토벤의 합창 교향곡을 연주해요.', '2027년은 베토벤이 세상을 떠난 지 200년이 되는 해예요. 오래된 음악이 새해를 기다리는 사람들을 만나요.'],
+        why: '베토벤의 합창 교향곡은 마지막에 사람들이 다 같이 노래하는 교향곡이에요. 그래서 새해를 여는 음악회에서 많이 연주해요.',
+        ox: {
+          a: false,
+          q: '대구와 부산에서는 베토벤의 합창 교향곡을 연주하지 않아요.',
+          exp: '대구와 부산에서도 한 해의 마지막 밤에 베토벤의 합창 교향곡을 연주해요.'
+        },
+        quiz: {
+          content: {
+            q: '대구와 부산에서 연주하는 베토벤의 곡은 무엇일까요?',
+            options: ['호두까기 인형', '합창 교향곡', '아리랑'],
+            answer: 1,
+            explain: '대구와 부산에서는 베토벤의 교향곡 9번 ‘합창’을 연주해요.'
+          },
+          word: {
+            term: '제야',
+            q: '‘제야’는 언제를 뜻할까요?',
+            options: ['한 해의 마지막 밤', '새해 첫 아침', '한낮 열두 시'],
+            answer: 0,
+            explain: '제야는 한 해가 끝나고 새해가 오기 전, 마지막 밤이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261228a5',
+        url: 'https://www.econoi.com/news/articleView.html?idxno=42332',
+        isMain: false,
+        age: 6,
+        field: 'think',
+        source: '어린이 경제신문',
+        date: '12월 24일',
+        chars: '249자',
+        title: '“아이돌 같다”는 칭찬, 들어도 될까요?',
+        dek: '한 사회자가 젊은 트로트 가수를 “아이돌 같다”고 칭찬했어요. 어린이 경제신문은 이 말 속에 숨은 생각을 함께 살펴봐요.',
+        words: ['고정관념', '아이돌', '편견'],
+        keys: ['아이돌', '우상', '트로트', '고정관념', '편견', '칭찬', '외모', '청찬', '젊음', '음악 방송'],
+        tags: ['생각해 보기'],
+        illo: 'speech',
+        illoCap: '그림 · 무대에서 노래하는 가수',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/DSC_7919_A_singer_performs_on_stage_at_the_Central_Pattaya_Beach_Food_Festival_holding_a_microphone_and_delivering_a_song_under_the_event_lights.jpg/960px-DSC_7919_A_singer_performs_on_stage_at_the_Central_Pattaya_Beach_Food_Festival_holding_a_microphone_and_delivering_a_song_under_the_event_lights.jpg',
+          w: 960,
+          h: 640,
+          alt: '무대에서 마이크를 들고 노래하는 가수',
+          cap: '사진 · 무대에서 노래하는 가수 (자료 사진) · PattayaPatrol · Wikimedia Commons (CC BY-SA 4.0)'
+        },
+        body: ['음악 방송에서 한 사회자가 젊은 트로트 가수를 “아이돌 같다”고 했어요. 칭찬처럼 들리지만 더 생각해 볼 말이에요.', '‘아이돌’은 영어 ‘우상’에서 온 말이에요. 춤과 노래로 팬들과 소통하는 젊은 가수를 아이돌이라고 해요.', '“아이돌 같다”고 하면 잘생기고 젊어야 멋지다는 생각이 숨어 있을 수 있어요. 어린이 경제신문은 이런 편견을 조심하자고 했어요.', '사람마다 좋아하는 모습도 노래하는 방법도 달라요. 겉모습보다 어떤 이야기를 들려주는지 살펴보면 돼요.'],
+        why: '우리가 자주 쓰는 말에도 작은 편견이 숨어 있을 수 있어요. “왜 그런 말을 할까?” 하고 한 번 더 생각하면 다른 사람을 더 잘 이해할 수 있어요.',
+        ox: {
+          a: true,
+          q: '‘아이돌’은 영어 ‘우상’이라는 뜻에서 온 말이에요.',
+          exp: '아이돌(Idol)은 영어로 ‘우상’을 뜻하는 말에서 왔어요.'
+        },
+        quiz: {
+          content: {
+            q: '어린이 경제신문이 “아이돌 같다”는 말에서 함께 생각해 보자고 한 것은 무엇일까요?',
+            options: ['노래 가사', '겉모습에 대한 고정관념', '음악 방송 시간'],
+            answer: 1,
+            explain: '겉모습과 나이로 사람을 판단하는 고정관념이 칭찬 속에 숨어 있을 수 있어요.'
+          },
+          word: {
+            term: '고정관념',
+            q: '‘고정관념’은 무엇을 뜻할까요?',
+            options: ['새로 만든 노래', '오래된 사진', '굳어 버린 생각'],
+            answer: 2,
+            explain: '고정관념은 한 번 굳어져서 쉽게 바뀌지 않는 생각이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261228a6',
+        url: 'https://www.kidshankook.kr/news/articleView.html?idxno=19183',
+        isMain: false,
+        age: 6,
+        field: 'sci',
+        source: '소년한국일보',
+        date: '12월 24일',
+        chars: '241자',
+        title: '지진이 나면, 불이 나면 이렇게 해요',
+        dek: '충남 서천에서 규모 3.6의 지진이 났어요. 어린이집에서는 불이 났을 때 어떻게 대피할지 미리 연습했어요.',
+        words: ['지진', '대피', '규모'],
+        keys: ['지진', '규모', '대피', '화재', '훈련', '행정안전부', '위기경보', '경계', '서천', '어린이집', '안전'],
+        tags: ['안전 배우기'],
+        illo: 'shield',
+        illoCap: '그림 · 책상 밑에서 머리를 지키는 연습',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Students_practice_earthquake_drill._%2810727121626%29.jpg/960px-Students_practice_earthquake_drill._%2810727121626%29.jpg',
+          w: 960,
+          h: 640,
+          alt: '교실에서 지진 대피 훈련을 하는 어린이들',
+          cap: '사진 · 교실에서 대피 훈련을 하는 어린이들 (자료 사진) · Department of Foreign Affairs and Trade · Wikimedia Commons (CC BY 4.0)'
+        },
+        body: ['22일 밤 11시 58분에 충남 서천에서 규모 3.6의 지진이 났어요. 정부는 위기경보 ‘경계’를 내렸어요.', '흔들림을 느꼈다는 신고가 52건이나 들어왔어요. 전북 26건, 충남 18건이었어요.', '어린이집에서는 불이 났을 때 어떻게 피할지 미리 연습했어요. 손으로 코와 입을 막고 몸을 낮춰 밖으로 나가는 연습이에요.', '지진이 나면 책상 밑으로 들어가 머리를 지키고, 불이 나면 밖으로 빨리 나가요. 미리 연습하면 침착하게 움직일 수 있어요.'],
+        why: '지진은 땅속에 쌓인 큰 힘이 한꺼번에 터져 땅이 흔들리는 것이에요. 평소에 대피 방법을 연습해 두면 무섭더라도 몸이 먼저 안전한 곳을 찾아가요.',
+        ox: {
+          a: true,
+          q: '지진이 나면 책상 밑으로 들어가 머리를 지켜야 해요.',
+          exp: '떨어지는 물건에 다치지 않도록 책상 밑으로 들어가 머리를 지켜요.'
+        },
+        quiz: {
+          content: {
+            q: '충남 서천에서 난 지진의 규모는 얼마였을까요?',
+            options: ['10.5', '3.6', '1.2'],
+            answer: 1,
+            explain: '22일 밤 충남 서천에서 규모 3.6의 지진이 났어요.'
+          },
+          word: {
+            term: '대피',
+            q: '‘대피’는 무엇을 뜻할까요?',
+            options: ['위험한 곳에서 안전한 곳으로 피하는 것', '집에 불을 켜는 것', '친구와 노는 것'],
+            answer: 0,
+            explain: '대피는 다치지 않도록 위험한 곳에서 안전한 곳으로 빨리 옮겨 가는 것이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261228a7',
+        url: 'https://www.yna.co.kr/view/AKR20261227048400007?section=sports/all',
+        isMain: false,
+        age: 6,
+        field: 'sport',
+        source: '연합뉴스',
+        date: '12월 27일',
+        chars: '248자',
+        title: '코트 끝에서 날아간 26.5m 한 방!',
+        dek: '농구 코트 한쪽 끝에서 던진 공이 반대편 골대에 그대로 들어갔어요. 한국 프로농구에서 가장 먼 거리에서 넣은 골이에요.',
+        words: ['버저비터', '리바운드', '쿼터'],
+        keys: ['농구', '버저비터', '리바운드', '쿼터', '현대모비스', '베즐리', 'SK', '한국농구연맹', '26.5m', '기록'],
+        tags: ['스포츠'],
+        illo: 'basketball',
+        illoCap: '그림 · 멀리서 날아가 골대에 들어가는 공',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/2011-06-07_Basketball_in_hoop_still_shot.jpg/960px-2011-06-07_Basketball_in_hoop_still_shot.jpg',
+          w: 960,
+          h: 640,
+          alt: '농구 골대에 쏙 들어가는 농구공',
+          cap: '사진 · 골대에 들어가는 농구공 (자료 사진) · Ildar Sagdejev · Wikimedia Commons (CC BY-SA 4.0)'
+        },
+        chart: {
+          title: '가장 먼 버저비터 기록',
+          sub: '(m)',
+          max: 30,
+          items: [
+            {
+              label: '베즐리 (2026)',
+              value: 26.5,
+              display: '26.5m',
+              color: '#3C6B4E',
+              track: '#DDEBE2',
+              ink: '#1E3B29'
+            },
+            {
+              label: '조동현 (2001)',
+              value: 25,
+              display: '25m',
+              color: '#B07A23',
+              track: '#F3E7CF',
+              ink: '#6A4712'
+            }
+          ],
+          ticks: ['0m', '10m', '20m', '30m'],
+          foot: ['🏀 3쿼터 종료 직전 한 손으로 던진 슛', '🏆 2001년 기록을 1.5m 넘었어요'],
+          note: '코트를 가로질러 날아가 골대에 쏙 들어갔어요',
+          alt: '가장 먼 버저비터 기록: 베즐리 26.5m, 조동현 25m'
+        },
+        body: ['농구 코트 한쪽 끝에서 던진 공이 멀리 날아가 반대쪽 골대에 쏙 들어갔어요. 27일 현대모비스 베즐리 선수의 장면이에요.', '3쿼터가 끝나기 직전, 베즐리 선수는 공을 한 손으로 힘껏 던졌어요. 공은 코트를 가로질러 골대에 그대로 들어갔어요.', '한국농구연맹은 슛 거리가 26.5m라고 했어요. 2001년 조동현 선수의 25m를 넘은 가장 먼 기록이에요.', '현대모비스는 SK를 86대 79로 이겼어요. 멀어도 끝까지 던져 보면 공은 골대에 들어갈 수 있어요.'],
+        why: '농구 코트는 양쪽 끝에 골대가 하나씩 있어요. 26.5m는 어른이 걸어서 30걸음 넘게 가야 하는 먼 거리인데, 공이 그 길을 한 번에 날아간 거예요.',
+        ox: {
+          a: true,
+          q: '베즐리의 슛은 한국 프로농구에서 가장 먼 버저비터예요.',
+          exp: '26.5m로, 2001년 조동현 선수의 25m를 넘은 최장 거리 기록이에요.'
+        },
+        quiz: {
+          content: {
+            q: '베즐리가 던진 슛의 거리는 몇 m일까요?',
+            options: ['5m', '10m', '26.5m'],
+            answer: 2,
+            explain: '코트를 가로질러 날아간 이 슛의 거리는 26.5m였어요.'
+          },
+          word: {
+            term: '버저비터',
+            q: '‘버저비터’는 무엇일까요?',
+            options: ['첫 번째 골', '경기 종료를 알리는 소리와 함께 들어간 골', '심판이 넣은 골'],
+            answer: 1,
+            explain: '버저비터는 경기가 끝나는 종소리와 함께 들어간 골이에요.'
+          }
+        }
+      }
+    ],
+    credits: [
+      {
+        label: '1면 사진',
+        text: 'Dyker Lights (62317) · Rhododendrites · Wikimedia Commons (CC BY-SA 4.0)'
+      },
+      {
+        label: '2면 사진',
+        text: 'Usk Reservoir after the 2022 drought · Alan Hughes · Wikimedia Commons (CC BY-SA 2.0)'
+      },
+      {
+        label: '3면 사진',
+        text: 'HKU University Museum and Art Gallery hall visitors · Shaibariheis · Wikimedia Commons (CC BY-SA 3.0)'
+      },
+      {
+        label: '4면 사진',
+        text: 'Student orchestra concert in Stockholm · Megaost · Wikimedia Commons (CC BY 4.0)'
+      },
+      {
+        label: '5면 사진',
+        text: 'Singer performs on stage · PattayaPatrol · Wikimedia Commons (CC BY-SA 4.0)'
+      },
+      {
+        label: '6면 사진',
+        text: 'Students practice earthquake drill · Department of Foreign Affairs and Trade · Wikimedia Commons (CC BY 4.0)'
+      },
+      {
+        label: '7면 사진',
+        text: 'Basketball in hoop still shot · Ildar Sagdejev · Wikimedia Commons (CC BY-SA 4.0)'
+      }
+    ]
+  },
+
+ {
     iso: '2026-12-25',
     paper: '오늘의 신문',
     date: '2026년 12월 25일 금요일',
