@@ -15,6 +15,7 @@
        「☁️ 구글 드라이브에서 잠수네 자료를 자동 복원했어요」·「☁️ 구글 드라이브에서 도서관 목록을 자동 복원했어요」.
      · 일부러 지운 쪽(`readingCalendar.catClearedJamsune.v1`·`…Library.v1`)은 자동 복원하지 않는다 · 실패·오프라인은 조용히 넘어가고 안내 토스트만.
      · 잠수네·도서관 카드 상단에 작은 「☁️ 드라이브에서 불러오기」 수동 버튼 · 가져오기 직후 자동으로 드라이브에 저장(실패해도 기기 저장엔 영향 0).
+     · 새 파일이 아직 없거나 Apps Script가 v2(unknown_action)면 기존 catalog 파일(reading-catalog.json)로 대체 복원하고 새 파일을 만들어 둔다.
      · 잠수네·도서관 원본은 **절대 공개 저장소·공용 서버로 보내지 않는다** — 본인 구글 드라이브에만 읽고 쓴다.
      · sw.js CACHE `reading-calendar-v2` → `reading-calendar-v3`(`reading-calendar-` 접두사 한정 삭제 유지). -->
 <!-- v2.8.72 (2026-12-28): 읽을 목록 자동 삭제 — 제목 끝 괄호 부제 무시를 isBookRead 와 맞춤
@@ -30201,21 +30202,86 @@ async function catApplyPayload(kind, r){
   return n || 0;
 }
 
-async function catDriveLoadKind(kind){
-  const res = { kind: kind, exists: false, restored: 0, failed: false, error: '' };
+/* 새 파일(reading_jamsune_bundle.txt · reading_library_catalog.txt)이 아직 없을 때를 위한 옛 길 —
+   v2.8.39부터 드라이브에 함께 쌓아 둔 catalog 파일(reading-catalog.json, drive_list/drive_load)에
+   잠수네·도서관 목록이 함께 담겨 있으면 그걸로 대신 불러온다(Apps Script v2만 있어도 복원 가능). */
+async function catLegacyCatalogPayload(kind){
   try{
-    const r = await ggbGetJson(kind === 'jamsune' ? 'jamsune_load' : 'library_load', null, GB_TIMEOUT_BIG);
+    const ls = await ggbGetJson('drive_list', { app: GB_APP }, GB_TIMEOUT_BIG);
+    const items = Array.isArray(ls && ls.items) ? ls.items : [];
+    const cats = items.filter(it => it && it.kind === 'catalog' && it.fileId);
+    if(!cats.length) return null;
+    cats.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+    for(let i = 0; i < Math.min(cats.length, 3); i++){
+      let r = null;
+      try{ r = await ggbGetJson('drive_load', { app: GB_APP, fileId: cats[i].fileId }, GB_TIMEOUT_BIG); }catch(e){ continue; }
+      const p = (r && r.ok === true && r.exists !== false && r.payload) ? r.payload : null;
+      if(!p || typeof p !== 'object') continue;
+      const nm = String(cats[i].name || 'reading-catalog.json');
+      if(kind === 'jamsune'){
+        const out = {};
+        CAT_JAM_KEYS.forEach(k => { const v = p[k]; if(v && Array.isArray(v.items) && v.items.length) out[k] = v; });
+        if(Object.keys(out).length) return { payload: out, fileName: nm };
+      }else if(p.englib && Array.isArray(p.englib.items) && p.englib.items.length){
+        return { payload: p.englib, fileName: nm };
+      }
+    }
+  }catch(e){ /* 옛 파일도 없으면 그대로 exists:false */ }
+  return null;
+}
+
+/* 드라이브에서 한 쪽(잠수네·도서관) 불러오기 — 새 파일 → 없으면 옛 catalog 파일 */
+async function catDriveFetchKind(kind){
+  const res = { exists: false, payload: null, fileName: '', legacy: false, failed: false, error: '' };
+  let r = null, oldApp = false;
+  try{
+    r = await ggbGetJson(kind === 'jamsune' ? 'jamsune_load' : 'library_load', null, GB_TIMEOUT_BIG);
     if(!r || r.ok !== true) throw new Error('bad_response');
-    if(!r.exists || !r.payload) return res;
-    res.exists = true;
-    res.restored = await catApplyPayload(kind, r);
-    return res;
   }catch(e){
+    const msg = String((e && e.message) || e);
+    if(/unknown_action/.test(msg)) oldApp = true;   /* Apps Script가 v2(예전 판) */
+    else { res.failed = true; res.error = msg; return res; }
+  }
+  if(r && r.exists && r.payload){
+    res.exists = true; res.payload = r.payload; res.fileName = String(r.fileName || '');
+    return res;
+  }
+  /* 새 파일이 없거나 예전 판 Apps Script → 옛 catalog 파일(reading-catalog.json)로 한 번 더 */
+  const leg = await catLegacyCatalogPayload(kind);
+  if(leg){ res.exists = true; res.payload = leg.payload; res.fileName = leg.fileName; res.legacy = true; return res; }
+  if(oldApp){ res.failed = true; res.error = 'unknown_action'; }
+  return res;
+}
+function catErrNote(err){
+  const m = String(err || '');
+  if(!m) return '나중에 다시 시도할게요';
+  if(/offline|failed to fetch|networkerror|load failed|timeout|abort/i.test(m)) return '인터넷이 될 때 다시 시도할게요';
+  return ggbMsg(m);
+}
+
+async function catDriveLoadKind(kind){
+  const res = { kind: kind, exists: false, restored: 0, failed: false, error: '', legacy: false };
+  const f = await catDriveFetchKind(kind);
+  if(f.failed){
     res.failed = true;
-    res.error = String((e && e.message) || e);
+    res.error = f.error;
     console.info('[v2.8.73] ' + catKindName(kind) + ' 드라이브에서 불러오기 실패 · ' + res.error);
     return res;
   }
+  if(!f.exists || !f.payload) return res;
+  res.exists = true;
+  res.legacy = f.legacy;
+  try{
+    res.restored = await catApplyPayload(kind, f);
+  }catch(e){
+    res.failed = true;
+    res.error = String((e && e.message) || e);
+    console.info('[v2.8.73] ' + catKindName(kind) + ' 드라이브 복원 실패 · ' + res.error);
+    return res;
+  }
+  /* 옛 catalog 파일에서 되살렸으면 새 파일로도 다시 저장해 둔다(다음부터는 새 파일로 바로 복원) */
+  if(res.restored > 0 && f.legacy){ try{ catDriveSaveKind(kind, true, true).catch(() => {}); }catch(e){} }
+  return res;
 }
 
 function catToastSeq(list){
@@ -30242,7 +30308,7 @@ async function catAutoRestoreRun(){
     const out = { tried: jobs.map(j => j.kind), restored: [] };
     if(!jobs.length) return out;
     const rs = await Promise.all(jobs);
-    const msgs = [], failed = [];
+    const msgs = [], failed = []; let err0 = '';
     rs.forEach(r => {
       if(r.restored > 0){
         out.restored.push(r.kind);
@@ -30251,9 +30317,10 @@ async function catAutoRestoreRun(){
           : '☁️ 구글 드라이브에서 도서관 목록을 자동 복원했어요');
       }else if(r.failed){
         failed.push(catKindName(r.kind));
+        if(!err0) err0 = r.error;
       }
     });
-    if(failed.length) msgs.push('☁️ 구글 드라이브에서 ' + failed.join('·') + ' 자료를 불러오지 못했어요 · 나중에 다시 시도할게요');
+    if(failed.length) msgs.push('☁️ 구글 드라이브에서 ' + failed.join('·') + ' 자료를 불러오지 못했어요 · ' + catErrNote(err0));
     if(msgs.length) catToastSeq(msgs);
     out.failed = failed;
     return out;
@@ -30270,10 +30337,9 @@ async function catCloudManual(kind){
   catAutoBusy = true;
   if(btn){ btn.disabled = true; }
   try{
-    let r;
-    try{ r = await ggbGetJson(kind === 'jamsune' ? 'jamsune_load' : 'library_load', null, GB_TIMEOUT_BIG); }
-    catch(e){ toast('☁️ 드라이브에서 불러오지 못했어요 · ' + ggbMsg(e)); return 0; }
-    if(!r || r.ok !== true || !r.exists || !r.payload){
+    const f = await catDriveFetchKind(kind);
+    if(f.failed){ toast('☁️ 드라이브에서 불러오지 못했어요 · ' + catErrNote(f.error)); return 0; }
+    if(!f.exists || !f.payload){
       toast('☁️ 드라이브에 저장된 ' + catKindName(kind) + ' 자료가 없어요');
       return 0;
     }
@@ -30282,8 +30348,9 @@ async function catCloudManual(kind){
       const q = '☁️ 드라이브에 저장된 ' + catKindName(kind) + ' 자료로 이 기기의 자료를 바꿀까요?\n\n지금 이 기기에 있는 ' + catKindName(kind) + ' 자료가 드라이브 자료로 바뀌어요.';
       if(!confirm(q)) return 0;
     }
-    const n = await catApplyPayload(kind, r);
+    const n = await catApplyPayload(kind, f);
     if(!n){ toast('☁️ 드라이브에 저장된 ' + catKindName(kind) + ' 자료가 비어 있어요'); return 0; }
+    if(f.legacy){ try{ catDriveSaveKind(kind, true, true).catch(() => {}); }catch(e){} }
     toast(kind === 'jamsune' ? '☁️ 구글 드라이브에서 잠수네 자료를 불러왔어요' : '☁️ 구글 드라이브에서 도서관 목록을 불러왔어요');
     return n;
   } finally {
