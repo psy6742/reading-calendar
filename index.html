@@ -8,6 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.73 (2026-12-28): ☁️ 잠수네·도서관 자료 — IndexedDB가 비었을 때 개인 구글 드라이브(피클_앱_백업)에서 자동 복원 + 저장 시 따로 자동 백업
+     · 드라이브 파일 2개 분리 — `피클_앱_백업/reading_jamsune_bundle.txt`(잠수네 5종) · `피클_앱_백업/reading_library_catalog.txt`(도서관 장서 표)
+       Apps Script v3(`downloads/reading-calendar-apps-script-v3.js`·`.txt`)의 `jamsune_save`/`jamsune_load` · `library_save`/`library_load` action.
+     · 앱 시작 시 IndexedDB(readingCalendarJamsune)에서 **빈 쪽만** 조용히 자동으로 불러와 복원 — 이미 들어 있는 쪽은 호출 0. 복원 토스트
+       「☁️ 구글 드라이브에서 잠수네 자료를 자동 복원했어요」·「☁️ 구글 드라이브에서 도서관 목록을 자동 복원했어요」.
+     · 일부러 지운 쪽(`readingCalendar.catClearedJamsune.v1`·`…Library.v1`)은 자동 복원하지 않는다 · 실패·오프라인은 조용히 넘어가고 안내 토스트만.
+     · 잠수네·도서관 카드 상단에 작은 「☁️ 드라이브에서 불러오기」 수동 버튼 · 가져오기 직후 자동으로 드라이브에 저장(실패해도 기기 저장엔 영향 0).
+     · 잠수네·도서관 원본은 **절대 공개 저장소·공용 서버로 보내지 않는다** — 본인 구글 드라이브에만 읽고 쓴다.
+     · sw.js CACHE `reading-calendar-v2` → `reading-calendar-v3`(`reading-calendar-` 접두사 한정 삭제 유지). -->
 <!-- v2.8.72 (2026-12-28): 읽을 목록 자동 삭제 — 제목 끝 괄호 부제 무시를 isBookRead 와 맞춤
      · wishSameBookAs(w, rec): 제목 정규화 비교 → (한쪽에만 끝 괄호가 있을 때) libCleanTitle 로 끝 괄호를 뗀 키 비교.
      · `아기곰 이빨이 흔들거려요! (제인 채프먼 그림)` ↔ `아기곰 이빨이 흔들거려요!`, `콩닥콩닥 콩닥병 (사계절 그림책 #28)` ↔ `콩닥콩닥 콩닥병` 자동 삭제.
@@ -1905,6 +1914,13 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .jam-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .jam-title{display:flex;align-items:center;gap:8px;min-width:0}
 .jam-title h2{font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+/* v2.8.73: 잠수네·도서관 카드 상단 「☁️ 드라이브에서 불러오기」 수동 버튼 */
+.cat-cloud{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border:1px solid #D7E2EF;background:#F4F9FE;color:#3A5A79;border-radius:999px;padding:4px 9px;font-size:10.5px;font-weight:800;letter-spacing:-.25px;line-height:1.25;font-family:inherit;white-space:nowrap;cursor:pointer}
+.cat-cloud:active{transform:scale(.97)}
+.cat-cloud[disabled]{opacity:.55}
+#engLibCard .jam-head{flex-wrap:wrap;row-gap:6px}
+#engLibCard .jam-title{flex:0 1 auto;flex-wrap:wrap;row-gap:4px}
+#engLibCard .cat-cloud{margin-left:2px}
 #jamSeg{margin-top:12px}
 .jam-imp{margin-top:12px;border:1px solid #EEEAE0;background:#FBFAF6;border-radius:16px;overflow:hidden}
 .jam-imp-top{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;text-align:left}
@@ -6229,6 +6245,8 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
           <h2>잠수네</h2>
           <span class="badge" id="jamBadge">–</span>
         </div>
+        <!-- v2.8.73: ☁️ 드라이브에서 잠수네 자료 다시 불러오기 (자동 복원 실패·수동 재시도용) -->
+        <button class="cat-cloud" id="jamCloudBtn" type="button" aria-label="구글 드라이브에서 잠수네 자료 불러오기">☁️ 드라이브에서 불러오기</button>
       </div>
 
       <div class="jam-imp" id="jamImp">
@@ -6268,6 +6286,8 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
         <div class="jam-title">
           <h2>도서관</h2>
           <span class="badge" id="elBadge">0권</span>
+          <!-- v2.8.73: ☁️ 드라이브에서 도서관 장서 표 다시 불러오기 (자동 복원 실패·수동 재시도용) -->
+          <button class="cat-cloud" id="elCloudBtn" type="button" aria-label="구글 드라이브에서 도서관 목록 불러오기">☁️ 드라이브에서 불러오기</button>
         </div>
         <!-- v2.8.35 1안: 도서관 구분 알약(전체·용두·답십리)을 헤더 줄 오른쪽 끝으로 -->
         <div class="el-hlib" id="elFiltLib"><div class="el-chips" id="elLibRow"></div></div>
@@ -8250,6 +8270,8 @@ function cloudCatalogApply(cat){
 function cloudCatChanged(){
   cloudCatDeepForget();
   try{ if(ggbReady()) ggbTouch(JSON.stringify(db)); }catch(e){}
+  /* v2.8.73: 잠수네·도서관 파일(reading_jamsune_bundle.txt · reading_library_catalog.txt)로도 곧바로 비동기 저장 */
+  try{ catDriveAutoSave(); }catch(e){}
 }
 /* 백업 파일(JSON 복원·드라이브 날짜별 복원)에 담긴 기록으로 이 기기를 그대로 맞춘다.
    · 기기 전용 데이터는 건드리지 않는다 — 대출증(readingCalendar.loanCards.v1),
@@ -8450,6 +8472,8 @@ function ggbReadInputs(){
   if(u && u.value !== url) u.value = url;
   const cur = ggbStore();
   ggbWrite({ url: url, code: code, device: dev || cur.device || ggbDeviceGuess() });
+  /* v2.8.73: 백업 설정을 처음 넣는 순간에도 잠수네·도서관이 비어 있으면 드라이브에서 자동 복원해 본다 */
+  try{ catAutoRan = false; if(ggbReady()) setTimeout(function(){ try{ catAutoRestoreRun(); }catch(e){} }, 60); }catch(e){}
   const st = ggbGet();
   ggbShow(st.at ? ('📊 마지막 동기화 ' + ggbFmt(st.at) + (st.driveAt ? ' · 드라이브 ' + ggbFmt(st.driveAt) : ''))
     : (ggbReady() ? '아직 구글에 백업한 적이 없어요' : '웹 앱 URL과 백업 코드를 넣어 주세요'), false);
@@ -24560,6 +24584,13 @@ function jamGet(key){
 }
 function jamPut(key, val){
   jamMem[key] = val;
+  /* v2.8.73: 잠수네·도서관 목록이 새로 들어왔으니 '일부러 지움' 표시를 푼다(다음 실행부터 자동 복원 대상) */
+  try{
+    if(val && Array.isArray(val.items) && val.items.length){
+      if(key === 'englib') catClearedUnmark('library');
+      else if(key === 'ko' || key === 'en' || key === 'kobest' || key === 'kocl' || key === 'encl') catClearedUnmark('jamsune');
+    }
+  }catch(e){}
   return jamDb().then(d => {
     if(!d) return false;
     return new Promise((res, rej) => {
@@ -25102,6 +25133,8 @@ function jamClearAll(){
   save();
   render();
   Promise.all([jamDel('ko'), jamDel('en'), jamDel('kobest'), jamDel('kocl'), jamDel('encl')]).then(() => { jamSyncImp(); cloudCatClearedCheck(); cloudCatChanged(); });
+  /* v2.8.73: 일부러 지운 잠수네 자료 — 다음 실행에서 드라이브에서 저절로 되살리지 않는다(수동 버튼으로만 불러오기) */
+  try{ catClearedMark('jamsune'); }catch(e){}
   jam.ko = null; jam.en = null;
   JAM_LISTS.forEach(L => { jam.lists[L.k] = null; jam.lbuilt[L.k] = false; jam.lkey[L.k] = 0; });
   if(view.ymode === 'jam') renderJam();
@@ -30028,6 +30061,246 @@ async function catPayloadDeep(base){
 }
 window.__cloudCat = { stamp: catStampOf, payload: catPayloadOf, payloadDeep: catPayloadDeep, apply: catApplyOf, get: (k) => jamGet(k) };
 
+/* ---------- v2.8.73: ☁️ 잠수네·도서관 — 드라이브 자동 백업 · 자동 복원 ----------
+   안드로이드 폰(삼성 인터넷)이 저장공간이 부족할 때 IndexedDB(readingCalendarJamsune, 약 2.9MB)를
+   비우면 잠수네 5종과 도서관 장서 표가 함께 사라진다.
+   → 본인 구글 드라이브 「피클_앱_백업」 맨 위 파일 2개를 따로 두고(절대 공개 저장소·공용 서버 아님),
+     · reading_jamsune_bundle.txt   — 잠수네 5종(ko·en·kobest·kocl·encl)  → action jamsune_save / jamsune_load
+     · reading_library_catalog.txt  — 도서관 장서 표(englib)               → action library_save / library_load
+   ① 잠수네 전체 불러오기·도서관 엑셀 불러오기로 기기에 저장되면 곧바로 드라이브에도 비동기 저장
+      (실패해도 기기 저장에는 영향 0)
+   ② 앱을 열 때 IndexedDB가 빈 쪽만 조용히 자동으로 불러와 복원 — 이미 들어 있는 쪽은 호출 0
+   ③ 잠수네·도서관 카드 상단의 「☁️ 드라이브에서 불러오기」 수동 버튼으로 언제든 다시 시도 */
+const CAT_JAM_KEYS = ['ko', 'en', 'kobest', 'kocl', 'encl'];
+const CAT_CLEAR_KEYS = { jamsune: 'readingCalendar.catClearedJamsune.v1', library: 'readingCalendar.catClearedLibrary.v1' };
+let catAutoBusy = false, catAutoRan = false;
+
+function catClearedMark(kind){
+  const k = CAT_CLEAR_KEYS[kind]; if(!k) return;
+  try{ localStorage.setItem(k, new Date().toISOString()); }catch(e){}
+}
+function catClearedUnmark(kind){
+  const k = CAT_CLEAR_KEYS[kind]; if(!k) return;
+  try{ localStorage.removeItem(k); }catch(e){}
+}
+function catClearedFlag(kind){
+  const k = CAT_CLEAR_KEYS[kind]; if(!k) return false;
+  try{ return !!localStorage.getItem(k); }catch(e){ return false; }
+}
+function catKindName(kind){ return kind === 'jamsune' ? '잠수네' : '도서관'; }
+
+/* 이 기기에 그 목록이 들어 있는지 — 메모리(jam·elS) 또는 IndexedDB */
+async function catJamsuneHas(){
+  if(jam.ko || jam.en || (jam.lists && (jam.lists.kobest || jam.lists.kocl || jam.lists.encl))) return true;
+  for(let i = 0; i < CAT_JAM_KEYS.length; i++){
+    try{ const v = await jamGet(CAT_JAM_KEYS[i]); if(v && Array.isArray(v.items) && v.items.length) return true; }catch(e){}
+  }
+  return false;
+}
+async function catLibraryHas(){
+  if(Array.isArray(elS.items) && elS.items.length) return true;
+  try{ const v = await jamGet('englib'); if(v && Array.isArray(v.items) && v.items.length) return true; }catch(e){}
+  return false;
+}
+
+/* 드라이브로 보낼 payload — 잠수네는 5종을 한 묶음으로, 도서관은 장서 표 하나로 */
+async function catJamsunePayload(){
+  const out = {}; let any = false;
+  for(let i = 0; i < CAT_JAM_KEYS.length; i++){
+    const k = CAT_JAM_KEYS[i];
+    const m = (k === 'ko') ? jam.ko : (k === 'en' ? jam.en : (jam.lists ? jam.lists[k] : null));
+    if(m && Array.isArray(m.items) && m.items.length){ out[k] = m; any = true; continue; }
+    try{ const v = await jamGet(k); if(v && Array.isArray(v.items) && v.items.length){ out[k] = v; any = true; } }catch(e){}
+  }
+  return any ? out : null;
+}
+function catJamsuneSig(p){
+  if(!p) return '';
+  return CAT_JAM_KEYS.map(k => k + ':' + (p[k] ? ((Number(p[k].at) || 0) + ':' + p[k].items.length) : '-')).join(',');
+}
+async function catLibraryPayload(){
+  if(Array.isArray(elS.items) && elS.items.length){
+    return { v: 1, at: Number(elS.at) || Date.now(), rows: Number(elS.rows) || 0, skipped: Number(elS.skipped) || 0,
+      files: Array.isArray(elS.files) ? elS.files : [], items: elS.items };
+  }
+  try{
+    const v = await jamGet('englib');
+    if(v && Array.isArray(v.items) && v.items.length){
+      return { v: 1, at: Number(v.at) || Date.now(), rows: Number(v.rows) || 0, skipped: Number(v.skipped) || 0,
+        files: Array.isArray(v.files) ? v.files : [], items: v.items };
+    }
+  }catch(e){}
+  return null;
+}
+function catLibrarySig(p){ return p ? ('l:' + (Number(p.at) || 0) + ':' + p.items.length) : ''; }
+
+/* 드라이브 저장 — jamsune_save / library_save (비동기 · 실패해도 기기 저장엔 영향 0)
+   빈 목록으로 드라이브 파일을 덮어쓰지 않고, 같은 내용이면 다시 보내지 않는다. */
+async function catDriveSaveKind(kind, force, quiet){
+  if(!ggbReady()) return null;
+  try{
+    const payload = kind === 'jamsune' ? await catJamsunePayload() : await catLibraryPayload();
+    if(!payload) return null;
+    const sig = kind === 'jamsune' ? catJamsuneSig(payload) : catLibrarySig(payload);
+    const key = kind === 'jamsune' ? 'jSaved' : 'lSaved';
+    if(!force && ggbGet()[key] === sig) return { skipped: true };
+    const summary = kind === 'jamsune'
+      ? ('잠수네 ' + Object.keys(payload).length + '종 · ' + Object.keys(payload).reduce((s, k) => s + payload[k].items.length, 0) + '권')
+      : ('도서관 장서 ' + payload.items.length + '권');
+    const r = await ggbPostJson({
+      action: kind === 'jamsune' ? 'jamsune_save' : 'library_save',
+      summary: summary, payload: payload
+    }, GB_TIMEOUT_BIG);
+    const patch = {};
+    patch[key] = sig;
+    patch[kind === 'jamsune' ? 'jAt' : 'lAt'] = new Date().toISOString();
+    if(r && r.fileName) patch[kind === 'jamsune' ? 'jFile' : 'lFile'] = String(r.fileName);
+    ggbWrite(patch);
+    catClearedUnmark(kind);
+    try{ cloudCatClearedClear(); }catch(e){}
+    return r;
+  }catch(e){
+    console.info('[v2.8.73] ' + catKindName(kind) + ' 드라이브 저장 실패 · ' + ((e && e.message) || e));
+    if(!quiet) toast('☁️ 드라이브에 ' + catKindName(kind) + ' 자료를 저장하지 못했어요 · 기기에는 저장됐어요');
+    return null;
+  }
+}
+/* 목록이 바뀌면(cloudCatChanged) — 잠수네는 잠수네 파일, 도서관은 도서관 파일로 곧바로 저장 */
+function catDriveAutoSave(){
+  if(!ggbReady()) return;
+  setTimeout(function(){
+    if(!ggbReady()) return;
+    try{ catDriveSaveKind('jamsune', false, true).catch(() => {}); }catch(e){}
+    try{ catDriveSaveKind('library', false, true).catch(() => {}); }catch(e){}
+  }, 0);
+}
+
+/* 드라이브에서 받은 payload → IndexedDB·메모리·화면에 복원 */
+async function catApplyPayload(kind, r){
+  const payload = (r && typeof r === 'object' && r.payload !== undefined) ? r.payload : r;
+  if(!payload || typeof payload !== 'object') return 0;
+  if(kind === 'jamsune'){
+    const clean = {};
+    CAT_JAM_KEYS.forEach(k => { const v = payload[k]; if(v && Array.isArray(v.items) && v.items.length) clean[k] = v; });
+    if(!Object.keys(clean).length) return 0;
+    const n = await catApplyOf(clean);
+    const patch = { jSaved: catJamsuneSig(clean), jAt: new Date().toISOString() };
+    if(r && r.fileName) patch.jFile = String(r.fileName);
+    ggbWrite(patch);
+    catClearedUnmark('jamsune');
+    return n || 0;
+  }
+  if(!Array.isArray(payload.items) || !payload.items.length) return 0;
+  const eg = { v: 1, at: Number(payload.at) || Date.now(), rows: Number(payload.rows) || 0, skipped: Number(payload.skipped) || 0,
+    files: Array.isArray(payload.files) ? payload.files : [], items: payload.items };
+  const n = await catApplyOf({ englib: eg });
+  const patch = { lSaved: catLibrarySig(eg), lAt: new Date().toISOString() };
+  if(r && r.fileName) patch.lFile = String(r.fileName);
+  ggbWrite(patch);
+  catClearedUnmark('library');
+  return n || 0;
+}
+
+async function catDriveLoadKind(kind){
+  const res = { kind: kind, exists: false, restored: 0, failed: false, error: '' };
+  try{
+    const r = await ggbGetJson(kind === 'jamsune' ? 'jamsune_load' : 'library_load', null, GB_TIMEOUT_BIG);
+    if(!r || r.ok !== true) throw new Error('bad_response');
+    if(!r.exists || !r.payload) return res;
+    res.exists = true;
+    res.restored = await catApplyPayload(kind, r);
+    return res;
+  }catch(e){
+    res.failed = true;
+    res.error = String((e && e.message) || e);
+    console.info('[v2.8.73] ' + catKindName(kind) + ' 드라이브에서 불러오기 실패 · ' + res.error);
+    return res;
+  }
+}
+
+function catToastSeq(list){
+  (list || []).forEach((m, i) => {
+    if(!i){ try{ toast(m); }catch(e){} return; }
+    setTimeout(function(){ try{ toast(m); }catch(e){} }, i * 2600);
+  });
+}
+
+/* 앱 시작 자동 복원 — IndexedDB가 빈 쪽만. 이미 들어 있는 쪽·일부러 지운 쪽은 부르지 않는다. */
+async function catAutoRestoreRun(){
+  if(catAutoBusy || catAutoRan) return { tried: [], restored: [] };
+  catAutoRan = true;
+  if(!ggbReady()) return { tried: [], restored: [] };
+  catAutoBusy = true;
+  try{
+    try{ await elBoot(); }catch(e){}
+    const jamEmpty = !(await catJamsuneHas());
+    const libEmpty = !(await catLibraryHas());
+    const legacyCleared = (function(){ try{ return cloudCatCleared(); }catch(e){ return false; } })();
+    const jobs = [];
+    if(jamEmpty && !catClearedFlag('jamsune') && !legacyCleared) jobs.push(catDriveLoadKind('jamsune'));
+    if(libEmpty && !catClearedFlag('library') && !legacyCleared) jobs.push(catDriveLoadKind('library'));
+    const out = { tried: jobs.map(j => j.kind), restored: [] };
+    if(!jobs.length) return out;
+    const rs = await Promise.all(jobs);
+    const msgs = [], failed = [];
+    rs.forEach(r => {
+      if(r.restored > 0){
+        out.restored.push(r.kind);
+        msgs.push(r.kind === 'jamsune'
+          ? '☁️ 구글 드라이브에서 잠수네 자료를 자동 복원했어요'
+          : '☁️ 구글 드라이브에서 도서관 목록을 자동 복원했어요');
+      }else if(r.failed){
+        failed.push(catKindName(r.kind));
+      }
+    });
+    if(failed.length) msgs.push('☁️ 구글 드라이브에서 ' + failed.join('·') + ' 자료를 불러오지 못했어요 · 나중에 다시 시도할게요');
+    if(msgs.length) catToastSeq(msgs);
+    out.failed = failed;
+    return out;
+  } finally {
+    catAutoBusy = false;
+  }
+}
+
+/* 카드 상단 「☁️ 드라이브에서 불러오기」 — 수동 다시 불러오기(자동 복원 실패·기기 자료가 이상할 때) */
+async function catCloudManual(kind){
+  if(catAutoBusy){ toast('☁️ 드라이브에서 불러오는 중이에요 · 잠시만요'); return 0; }
+  if(!ggbReady()){ toast('☁️ 구글 백업 설정(웹 앱 URL·백업 코드)을 먼저 넣어 주세요'); return 0; }
+  const btn = document.getElementById(kind === 'jamsune' ? 'jamCloudBtn' : 'elCloudBtn');
+  catAutoBusy = true;
+  if(btn){ btn.disabled = true; }
+  try{
+    let r;
+    try{ r = await ggbGetJson(kind === 'jamsune' ? 'jamsune_load' : 'library_load', null, GB_TIMEOUT_BIG); }
+    catch(e){ toast('☁️ 드라이브에서 불러오지 못했어요 · ' + ggbMsg(e)); return 0; }
+    if(!r || r.ok !== true || !r.exists || !r.payload){
+      toast('☁️ 드라이브에 저장된 ' + catKindName(kind) + ' 자료가 없어요');
+      return 0;
+    }
+    const has = kind === 'jamsune' ? await catJamsuneHas() : await catLibraryHas();
+    if(has){
+      const q = '☁️ 드라이브에 저장된 ' + catKindName(kind) + ' 자료로 이 기기의 자료를 바꿀까요?\n\n지금 이 기기에 있는 ' + catKindName(kind) + ' 자료가 드라이브 자료로 바뀌어요.';
+      if(!confirm(q)) return 0;
+    }
+    const n = await catApplyPayload(kind, r);
+    if(!n){ toast('☁️ 드라이브에 저장된 ' + catKindName(kind) + ' 자료가 비어 있어요'); return 0; }
+    toast(kind === 'jamsune' ? '☁️ 구글 드라이브에서 잠수네 자료를 불러왔어요' : '☁️ 구글 드라이브에서 도서관 목록을 불러왔어요');
+    return n;
+  } finally {
+    catAutoBusy = false;
+    if(btn){ btn.disabled = false; }
+  }
+}
+
+(function catCloudBind(){
+  const jb = document.getElementById('jamCloudBtn');
+  if(jb) jb.addEventListener('click', () => { try{ catCloudManual('jamsune'); }catch(e){} });
+  const eb = document.getElementById('elCloudBtn');
+  if(eb) eb.addEventListener('click', () => { try{ catCloudManual('library'); }catch(e){} });
+})();
+/* 앱을 열고 잠시 뒤(다른 시작 작업이 끝난 다음) 빈 쪽만 조용히 자동 복원 */
+setTimeout(function(){ try{ catAutoRestoreRun(); }catch(e){} }, 900);
+
 function elExposeHooks(){
   if(!window.__rc) return false;
   window.__rc.engLib = {
@@ -30112,7 +30385,7 @@ function elExposeHooks(){
     resetList: elResetList,
     item: i => (elS.items[i] ? { title: elS.items[i][0], author: elS.items[i][1], isbn: elS.items[i][3], level: elS.items[i][4], kind: elS.items[i][5], rec: elS.items[i][6] } : null),
     recordsFor: i => (elS.items[i] ? elRecordsFor(elS.items[i]) : []),
-    clear: () => { elS.items = []; elS.files = []; elS.rows = 0; elS.skipped = 0; elReindex(); elSaveData(); cloudCatClearedCheck(); cloudCatChanged(); renderEngLib(); return true; }
+    clear: () => { elS.items = []; elS.files = []; elS.rows = 0; elS.skipped = 0; elReindex(); elSaveData(); cloudCatClearedCheck(); cloudCatChanged(); renderEngLib(); try{ catClearedMark('library'); }catch(e){} return true; }
   };
   window.__rc.libPopup = {
     open: libHoldingsOpen,
@@ -30932,7 +31205,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.72',
+  version: '2.8.73',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -31838,6 +32111,26 @@ window.__rc = {
       return true;
     },
     conflictFirst: !!$('#jlcfWrap'),
+  },
+  /* v2.8.73: ☁️ 잠수네·도서관 드라이브 자동 백업·복원 확인용 */
+  catDrive: {
+    state: () => ({
+      ran: catAutoRan, busy: catAutoBusy,
+      jSaved: String(ggbGet().jSaved || ''), lSaved: String(ggbGet().lSaved || ''),
+      jFile: String(ggbGet().jFile || ''), lFile: String(ggbGet().lFile || ''),
+      cleared: { jamsune: catClearedFlag('jamsune'), library: catClearedFlag('library') },
+      buttons: {
+        jamsune: (function(){ const b = document.getElementById('jamCloudBtn'); return b ? b.textContent.trim() : ''; })(),
+        library: (function(){ const b = document.getElementById('elCloudBtn'); return b ? b.textContent.trim() : ''; })()
+      }
+    }),
+    hasJamsune: () => catJamsuneHas(),
+    hasLibrary: () => catLibraryHas(),
+    auto: () => { catAutoRan = false; return catAutoRestoreRun(); },
+    manual: (kind) => catCloudManual(kind),
+    save: (kind) => catDriveSaveKind(kind, true, true),
+    payloadJamsune: () => catJamsunePayload(),
+    payloadLibrary: () => catLibraryPayload()
   },
   /* v2.5 잠수네 탭·기기 저장 확인용 */
   jamApi: {
