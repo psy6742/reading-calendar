@@ -70,12 +70,22 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // 외부(표지 그림·CDN 글꼴·Google Fonts 스타일): 캐시 우선, API 는 그대로 통과
+  // 외부: 캐시하지 않는다.
+  // 표지 그림·CDN 글꼴·Google Fonts 스타일은 캐시 우선,
+  // API(구글 시트·드라이브·책 검색·도서관·사전 등)는 그대로 통과하되 오프라인엔 조용한 빈 응답
   if (url.origin !== self.location.origin) {
     const dest = req.destination || '';
     if (dest === 'image' || dest === 'font' || dest === 'style') {
       e.respondWith(crossOriginAsset(req, dest));
+      return;
     }
+    if (dest === 'script') {
+      // JSONP(callback=…) 책 검색만 조용히 받아 준다. CDN 스크립트·모듈은 건드리지 않는다
+      let cb = '';
+      try { cb = new URL(req.url).searchParams.get('callback') || ''; } catch (e) {}
+      if (!cb) return;
+    }
+    e.respondWith(crossOriginPass(req, dest));
     return;
   }
 
@@ -131,6 +141,29 @@ async function cacheFirst(req, url) {
     return res;
   } catch (err) {
     return new Response('', { status: 504, statusText: 'Offline' });
+  }
+}
+
+/* 외부 API — 캐시하지 않고 온라인이면 그대로 통과.
+   오프라인이면 앱이 '연결 안 됨'으로 조용히 처리하도록 ok:false JSON 200 을 돌려준다
+   (응답 없이 실패시키면 브라우저 콘솔에 net::ERR 오류가 남는다.
+    book 검색은 items/docs/results 가 없으면 '결과 없음'으로, 백업 API 는 ok:false 로 실패 처리한다) */
+async function crossOriginPass(req, dest) {
+  try {
+    return await fetch(req);
+  } catch (err) {
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' };
+    if (dest === 'script') {
+      let cb = '';
+      try { cb = new URL(req.url).searchParams.get('callback') || ''; } catch (e) {}
+      if (/^[\w$.]+$/.test(cb)) {
+        return new Response(cb + '({"ok":false,"error":"offline"});', {
+          status: 200, headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+      return new Response('', { status: 200, headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Access-Control-Allow-Origin': '*' } });
+    }
+    return new Response('{"ok":false,"error":"offline"}', { status: 200, headers: h });
   }
 }
 
