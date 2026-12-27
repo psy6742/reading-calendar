@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.72 (2026-12-28): 읽을 목록 자동 삭제 — 제목 끝 괄호 부제 무시를 isBookRead 와 맞춤
+     · wishSameBookAs(w, rec): 제목 정규화 비교 → (한쪽에만 끝 괄호가 있을 때) libCleanTitle 로 끝 괄호를 뗀 키 비교.
+     · `아기곰 이빨이 흔들거려요! (제인 채프먼 그림)` ↔ `아기곰 이빨이 흔들거려요!`, `콩닥콩닥 콩닥병 (사계절 그림책 #28)` ↔ `콩닥콩닥 콩닥병` 자동 삭제.
+     · 양쪽 다 괄호가 있으면 `시리즈 (1)` ↔ `시리즈 (2)` 같은 권수 구분을 지키려고 떼지 않는다. 지은이 확인(wa·ra·jamAuthorPhoneticMatch)은 그대로.
+     · sw.js CACHE reading-calendar-v1 → reading-calendar-v2 (접두사 삭제 보호는 그대로). -->
 <!-- v2.8.71 (2026-12-27): 도서관 소장 팝업 「도서관 홈페이지 열기」 검색어 — 제목 끝 괄호 제거
      · libHomeLink(book, site)의 검색어 q에 libCleanTitle(rawQ) || rawQ 적용 — `내 동생은 고릴라 입니다 (미세기 우리 그림책 #01)` → `내 동생은 고릴라 입니다`.
      · libCleanTitle = libTitleNoTailBracket: 제목 **끝**의 괄호(시리즈·권수 메모)만 떼고 가운데 괄호는 그대로 두며, 떼고 나서 2글자 미만이면 원본을 유지.
@@ -15070,7 +15075,11 @@ function removeFromWish(id){
    (한쪽에 지은이가 비어 있으면 제목·구분만 본다 — 앱의 isBookRead와 같은 태도)
    v2.8.43: 제목은 띄어쓰기를 무시하고도 견준다 — isBookRead·jamKeysFor가 띄어쓰기를 지운 키까지
      보기 때문에 '테푸할아버지의 요술 테이프'(ISBN 없음)와 '테푸할아버지의 요술테이프'(ISBN 있음)가
-     카드에는 ✓ 읽음으로 뜨면서 읽을 목록에서는 빠지지 않던 자리를 맞춘다. */
+     카드에는 ✓ 읽음으로 뜨면서 읽을 목록에서는 빠지지 않던 자리를 맞춘다.
+   v2.8.72: 제목 끝 괄호(시리즈·판본·『… 그림』 같은 덧붙임)도 무시한다 — isBookRead/jamKeysFor 는
+     끝 괄호를 뗀 키로도 ✓ 읽음을 붙이므로 그 기준과 맞춘다. 다만 **한쪽에만** 끝 괄호가 있을 때만
+     뗀다: 양쪽 다 괄호가 있으면 '시리즈 (1)'과 '시리즈 (2)'처럼 권수·판을 가르는 괄호일 수 있어
+     떼지 않는다. 가운데 괄호는 건드리지 않는다(libCleanTitle = libTitleNoTailBracket). */
 function wishIsbnKey(v){
   return String(v == null ? '' : v).replace(/[^0-9Xx]/g, '').toUpperCase();
 }
@@ -15083,11 +15092,19 @@ function wishSameBookAs(w, rec){
   if(wl !== rl) return false;
   const wt = jamNorm(w.title), rt = jamNorm(rec.title);
   if(!wt || !rt) return false;
-  if(wt !== rt){
-    /* v2.8.43: 띄어쓰기만 다르면 같은 책 (구분·지은이 확인은 아래에서 그대로 한다) */
-    const ws = wt.replace(/ /g, ''), rs = rt.replace(/ /g, '');
-    if(!ws || ws !== rs) return false;
+  /* v2.8.43: 띄어쓰기만 다르면 같은 책 (구분·지은이 확인은 아래에서 그대로 한다) */
+  const sameT = (a, b) => {
+    if(!a || !b) return false;
+    const as = a.replace(/ /g, ''), bs = b.replace(/ /g, '');
+    return !!as && as === bs;
+  };
+  let same = sameT(wt, rt);
+  if(!same){
+    const wb = libHasTailBracket(w.title), rb = libHasTailBracket(rec.title);
+    if(wb && !rb) same = sameT(jamNorm(libCleanTitle(w.title) || w.title), rt);
+    else if(!wb && rb) same = sameT(wt, jamNorm(libCleanTitle(rec.title) || rec.title));
   }
+  if(!same) return false;
   const wa = jamNormAuthor(w.author), ra = jamNormAuthor(rec.author);
   /* v2.8.44: 한쪽은 한글·다른 쪽은 영문으로 적은 같은 지은이('제프 맥' ↔ 'Jeff Mack')도 같은 책 */
   if(wa && ra && wa !== ra && !jamAuthorPhoneticMatch(w.author, rec.author)) return false;
@@ -30915,7 +30932,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.71',
+  version: '2.8.72',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -31525,6 +31542,8 @@ window.__rc = {
   },
   /* v2.8.14: 읽을 목록 카드 → 세부수정 시트 확인용 */
   wishApi: {
+    /* v2.8.72: 읽을 목록 자동 삭제 판정(끝 괄호 무시) 확인용 */
+    sameBook: (w, rec) => wishSameBookAs(w, rec),
     items: () => db.wishlist.map(w => ({ id: w.id, title: w.title, author: w.author || '', publisher: w.publisher || '',
       lang: w.lang, jlevel: w.jlevel || '', folderId: w.folderId || '', memo: memoOf(w), interlibrary: w.interlibrary === true })),
     add: (o) => {
