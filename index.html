@@ -40772,6 +40772,13 @@ body.dict-body{overflow:hidden;background:#FBF4E6}
   #kNews .knd-qopt{min-height:30px;padding:5px 9px}
 }
 </style>
-
+<script>
+/* 오프라인(홈 화면 앱) 지원 — 서비스 워커 등록 (sw.js) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
