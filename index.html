@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.74 (2026-12-28): 도서관 카드 ☁️ 버튼을 아이콘만 있는 작은 알약으로 — `도서관 [권수] [☁️] [전체][용두][답십리]` 한 줄 정렬 · sw.js CACHE reading-calendar-v4 -->
 <!-- v2.8.73 (2026-12-28): ☁️ 잠수네·도서관 자료 — IndexedDB가 비었을 때 개인 구글 드라이브(피클_앱_백업)에서 자동 복원 + 저장 시 따로 자동 백업
      · 드라이브 파일 2개 분리 — `피클_앱_백업/reading_jamsune_bundle.txt`(잠수네 5종) · `피클_앱_백업/reading_library_catalog.txt`(도서관 장서 표)
        Apps Script v3(`downloads/reading-calendar-apps-script-v3.js`·`.txt`)의 `jamsune_save`/`jamsune_load` · `library_save`/`library_load` action.
@@ -1919,9 +1920,22 @@ textarea.mb-ta:focus{border-color:#E0C293;box-shadow:0 0 0 3px rgba(224,194,147,
 .cat-cloud{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border:1px solid #D7E2EF;background:#F4F9FE;color:#3A5A79;border-radius:999px;padding:4px 9px;font-size:10.5px;font-weight:800;letter-spacing:-.25px;line-height:1.25;font-family:inherit;white-space:nowrap;cursor:pointer}
 .cat-cloud:active{transform:scale(.97)}
 .cat-cloud[disabled]{opacity:.55}
-#engLibCard .jam-head{flex-wrap:wrap;row-gap:6px}
-#engLibCard .jam-title{flex:0 1 auto;flex-wrap:wrap;row-gap:4px}
-#engLibCard .cat-cloud{margin-left:2px}
+/* v2.8.74: 도서관 카드 헤더 한 줄 — `도서관 [권수] [☁️] [전체][용두][답십리]` */
+#engLibCard .jam-head{flex-wrap:nowrap;gap:6px;min-width:0}
+#engLibCard .jam-title{flex:0 1 auto;flex-wrap:nowrap;gap:5px;min-width:0}
+#engLibCard .cat-cloud{margin-left:1px}
+/* v2.8.74: 도서관 카드의 ☁️ 수동 불러오기 버튼은 아이콘만 있는 작은 알약(접근성 이름은 title·aria-label 로 유지) */
+#elCloudBtn{flex:0 0 auto;justify-content:center;width:28px;height:26px;padding:0;font-size:13px;line-height:1;border-radius:999px}
+@media(max-width:374px){
+  #engLibCard .jam-head{gap:5px}
+  #engLibCard .jam-title{gap:4px}
+  #elBadge{font-size:11px;padding:3px 8px}
+  #engLibCard .el-hlib .el-chips{gap:3px}
+}
+@media(max-width:330px){
+  #engLibCard .jam-head{flex-wrap:wrap;row-gap:6px}
+  #engLibCard .jam-title{flex-wrap:wrap;row-gap:4px}
+}
 #jamSeg{margin-top:12px}
 .jam-imp{margin-top:12px;border:1px solid #EEEAE0;background:#FBFAF6;border-radius:16px;overflow:hidden}
 .jam-imp-top{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;text-align:left}
@@ -6288,7 +6302,7 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
           <h2>도서관</h2>
           <span class="badge" id="elBadge">0권</span>
           <!-- v2.8.73: ☁️ 드라이브에서 도서관 장서 표 다시 불러오기 (자동 복원 실패·수동 재시도용) -->
-          <button class="cat-cloud" id="elCloudBtn" type="button" aria-label="구글 드라이브에서 도서관 목록 불러오기">☁️ 드라이브에서 불러오기</button>
+          <button class="cat-cloud" id="elCloudBtn" type="button" title="드라이브에서 불러오기" aria-label="드라이브에서 불러오기">☁️</button>
         </div>
         <!-- v2.8.35 1안: 도서관 구분 알약(전체·용두·답십리)을 헤더 줄 오른쪽 끝으로 -->
         <div class="el-hlib" id="elFiltLib"><div class="el-chips" id="elLibRow"></div></div>
@@ -31272,7 +31286,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.73',
+  version: '2.8.74',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
