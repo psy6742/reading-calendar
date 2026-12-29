@@ -8,6 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.75 (2026-12-29): ISBN으로 찾은 낱권 제목(autoT)을 드라이브 장서 파일(reading_library_catalog.txt)에도 함께 백업·복원
+     · catLibraryPayload(): 장서 파일에 autoT(elS.autoT — ISBN 별 {t, at})를 함께 싣는다(옛 파일에 autoT 없어도 그대로 복원).
+     · elAutoKick() 한 묶음(EL_AUTO_BATCH)이 끝날 때만 library_save 비동기 저장(수정 시트에서 한 권 찾은 뒤도) — 30권마다 중간 elSaveAuto 는 기기 저장만.
+     · catApplyPayload('library') 복원 시 autoT → IndexedDB(englibAuto)·elS.autoT 로 합치기(기기에 이미 있던 값 보존, 같은 ISBN 은 더 새 at)
+       → elReindex()·elAutoPendSig=''·elAutoSyncRow()·renderEngLib() 로 `같은 제목·다른 ISBN N권` 줄이 즉시 사라진다.
+     · catLibrarySig 에 autoT 지문 포함 · Apps Script v3 변경 없음 · sw.js CACHE reading-calendar-v4 → reading-calendar-v5. -->
 <!-- v2.8.74 (2026-12-28): 도서관 카드 ☁️ 버튼을 아이콘만 있는 작은 알약으로 — `도서관 [권수] [☁️] [전체][용두][답십리]` 한 줄 정렬 · sw.js CACHE reading-calendar-v4 -->
 <!-- v2.8.73 (2026-12-28): ☁️ 잠수네·도서관 자료 — IndexedDB가 비었을 때 개인 구글 드라이브(피클_앱_백업)에서 자동 복원 + 저장 시 따로 자동 백업
      · 드라이브 파일 2개 분리 — `피클_앱_백업/reading_jamsune_bundle.txt`(잠수네 5종) · `피클_앱_백업/reading_library_catalog.txt`(도서관 장서 표)
@@ -28681,6 +28687,41 @@ function elSaveData(){
 function elSaveAuto(){
   return jamPut('englibAuto', { v: 1, at: Date.now(), autoT: elS.autoT || {} });
 }
+/* v2.8.75: ISBN 본 제목(autoT)을 드라이브 장서 파일(reading_library_catalog.txt)에도 함께 싣기 위한 값.
+   표지 목록이 아직 메모리에 없을 때는 catLibraryPayload 가 IndexedDB 의 englibAuto 를 따로 읽는다. */
+function elAutoTSnapshot(){
+  const cur = (elS.autoT && typeof elS.autoT === 'object' && !Array.isArray(elS.autoT)) ? elS.autoT : {};
+  return Object.keys(cur).length ? sanitizeElAutoTitles(cur) : {};
+}
+/* v2.8.75: ISBN 본 제목이 바뀌었을 때(한 묶음 조회가 끝났을 때 · 수정 시트에서 한 권 찾았을 때) —
+   구글 백업 URL·코드가 있으면 도서관 장서 파일도 비동기로 새로 저장한다. 없으면 조용히 넘어간다. */
+function elAutoDriveSync(){
+  try{
+    if(!ggbReady()) return;
+    if(typeof catDriveSaveKind === 'function') catDriveSaveKind('library', false, true).catch(() => {});
+  }catch(e){}
+}
+/* v2.8.75: 드라이브 장서 파일에 함께 실린 autoT 를 이 기기(IndexedDB·메모리)로 되살린다.
+   이 기기에 이미 있던 값은 지우지 않고, 같은 ISBN 이면 더 새 at 쪽을 남긴다.
+   옛 파일(autoT 없음)이면 부르지 않으므로 기기 값이 그대로 남는다. */
+async function elAutoTRestore(raw){
+  const inc = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? sanitizeElAutoTitles(raw) : {};
+  const cur = (elS.autoT && typeof elS.autoT === 'object' && !Array.isArray(elS.autoT)) ? elS.autoT : {};
+  const merged = {};
+  Object.keys(cur).forEach(k => { merged[k] = cur[k]; });
+  Object.keys(inc).forEach(k => {
+    const a = cur[k], b = inc[k];
+    if(!a || (Number(b && b.at) || 0) >= (Number(a && a.at) || 0)) merged[k] = b;
+  });
+  elS.autoT = merged;
+  try{ await jamPut('englibAuto', { v: 1, at: Date.now(), autoT: merged }); }catch(e){}
+  elDupCache = { sig: '', set: null };
+  elAutoPendSig = '';
+  try{ elReindex(); }catch(e){}
+  try{ elAutoSyncRow(); }catch(e){}
+  if(view.ymode === 'englib'){ try{ renderEngLib(); }catch(e){} }
+  return Object.keys(inc).length;
+}
 function elBoot(){
   if(elS.loading) return elS.loading;
   elS.loading = Promise.all([jamGet('englib'), jamGet('englibAuto')]).then(([v, av]) => {
@@ -28989,6 +29030,7 @@ async function elEditAutoTitle(){
   if(!t){ toast('ISBN ' + isbn + ' 으로 본 제목을 찾지 못했어요 · 표 제목 그대로 둘게요'); return; }
   elS.autoT[isbn] = { t: t, at: Date.now() };
   try{ await elSaveAuto(); }catch(e){}
+  elAutoDriveSync();
   elDupCache = { sig: '', set: null };
   elAutoPendSig = '';
   elReindex();
@@ -29274,6 +29316,8 @@ function elAutoKick(){
     }finally{
       elAutoBusy = false;
       await elSaveAuto();
+      /* v2.8.75: 한 묶음(EL_AUTO_BATCH)을 다 찾은 뒤에만 드라이브 장서 파일도 새로 저장한다(30권마다 중간 저장은 기기만) */
+      elAutoDriveSync();
       if(elAutoDone){
         elReindex();
         if(view.ymode === 'englib') renderEngLib();
@@ -30136,18 +30180,38 @@ function catJamsuneSig(p){
 async function catLibraryPayload(){
   if(Array.isArray(elS.items) && elS.items.length){
     return { v: 1, at: Number(elS.at) || Date.now(), rows: Number(elS.rows) || 0, skipped: Number(elS.skipped) || 0,
-      files: Array.isArray(elS.files) ? elS.files : [], items: elS.items };
+      files: Array.isArray(elS.files) ? elS.files : [], items: elS.items, autoT: elAutoTSnapshot() };
   }
   try{
     const v = await jamGet('englib');
     if(v && Array.isArray(v.items) && v.items.length){
+      /* v2.8.75: 표지 목록이 메모리에 없을 때는 IndexedDB 의 englibAuto 도 함께 싣는다 */
+      let autoT = elAutoTSnapshot();
+      if(!Object.keys(autoT).length){
+        try{
+          const av = await jamGet('englibAuto');
+          if(av && av.autoT && typeof av.autoT === 'object' && !Array.isArray(av.autoT)) autoT = sanitizeElAutoTitles(av.autoT);
+        }catch(e){}
+      }
       return { v: 1, at: Number(v.at) || Date.now(), rows: Number(v.rows) || 0, skipped: Number(v.skipped) || 0,
-        files: Array.isArray(v.files) ? v.files : [], items: v.items };
+        files: Array.isArray(v.files) ? v.files : [], items: v.items, autoT: autoT };
     }
   }catch(e){}
   return null;
 }
-function catLibrarySig(p){ return p ? ('l:' + (Number(p.at) || 0) + ':' + p.items.length) : ''; }
+/* v2.8.75: autoT(ISBN 본 제목 결과) 지문 — 개수·찾음 여부·시각을 짧게 섞는다. autoT 가 바뀌면 library_save 를 다시 보낸다. */
+function catAutoTSig(autoT){
+  const obj = (autoT && typeof autoT === 'object' && !Array.isArray(autoT)) ? autoT : null;
+  const keys = obj ? Object.keys(obj).sort() : [];
+  let h = 5381;
+  for(let i = 0; i < keys.length; i++){
+    const v = obj[keys[i]] || {};
+    const s = keys[i] + ':' + (v.t ? String(v.t).length : 0) + ':' + (Number(v.at) || 0);
+    for(let j = 0; j < s.length; j++) h = ((h * 33) ^ s.charCodeAt(j)) >>> 0;
+  }
+  return keys.length + '.' + h.toString(36);
+}
+function catLibrarySig(p){ return p ? ('l:' + (Number(p.at) || 0) + ':' + p.items.length + ':a' + catAutoTSig(p.autoT)) : ''; }
 
 /* 드라이브 저장 — jamsune_save / library_save (비동기 · 실패해도 기기 저장엔 영향 0)
    빈 목록으로 드라이브 파일을 덮어쓰지 않고, 같은 내용이면 다시 보내지 않는다. */
@@ -30209,7 +30273,13 @@ async function catApplyPayload(kind, r){
   const eg = { v: 1, at: Number(payload.at) || Date.now(), rows: Number(payload.rows) || 0, skipped: Number(payload.skipped) || 0,
     files: Array.isArray(payload.files) ? payload.files : [], items: payload.items };
   const n = await catApplyOf({ englib: eg });
-  const patch = { lSaved: catLibrarySig(eg), lAt: new Date().toISOString() };
+  /* v2.8.75: 장서 파일에 함께 실린 ISBN 본 제목(autoT)도 되살린다 — 옛 파일(autoT 없음)이면 기기 값을 그대로 둔다 */
+  const sigEg = Object.assign({}, eg);
+  if(payload.autoT && typeof payload.autoT === 'object' && !Array.isArray(payload.autoT)){
+    try{ await elAutoTRestore(payload.autoT); }catch(e){ console.info('[v2.8.75] ISBN 본 제목 복원 실패 · ' + ((e && e.message) || e)); }
+    sigEg.autoT = payload.autoT;
+  }
+  const patch = { lSaved: catLibrarySig(sigEg), lAt: new Date().toISOString() };
   if(r && r.fileName) patch.lFile = String(r.fileName);
   ggbWrite(patch);
   catClearedUnmark('library');
@@ -31286,7 +31356,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.74',
+  version: '2.8.75',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
