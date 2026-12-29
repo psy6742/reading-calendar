@@ -8,6 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.76 (2026-12-30): ① 잠수네·도서관 필터 줄간격 ② 상단 탭↔내용 줄간격 ③ 폰 어른 모드 설정에서 모드 전환 박스 삭제 ④ 헤더 아이 선택 알약 통합
+     · 헤더 오른쪽 버튼 4개 38→32px · gap 5→4px, 별도 아이 줄(#kidBar) 제거 → .head-row 안에 `전체 ▾`/`🦖 이름 ▾` 알약(#kidPill) + 팝오버(#kidPop: 전체·각 아이·➕ 아이 관리).
+     · 알약은 모든 탭(월간·연간·책장·읽을목록·추천·잠수네·도서관)과 ★ 최고 모아보기(bestAll)에서 늘 보이고, 고른 아이(view.child) 기준으로 목록·읽음 표시가 따른다.
+       읽음 색인 jamReadIdx·jamShelfRecNum·elReadIndex·elBestMap·readStatIndexOf·shelfItemRead 가 고른 아이 기록만 보고, setChild 가 색인을 새로 만든다.
+     · 폰 어른(보호자) 모드(body.rc-phone-parent)에서만 #modeSwitchBlock 숨김 — 아이패드/데스크탑과 아이 모드에서 보호자 모드로 돌아오는 길은 기존 유지.
+     · 세로 간격: head-row·viewSeg·findSeg·카드 margin-top·카드 패딩 위·잠수네/도서관 필터 행(.jam-f/.el-f 등)을 일관되게 조임 · sw.js CACHE reading-calendar-v5 → reading-calendar-v6. -->
 <!-- v2.8.75 (2026-12-29): ISBN으로 찾은 낱권 제목(autoT)을 드라이브 장서 파일(reading_library_catalog.txt)에도 함께 백업·복원
      · catLibraryPayload(): 장서 파일에 autoT(elS.autoT — ISBN 별 {t, at})를 함께 싣는다(옛 파일에 autoT 없어도 그대로 복원).
      · elAutoKick() 한 묶음(EL_AUTO_BATCH)이 끝날 때만 library_save 비동기 저장(수정 시트에서 한 권 찾은 뒤도) — 30권마다 중간 elSaveAuto 는 기기 저장만.
@@ -6069,6 +6075,90 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
 .dr-next .tx b{display:block;font-size:15px;font-weight:800;color:#3A3127;line-height:1.2}
 .dr-next a{flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;background:#FFFDF8;border:1.5px solid #E0BE78;color:#7A521A;font-size:12px;font-weight:800;white-space:nowrap}
 
+/* ══════════════════════════════════════════════════════════════
+   v2.8.76 — ① 잠수네·도서관 필터 줄간격 ② 탭↔내용 줄간격 ③ 헤더 아이 선택 알약
+   ══════════════════════════════════════════════════════════════ */
+/* 헤더 오른쪽 버튼 38→32px · gap 5→4px */
+.head-acts{gap:4px}
+.icon-btn{width:32px;height:32px}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn.loan-btn svg{width:17px;height:17px}
+.best-btn .bb-star{font-size:15px}
+.best-btn .bb-cnt{top:0;right:0;min-width:15px;height:15px;padding:0 3px;font-size:8.5px;border-width:1.4px}
+#btnMenu.cb-warn::after{top:2.5px;right:2.5px;width:8px;height:8px}
+
+/* 최상단 헤더 아이 선택 알약 */
+.head-row{gap:6px;margin-bottom:8px;padding:0 2px}
+.head-kid{position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end}
+.kid-pill{
+  display:inline-flex;align-items:center;gap:2px;height:30px;max-width:100%;min-width:0;padding:0 8px;
+  border-radius:999px;border:1.5px solid #E3DED2;background:#fff;color:#4B5262;
+  font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.25px;line-height:1;
+  box-shadow:0 1px 5px rgba(30,41,59,.06);white-space:nowrap;
+}
+.kid-pill:active{transform:scale(.97)}
+.kid-pill .kp-em{flex:0 0 auto;font-size:13px;line-height:1;margin-right:1px}
+.kid-pill .kp-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kid-pill .kp-caret{flex:0 0 auto;font-size:9px;line-height:1;margin-left:1px;color:#A9A395;transition:transform .15s}
+.kid-pill.on .kp-caret{color:rgba(255,255,255,.85)}
+.kid-pill[aria-expanded="true"] .kp-caret{transform:rotate(180deg)}
+.kid-pop{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:45;min-width:142px;max-width:220px;padding:5px;
+  background:#fff;border:1px solid #E7E2D6;border-radius:14px;box-shadow:0 10px 28px rgba(30,41,59,.18);
+  display:flex;flex-direction:column;gap:2px;
+}
+.kid-pop[hidden]{display:none}
+.kid-opt{
+  display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;
+  font-family:inherit;font-size:12.5px;font-weight:800;color:#4B5262;letter-spacing:-.2px;white-space:nowrap;
+}
+.kid-opt:active{background:#F4F1E8}
+.kid-opt.on{background:#F4F1E8}
+.kid-opt .ko-em{flex:0 0 auto;font-size:14px;line-height:1}
+.kid-opt .ko-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.kid-opt .ko-ck{flex:0 0 auto;font-size:11px;font-weight:900;color:#3F7A4E}
+.kid-opt.manage{color:#7A7566;font-weight:700;font-size:12px}
+.kid-pop-sep{height:1px;background:#EFECE2;margin:3px 4px}
+@media(max-width:380px){
+  .head-row{gap:3px}
+  .brand{gap:5px}
+  .brand-mark{font-size:17px}
+  h1{font-size:17px;letter-spacing:-.6px}
+  .kid-pill{height:29px;padding:0 5px;font-size:11.5px}
+  .kid-pill .kp-em{font-size:12px;margin-right:0}
+  .kid-pill .kp-caret{font-size:8px}
+}
+/* 폰 어른(보호자) 모드에서는 설정 시트의 모드 전환 박스를 뺀다 (아이패드·데스크탑·아이 모드 복귀는 그대로) */
+body.rc-phone-parent #modeSwitchBlock{display:none!important}
+
+/* 상단 탭 ↔ 아래 내용 사이 세로 간격 정리 (전 탭 일관) */
+#ilaBar{margin:-2px 2px 7px}
+.seg.mode{margin:0 2px 7px}
+.seg.sub2{margin:-2px 2px 7px}
+.card.month-card,.card.year-card,.card.shelf-card,.card.rec-card,.card.jam-card,.card.el-card{margin-top:9px;padding-top:14px}
+.seg.sub{margin-top:8px}
+.seg.unit{margin-top:8px}
+.seg.lang{margin-top:8px}
+.seg.wish-lang{margin-top:8px}
+.seg.wish-ill{margin-top:5px}
+#jamSeg{margin-top:8px}
+.rec-ages{margin-top:8px}
+.rec-note{margin-top:8px}
+.seg.wish-tabs{margin-top:8px}
+
+/* 잠수네·도서관 필터 줄간격 */
+.jam-f{margin-top:7px}
+.jam-f-lb{margin:0 0 3px 3px}
+.jam-fbar{margin-top:8px}
+.jam-search{margin-top:8px}
+.jam-sum{margin-top:8px}
+.jam-list{margin-top:7px}
+#jamImp.jam-imp{margin-top:8px}
+.el-f{margin-top:7px}
+.el-f-lb{margin:0 0 2px 3px}
+.el-fread{margin-top:7px}
+.el-sum{margin-top:5px}
+
 </style>
 </head>
 <body class="shelf-a">
@@ -6079,6 +6169,11 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
       <div class="brand">
         <span class="brand-mark">📚</span>
         <h1>독서 캘린더</h1>
+      </div>
+      <!-- v2.8.76: 아이 선택을 헤더의 컴팩트한 알약 하나로 (전 탭 공통) -->
+      <div class="head-kid">
+        <button type="button" class="kid-pill" id="kidPill" aria-haspopup="menu" aria-expanded="false" aria-controls="kidPop" aria-label="아이 선택"></button>
+        <div class="kid-pop" id="kidPop" role="menu" aria-label="아이 선택" hidden></div>
       </div>
       <div class="head-acts">
         <!-- v2.8.11: 최고로 표시한 책만 모아 보기 (탭은 6개 그대로) -->
@@ -6121,7 +6216,6 @@ button.rec-rd:active,button.lk-rd:active,button.lk-un:active{transform:translate
       <button data-view="englib" role="tab" aria-selected="false">도서관</button>
       <button data-view="rec" role="tab" aria-selected="false">✨ 추천</button>
     </div>
-    <div class="kids-row" id="kidBar" role="tablist" aria-label="아이 선택"></div>
     <div class="seg" id="filterSeg" role="tablist" aria-label="언어 필터">
       <button data-filter="all" class="on" role="tab" aria-selected="true">전체</button>
       <button data-filter="ko" role="tab" aria-selected="false">한글책</button>
@@ -7827,6 +7921,7 @@ function jamListMeta(k){ return JAM_LISTS.find(x => x.k === k) || null; }
 function jamJ0Level(v){ return String(v == null ? '' : v).trim().toUpperCase() === 'J0'; }
 function jamItemJ0(it){ return !!it && jamJ0Level(it[EN_L]); }
 let jamIdx = null;          // 읽은 책 색인: 제목 키 → {지은이, 잠수네 급수}들 (db.books가 바뀌면 다시 만든다)
+let jamIdxChild = null;     // v2.8.76: 이 색인이 어느 아이 기준인지(고른 아이가 바뀌면 다시 만든다)
 /* v2.6.27: 잠수네 읽음 판정을 한 번 계산한 뒤 같은 세대 안에서 되풀이하지 않는다.
    (영어 베스트 1,056항목·낱권 5,109권을 탭을 열 때마다 다시 판정하던 것이 버벅임의 원인이었다)
    db.books·db.shelf가 바뀌면 save()가 비운다. */
@@ -10049,6 +10144,9 @@ function matchChild(b){
   if(view.child === 'all') return true;
   return (b.childIds || []).indexOf(view.child) >= 0;
 }
+/* v2.8.76: 고른 아이(없으면 '') — 읽음 판정 색인이 이 아이의 기록만 보도록 */
+function kidScoped(){ return (view.child && view.child !== 'all' && kidById(view.child)) ? view.child : ''; }
+function bookForKid(b, cid){ return !cid || ((b && b.childIds) || []).indexOf(cid) >= 0; }
 
 function render(){
   const isYear = view.ymode === 'year';
@@ -10072,9 +10170,9 @@ function render(){
   if(wc) wc.classList.toggle('hidden', !isWish);
   if(jc) jc.classList.toggle('hidden', !isJam);
   if(ec) ec.classList.toggle('hidden', !isEngLib);
-  const fs = $('#filterSeg'), kb = $('#kidBar');
+  const fs = $('#filterSeg');
   if(fs) fs.classList.toggle('hidden', isShelf || isWish || isRec || isJam || isEngLib);
-  if(kb) kb.classList.toggle('hidden', isShelf || isWish || isRec || isEngLib);
+  /* v2.8.76: 아이 선택 알약은 헤더에 있어 모든 탭에서 늘 보인다 */
   /* v2.7.0: '영어책분석'은 연간 탭에서만 보인다. 연간을 벗어나면 전체로 되돌린다. */
   /* v2.8.63: 1,000권을 채웠는데 아직 완주일이 없다면 여기서 확정하고 잠시 뒤 저장한다 */
   if(aloneEnsureDone()) setTimeout(() => { try{ save(); }catch(e){} }, 0);
@@ -10086,7 +10184,7 @@ function render(){
   if(fs) fs.classList.toggle('four', isYear);
   if(fs) fs.classList.toggle('five', isYear);
   applyViewSeg();
-  renderKidBar();
+  renderKidPill();
   if(isJam){ renderJam(); return; }
   if(isEngLib){ renderEngLib(); return; }
   if(isWish){ renderWish(); return; }
@@ -10097,62 +10195,79 @@ function render(){
   renderDay();
 }
 
-/* ---------- 아이 전환 바 ---------- */
-function renderKidBar(){
-  const bar = $('#kidBar');
-  if(!bar) return;
-  const old = $('#kidScroll');
-  const prevLeft = old ? old.scrollLeft : 0;
-  bar.innerHTML = '';
-  const scroll = document.createElement('div');
-  scroll.className = 'kids-scroll';
-  scroll.id = 'kidScroll';
+/* ---------- 헤더 아이 선택 알약 (v2.8.76) ---------- */
+/* 아이가 하나뿐이면 '전체'와 그 아이가 같으므로 그 아이로 보여 준다 */
+function kidEffectiveId(){
+  if(view.child !== 'all' && kidById(view.child)) return view.child;
+  if(db.children.length === 1) return db.children[0].id;
+  return 'all';
+}
+function renderKidPill(){
+  const pill = $('#kidPill');
+  if(!pill) return;
+  const cur = kidEffectiveId();
+  const c = cur !== 'all' ? kidById(cur) : null;
+  pill.innerHTML = '';
+  pill.classList.toggle('on', !!c);
+  if(c){
+    const em = document.createElement('span'); em.className = 'kp-em'; em.textContent = c.emoji || '🧒';
+    const nm = document.createElement('span'); nm.className = 'kp-nm'; nm.textContent = c.name;
+    const ca = document.createElement('span'); ca.className = 'kp-caret'; ca.setAttribute('aria-hidden', 'true'); ca.textContent = '▾';
+    pill.appendChild(em); pill.appendChild(nm); pill.appendChild(ca);
+    pill.style.background = c.color; pill.style.borderColor = c.color; pill.style.color = '#fff';
+    pill.setAttribute('aria-label', '아이 선택 — ' + c.name);
+  }else{
+    const nm = document.createElement('span'); nm.className = 'kp-nm'; nm.textContent = '전체';
+    const ca = document.createElement('span'); ca.className = 'kp-caret'; ca.setAttribute('aria-hidden', 'true'); ca.textContent = '▾';
+    pill.appendChild(nm); pill.appendChild(ca);
+    pill.style.background = ''; pill.style.borderColor = ''; pill.style.color = '';
+    pill.setAttribute('aria-label', '아이 선택 — 전체');
+  }
+  if(kidPopOpen()) renderKidPop();
+}
+function kidPopOpen(){ const p = $('#kidPop'); return !!(p && !p.hidden); }
+function renderKidPop(){
+  const pop = $('#kidPop');
+  if(!pop) return;
+  const cur = kidEffectiveId();
+  let h = '';
   if(db.children.length > 1){
-    const all = document.createElement('button');
-    all.type = 'button';
-    all.className = 'kid-chip' + (view.child === 'all' ? ' on' : '');
-    all.dataset.kid = 'all';
-    all.setAttribute('role', 'tab');
-    all.setAttribute('aria-selected', view.child === 'all' ? 'true' : 'false');
-    all.textContent = '전체';
-    scroll.appendChild(all);
+    h += '<button type="button" class="kid-opt' + (cur === 'all' ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (cur === 'all' ? 'true' : 'false') + '" data-kid="all">' +
+      '<span class="ko-nm">전체</span>' + (cur === 'all' ? '<span class="ko-ck">✓</span>' : '') + '</button>';
   }
   db.children.forEach(c => {
-    const on = view.child === c.id || (db.children.length === 1 && view.child === 'all');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'kid-chip' + (on ? ' on' : '');
-    b.dataset.kid = c.id;
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-    if(on){ b.style.background = c.color; b.style.borderColor = c.color; b.style.color = '#fff'; }
-    const av = document.createElement('span');
-    av.className = 'kav';
-    av.textContent = c.emoji;
-    b.appendChild(av);
-    b.appendChild(document.createTextNode(c.name));
-    scroll.appendChild(b);
+    const on = cur === c.id;
+    h += '<button type="button" class="kid-opt' + (on ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '" data-kid="' + escXML(c.id) + '">' +
+      '<span class="ko-em">' + escXML(c.emoji || '🧒') + '</span><span class="ko-nm">' + escXML(c.name) + '</span>' + (on ? '<span class="ko-ck">✓</span>' : '') + '</button>';
   });
-  bar.appendChild(scroll);
-  const mg = document.createElement('button');
-  mg.type = 'button';
-  mg.className = 'kid-chip manage';
-  mg.id = 'btnKidManage';
-  mg.textContent = '+ 아이 관리';
-  mg.onclick = () => openKids();
-  bar.appendChild(mg);
-  scroll.scrollLeft = prevLeft;
-  const active = scroll.querySelector('.kid-chip.on');
-  if(active && scroll.scrollWidth > scroll.clientWidth){
-    const min = active.offsetLeft - 4;
-    if(scroll.scrollLeft > min) scroll.scrollLeft = Math.max(0, min);
-    const max = active.offsetLeft + active.offsetWidth - scroll.clientWidth + 4;
-    if(scroll.scrollLeft < max) scroll.scrollLeft = max;
-  }
+  h += '<div class="kid-pop-sep"></div>' +
+    '<button type="button" class="kid-opt manage" role="menuitem" data-kid-manage="1"><span class="ko-em" aria-hidden="true">➕</span><span class="ko-nm">아이 관리</span></button>';
+  pop.innerHTML = h;
 }
-$('#kidBar').addEventListener('click', e => {
-  const b = e.target.closest('.kid-chip[data-kid]');
-  if(b) setChild(b.dataset.kid, true);
+function kidPopShow(on){
+  const pop = $('#kidPop'), pill = $('#kidPill');
+  if(!pop || !pill) return;
+  if(on){ renderKidPop(); pop.hidden = false; }
+  else pop.hidden = true;
+  pill.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+$('#kidPill').addEventListener('click', e => {
+  e.stopPropagation();
+  kidPopShow(!kidPopOpen());
+});
+$('#kidPop').addEventListener('click', e => {
+  const mg = e.target.closest('[data-kid-manage]');
+  if(mg){ kidPopShow(false); openKids(); return; }
+  const b = e.target.closest('.kid-opt[data-kid]');
+  if(b){ kidPopShow(false); setChild(b.dataset.kid, true); }
+});
+document.addEventListener('click', e => {
+  if(!kidPopOpen()) return;
+  if(e.target.closest && (e.target.closest('#kidPop') || e.target.closest('#kidPill'))) return;
+  kidPopShow(false);
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && kidPopOpen()) kidPopShow(false);
 });
 /* today 를 넘기면 지난 날짜를 보던 중에도 오늘로 돌아온다 (v2.6.2) */
 function setChild(id, today){
@@ -10163,11 +10278,20 @@ function setChild(id, today){
     view.month = n.getMonth();
     view.sel = todayISO;
   }
+  /* v2.8.76: 고른 아이 기준으로 읽음 판정 색인을 모두 새로 만든다 */
+  jamIdx = null; jamIdxChild = null;
+  jamReadMemo = null;
+  elReadStamp = (Number(elReadStamp) || 0) + 1;
+  try{ readStatReset(); }catch(e){}
+  try{ elBestIdx = { sig: '', byTitle: null, byIsbn: null }; }catch(e){}
+  try{ elS.filtered = null; }catch(e){}
   /* v2.6.8: 아이를 바꾸면 잠수네 한글 단계·이번 달을 그 아이 기준으로 다시 맞춘다 */
   jamAutoFilter();
   /* v2.6.14: 추천 화면 연령 칩도 그 아이 생년월일 기준으로 다시 맞춘다 */
   recAutoReset();
   render();
+  try{ if($('#bestSheet') && $('#bestSheet').classList.contains('open')) renderBest(); }catch(e){}
+  try{ jamWarmKick(); }catch(e){}
   if(today) window.scrollTo(0, 0);
 }
 
@@ -12192,10 +12316,15 @@ function shelfRecs(id){ return db.books.filter(b => b.shelfId === id); }
 function seriesKeyOf(v){
   return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
 }
+function shelfReadRecs(id){
+  /* v2.8.76: 고른 아이가 있으면 그 아이의 기록만 읽음으로 센다 */
+  const cid = kidScoped();
+  return db.books.filter(b => b.shelfId === id && (!cid || bookForKid(b, cid)));
+}
 /* 낱권 하나가 읽혔는지 — 이 항목으로 남긴 기록이 있거나, 제목이 읽은 기록과 맞는다 */
 function shelfItemRead(s){
   if(!s) return false;
-  if(shelfRecs(s.id).length) return true;
+  if(shelfReadRecs(s.id).length) return true;
   /* v2.6.16: 카드에서 ‘✓ 읽음’을 눌러 표시한 책도 읽은 책으로 센다 */
   if(s.readDone === true) return true;
   /* v2.8.56: 내 책장은 전집 낱권의 지은이 칸이 비어 있어도 제목이 맞으면 읽음 */
@@ -12204,7 +12333,7 @@ function shelfItemRead(s){
 /* v2.6.16: 달력 기록(또는 제목이 맞는 기록)으로 이미 읽은 책인지 — 표시를 되돌릴 수 있는지 판단에 쓴다 */
 function shelfReadViaBooks(s){
   if(!s) return false;
-  if(shelfRecs(s.id).length) return true;
+  if(shelfReadRecs(s.id).length) return true;
   return isBookRead(s.name, s.author, 0, { shelf: true });
 }
 /* v2.6.16: 카드의 ‘✓ 읽음’을 눌렀을 때 — 달력 기록은 건드리지 않고 표시만 바꾼다 */
@@ -17761,7 +17890,9 @@ function readStatReset(){ readStatIdx = null; }
 function readStatIndexOf(){
   if(readStatIdx) return readStatIdx;
   const m = new Map();
+  const cid = kidScoped();
   (db.books || []).forEach(b => {
+    if(cid && !bookForKid(b, cid)) return;
     const t = b && b.title;
     if(!t) return;
     const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author),
@@ -23335,6 +23466,8 @@ function openMenu(){
   if(!jam.ready) jamInit();
   /* v2.8.24: 설정의 「도서관 목록 관리」 상태(담은 권수)도 지금 값으로 */
   try{ elSyncHead(); }catch(e){}
+  /* v2.8.76: 폰 어른 모드면 설정의 모드 전환 박스를 숨긴다 */
+  try{ if(window.__rcKid && window.__rcKid.isPhoneParent) document.body.classList.toggle('rc-phone-parent', window.__rcKid.isPhoneParent()); }catch(e){}
   openSheet('menuSheet');
 }
 function syncNlKeyState(){
@@ -23837,9 +23970,12 @@ function jamRecLv(b){
 }
 /* 읽은 기록 색인: 제목 맞춤 키 → 그 책을 읽은 기록들의 {지은이(없으면 ''), 잠수네 급수(없으면 0)} */
 function jamReadIdx(){
-  if(jamIdx) return jamIdx;
+  /* v2.8.76: 고른 아이가 있으면 그 아이 기록만으로 색인을 만든다 */
+  const cid = kidScoped();
+  if(jamIdx && jamIdxChild === cid) return jamIdx;
   const m = new Map();
   db.books.forEach(b => {
+    if(cid && !bookForKid(b, cid)) return;
     const t = b && b.title;
     if(!t) return;
     const rec = { author: jamNormAuthor(b.author), raw: String(b.author || '').trim(), tok: jamAuthorTok(b.author), lv: jamRecLv(b),
@@ -23859,6 +23995,7 @@ function jamReadIdx(){
     });
   });
   jamIdx = m;
+  jamIdxChild = cid;
   return m;
 }
 /* v2.6.27: 잠수네 읽음 판정을 위한 색인·메모
@@ -23890,9 +24027,11 @@ function jamShelfRecNum(id){
   const memo = jamMemo();
   if(!memo.shelfRec){
     const c = new Map();
+    const cid = kidScoped();
     (db.books || []).forEach(b => {
       const sid = b && b.shelfId;
       if(!sid) return;
+      if(cid && !bookForKid(b, cid)) return;
       c.set(sid, (c.get(sid) || 0) + 1);
     });
     memo.shelfRec = c;
@@ -29371,11 +29510,14 @@ function elAutoSyncRow(){
 /* 최고(★) — 달력의 읽은 기록(db.books[].best)을 그대로 읽는다(새로 만들지 않는다) */
 let elBestIdx = { sig: '', byTitle: null, byIsbn: null };
 function elBestMap(){
-  const sig = db.books.length + '|' + db.books.reduce((n, b) => n + (b && b.best === true ? 1 : 0), 0);
+  /* v2.8.76: 고른 아이가 있으면 그 아이 기록만으로 색인을 만든다 */
+  const cid = kidScoped();
+  const sig = db.books.length + '|' + cid + '|' + db.books.reduce((n, b) => n + (b && b.best === true ? 1 : 0), 0);
   if(elBestIdx.sig === sig && elBestIdx.byTitle) return elBestIdx;
   const byTitle = new Map(), byIsbn = new Map();
   db.books.forEach(b => {
     if(!b || !b.title) return;
+    if(cid && !bookForKid(b, cid)) return;
     const v = { id: b.id, best: b.best === true };
     const isbn = String(b.isbn || '').replace(/[^0-9Xx]/g, '');
     if(isbn){
@@ -29410,11 +29552,14 @@ function elRecordsFor(it){
 var elReadStamp = 0;                        /* save() 때마다 하나씩 늘어 색인을 다시 만든다 */
 var elReadIdx = { sig: '', isbn: null, byTitle: null };
 function elReadIndex(){
-  const sig = String(elReadStamp) + '|' + String(db.books ? db.books.length : 0);
+  /* v2.8.76: 고른 아이가 바뀌면 시그니처가 달라져 그 아이 기록만으로 다시 만든다 */
+  const cid = kidScoped();
+  const sig = String(elReadStamp) + '|' + String(db.books ? db.books.length : 0) + '|' + cid;
   if(elReadIdx.sig === sig && elReadIdx.isbn) return elReadIdx;
   const isbn = new Set(), byTitle = new Map();
   (db.books || []).forEach(b => {
     if(!b) return;
+    if(cid && !bookForKid(b, cid)) return;
     const code = String(b.isbn || '').replace(/[^0-9Xx]/g, '');
     if(code) isbn.add(code);
     const t = libNormKey(b.title);
@@ -31356,7 +31501,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.75',
+  version: '2.8.76',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -33296,6 +33441,7 @@ function addKidDirect(name, emoji, color, birth){
   function applyMode(){
     state.active = isKid();
     document.body.classList.toggle('kid-mode', state.active);
+    syncPhoneParentClass();
     if (!root) return;
     if (state.active){
       renderKid();
@@ -33304,6 +33450,12 @@ function addKidDirect(name, emoji, color, birth){
       try{ var br = B(); if (br) br.render(); }catch(e){}
     }
     syncModeButtons();
+  }
+  /* v2.8.76: 폰 어른(보호자) 모드에서는 설정의 모드 전환 박스를 뺀다.
+     아이패드·데스크탑(기본 아이 모드)과 아이 모드에서 보호자 모드로 돌아오는 길은 그대로 둔다. */
+  function isPhoneParent(){ return !isKid() && defaultMode() === '0'; }
+  function syncPhoneParentClass(){
+    try{ document.body.classList.toggle('rc-phone-parent', isPhoneParent()); }catch(e){}
   }
   function syncModeButtons(){
     $$('#modeSwitchBlock [data-mode]').forEach(function(b){
@@ -35536,11 +35688,14 @@ function addKidDirect(name, emoji, color, birth){
     if (wantKid) dropModeParam();
     /* 보호자 모드 설정 블록의 지금 상태 */
     syncModeButtons();
+    /* v2.8.76: 폰 폭이 바뀌었을 때(회전 등)도 모드 전환 박스 표시를 맞춘다 */
+    window.addEventListener('resize', syncPhoneParentClass);
   }
   window.__rcKid = {
     boot: boot,
     setMode: setMode,
     isKid: isKid,
+    isPhoneParent: isPhoneParent,
     /* v2.8.28: 오늘의 신문이 「← 책장으로」·설정에서 쓴다 */
     setTab: setTab,
     toast: toast,
