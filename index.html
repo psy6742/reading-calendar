@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.77 (2026-12-30): ① 월간 캘린더 「총 N권 · M쪽」 알약을 아래 줄로 내려 「한글 N권 · 영어 M권」과 한 줄로 ② `<` `>` 옆에 컴팩트 「오늘」 버튼
+     · 월간 제목 줄: `2026년 10월` + ‹ › 오늘 만 — 쪽수가 5자리여도 제목 줄 줄바꿈 0.
+     · 아랫줄(.month-subrow): 총 N권 · M쪽 알약 + 한글 N권 · 영어 M권 (한 줄, 360px에서도 넘침 0 · 나머지 요약은 아래로 자연 줄바꿈).
+     · 「오늘」 버튼(#todayBtn): 누르면 이번 달·오늘 날짜(todayISO)로 이동·선택, 이미 오늘일 때도 펄스 애니메이션으로 피드백 · 오늘을 보고 있으면 버튼이 진하게(.on).
+     · sw.js CACHE reading-calendar-v6 → reading-calendar-v7. -->
 <!-- v2.8.76 (2026-12-30): ① 잠수네·도서관 필터 줄간격 ② 상단 탭↔내용 줄간격 ③ 폰 어른 모드 설정에서 모드 전환 박스 삭제 ④ 헤더 아이 선택 알약 통합
      · 헤더 오른쪽 버튼 4개 38→32px · gap 5→4px, 별도 아이 줄(#kidBar) 제거 → .head-row 안에 `전체 ▾`/`🦖 이름 ▾` 알약(#kidPill) + 팝오버(#kidPop: 전체·각 아이·➕ 아이 관리).
      · 알약은 모든 탭(월간·연간·책장·읽을목록·추천·잠수네·도서관)과 ★ 최고 모아보기(bestAll)에서 늘 보이고, 고른 아이(view.child) 기준으로 목록·읽음 표시가 따른다.
@@ -373,21 +378,45 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 16px}
 .month-card{margin-top:16px;padding-bottom:10px}
 .month-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.month-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-.month-title h2{font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+/* v2.8.77: 제목 줄은 h2 + ‹ › 오늘 — 제목이 남는 폭을 모두 쓰고 절대 줄바꿈하지 않는다 */
+.month-head h2{font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;flex:1 1 auto;min-width:0}
 .badge{
   background:var(--lav);color:#3A3F58;font-size:12px;font-weight:800;
   padding:3px 10px;border-radius:999px;white-space:nowrap;
 }
-.month-nav{display:flex;gap:2px;flex:0 0 auto}
+.month-nav{display:flex;gap:2px;flex:0 0 auto;align-items:center}
 .month-nav button{
   width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
   font-size:22px;line-height:1;color:#6B7180;padding-bottom:3px;
 }
 .month-nav button:active{background:#F3F1EA}
 .month-nav button:disabled{opacity:.28;color:#B7B1A3}
+/* v2.8.77: ‹ › 옆의 컴팩트 「오늘」 버튼 — 오늘을 보고 있으면 진하게(.on), 누르면 펄스 */
+.month-nav button.today-btn{
+  width:auto;height:29px;padding:0 11px;margin-left:3px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;letter-spacing:-.2px;line-height:1;
+  background:var(--lav);color:#3A3F58;padding-bottom:0;
+  transition:background .15s,color .15s,transform .1s;
+}
+.month-nav button.today-btn:active{background:#D8D3EE;transform:scale(.96)}
+.month-nav button.today-btn.on{background:var(--ink);color:#fff}
+@keyframes todayPulse{0%{box-shadow:0 0 0 0 rgba(30,41,59,.30)}100%{box-shadow:0 0 0 11px rgba(30,41,59,0)}}
+.month-nav button.today-btn.pulse{animation:todayPulse .55s ease-out}
+@keyframes dayFlash{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+#calGrid .day.flash .dnum{animation:dayFlash .45s ease-out}
+/* v2.8.77: 아랫줄 — 총 N권 · M쪽 알약 + 한글 N권 · 영어 M권 한 줄 */
+.month-subrow{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
+.month-subrow #monthTotal{flex:0 0 auto}
+.month-subrow .month-sub{margin-top:0;flex:1 1 auto;min-width:0;align-items:center}
 .month-sub{margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;flex-wrap:wrap}
 .month-sub .dot{opacity:.5}
+.month-sub .msub-sum{white-space:nowrap}
+@media(max-width:400px){
+  .month-subrow{gap:5px}
+  .month-subrow #monthTotal{font-size:11.5px;padding:3px 8px;letter-spacing:-.2px}
+  .month-subrow .month-sub{font-size:11.5px;gap:5px;letter-spacing:-.2px}
+}
 /* v2.8.46: 연간 요약은 두 줄 — ① 권수 ② 쪽수 (숫자가 줄 중간에서 쪼개지지 않게 한 줄씩) */
 #yearSub{flex-direction:column;align-items:flex-start;gap:1px}
 #yearSub .ysub-l{display:block;max-width:100%}
@@ -6229,17 +6258,19 @@ body.rc-phone-parent #modeSwitchBlock{display:none!important}
 
   <main>
     <section class="card month-card" id="monthCard" aria-label="월간 캘린더">
+      <!-- v2.8.77: 제목 줄에는 제목 + ‹ › 오늘 만, 총 N권 · M쪽 알약은 아랫줄로 내려 한글·영어 권수와 한 줄로 -->
       <div class="month-head">
-        <div class="month-title">
-          <h2 id="monthLabel">–</h2>
-          <span class="badge" id="monthTotal">총 0권</span>
-        </div>
+        <h2 id="monthLabel">–</h2>
         <div class="month-nav">
           <button id="prevMonth" aria-label="이전 달">‹</button>
           <button id="nextMonth" aria-label="다음 달">›</button>
+          <button id="todayBtn" class="today-btn" type="button" aria-label="오늘로 이동">오늘</button>
         </div>
       </div>
-      <div class="month-sub" id="monthSub"></div>
+      <div class="month-subrow">
+        <span class="badge" id="monthTotal">총 0권</span>
+        <div class="month-sub" id="monthSub"></div>
+      </div>
       <div class="weekdays" aria-hidden="true">
         <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
       </div>
@@ -10312,7 +10343,8 @@ function renderMonth(){
   const koN = scoped.filter(b => b.lang === 'ko').length;
   const enN = scoped.filter(b => b.lang === 'en').length;
   const sub = [];
-  sub.push('한글 ' + koN + '권 <span class="dot">·</span> 영어 ' + enN + '권');
+  /* v2.8.77: 총 N권 · M쪽 알약과 한 줄에 놓이도록 한 덩어리(줄바꿈 없음)로 */
+  sub.push('<span class="msub-sum">한글 ' + koN + '권 <span class="dot">·</span> 영어 ' + enN + '권</span>');
   /* v2.8.52: 이번 달에 아직 읽는 중인 책이 있으면 따로 알려 준다 */
   const rdN = readOpenCount(shown);
   if(rdN) sub.push('<b style="color:#6B5CA5">📖 읽는 중 ' + rdN + '권</b>');
@@ -10325,6 +10357,15 @@ function renderMonth(){
   }
   if(view.filter !== 'all') sub.push('지금은 <b style="color:#5B6270">' + (view.filter === 'ko' ? '한글책' : '영어책') + '</b>만 보는 중');
   $('#monthSub').innerHTML = sub.join(' <span class="dot">·</span> ');
+
+  /* v2.8.77: 「오늘」 버튼 — 오늘·이번 달·오늘 날짜를 보고 있을 때 진하게(.on) */
+  const tb = $('#todayBtn');
+  if(tb){
+    const now = new Date();
+    const atToday = view.year === now.getFullYear() && view.month === now.getMonth() && view.sel === todayISO;
+    tb.classList.toggle('on', atToday);
+    tb.setAttribute('aria-pressed', atToday ? 'true' : 'false');
+  }
 
   const counts = {};
   shown.forEach(b => { counts[b.date] = (counts[b.date] || 0) + 1; });
@@ -18501,6 +18542,27 @@ function gotoMonth(delta){
 }
 $('#prevMonth').onclick = () => gotoMonth(-1);
 $('#nextMonth').onclick = () => gotoMonth(1);
+/* v2.8.77: 「오늘」 — 이번 달·오늘 날짜로 즉시 이동·선택. 이미 오늘일 때도 펄스로 피드백 */
+let todayFlashTimer = 0;
+function goToday(){
+  const now = new Date();
+  view.year = now.getFullYear();
+  view.month = now.getMonth();
+  view.sel = todayISO;
+  render();
+  const tb = $('#todayBtn');
+  if(tb){
+    tb.classList.remove('pulse'); void tb.offsetWidth; tb.classList.add('pulse');
+    clearTimeout(todayFlashTimer);
+    todayFlashTimer = setTimeout(() => tb.classList.remove('pulse'), 700);
+  }
+  const selDay = $('#calGrid .day.sel');
+  if(selDay){
+    selDay.classList.remove('flash'); void selDay.offsetWidth; selDay.classList.add('flash');
+    setTimeout(() => selDay.classList.remove('flash'), 600);
+  }
+}
+$('#todayBtn').onclick = goToday;
 
 $('#calGrid').addEventListener('click', e => {
   const b = e.target.closest('.day');
@@ -31501,7 +31563,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.76',
+  version: '2.8.77',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
