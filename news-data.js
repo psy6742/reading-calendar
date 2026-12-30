@@ -29,6 +29,516 @@ const FIELDS = {
 
 const ISSUES = [
  {
+    iso: '2026-12-31',
+    paper: '오늘의 신문',
+    date: '2026년 12월 31일 목요일',
+    issue: '제 2026-363호',
+    weather: {
+      icon: '☁️',
+      text: '흐림 -3°/3°',
+      dust: '보통·초미세 보통'
+    },
+    greeting: '“2026년의 마지막 날 아침! 새해 첫 해를 기다리며 오늘도 즐거운 하루 보내요.”',
+    counts: '오늘 7편 · 도표 2개',
+    articles: [
+      {
+        id: 'd20261231a1',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170684',
+        isMain: true,
+        lead: true,
+        age: 6,
+        field: 'sci',
+        source: '어린이동아',
+        date: '12월 30일',
+        chars: '232자',
+        title: '독도에서 7시 26분! 새해 첫 해가 가장 먼저 뜨는 곳',
+        dek: '한국천문연구원이 2027년 1월 1일 새해 첫 해가 뜨는 시각을 발표했어요. 우리나라에서 가장 먼저 해를 볼 수 있는 곳은 독도이고, 서울은 오전 7시 47분에 해가 떠요.',
+        words: ['일출', '지평선', '해발고도'],
+        keys: ['독도', '간절곶', '방어진', '일출', '일몰', '한국천문연구원', '7시 26분', '7시 47분', '지평선', '해발고도', '정미년', '붉은 양의 해'],
+        tags: ['1면 머리기사'],
+        illo: 'sunrise',
+        illoCap: '그림 · 새해 첫 해돋이',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Full-orbed_sunrise_over_East_Sea_in_South_Korea.JPG/960px-Full-orbed_sunrise_over_East_Sea_in_South_Korea.JPG',
+          w: 960,
+          h: 720,
+          alt: '바다 위로 둥근 해가 떠오르는 모습',
+          cap: '사진 · 바다 위로 떠오르는 해 (자료 사진) · Clementina · Wikimedia Commons (CC BY-SA 3.0)'
+        },
+        chart: {
+          title: '새해 첫 해가 뜨는 시각',
+          sub: '(1월 1일)',
+          max: 60,
+          items: [
+            {
+              label: '독도',
+              value: 26,
+              display: '7시 26분',
+              color: '#B07A23',
+              track: '#F3E7CF',
+              ink: '#6A4712',
+              icon: 'sun'
+            },
+            {
+              label: '간절곶',
+              value: 31,
+              display: '7시 31분',
+              color: '#C98A2E',
+              track: '#F6EBD6',
+              ink: '#6A4712',
+              icon: 'sun'
+            },
+            {
+              label: '대구',
+              value: 36,
+              display: '7시 36분',
+              color: '#C97B4A',
+              track: '#F6E6DA',
+              ink: '#6B3E24',
+              icon: 'sun'
+            },
+            {
+              label: '서울',
+              value: 47,
+              display: '7시 47분',
+              color: '#5B8FB9',
+              track: '#E3EDF5',
+              ink: '#23415C',
+              icon: 'sun'
+            }
+          ],
+          ticks: ['7시', '7시 30분', '8시'],
+          foot: ['🌅 독도 7시 26분', '🏙️ 서울 7시 47분'],
+          note: '해발고도 0m 기준 · 높은 곳은 2분쯤 더 빨라요',
+          alt: '새해 첫 해가 뜨는 시각: 독도 7시 26분, 간절곶 7시 31분, 대구 7시 36분, 서울 7시 47분'
+        },
+        body: [
+          '2027년 새해 첫 해는 1월 1일 오전 7시 26분, 독도에서 가장 먼저 떠요.',
+          '육지에서는 울산 간절곶과 방어진에서 7시 31분에 해가 떠요. 부산은 7시 32분, 대구는 7시 36분이에요.',
+          '일출은 해의 윗부분이 지평선에 나타나는 순간이에요. 서울은 7시 47분, 인천은 7시 48분에 해가 떠요.',
+          '해발고도 100m인 높은 곳에서는 해가 2분쯤 더 일찍 보여요. 새해에는 가족과 함께 첫 해를 보며 소원을 빌어 보세요.'
+        ],
+        why: '해는 둥근 지구 위를 한쪽에서 다른 쪽으로 차례로 비춰요. 그래서 우리나라에서 동쪽에 있는 독도에 해가 가장 먼저 뜨고, 조금 서쪽에 있는 서울에는 더 늦게 떠요.',
+        ox: {
+          a: true,
+          q: '2027년 새해 첫 해는 우리나라에서 독도에서 가장 먼저 볼 수 있어요.',
+          exp: '한국천문연구원은 1월 1일 오전 7시 26분에 독도에서 해가 가장 먼저 뜬다고 했어요.'
+        },
+        quiz: {
+          content: {
+            q: '2027년 새해 첫 해를 우리나라에서 가장 먼저 볼 수 있는 곳은 어디일까요?',
+            options: ['서울', '독도', '인천'],
+            answer: 1,
+            explain: '한국천문연구원은 1월 1일 오전 7시 26분에 독도에서 해가 가장 먼저 뜬다고 했어요.'
+          },
+          word: {
+            term: '일출',
+            q: '‘일출’은 무엇일까요?',
+            options: ['해가 뜨는 것', '해가 지는 것', '눈이 오는 것'],
+            answer: 0,
+            explain: '일출은 해의 윗부분이 지평선이나 수평선에 나타나기 시작하는 순간이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261231a2',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170687',
+        isMain: false,
+        age: 6,
+        field: 'sci',
+        source: '어린이동아',
+        date: '12월 30일',
+        chars: '211자',
+        title: '우리 바다가 참다랑어의 새 집이 됐어요',
+        dek: '국립수산과학원이 제주도부터 독도 주변 바다까지 참다랑어의 알과 어린 물고기가 6년 연속 발견됐다고 밝혔어요. 다른 나라 바다에서 주로 알을 낳던 참다랑어가 우리 바다에도 찾아온 거예요.',
+        words: ['번식', '알', '독도'],
+        keys: ['참다랑어', '태평양참다랑어', '국립수산과학원', '독도', '제주', '6년 연속', '알', '어린 물고기', '번식'],
+        tags: ['낱말 번식'],
+        illo: 'fish',
+        illoCap: '그림 · 참다랑어',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Pacific_bluefin_tuna.jpg/960px-Pacific_bluefin_tuna.jpg',
+          w: 960,
+          h: 640,
+          alt: '푸른 물속을 헤엄치는 참다랑어',
+          cap: '사진 · 푸른 물속을 헤엄치는 참다랑어 (자료 사진) · aes256 · Wikimedia Commons (CC BY 2.1 jp)'
+        },
+        body: [
+          '고급 횟감으로 꼽히는 참다랑어가 우리 바다에서 알을 낳고 있어요.',
+          '국립수산과학원은 2021년부터 올해까지 6년 내내 참다랑어의 알과 어린 물고기를 찾았다고 했어요.',
+          '2021년 7월에는 독도 주변 바다에서 알이, 제주 동쪽 바다에서는 어린 참다랑어가 처음 발견됐어요.',
+          '2023년부터는 제주도 남쪽에서 독도 주변까지 보이는 곳이 넓어졌어요. 참다랑어에게 우리 바다가 새 집이 된 거예요.'
+        ],
+        why: '참다랑어는 먹이를 찾거나 알을 낳으려고 먼 바다를 헤엄쳐 다녀요. 그동안 다른 나라 바다에서 주로 알을 낳던 참다랑어가 이제는 우리 바다에도 알을 낳으러 오는 거예요.',
+        ox: {
+          a: true,
+          q: '참다랑어의 알과 어린 물고기는 2021년부터 6년 연속 우리 바다에서 발견됐어요.',
+          exp: '국립수산과학원은 2021년부터 올해까지 6년 연속 발견됐다고 밝혔어요.'
+        },
+        quiz: {
+          content: {
+            q: '참다랑어의 알이 처음 발견된 곳은 어디일까요?',
+            options: ['독도 주변 바다', '제주 서쪽 바다', '산속 연못'],
+            answer: 0,
+            explain: '2021년 7월 독도 주변 바다에서 참다랑어 알이 처음 확인됐어요.'
+          },
+          word: {
+            term: '번식',
+            q: '‘번식’은 무엇일까요?',
+            options: ['바닷물이 높아지는 것', '물고기가 헤엄치는 방법', '생물이 자손을 늘리는 현상'],
+            answer: 2,
+            explain: '번식은 생물이 자기 자손을 유지하고 늘리는 현상이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261231a3',
+        url: 'https://www.bbc.co.uk/newsround/articles/ck7998e37jleo',
+        isMain: false,
+        age: 6,
+        field: 'eco',
+        source: 'BBC Newsround',
+        date: '12월 29일',
+        chars: '242자',
+        title: '말랑말랑 스퀴시, 가짜는 안전하지 않을 수 있어요',
+        dek: '영국에서 올해 가짜 말랑이 장난감이 2만 5천 개 넘게 걸렸어요. 가짜는 안전 검사를 받지 않아 몸에 나쁜 물질이 들었을 수 있어요. 포장을 잘 살펴보는 게 좋아요.',
+        words: ['화학물질', '인증', '포장'],
+        keys: ['스퀴시', '말랑이', '가짜', '안전 검사', '화학물질', '2만 5천 개', '네 개 중 셋', '포장', '인증 표시', '영국'],
+        tags: ['낱말 화학물질'],
+        illo: 'toy',
+        illoCap: '그림 · 말랑말랑 스퀴시',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Squishy.jpg/960px-Squishy.jpg',
+          w: 960,
+          h: 1280,
+          alt: '손바닥에 올려놓은 분홍색 말랑이 장난감 스퀴시',
+          cap: '사진 · 손 위에 올린 분홍 말랑이 장난감 (자료 사진) · DiwangPingkian · Wikimedia Commons (CC BY-SA 3.0)'
+        },
+        body: [
+          '말랑말랑 누르는 장난감 ‘스퀴시’가 올해 아주 인기였어요. 그런데 가짜도 많이 팔렸어요.',
+          '영국 국경을 지키는 검사 직원은 올해 가짜 스퀴시가 2만 5천 개 넘게 걸렸다고 했어요.',
+          '가짜는 안전 검사를 받지 않아 몸에 나쁜 화학물질이 들었을 수 있어요. 지난해 걸린 가짜 장난감은 넷 중 셋이 검사를 통과하지 못했어요.',
+          '포장에 진짜 인증 표시와 회사 이름, 주소가 있는지 살펴보세요. 끈적이거나 이상한 냄새가 나면 쓰지 말고 어른에게 말해요.'
+        ],
+        why: '진짜 장난감은 안전한 재료로 만들었는지 검사를 받고, 포장에 인증 표시를 붙여요. 가짜는 이런 검사를 받지 않아 몸에 나쁜 물질이 들어 있을 수 있어요.',
+        ox: {
+          a: false,
+          q: '가짜 스퀴시도 진짜처럼 안전 검사를 받고 팔려요.',
+          exp: '가짜 스퀴시는 안전 검사를 받지 않아 몸에 나쁜 물질이 들었을 수 있어요.'
+        },
+        quiz: {
+          content: {
+            q: '가짜 스퀴시를 조심해야 하는 까닭은 무엇일까요?',
+            options: ['진짜보다 너무 작아서', '안전 검사를 받지 않아 나쁜 물질이 들었을 수 있어서', '겨울에 얼어붙어서'],
+            answer: 1,
+            explain: '가짜 스퀴시는 안전 검사를 받지 않아 몸에 나쁜 화학물질이 들어 있을 수 있어요.'
+          },
+          word: {
+            term: '화학물질',
+            q: '‘화학물질’은 무엇일까요?',
+            options: ['물건을 만들 때 쓰는 여러 가지 물질', '노래의 제목', '맛있는 과자'],
+            answer: 0,
+            explain: '화학물질은 물건을 만들 때 쓰이는 여러 가지 물질이에요. 나쁜 화학물질은 몸에 해로울 수 있어요.'
+          }
+        }
+      },
+      {
+        id: 'd20261231a4',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170685',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '어린이동아',
+        date: '12월 30일',
+        chars: '243자',
+        title: '곰으로 변신해 새해 행운을 빌어요!',
+        dek: '루마니아 북동부에서는 수백 년 전부터 새해가 되면 곰 가죽을 뒤집어쓰고 춤을 추는 풍습이 있어요. 해마다 12월에는 ‘춤추는 곰 축제’가 열려요.',
+        words: ['풍습', '변장', '행진'],
+        keys: ['루마니아', '모이네슈티', '곰 가죽', '춤추는 곰 축제', '새해 풍습', '악령', '행운', '행진', '북소리'],
+        tags: ['낱말 풍습'],
+        illo: 'bear',
+        illoCap: '그림 · 곰으로 변신한 축제',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/People_dressed_in_bear_skins%2C_marching_%282%29.jpg/960px-People_dressed_in_bear_skins%2C_marching_%282%29.jpg',
+          w: 960,
+          h: 540,
+          alt: '곰 가죽을 뒤집어쓰고 빨간 장식을 단 채 거리를 걷는 사람들',
+          cap: '사진 · 곰 가죽을 쓰고 축제 행진을 하는 사람들 (자료 사진) · Slaythehousebootsdownfrog · Wikimedia Commons (CC BY-SA 4.0)'
+        },
+        body: [
+          '루마니아 북동부에는 수백 년 전부터 이어 온 새해맞이 풍습이 있어요. 바로 곰 가죽을 뒤집어쓰고 춤을 추는 거예요.',
+          '옛날 사람들은 곰 같은 야생동물이 불행과 위험을 막아 준다고 믿었어요. 그래서 곰으로 변장한 사람들이 집집마다 찾아가 춤을 추며 행운을 빌어 줬어요.',
+          '오늘날에는 매년 12월 ‘춤추는 곰 축제’가 열려요. 어린이도 어른도 북소리에 맞춰 몸을 흔들며 거리를 행진해요.',
+          '신기한 축제를 보려고 세계 여러 나라에서 사람들이 찾아와요.'
+        ],
+        why: '옛날 사람들은 곰처럼 힘센 야생동물이 사람에게 닥칠 불행과 위험을 막아 준다고 믿었어요. 그 마음을 담아 곰 가죽을 쓰고 춤을 추며 새해의 행운을 빌었어요.',
+        ox: {
+          a: true,
+          q: '루마니아에서는 곰 가죽을 뒤집어쓰고 춤을 추며 새해 행운을 비는 풍습이 있어요.',
+          exp: '수백 년 전부터 이어 온 풍습으로, 오늘날에는 ‘춤추는 곰 축제’가 되어 열려요.'
+        },
+        quiz: {
+          content: {
+            q: '곰 가죽을 뒤집어쓴 사람들은 무엇을 빌어 주었을까요?',
+            options: ['비가 내리지 않기를', '물고기를 많이 잡기를', '새해의 행복과 행운'],
+            answer: 2,
+            explain: '곰으로 변장한 사람들은 집집마다 찾아가 춤을 추며 새해의 행복과 행운을 빌어 줬어요.'
+          },
+          word: {
+            term: '풍습',
+            q: '‘풍습’은 무엇일까요?',
+            options: ['한때 유행하는 노래', '옛날부터 전해 내려오는 생활 방식', '겨울에 먹는 음식'],
+            answer: 1,
+            explain: '풍습은 오랜 옛날부터 전해 내려오는 생활 방식이에요.'
+          }
+        }
+      },
+      {
+        id: 'd20261231a5',
+        url: 'https://www.kidshankook.kr/news/articleView.html?idxno=19210',
+        isMain: false,
+        age: 6,
+        field: 'world',
+        source: '소년한국일보',
+        date: '12월 29일',
+        chars: '182자',
+        title: '내년부터 궁궐은 QR 코드로 쏙 들어가요',
+        dek: '국가유산청이 2027년 1월 1일부터 궁궐과 왕릉의 온라인 예매를 시작해요. 미리 예매한 휴대전화 QR 코드를 보여 주면 줄을 서지 않고 바로 들어갈 수 있어요.',
+        words: ['예매', 'QR코드', '매표소'],
+        keys: ['경복궁', '덕수궁', '창경궁', '창덕궁', '궁궐', '왕릉', '온라인 예매', 'QR 코드', '국가유산청', '2천만 명'],
+        tags: ['낱말 예매'],
+        illo: 'palace',
+        illoCap: '그림 · 궁궐 입장',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Deoksugung%2C_Seoul_-_Seoul3230.jpg/960px-Deoksugung%2C_Seoul_-_Seoul3230.jpg',
+          w: 960,
+          h: 640,
+          alt: '해가 비치는 덕수궁 대한문',
+          cap: '사진 · 덕수궁 대한문 (자료 사진) · lumoplank · Wikimedia Commons (CC0)'
+        },
+        body: [
+          '내년 1월 1일부터 경복궁과 덕수궁에 인터넷으로 미리 표를 살 수 있어요.',
+          '휴대전화에 뜬 QR 코드를 보여 주면 매표소에 가지 않고 바로 들어갈 수 있어요.',
+          '올해 궁궐과 왕릉을 찾은 사람은 처음으로 2천만 명이 넘었어요. 더 편하게 구경할 수 있도록 만든 거예요.',
+          '새해에 경복궁이나 덕수궁에 간다면 어른과 함께 미리 예매해 보세요.'
+        ],
+        why: '미리 예매하면 사람이 몰리는 때를 피할 수 있어요. 매표소에 줄을 서느라 기다리는 시간도 아낄 수 있지요.',
+        ox: {
+          a: false,
+          q: '내년부터는 궁궐에 가도 매표소에서만 표를 살 수 있어요.',
+          exp: '국가유산청은 2027년 1월 1일부터 인터넷으로 미리 표를 살 수 있게 한다고 했어요.'
+        },
+        quiz: {
+          content: {
+            q: '미리 예매한 사람은 궁궐에 어떻게 들어가나요?',
+            options: ['휴대전화에 뜬 QR 코드를 보여 주고 들어가요', '매표소에서 표를 다시 사야 해요', '매표소에서 도장을 받아야 해요'],
+            answer: 0,
+            explain: '모바일 입장권에 표시된 QR 코드로 매표소를 거치지 않고 바로 들어갈 수 있어요.'
+          },
+          word: {
+            term: '예매',
+            q: '‘예매’는 무엇일까요?',
+            options: ['물건을 미리 사 두는 것', '표를 미리 사 두는 것', '돈을 빌려 주는 것'],
+            answer: 1,
+            explain: '예매는 표를 미리 사 두는 거예요. 궁궐에 가기 전에 인터넷으로 미리 살 수 있어요.'
+          }
+        }
+      },
+      {
+        id: 'd20261231a6',
+        url: 'https://www.segye.com/newsView/20261230510407',
+        isMain: false,
+        age: 6,
+        field: 'sport',
+        source: '세계일보',
+        date: '12월 30일',
+        chars: '193자',
+        title: '키가 쭉쭉! 농구 선수 꿈나무를 찾아요',
+        dek: '한국농구연맹이 만 10세부터 15세까지 키가 큰 어린이와 청소년 20명을 뽑아요. 나이가 많을수록 키 기준도 커져요.',
+        words: ['장신', '유망주', '연맹'],
+        keys: ['KBL', '한국농구연맹', '장신 유망주', '20명', '만 10세', '165cm', '195cm', '130명', '99명', '농구'],
+        tags: ['낱말 장신'],
+        illo: 'basketball',
+        illoCap: '그림 · 농구',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/2022-07-03_Basketball%2C_M%C3%A4nner%2C_European_Qualifiers%2C_Deutschland_-_Polen_1DX_1386_by_Stepro.jpg/960px-2022-07-03_Basketball%2C_M%C3%A4nner%2C_European_Qualifiers%2C_Deutschland_-_Polen_1DX_1386_by_Stepro.jpg',
+          w: 960,
+          h: 640,
+          alt: '흰색 농구 유니폼을 입은 농구 선수',
+          cap: '사진 · 농구 경기에 나선 선수 (자료 사진) · Steffen Prößdorf · Wikimedia Commons (CC BY-SA 4.0)'
+        },
+        chart: {
+          title: '나이별 최소 키',
+          sub: '(cm)',
+          max: 200,
+          items: [
+            {
+              label: '10세',
+              value: 165,
+              display: '165cm',
+              color: '#5B8FB9',
+              track: '#E3EDF5',
+              ink: '#23415C'
+            },
+            {
+              label: '11세',
+              value: 175,
+              display: '175cm',
+              color: '#4F7FA8',
+              track: '#E3EDF5',
+              ink: '#23415C'
+            },
+            {
+              label: '12세',
+              value: 180,
+              display: '180cm',
+              color: '#3C6B4E',
+              track: '#DDEBE2',
+              ink: '#1E3B29'
+            },
+            {
+              label: '13세',
+              value: 185,
+              display: '185cm',
+              color: '#C98A2E',
+              track: '#F6EBD6',
+              ink: '#6A4712'
+            },
+            {
+              label: '14세',
+              value: 190,
+              display: '190cm',
+              color: '#B0703A',
+              track: '#F6E6DA',
+              ink: '#6B3E24'
+            },
+            {
+              label: '15세',
+              value: 195,
+              display: '195cm',
+              color: '#A83B24',
+              track: '#F3DED8',
+              ink: '#6E2416'
+            }
+          ],
+          ticks: ['0cm', '100cm', '200cm'],
+          foot: ['🧒 만 10세 165cm', '🧑 만 15세 195cm'],
+          note: '나이가 많을수록 기준 키도 커져요',
+          alt: '나이별 최소 키: 만 10세 165cm, 11세 175cm, 12세 180cm, 13세 185cm, 14세 190cm, 15세 195cm'
+        },
+        body: [
+          '한국농구연맹이 내년에 농구 선수로 키워 볼 ‘장신 유망주’ 20명을 뽑아요.',
+          '만 10세는 키가 165cm, 만 11세는 175cm, 만 15세는 195cm가 넘어야 신청할 수 있어요.',
+          '뽑히면 4년 동안 해마다 100만~150만원어치 훈련 물건을 사 주는 돈을 받아요.',
+          '2019년부터 지금까지 130명을 뽑았고, 그중 99명이 농구 선수로 뛰고 있어요.'
+        ],
+        why: '농구는 바스켓이 높은 곳에 있어서 키가 크면 공을 넣기 쉬워요. 그래서 농구연맹은 어릴 때부터 키가 큰 친구를 찾아 미리 키워요.',
+        ox: {
+          a: true,
+          q: '한국농구연맹은 만 10세부터 15세까지 키가 큰 유소년 20명을 뽑아요.',
+          exp: '2027 KBL 장신 유망주 발굴 사업으로 만 10~15세 20명을 뽑아요.'
+        },
+        quiz: {
+          content: {
+            q: '만 10세 어린이는 키가 몇 cm 넘어야 신청할 수 있을까요?',
+            options: ['145cm', '165cm', '195cm'],
+            answer: 1,
+            explain: '만 10세는 165cm, 만 15세는 195cm가 넘어야 신청할 수 있어요.'
+          },
+          word: {
+            term: '장신',
+            q: '‘장신’은 무엇일까요?',
+            options: ['발이 빠른 것', '힘이 센 것', '키가 큰 것'],
+            answer: 2,
+            explain: '장신은 키가 큰 것을 말해요. 한국농구연맹은 키가 큰 유소년을 찾고 있어요.'
+          }
+        }
+      },
+      {
+        id: 'd20261231a7',
+        url: 'https://kids.donga.com/news/articleView.html?idxno=170700',
+        isMain: false,
+        age: 6,
+        field: 'think',
+        source: '어린이동아',
+        date: '12월 30일',
+        chars: '216자',
+        title: 'AI가 비행기를 지휘해도 될까요?',
+        dek: '미국에서 인공지능(AI)에게 비행기 길을 알려 주는 항공관제 일을 맡기는 방안을 검토했어요. 빠르고 효율적이라는 쪽과 안전을 맡길 수 없다는 쪽이 맞서요.',
+        words: ['관제', '인공지능', '안전'],
+        keys: ['AI', '인공지능', '항공관제', '미국 연방항공청', 'FAA', '관제사', '고도', '안전', '스마트'],
+        tags: ['낱말 관제'],
+        illo: 'plane',
+        illoCap: '그림 · 하늘의 비행기',
+        photo: {
+          src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Air_traffic_control_at_Beijing_Daxing_International_Airport.jpg/960px-Air_traffic_control_at_Beijing_Daxing_International_Airport.jpg',
+          w: 960,
+          h: 640,
+          alt: '공항 활주로 옆에 서 있는 관제탑',
+          cap: '사진 · 공항의 관제탑과 활주로 (자료 사진) · Benlisquare · Wikimedia Commons (CC BY-SA 4.0)'
+        },
+        body: [
+          '비행기가 서로 부딪히지 않게 길과 높이를 알려 주는 일을 ‘항공관제’라고 해요.',
+          '미국 연방항공청이 이 일을 인공지능(AI)에게 맡기는 방안을 검토했어요. AI는 지치지 않고 많은 정보를 빠르게 살펴요.',
+          '하지만 “AI에게 손님의 안전을 맡길 수 없다”고 걱정하는 사람도 많아요.',
+          '미국은 이미 관제사를 돕는 AI를 쓰지만 관제사를 대신하지는 않겠다고 했어요. AI와 사람이 함께 일하면 어떨까요?'
+        ],
+        why: 'AI는 잠이 들거나 지치지 않아서 수많은 비행기를 한꺼번에 살펴요. 하지만 기계도 실수할 수 있어서 어려운 일이 생기면 사람이 도와야 해요.',
+        ox: {
+          a: false,
+          q: '미국 연방항공청은 AI로 관제사를 모두 대신할 계획이라고 했어요.',
+          exp: '연방항공청은 AI로 관제사를 대체할 계획은 없고, 안전성이 확인된 경우에만 AI를 더 쓰겠다고 했어요.'
+        },
+        quiz: {
+          content: {
+            q: 'AI가 항공관제를 도와주면 좋은 점은 무엇일까요?',
+            options: ['비행기를 아주 작게 만들어요', '공항에 눈이 오지 않게 해요', '지치지 않고 많은 정보를 빠르게 살펴요'],
+            answer: 2,
+            explain: 'AI는 피로를 느끼지 않아 많은 정보를 빠르게 분석할 수 있어요.'
+          },
+          word: {
+            term: '관제',
+            q: '‘관제’는 무엇일까요?',
+            options: ['비행기를 만들어 파는 것', '날씨를 바꾸는 것', '관리하고 통제하는 것'],
+            answer: 2,
+            explain: '관제는 관리하고 통제하는 일이에요. 항공관제는 비행기가 안전하게 날도록 살펴요.'
+          }
+        }
+      }
+    ],
+    credits: [
+      {
+        label: '1면 사진',
+        text: 'Full-orbed sunrise over East Sea in South Korea · Clementina · Wikimedia Commons (CC BY-SA 3.0)'
+      },
+      {
+        label: '2면 사진',
+        text: 'Pacific bluefin tuna · aes256 · Wikimedia Commons (CC BY 2.1 jp)'
+      },
+      {
+        label: '3면 사진',
+        text: 'Squishy · DiwangPingkian · Wikimedia Commons (CC BY-SA 3.0)'
+      },
+      {
+        label: '4면 사진',
+        text: 'People dressed in bear skins, marching (2) · Slaythehousebootsdownfrog · Wikimedia Commons (CC BY-SA 4.0)'
+      },
+      {
+        label: '5면 사진',
+        text: 'Deoksugung, Seoul - Seoul3230 · lumoplank · Wikimedia Commons (CC0)'
+      },
+      {
+        label: '6면 사진',
+        text: '2022-07-03 Basketball, Männer, European Qualifiers, Deutschland - Polen 1DX 1386 by Stepro · Steffen Prößdorf · Wikimedia Commons (CC BY-SA 4.0)'
+      },
+      {
+        label: '7면 사진',
+        text: 'Air traffic control at Beijing Daxing International Airport · Benlisquare · Wikimedia Commons (CC BY-SA 4.0)'
+      }
+    ]
+  },
+
+ {
     iso: '2026-12-30',
     paper: '오늘의 신문',
     date: '2026년 12월 30일 수요일',
@@ -4225,7 +4735,27 @@ const WORD_DEFS = {
   '입수': '물속으로 들어가는 것이에요.',
   '어묵탕': '어묵을 넣고 끓인 따뜻한 국물 요리예요.',
   '안전요원': '사람들이 다치지 않게 살피고 지켜 주는 사람이에요.',
-  '보조견': '눈이 안 보이거나 몸이 불편한 사람을 돕도록 훈련받은 개예요.'
+  '보조견': '눈이 안 보이거나 몸이 불편한 사람을 돕도록 훈련받은 개예요.',
+  '일출': '해의 윗부분이 지평선이나 수평선에 나타나기 시작하는 순간이에요.',
+  '지평선': '땅과 하늘이 맞닿아 경계를 이루는 선이에요.',
+  '해발고도': '해수면을 기준으로 잰 어떤 지점의 높이예요.',
+  '번식': '생물이 자기 자손을 유지하고 늘리는 현상이에요.',
+  '알': '물고기나 새 같은 동물이 낳는 둥그런 것이에요. 그 안에서 새끼가 자라 나와요.',
+  '독도': '우리나라에서 가장 동쪽에 있는 섬이에요. 새해 첫 해가 가장 먼저 뜨는 곳이에요.',
+  '화학물질': '물건을 만들 때 쓰이는 여러 가지 물질이에요. 나쁜 화학물질은 몸에 해로울 수 있어요.',
+  '인증': '이 물건이 안전하다고 나라나 기관이 확인해 주는 표시예요.',
+  '포장': '물건을 싸거나 상자에 담는 것이에요. 포장에 쓰인 글씨를 살펴보면 물건에 대해 알 수 있어요.',
+  '풍습': '오랜 옛날부터 한 지역이나 나라에 전해 내려오는 생활 방식이에요.',
+  '변장': '다른 사람이나 동물처럼 보이려고 얼굴이나 몸을 바꾸어 꾸미는 것이에요.',
+  '행진': '여러 사람이 줄을 지어 함께 걷는 것이에요.',
+  '예매': '표를 미리 사 두는 것이에요.',
+  'QR코드': '네모난 점들이 모여 만든 그림이에요. 휴대전화로 찍으면 인터넷 주소나 정보가 나와요.',
+  '매표소': '표를 파는 곳이에요.',
+  '장신': '키가 큰 것을 말해요.',
+  '유망주': '앞으로 잘될 가능성이 많은 사람이에요. 장신 유망주는 키가 커서 농구 선수로 기대되는 친구예요.',
+  '연맹': '같은 목적을 가진 여러 단체가 모여 만든 모임이에요. 한국농구연맹은 농구를 이끄는 곳이에요.',
+  '관제': '관리하고 통제하는 일이에요. 항공관제는 비행기가 안전하게 날도록 살피는 일이에요.',
+  '안전': '다치거나 위험해지지 않는 상태예요.'
 };
 
 /* 뉴스앱·독서 캘린더가 함께 읽는 이름 — data.js 의 세 목록을 window 에 한 번 올려 둔다 */
