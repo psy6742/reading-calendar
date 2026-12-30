@@ -403,8 +403,8 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 .month-nav button.today-btn.on{background:var(--ink);color:#fff}
 @keyframes todayPulse{0%{box-shadow:0 0 0 0 rgba(30,41,59,.30)}100%{box-shadow:0 0 0 11px rgba(30,41,59,0)}}
 .month-nav button.today-btn.pulse{animation:todayPulse .55s ease-out}
-@keyframes dayFlash{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
-#calGrid .day.flash .dnum{animation:dayFlash .45s ease-out}
+@keyframes dayFlash{0%{box-shadow:0 4px 10px rgba(30,41,59,.24),0 0 0 0 rgba(30,41,59,.32)}100%{box-shadow:0 4px 10px rgba(30,41,59,.24),0 0 0 13px rgba(30,41,59,0)}}
+#calGrid .day.flash .dnum{animation:dayFlash .55s ease-out}
 /* v2.8.77: 아랫줄 — 총 N권 · M쪽 알약 + 한글 N권 · 영어 M권 한 줄 */
 .month-subrow{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
 .month-subrow #monthTotal{flex:0 0 auto}
