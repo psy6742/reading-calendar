@@ -8,6 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.79 (2026-12-31): 📊 결산 포스터 — A4 세로 1장 상장·뱃지형 PDF/인쇄 (통계 탭 오른쪽 위 [📊 결산 포스터])
+     · 통계(연간 통계) 탭 오른쪽 위 [📊 결산 포스터] → 설정 시트(연도 선택 · 올해의 책 3권 · 미리보기) → [🖨️ PDF 저장 · 인쇄].
+     · 시안 B(상장·뱃지형) 그대로 — A4 210×297mm 1페이지, 마포한아름 폰트(fonts/MapoPeacefullA.woff + Jua 폴백), 골드 코너 장식, 몬스터볼 메달 3개(전체 N권 돌파! · 한글책 N권! · 영어책 N권! · 작은 부제 글귀 없음).
+     · 연도·아이 이름 자동 — `{Y}년 {이름조사} 독서 발자국`(도현 → 도현이의 · 민지 → 민지의 · 빈 이름 → 우리 아이의) · 하단 `{Y+1}년에도 재미있는 책 여행 떠나자!`(엄마·아빠 한마디 삭제).
+     · 기록 스트립 4칸(총 읽은 권수 · 쪽수 · 가장 많이 읽은 달 · 연속 독서 기록) · 한글책·영어책 비율 막대 · 1~12월 월별 막대(최고 달 코랄) · 올해의 책 3권(책 선택 + 📷 표지 직접 넣기 + ↺ 원래 표지로, 없으면 기본 책 아이콘).
+     · 모든 계산·사진은 기기 안에서만(외부 전송 0) · 올해의 책 설정은 기기 localStorage(readingCalendar.poster.v1)에만 · 인쇄는 #posterPrintRoot @media print A4 1페이지.
+     · sw.js CACHE reading-calendar-v8 → reading-calendar-v9(프리캐시에 fonts/MapoPeacefullA.woff 추가). -->
 <!-- v2.8.78 (2026-12-31): 월간 요약을 한글책/영어책 필터일 때 2줄로 — ① 한글 N권 · 영어 M권 ② 지금은 ○○책만 보는 중
      · 단어 중간에서 꺾이던 것(지금은 한글책 / 만 보는 중)을 줄 단위로 분리(.month-sub.msub-stack). 왼쪽 총 N권 · M쪽 알약은 2줄 텍스트 세로 가운데(align-items:center).
      · 전체 필터는 기존 한 줄 레이아웃 그대로 · sw.js CACHE reading-calendar-v7 → reading-calendar-v8. -->
@@ -6200,6 +6207,192 @@ body.rc-phone-parent #modeSwitchBlock{display:none!important}
 .el-sum{margin-top:5px}
 
 </style>
+<style id="v2879PosterStyle">
+/* ══════════════════════════════════════════════════════════════
+   v2.8.79 (2026-12-31) — 📊 결산 포스터 (A4 세로 1장 · 상장·뱃지형)
+   · 통계(연간 통계) 탭 오른쪽 위 [📊 결산 포스터] 버튼
+   · 미리보기는 #posterPrevScale, 인쇄·PDF는 body 바로 아래 #posterPrintRoot
+     (인쇄할 때만 보이고 나머지 화면은 모두 숨김 · @page A4 210×297mm)
+   ══════════════════════════════════════════════════════════════ */
+@font-face{
+  font-family:'MapoHanareum';
+  src:url('fonts/MapoPeacefullA.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+/* ── 통계 탭 버튼 ── */
+.year-head-r{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.poster-btn{
+  display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;
+  background:#FBEFD8;border:1.5px solid #F0D699;color:#7A5510;
+  font-size:12px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;line-height:1;flex:0 0 auto;
+}
+.poster-btn:active{background:#F6E3BE;transform:scale(.98)}
+@media(max-width:420px){
+  .year-head{flex-wrap:wrap;row-gap:7px}
+  .year-head-r{margin-left:auto}
+  .poster-btn{height:30px;padding:0 9px;font-size:11.5px}
+}
+
+/* ── 결산 포스터 설정 시트 ── */
+.pfs-sheet{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.pfs-top{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin:-2px 0 11px}
+.pfs-yearbox{display:flex;align-items:center;gap:7px}
+.pfs-lbl{font-size:12.5px;font-weight:800;color:#6C7280;letter-spacing:-.1px}
+.pfs-yearsel{display:flex;align-items:center;gap:3px}
+.pfs-yearsel select{
+  width:auto;min-width:88px;padding:7px 30px 7px 12px;font-size:14px;font-weight:800;border-radius:12px;
+  background-color:#FBFAF6;
+}
+.pfs-yearsel button{
+  width:30px;height:30px;border-radius:50%;background:#F4F1E8;color:#6B7180;
+  font-size:17px;line-height:1;display:grid;place-items:center;padding-bottom:2px;
+}
+.pfs-yearsel button:disabled{opacity:.3}
+.pfs-kidinfo{font-size:11.5px;font-weight:700;color:#8E897C;line-height:1.4;text-align:right}
+.pfs-kidinfo b{color:#4C3A2E;font-weight:800}
+.pfs-halls{margin-bottom:2px}
+.pfs-hallhead{display:flex;align-items:baseline;gap:6px;margin:0 2px 7px}
+.pfs-hallhead b{font-size:13.5px;font-weight:800;color:#4C3A2E;letter-spacing:-.2px}
+.pfs-hallhead small{font-size:11px;font-weight:700;color:#A8A294}
+.pfs-slots{display:flex;flex-direction:column;gap:8px}
+.pfs-slot{border:1.5px solid #ECE7DA;border-radius:15px;background:#FBFAF6;padding:9px 10px 10px}
+.pfs-slot-top{display:flex;align-items:center;gap:6px}
+.pfs-no{width:19px;height:19px;border-radius:50%;background:#B8862F;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:0 0 auto;line-height:1}
+.pfs-slot-label{flex:1 1 auto;min-width:0;padding:6px 10px;font-size:12.5px;font-weight:800;border-radius:10px}
+.pfs-slot-row{display:flex;gap:9px;margin-top:7px}
+.pfs-thumb{
+  position:relative;flex:0 0 auto;width:44px;height:62px;border-radius:8px;overflow:hidden;
+  border:1.5px solid #E4DED0;background:#fff;display:flex;align-items:center;justify-content:center;
+}
+.pfs-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pfs-thumb .pf-bookfb{width:28px;height:36px}
+.pfs-thumb .pfs-cust{position:absolute;right:0;bottom:0;background:rgba(30,41,59,.72);color:#fff;font-size:9px;font-weight:800;padding:2px 4px;border-top-left-radius:6px;line-height:1}
+.pfs-pick{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pfs-pick select{width:100%;min-width:0;font-size:12.5px;font-weight:700;padding:8px 30px 8px 10px;border-radius:11px;text-overflow:ellipsis}
+.pfs-btns{display:flex;gap:6px;flex-wrap:wrap}
+.pfs-btns .btn{padding:7px 10px;font-size:11.5px;border-radius:10px}
+.btn.pfs-up{background:#FFF6E8;border:1.5px solid #F2DFC0;color:#8A5A12}
+.btn.pfs-up:active{background:#FCEBCF}
+.btn.pfs-reset{background:#fff;border:1.5px solid #E8E3D7;color:#6C7280}
+.pfs-prevhead{display:flex;align-items:baseline;justify-content:space-between;margin:15px 2px 7px}
+.pfs-prevhead b{font-size:13.5px;font-weight:800;color:#4C3A2E}
+.pfs-prevhead span{font-size:11px;font-weight:700;color:#A8A294}
+.pfs-prevbox{position:relative;width:100%;overflow:hidden;border-radius:13px;border:1.5px solid #E4DED0;background:#fff;box-shadow:0 4px 16px rgba(30,41,59,.10)}
+.pfs-prevscale{position:absolute;left:0;top:0;width:1200px;height:1697px;transform-origin:top left;pointer-events:none}
+.pfs-actions{margin-top:13px}
+.pfs-print-btn{width:100%;padding:15px;font-size:15.5px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.pfs-priv{font-size:11px;color:#A8A294;font-weight:600;text-align:center;line-height:1.5;margin:9px 0 0}
+
+/* ── 결산 포스터 (1200×1697 = A4 210×297mm 비율) ── */
+#posterPrintRoot{display:none}
+.pf-page{
+  position:relative;width:1200px;height:1697px;overflow:hidden;
+  background:#fffdf8;color:#4c3a2e;
+  font-family:'MapoHanareum','Jua','Noto Sans CJK KR','Malgun Gothic',sans-serif;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.2;text-align:left;
+}
+.pf-page *{box-sizing:border-box;margin:0;padding:0}
+.pf-page .pf-frame{position:absolute;inset:30px;border:3px solid #e6c88f;border-radius:42px;pointer-events:none}
+.pf-page .pf-frame-in{position:absolute;inset:42px;border:1.5px solid #efdcb6;border-radius:32px;pointer-events:none}
+.pf-page .pf-corner{position:absolute;width:58px;height:58px;opacity:.9}
+.pf-page .pf-corner.tl{top:52px;left:52px}
+.pf-page .pf-corner.tr{top:52px;right:52px;transform:scaleX(-1)}
+.pf-page .pf-corner.bl{bottom:52px;left:52px;transform:scaleY(-1)}
+.pf-page .pf-corner.br{bottom:52px;right:52px;transform:scale(-1,-1)}
+.pf-page .pf-content{position:relative;z-index:2;height:100%;padding:66px 88px 54px;display:flex;flex-direction:column}
+.pf-page .pf-topbar{display:flex;align-items:center;justify-content:space-between;height:34px;gap:10px}
+.pf-page .pf-pill{font-size:16px;letter-spacing:.02em;color:#98866f;background:#fff8ea;border:1.5px solid #efdcb6;border-radius:999px;padding:7px 15px 6px;line-height:1;white-space:nowrap}
+.pf-page .pf-cert-en{font-size:15px;letter-spacing:.22em;color:#b79b74;line-height:1;white-space:nowrap}
+.pf-page .pf-serial{font-size:16px;color:#98866f;letter-spacing:.04em;line-height:1;white-space:nowrap}
+.pf-page .pf-emblem{display:flex;justify-content:center;margin-top:2px;height:112px}
+.pf-page .pf-emblem svg{display:block;height:120px;width:auto}
+.pf-page .pf-page-title{text-align:center;margin-top:2px;font-size:66px;line-height:1.14;font-weight:400;letter-spacing:.012em;color:#4c3a2e;white-space:nowrap}
+.pf-page .pf-gold{color:#b8862f}
+.pf-page .pf-subtitle{text-align:center;margin-top:9px;font-size:26px;letter-spacing:.09em;color:#9c7a60;line-height:1.2}
+.pf-page .pf-prose{text-align:center;margin-top:10px;font-size:20px;color:#8e7a68;line-height:1.3;letter-spacing:.01em}
+.pf-page .pf-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
+.pf-page .pf-badge{border-radius:30px;padding:15px 14px 20px;text-align:center;position:relative;background:linear-gradient(180deg,#fffaf0 0%,#ffffff 62%);display:flex;flex-direction:column;align-items:center;min-width:0}
+.pf-page .pf-badge.mint{border:2.5px solid #cbe8dc}
+.pf-page .pf-badge.sky{border:2.5px solid #cfe5f2}
+.pf-page .pf-badge.peach{border:2.5px solid #f8d8cc}
+.pf-page .pf-badge svg.pf-medal{width:152px;height:186px;display:block}
+.pf-page .pf-btitle{font-size:42px;line-height:1.1;margin-top:8px;white-space:nowrap;max-width:100%}
+.pf-page .pf-badge.mint .pf-btitle{color:#3d8b77}
+.pf-page .pf-badge.sky .pf-btitle{color:#407fa5}
+.pf-page .pf-badge.peach .pf-btitle{color:#c46951}
+.pf-page .pf-record{margin-top:22px;border:2px solid #ecdcbd;border-radius:26px;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:20px 8px 18px}
+.pf-page .pf-rec{text-align:center;position:relative;min-width:0}
+.pf-page .pf-rec + .pf-rec::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:1.5px;background:#f0e5d1}
+.pf-page .pf-rl{font-size:19px;color:#a08b7b;line-height:1.15;letter-spacing:.02em;white-space:nowrap}
+.pf-page .pf-rv{margin-top:8px;font-size:45px;line-height:1.12;color:#4c3a2e;white-space:nowrap}
+.pf-page .pf-rv .pf-u{font-size:25px;color:#8a7564;margin-left:2px}
+.pf-page .pf-rec:nth-child(1) .pf-rv{color:#3d8b77}
+.pf-page .pf-rec:nth-child(2) .pf-rv{color:#c46951}
+.pf-page .pf-rec:nth-child(3) .pf-rv{color:#407fa5}
+.pf-page .pf-rec:nth-child(4) .pf-rv{color:#b08535}
+.pf-page .pf-duo{display:grid;grid-template-columns:0.9fr 1.25fr;gap:20px;margin-top:22px}
+.pf-page .pf-panel{border:2px solid #ecdcbd;border-radius:26px;background:#fff;padding:20px 24px 18px;min-width:0}
+.pf-page .pf-ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-page .pf-pt{display:flex;align-items:center;gap:8px;font-size:24px;color:#4c3a2e;line-height:1.15;white-space:nowrap}
+.pf-page .pf-pt svg{width:23px;height:23px;flex:0 0 auto}
+.pf-page .pf-pt small{font-size:16px;color:#b09a87;letter-spacing:.06em;margin-left:2px}
+.pf-page .pf-pn{font-size:17px;color:#a08b7b;white-space:nowrap}
+.pf-page .pf-pn b{font-weight:400;color:#c46951}
+.pf-page .pf-ratio-panel{display:flex;flex-direction:column;justify-content:center}
+.pf-page .pf-ratio-big{display:flex;align-items:baseline;gap:8px;margin-top:16px;font-size:44px;line-height:1.1;white-space:nowrap}
+.pf-page .pf-ratio-big .pf-ko{color:#3d8b77}
+.pf-page .pf-ratio-big .pf-slash{color:#d9c8b5;font-size:26px}
+.pf-page .pf-ratio-big .pf-en{color:#c46951}
+.pf-page .pf-ratio-big .pf-u{font-size:24px;color:#8a7564;margin-left:2px}
+.pf-page .pf-rbar{height:42px;border-radius:14px;overflow:hidden;display:flex;margin-top:16px;background:#f3eee2}
+.pf-page .pf-rbar .pf-ko{background:#a9d9c8}
+.pf-page .pf-rbar .pf-en{background:#f7c5b3}
+.pf-page .pf-rlegend{display:flex;justify-content:space-between;font-size:18px;color:#8a7564;margin-top:10px}
+.pf-page .pf-rnote{margin-top:12px;font-size:17px;color:#b09c8a}
+.pf-page .pf-plot{display:flex;align-items:flex-end;height:252px;margin-top:14px}
+.pf-page .pf-col{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.pf-page .pf-cnt{font-size:18px;color:#a08b7b;line-height:1;margin-bottom:5px}
+.pf-page .pf-bar{display:block;width:26px;border-radius:8px 8px 4px 4px}
+.pf-page .pf-mon{font-size:17px;color:#8a7564;line-height:1;margin-top:8px;white-space:nowrap}
+.pf-page .pf-col.best .pf-cnt{color:#c46951;font-size:20px}
+.pf-page .pf-col.best .pf-mon{color:#c46951}
+.pf-page .pf-col.best .pf-bar{outline:2.5px solid #f6c6b7;outline-offset:2px}
+.pf-page .pf-col.zero .pf-cnt{color:#d5cdbf}
+.pf-page .pf-base{height:1.5px;background:#efe5d5}
+.pf-page .pf-hall{margin-top:22px}
+.pf-page .pf-hall-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
+.pf-page .pf-hall-title{display:flex;align-items:center;gap:8px;font-size:25px;color:#4c3a2e;line-height:1.15}
+.pf-page .pf-hall-title svg{width:23px;height:23px;flex:0 0 auto}
+.pf-page .pf-hall-note{font-size:15px;color:#b7a490}
+.pf-page .pf-hall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:10px}
+.pf-page .pf-honor{display:flex;align-items:center;gap:12px;padding:14px 14px;border-radius:22px;background:#fff;border:2px solid #eee1cb;min-width:0}
+.pf-page .pf-hm{position:relative;flex:0 0 auto;width:60px;height:86px}
+.pf-page .pf-rn{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;background:#b8862f;color:#fff;font-size:14px;line-height:22px;text-align:center;z-index:2}
+.pf-page .pf-cov{position:relative;width:60px;height:86px;border-radius:9px;overflow:hidden;background:#f6eedd;border:1.5px solid #eee1cb;display:flex;align-items:center;justify-content:center}
+.pf-page .pf-cov img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
+.pf-page .pf-cov .pf-bookfb{width:40px;height:50px;display:block}
+.pf-page .pf-hx{min-width:0;flex:1 1 auto}
+.pf-page .pf-tag{display:inline-block;font-size:14px;line-height:1;padding:5px 9px 4px;border-radius:999px;margin-bottom:4px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pf-page .pf-honor.h1 .pf-tag{background:#e6f5ef;color:#3d8b77}
+.pf-page .pf-honor.h2 .pf-tag{background:#e8f3fa;color:#407fa5}
+.pf-page .pf-honor.h3 .pf-tag{background:#fdece5;color:#c46951}
+.pf-page .pf-ht{font-size:22px;line-height:1.16;color:#4c3a2e;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pf-page .pf-hn{font-size:15px;color:#9c8878;margin-top:3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-page .pf-closing{margin-top:auto;text-align:center;padding-top:10px}
+.pf-page .pf-cl-top{display:flex;align-items:center;justify-content:center;gap:12px}
+.pf-page .pf-cl-top svg{width:26px;height:26px;flex:0 0 auto}
+.pf-page .pf-cl-line{font-size:38px;line-height:1.18;color:#4c3a2e;white-space:nowrap}
+.pf-page .pf-stamp{display:block;width:58px;height:58px;margin:16px auto 0}
+
+/* ── 인쇄·PDF 저장 (@page A4 세로 1페이지) ── */
+@media print{
+  @page{size:210mm 297mm;margin:0}
+  html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:210mm !important;height:297mm !important;overflow:hidden !important}
+  body > *:not(#posterPrintRoot){display:none !important}
+  #posterPrintRoot{display:block !important;position:static !important;width:210mm !important;height:297mm !important;overflow:hidden !important}
+  #posterPrintRoot .pf-page{transform:scale(0.661417);transform-origin:top left}
+}
+</style>
 </head>
 <body class="shelf-a">
 
@@ -6307,9 +6500,13 @@ body.rc-phone-parent #modeSwitchBlock{display:none!important}
           <h2 id="yearLabel">–</h2>
           <span class="badge" id="yearBadge">총 0권</span>
         </div>
-        <div class="month-nav">
-          <button id="prevYear" aria-label="이전 해">‹</button>
-          <button id="nextYear" aria-label="다음 해">›</button>
+        <div class="year-head-r">
+          <!-- v2.8.79: 📊 결산 포스터 (A4 세로 1장 상장·뱃지형) -->
+          <button class="poster-btn" id="btnPoster" type="button" aria-label="결산 포스터 만들기">📊 결산 포스터</button>
+          <div class="month-nav">
+            <button id="prevYear" aria-label="이전 해">‹</button>
+            <button id="nextYear" aria-label="다음 해">›</button>
+          </div>
         </div>
       </div>
       <div class="month-sub" id="yearSub"></div>
@@ -7862,6 +8059,49 @@ body.rc-phone-parent #modeSwitchBlock{display:none!important}
   </div>
 </div>
 <input type="file" id="elFileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple class="hidden">
+
+<!-- ===== v2.8.79: 📊 결산 포스터 설정 시트 (A4 세로 1장 · 상장·뱃지형) ===== -->
+<div class="sheet-wrap" id="posterSheet" role="dialog" aria-modal="true" aria-labelledby="posterSheetTitle">
+  <div class="backdrop" data-close></div>
+  <div class="sheet pfs-sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="posterSheetTitle">📊 결산 포스터</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+
+    <div class="pfs-top">
+      <div class="pfs-yearbox">
+        <span class="pfs-lbl">연도</span>
+        <div class="pfs-yearsel">
+          <button type="button" id="posterYearPrev" aria-label="이전 해">‹</button>
+          <select id="posterYear" class="input" aria-label="결산 포스터 연도"></select>
+          <button type="button" id="posterYearNext" aria-label="다음 해">›</button>
+        </div>
+      </div>
+      <div class="pfs-kidinfo" id="posterKidInfo"></div>
+    </div>
+
+    <div class="pfs-halls">
+      <div class="pfs-hallhead"><b>⭐ 올해의 책 3권</b><small>책을 고르면 표지가 저절로 붙어요</small></div>
+      <div class="pfs-slots" id="posterSlots"></div>
+    </div>
+
+    <div class="pfs-prevhead"><b>미리보기</b><span>A4 세로 1장 · 210×297mm</span></div>
+    <div class="pfs-prevbox" id="posterPrevBox">
+      <div class="pfs-prevscale" id="posterPrevScale"></div>
+    </div>
+
+    <div class="pfs-actions">
+      <button type="button" class="btn dark pfs-print-btn" id="posterPrintBtn">🖨️ PDF 저장 · 인쇄</button>
+    </div>
+    <p class="pfs-priv">📱 모든 계산과 표지 사진은 이 기기 안에서만 처리하고 외부로 보내지 않아요.</p>
+  </div>
+</div>
+<input type="file" id="posterFileInput" accept="image/*" class="hidden">
+
+<!-- v2.8.79: 인쇄·PDF 전용 결산 포스터 (화면에는 숨김 · @media print 에서만 보임) -->
+<div id="posterPrintRoot" aria-hidden="true"></div>
 
 <input type="file" id="coverInput" accept="image/*" class="hidden">
 <input type="file" id="shelfCoverInput" accept="image/*" class="hidden">
@@ -31544,6 +31784,599 @@ document.addEventListener('keydown', e => {
   nvClose();
 }, true);
 
+
+/* ══════════════════════════════════════════════════════════════
+   v2.8.79 (2026-12-31) — 📊 결산 포스터 (A4 세로 1장 · 상장·뱃지형)
+   · 통계(연간 통계) 탭 오른쪽 위 [📊 결산 포스터] → 설정 시트 → [🖨️ PDF 저장 · 인쇄]
+   · 모든 계산·표지 사진은 이 기기(브라우저) 안에서만 한다 — 외부로 보내지 않는다.
+   · 올해의 책 3권·라벨·직접 넣은 표지 사진은 이 기기 localStorage
+     (readingCalendar.poster.v1)에만 남긴다(백업·동기화·서버 전송 없음).
+   ══════════════════════════════════════════════════════════════ */
+const POSTER_KEY = 'readingCalendar.poster.v1';
+const POSTER_LABELS = ['최고의 책', '영어책 1위', '한글책 1위'];
+const POSTER_W = 1200, POSTER_H = 1697;
+const POSTER_SCALLOP = 'M 80.00 10.00 A 9.5 9.5 0 0 1 98.12 12.39 A 9.5 9.5 0 0 1 115.00 19.38 A 9.5 9.5 0 0 1 129.50 30.50 A 9.5 9.5 0 0 1 140.62 45.00 A 9.5 9.5 0 0 1 147.61 61.88 A 9.5 9.5 0 0 1 150.00 80.00 A 9.5 9.5 0 0 1 147.61 98.12 A 9.5 9.5 0 0 1 140.62 115.00 A 9.5 9.5 0 0 1 129.50 129.50 A 9.5 9.5 0 0 1 115.00 140.62 A 9.5 9.5 0 0 1 98.12 147.61 A 9.5 9.5 0 0 1 80.00 150.00 A 9.5 9.5 0 0 1 61.88 147.61 A 9.5 9.5 0 0 1 45.00 140.62 A 9.5 9.5 0 0 1 30.50 129.50 A 9.5 9.5 0 0 1 19.38 115.00 A 9.5 9.5 0 0 1 12.39 98.12 A 9.5 9.5 0 0 1 10.00 80.00 A 9.5 9.5 0 0 1 12.39 61.88 A 9.5 9.5 0 0 1 19.38 45.00 A 9.5 9.5 0 0 1 30.50 30.50 A 9.5 9.5 0 0 1 45.00 19.38 A 9.5 9.5 0 0 1 61.88 12.39 A 9.5 9.5 0 0 1 80.00 10.00 Z';
+const POSTER_BOOK_FB = '<svg class="pf-bookfb" viewBox="0 0 64 80" aria-hidden="true">' +
+  '<rect x="9" y="6" width="46" height="68" rx="7" fill="#fbf1d9" stroke="#e3b98e" stroke-width="2.5"/>' +
+  '<rect x="9" y="6" width="12" height="68" rx="6" fill="#f0dcb4" stroke="#e3b98e" stroke-width="2.5"/>' +
+  '<path d="M35 24l3.1 6.4 7 1-5.1 4.9 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#e6c88f"/>' +
+  '<path d="M28 55h19M28 61h12" stroke="#d9bf99" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const POSTER_ICON_BOOK = '<path d="M68 73.5c4-1.5 8-1.3 12 1.2 4-2.5 8-2.7 12-1.2v14.5c-4-1.5-8-1.3-12 1.2-4-2.5-8-2.7-12-1.2V73.5z" fill="#4f9f8a"/><path d="M80 74.7v14.5" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round"/>';
+const POSTER_ICON_GA = '<text x="80" y="90" text-anchor="middle" font-size="28" font-family="MapoHanareum, Jua, sans-serif" fill="#3f7fa6">가</text>';
+const POSTER_ICON_GLOBE = '<g transform="translate(80 80) scale(0.72) translate(-80 -80)"><circle cx="80" cy="80" r="26" fill="#c46951"/><path d="M80 54c-8 7-12 16-12 26s4 19 12 26M80 54c8 7 12 16 12 26s-4 19-12 26M55 72h50M55 88h50" fill="none" stroke="#fffdf8" stroke-width="3" stroke-linecap="round"/></g>';
+const POSTER_STAR = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5l3.1 8.2 8.7 1.2-6.4 6 1.5 8.6-6.9-4.1-6.9 4.1 1.5-8.6-6.4-6 8.7-1.2z" fill="#e6c88f"/></svg>';
+const POSTER_STAMP = '<svg class="pf-stamp" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#fbf1d9" stroke="#e3b98e" stroke-width="2.2" stroke-dasharray="3 3.5"/><circle cx="30" cy="30" r="21" fill="none" stroke="#e6c88f" stroke-width="1.6"/><path d="M30 16.5l3.5 7.3 8 1.1-5.8 5.6 1.4 8-7.1-3.7-7.1 3.7 1.4-8-5.8-5.6 8-1.1z" fill="#e3b98e"/></svg>';
+
+let posterStore = {};
+try{
+  const _praw = localStorage.getItem(POSTER_KEY);
+  const _pobj = _praw ? JSON.parse(_praw) : null;
+  if(_pobj && typeof _pobj === 'object' && !Array.isArray(_pobj)) posterStore = _pobj;
+}catch(e){}
+let posterSession = null;   /* { year, kidId, name } */
+let posterUploadSlot = 0;   /* 표지 사진을 넣을 칸(0~2) */
+
+function posterEsc(s){ return escXML(String(s == null ? '' : s)); }
+
+/* 이름 끝 글자의 한글 받침으로 조사 — 도현 → 도현이의 / 민지 → 민지의 / 없으면 우리 아이의 */
+function posterNameJosa(name){
+  const n = String(name == null ? '' : name).trim();
+  if(!n) return '우리 아이의';
+  const ch = n.charAt(n.length - 1);
+  const code = ch.charCodeAt(0);
+  if(code >= 0xAC00 && code <= 0xD7A3){
+    const hasFinal = ((code - 0xAC00) % 28) !== 0;
+    return n + (hasFinal ? '이의' : '의');
+  }
+  return n + '의';
+}
+
+function posterNextDay(isoStr){
+  const d = parseISO(isoStr);
+  d.setDate(d.getDate() + 1);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+/* 그 해 그 아이의 결산 수치 — 연간 통계 탭과 같은 기준(기록 1건 = 1권, 쪽수는 pagesOf) */
+function posterCompute(year, kidId){
+  const all = db.books.filter(b => parseISO(b.date).getFullYear() === year);
+  const scoped = (kidId && kidId !== 'all') ? all.filter(b => (b.childIds || []).indexOf(kidId) >= 0) : all;
+  const ko = scoped.filter(b => b.lang === 'ko').length;
+  const en = scoped.length - ko;
+  const pages = scoped.reduce((n, b) => n + pagesOf(b), 0);
+  const month = new Array(12).fill(0);
+  scoped.forEach(b => { month[parseISO(b.date).getMonth()]++; });
+  let bestM = 0;
+  for(let m = 1; m < 12; m++) if(month[m] > month[bestM]) bestM = m;
+  const uniq = Array.from(new Set(scoped.map(b => b.date))).sort();
+  let streak = 0, run = 0, prev = '';
+  uniq.forEach(d => {
+    run = (prev && posterNextDay(prev) === d) ? run + 1 : 1;
+    if(run > streak) streak = run;
+    prev = d;
+  });
+  return { year: year, kidId: kidId || 'all', total: scoped.length, ko: ko, en: en, pages: pages,
+    month: month, bestM: bestM, bestN: month[bestM], streak: streak, days: uniq.length, books: scoped };
+}
+
+function posterKeyOf(year, kidId){ return String(kidId || 'all') + '|' + year; }
+
+function posterSaveStore(){
+  try{ localStorage.setItem(POSTER_KEY, JSON.stringify(posterStore)); return true; }
+  catch(e){
+    console.warn('결산 포스터 설정을 저장하지 못했어요', e);
+    toast('저장 공간이 부족해 이번 화면에만 써요. 사진을 줄이거나 다른 사진으로 해 보세요.');
+    return false;
+  }
+}
+
+function posterSortedBooks(books){
+  return (books || []).slice().sort((a, b) =>
+    String(b.date).localeCompare(String(a.date)) || ((Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)));
+}
+
+/* 기본 추천 3권 — ★최고 → 여러 번 읽음 → 쪽수 많은 책 → 최근 순 */
+function posterAutoPicks(books){
+  const list = books || [];
+  const freq = {};
+  list.forEach(b => {
+    const k = String(b.title || '').trim().toLowerCase();
+    if(k) freq[k] = (freq[k] || 0) + Math.max(1, Number(b.count) || 1);
+  });
+  const score = b => (b.best === true ? 1000 : 0) +
+    ((freq[String(b.title || '').trim().toLowerCase()] || 1) - 1) * 30 +
+    Math.min(60, Math.round(pagesOf(b) / 20));
+  const rank = pool => pool.slice().sort((a, b) =>
+    (score(b) - score(a)) || String(b.date).localeCompare(String(a.date)) ||
+    ((Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)));
+  const used = {};
+  const take = pool => {
+    const r = rank(pool).filter(b => !used[b.id])[0] || rank(pool)[0] || null;
+    if(r) used[r.id] = 1;
+    return r ? r.id : '';
+  };
+  return [take(list), take(list.filter(b => b.lang === 'en')), take(list.filter(b => b.lang === 'ko'))];
+}
+
+/* 이 해·이 아이의 포스터 설정(올해의 책 3권 · 라벨 · 직접 넣은 표지) — 없으면 기본 추천으로 만든다 */
+function posterEntry(year, kidId, books){
+  const k = posterKeyOf(year, kidId);
+  const ids = {};
+  (books || []).forEach(b => { ids[b.id] = 1; });
+  let src = posterStore[k];
+  if(!src || typeof src !== 'object' || Array.isArray(src)){
+    src = { labels: POSTER_LABELS.slice(), books: posterAutoPicks(books || []), covers: ['', '', ''] };
+    posterStore[k] = src;
+  }
+  const e = { labels: [], books: [], covers: [] };
+  for(let i = 0; i < 3; i++){
+    const lb = Array.isArray(src.labels) ? src.labels[i] : '';
+    e.labels.push(String(lb == null ? '' : lb).trim().slice(0, 14) || POSTER_LABELS[i]);
+    const bk = Array.isArray(src.books) ? String(src.books[i] || '') : '';
+    e.books.push(bk && ids[bk] ? bk : '');
+    const cv = Array.isArray(src.covers) ? src.covers[i] : '';
+    e.covers.push((typeof cv === 'string' && /^data:image\//.test(cv)) ? cv : '');
+  }
+  src.labels = e.labels; src.books = e.books; src.covers = e.covers;
+  return src;
+}
+
+function posterBooksFor(year, kidId){
+  const all = db.books.filter(b => parseISO(b.date).getFullYear() === year);
+  return (kidId && kidId !== 'all') ? all.filter(b => (b.childIds || []).indexOf(kidId) >= 0) : all;
+}
+
+/* 글자 폭 어림(em) — 숫자·영문은 좁게, 한글은 1em */
+function posterEm(s){
+  let w = 0;
+  const t = String(s == null ? '' : s);
+  for(let i = 0; i < t.length; i++){
+    const ch = t.charAt(i);
+    if(ch === ' ') w += 0.32;
+    else if(ch >= '0' && ch <= '9') w += 0.58;
+    else if(ch === ',' || ch === '.' || ch === '!' || ch === '%') w += 0.34;
+    else if(ch === '·' || ch === ':') w += 0.45;
+    else if((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) w += 0.6;
+    else w += 1.02;
+  }
+  return w;
+}
+function posterFitParts(parts, base, maxPx, minPx){
+  let em = 0;
+  parts.forEach(p => { em += posterEm(p[0]) * (p[1] || 1); });
+  em = em || 1;
+  return Math.max(minPx || 20, Math.min(base, Math.floor(maxPx / em)));
+}
+function posterFit(text, base, maxPx, minPx){ return posterFitParts([[text, 1]], base, maxPx, minPx); }
+
+function posterMedal(uid, ribbon, band, inner){
+  return '<svg class="pf-medal" viewBox="0 0 160 196" aria-hidden="true">' +
+    '<path d="M60 124 L44 190 L62 180 L78 192 L78 136 Z" fill="' + ribbon + '"/>' +
+    '<path d="M100 124 L116 190 L98 180 L82 192 L82 136 Z" fill="' + ribbon + '"/>' +
+    '<path d="' + POSTER_SCALLOP + '" fill="#fbf1d9" stroke="#e3b98e" stroke-width="2.5"/>' +
+    '<circle cx="80" cy="80" r="61" fill="#fffdf8" stroke="#ecd3a2" stroke-width="2" stroke-dasharray="2.5 5.5"/>' +
+    '<defs><clipPath id="' + uid + '-clip"><circle cx="80" cy="80" r="46"/></clipPath></defs>' +
+    '<g clip-path="url(#' + uid + '-clip)"><circle cx="80" cy="80" r="46" fill="#fdf7ec"/>' +
+    '<path d="M34 80 A46 46 0 0 1 126 80 Z" fill="' + band + '"/>' +
+    '<rect x="34" y="75.6" width="92" height="8.8" fill="#8c7260"/></g>' +
+    '<circle cx="80" cy="80" r="46" fill="none" stroke="#8c7260" stroke-width="3.3"/>' +
+    '<circle cx="80" cy="80" r="21.5" fill="#fffdf8" stroke="#8c7260" stroke-width="2.8"/>' +
+    inner + '</svg>';
+}
+
+function posterEmblemSVG(uid){
+  return '<svg viewBox="0 0 160 168" aria-hidden="true">' +
+    '<path d="M58 100 L42 164 L60 154 L76 166 L76 112 Z" fill="#7fc3af"/>' +
+    '<path d="M102 100 L118 164 L100 154 L84 166 L84 112 Z" fill="#7fc3af"/>' +
+    '<path d="' + POSTER_SCALLOP + '" fill="#fbf1d9" stroke="#e3b98e" stroke-width="2.5"/>' +
+    '<circle cx="80" cy="80" r="60" fill="#fffdf8" stroke="#ecd3a2" stroke-width="2"/>' +
+    '<defs><clipPath id="' + uid + '-emclip"><circle cx="80" cy="80" r="44"/></clipPath></defs>' +
+    '<g clip-path="url(#' + uid + '-emclip)">' +
+      '<circle cx="80" cy="80" r="44" fill="#fdf7ec"/>' +
+      '<path d="M36 80 A44 44 0 0 1 124 80 Z" fill="#efd284"/>' +
+      '<rect x="36" y="75.8" width="88" height="8.4" fill="#8c7260"/></g>' +
+    '<circle cx="80" cy="80" r="44" fill="none" stroke="#8c7260" stroke-width="3.2"/>' +
+    '<circle cx="80" cy="80" r="16.5" fill="#fdf7ec" stroke="#8c7260" stroke-width="2.9"/>' +
+    '<path d="M80 71.2l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z" fill="#d9a441"/></svg>';
+}
+
+function posterCoverOf(book, entry, i){
+  if(entry && entry.covers && entry.covers[i]) return entry.covers[i];
+  if(!book) return '';
+  return book.coverData || book.cover || '';
+}
+
+function posterCornersHTML(){
+  const one = cls => '<svg class="pf-corner ' + cls + '" viewBox="0 0 60 60" aria-hidden="true">' +
+    '<path d="M4 30 C4 14 14 4 30 4" fill="none" stroke="#e6c88f" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<path d="M11 30 C11 18 18 11 30 11" fill="none" stroke="#efdcb6" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="30" cy="5.5" r="3.2" fill="#e6c88f"/><circle cx="5.5" cy="30" r="3.2" fill="#e6c88f"/></svg>';
+  return one('tl') + one('tr') + one('bl') + one('br');
+}
+
+/* 포스터 한 장(1200×1697) 안쪽 HTML — 미리보기와 인쇄 뿌리에서 같은 함수를 쓴다 */
+function posterPageInner(c, entry, name, uid){
+  const y = c.year;
+  const nm = String(name == null ? '' : name).trim();
+  const josa = posterNameJosa(nm);
+  const total = c.total, ko = c.ko, en = c.en;
+  const hasData = total > 0;
+  const koPct = hasData ? (ko / total * 100) : 0;
+  const enPct = hasData ? (100 - koPct) : 0;
+  const U = String(uid || 'pv');
+
+  /* ① 상단 */
+  const pill = posterEsc((nm || '우리 아이') + ' · ' + y + '년 독서 기록');
+  const serial = 'No. ' + y + '-' + fmtNum(total);
+
+  /* ② 제목 — {Y}년 {이름조사} 독서 발자국 */
+  const h1Plain = y + '년 ' + josa + ' 독서 발자국';
+  const h1Sz = posterFit(h1Plain, 66, 1010, 32);
+  const h1 = '<h1 class="pf-page-title" style="font-size:' + h1Sz + 'px">' +
+    posterEsc(y + '년 ' + josa) + ' <span class="pf-gold">독서 발자국</span></h1>';
+
+  /* ③ 메달 3개 — 실제 권수만 (작은 부제 글귀 없음) */
+  const m1 = '전체 ' + fmtNum(total) + '권 돌파!';
+  const m2 = '한글책 ' + fmtNum(ko) + '권!';
+  const m3 = '영어책 ' + fmtNum(en) + '권!';
+  const sz1 = posterFit(m1, 42, 286, 22);
+  const sz2 = posterFit(m2, 42, 286, 22);
+  const sz3 = posterFit(m3, 42, 286, 22);
+
+  /* ④ 공식 기록 스트립 (4칸) */
+  const UW = 25 / 45;
+  const r1 = posterFitParts([[fmtNum(total), 1], ['권', UW]], 45, 200, 22);
+  const r2 = posterFitParts([[fmtNum(c.pages), 1], ['쪽', UW]], 45, 200, 22);
+  const bmTxt = hasData ? ((c.bestM + 1) + '월') : '–';
+  const bmUnit = hasData ? ('· ' + fmtNum(c.bestN) + '권') : '';
+  const r3 = posterFitParts([[bmTxt, 1], [bmUnit, 24 / 45]], 45, 200, 22);
+  const r4 = posterFitParts([[fmtNum(c.streak), 1], ['일', UW]], 45, 200, 22);
+
+  /* ⑤ 한글책 · 영어책 비율 */
+  const rw = 24 / 44;
+  const ratioSz = posterFitParts([[fmtNum(ko), 1], ['권', rw], [':', 0.8], [fmtNum(en), 1], ['권', rw]], 44, 344, 20);
+  const pnTxt = !hasData ? '기록 없음' : (Math.abs(koPct - 50) <= 5 ? '거의 반반!' : (koPct > 50 ? '한글책이 더 많아요' : '영어책이 더 많아요'));
+  const rnote = !hasData ? '' : (Math.abs(koPct - 50) <= 5 ? '한글책과 영어책을 고르게 읽었어요' : (koPct > 50 ? '한글책을 더 많이 읽었어요' : '영어책을 더 많이 읽었어요'));
+
+  /* ⑥ 월별 독서량 막대 (1월~12월 · 최고 달 코랄) */
+  const maxN = Math.max(1, Math.max.apply(null, c.month));
+  const PAL = ['#a9d9c8', '#a8cfe6', '#f7c5b3', '#f0d58f'];
+  let cols = '';
+  for(let m = 0; m < 12; m++){
+    const n = c.month[m];
+    const best = hasData && m === c.bestM;
+    const h = n ? Math.max(8, Math.round(n / maxN * 192)) : 4;
+    const col = best ? '#f0a58f' : (n ? PAL[m % 4] : '#efe5d5');
+    cols += '<div class="pf-col' + (best ? ' best' : '') + (n ? '' : ' zero') + '">' +
+      '<span class="pf-cnt">' + fmtNum(n) + '</span>' +
+      '<span class="pf-bar" style="height:' + h + 'px;background:' + col + '"></span>' +
+      '<span class="pf-mon">' + (m + 1) + '월</span></div>';
+  }
+
+  /* ⑦ 올해의 책 3권 (고른 책 · 저장된 표지 / 직접 넣은 사진 · 없으면 기본 책 아이콘) */
+  const byId = {};
+  c.books.forEach(b => { byId[b.id] = b; });
+  let honors = '';
+  for(let i = 0; i < 3; i++){
+    const book = byId[entry.books[i]] || null;
+    const cover = posterCoverOf(book, entry, i);
+    const tag = entry.labels[i] || POSTER_LABELS[i];
+    const title = book ? ('《' + book.title + '》') : '아직 고르지 않았어요';
+    const author = book ? (book.author || '') : '';
+    honors += '<div class="pf-honor h' + (i + 1) + '">' +
+      '<div class="pf-hm"><span class="pf-rn">' + (i + 1) + '</span><div class="pf-cov">' +
+        (cover ? '<img src="' + posterEsc(cover) + '" alt="" onerror="this.remove()">' : '') +
+        POSTER_BOOK_FB +
+      '</div></div>' +
+      '<div class="pf-hx">' +
+        '<span class="pf-tag">' + posterEsc(tag) + '</span>' +
+        '<div class="pf-ht">' + posterEsc(title) + '</div>' +
+        (author ? '<div class="pf-hn">' + posterEsc(author) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  return '<div class="pf-frame"></div><div class="pf-frame-in"></div>' + posterCornersHTML() +
+    '<div class="pf-content">' +
+      '<div class="pf-topbar"><div class="pf-pill">' + pill + '</div><div class="pf-cert-en">CERTIFICATE OF READING</div><div class="pf-serial">' + serial + '</div></div>' +
+      '<div class="pf-emblem" aria-hidden="true">' + posterEmblemSVG(U) + '</div>' +
+      h1 +
+      '<div class="pf-subtitle">한 해 동안 만난 이야기들 · 독서 상장</div>' +
+      '<div class="pf-prose">아래와 같이 ' + y + '년 한 해 동안 책과 함께 멋지게 자라났기에 이 상장을 드립니다.</div>' +
+      '<section class="pf-badges">' +
+        '<div class="pf-badge mint">' + posterMedal(U + '-m1', '#6fb5a1', '#9ad3c1', POSTER_ICON_BOOK) + '<div class="pf-btitle" style="font-size:' + sz1 + 'px">' + posterEsc(m1) + '</div></div>' +
+        '<div class="pf-badge sky">' + posterMedal(U + '-m2', '#6ea6c9', '#9cc5e2', POSTER_ICON_GA) + '<div class="pf-btitle" style="font-size:' + sz2 + 'px">' + posterEsc(m2) + '</div></div>' +
+        '<div class="pf-badge peach">' + posterMedal(U + '-m3', '#d8836c', '#f0a58f', POSTER_ICON_GLOBE) + '<div class="pf-btitle" style="font-size:' + sz3 + 'px">' + posterEsc(m3) + '</div></div>' +
+      '</section>' +
+      '<section class="pf-record">' +
+        '<div class="pf-rec"><div class="pf-rl">총 읽은 권수</div><div class="pf-rv" style="font-size:' + r1 + 'px">' + fmtNum(total) + '<span class="pf-u">권</span></div></div>' +
+        '<div class="pf-rec"><div class="pf-rl">총 읽은 쪽수</div><div class="pf-rv" style="font-size:' + r2 + 'px">' + fmtNum(c.pages) + '<span class="pf-u">쪽</span></div></div>' +
+        '<div class="pf-rec"><div class="pf-rl">가장 많이 읽은 달</div><div class="pf-rv" style="font-size:' + r3 + 'px">' + posterEsc(bmTxt) + (bmUnit ? '<span class="pf-u">' + posterEsc(bmUnit) + '</span>' : '') + '</div></div>' +
+        '<div class="pf-rec"><div class="pf-rl">연속 독서 기록</div><div class="pf-rv" style="font-size:' + r4 + 'px">' + fmtNum(c.streak) + '<span class="pf-u">일</span></div></div>' +
+      '</section>' +
+      '<section class="pf-duo">' +
+        '<div class="pf-panel pf-ratio-panel">' +
+          '<div class="pf-ph">' +
+            '<div class="pf-pt"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5c3.6-1.4 7.3-1.2 11 1 3.7-2.2 7.4-2.4 11-1v14c-3.6-1.4-7.3-1.2-11 1-3.7-2.2-7.4-2.4-11-1v-14z" fill="#8ecdb9"/><path d="M16 9.5v14" stroke="#fffdf8" stroke-width="1.8" stroke-linecap="round"/></svg>한글책 · 영어책</div>' +
+            '<div class="pf-pn">' + posterEsc(pnTxt) + '</div>' +
+          '</div>' +
+          '<div class="pf-ratio-big" style="font-size:' + ratioSz + 'px"><span class="pf-ko">' + fmtNum(ko) + '<span class="pf-u">권</span></span><span class="pf-slash">:</span><span class="pf-en">' + fmtNum(en) + '<span class="pf-u">권</span></span></div>' +
+          '<div class="pf-rbar"><div class="pf-ko" style="width:' + koPct.toFixed(2) + '%"></div><div class="pf-en" style="width:' + enPct.toFixed(2) + '%"></div></div>' +
+          '<div class="pf-rlegend"><span>한글책 ' + koPct.toFixed(1) + '%</span><span>영어책 ' + enPct.toFixed(1) + '%</span></div>' +
+          (rnote ? '<div class="pf-rnote">' + posterEsc(rnote) + '</div>' : '') +
+        '</div>' +
+        '<div class="pf-panel">' +
+          '<div class="pf-ph">' +
+            '<div class="pf-pt"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="17" width="5.4" height="10" rx="2" fill="#a9d9c8"/><rect x="11.5" y="12" width="5.4" height="15" rx="2" fill="#f7c5b3"/><rect x="19" y="6.5" width="5.4" height="20.5" rx="2" fill="#9cc5e2"/><rect x="26" y="14" width="2.6" height="13" rx="1.3" fill="#e9bd63"/></svg>월별 독서량 <small>' + y + '</small></div>' +
+            '<div class="pf-pn">' + (hasData ? ('가장 많이 읽은 달은 <b>' + (c.bestM + 1) + '월 · ' + fmtNum(c.bestN) + '권</b>') : '아직 기록이 없어요') + '</div>' +
+          '</div>' +
+          '<div class="pf-plot">' + cols + '</div>' +
+          '<div class="pf-base"></div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="pf-hall">' +
+        '<div class="pf-hall-head">' +
+          '<div class="pf-hall-title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5.2l3.1 6.4 7 1-5.1 4.9 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#e9bd63"/></svg>올해의 명예의 전당</div>' +
+          '<div class="pf-hall-note">' + y + '년 가장 빛난 책 3권</div>' +
+        '</div>' +
+        '<div class="pf-hall-grid">' + honors + '</div>' +
+      '</section>' +
+      '<div class="pf-closing">' +
+        '<div class="pf-cl-top">' + POSTER_STAR + '<div class="pf-cl-line">' + (y + 1) + '년에도 재미있는 책 여행 떠나자!</div>' + POSTER_STAR + '</div>' +
+        POSTER_STAMP +
+      '</div>' +
+    '</div>';
+}
+function posterWrapPage(inner){ return '<div class="pf-page">' + inner + '</div>'; }
+
+/* ── 설정 시트 ── */
+function posterYears(){
+  const cur = new Date().getFullYear();
+  const set = {};
+  set[view.year] = 1; set[cur] = 1; set[cur + 1] = 1;
+  if(posterSession) set[posterSession.year] = 1;
+  db.books.forEach(b => {
+    const y = Number(String(b.date || '').slice(0, 4));
+    if(y >= 1990 && y <= 2100) set[y] = 1;
+  });
+  return Object.keys(set).map(Number).sort((a, b) => a - b);
+}
+function posterFillYears(){
+  const sel = $('#posterYear');
+  if(!sel || !posterSession) return;
+  const ys = posterYears();
+  sel.innerHTML = ys.map(y => '<option value="' + y + '"' + (y === posterSession.year ? ' selected' : '') + '>' + y + '년</option>').join('');
+  sel.value = String(posterSession.year);
+  const i = ys.indexOf(posterSession.year);
+  const pv = $('#posterYearPrev'), nx = $('#posterYearNext');
+  if(pv) pv.disabled = i <= 0;
+  if(nx) nx.disabled = i >= ys.length - 1;
+}
+function posterRenderKidInfo(c){
+  const el = $('#posterKidInfo');
+  if(!el || !posterSession) return;
+  const nm = String(posterSession.name || '').trim();
+  let h = '';
+  if(nm){
+    h = '<b>' + posterEsc(nm) + '</b> · ' + c.year + '년 · 총 ' + fmtNum(c.total) + '권';
+  }else if(posterSession.kidId === 'all' && db.children.length > 1){
+    h = '전체 아이 · ' + c.year + '년 · 총 ' + fmtNum(c.total) + '권<br><span style="font-weight:600">헤더에서 아이를 고르면 그 아이 이름으로 만들어요</span>';
+  }else{
+    h = '<b>우리 아이</b> · ' + c.year + '년 · 총 ' + fmtNum(c.total) + '권';
+  }
+  el.innerHTML = h;
+}
+function posterThumbInner(cover, cust){
+  return (cover ? '<img src="' + posterEsc(cover) + '" alt="" onerror="this.remove()">' : '') +
+    POSTER_BOOK_FB + (cust ? '<span class="pfs-cust">내 사진</span>' : '');
+}
+function posterRenderSlots(c, entry){
+  const wrap = $('#posterSlots');
+  if(!wrap) return;
+  const books = posterSortedBooks(c.books);
+  const byId = {};
+  books.forEach(b => { byId[b.id] = b; });
+  let h = '';
+  for(let i = 0; i < 3; i++){
+    const sel = entry.books[i] || '';
+    let opts = '<option value="">— 책 고르기 —</option>';
+    books.forEach(b => {
+      const t = (b.title || '(제목 없음)') + (b.author ? ' · ' + b.author : '') + ' (' + (b.lang === 'en' ? '영어' : '한글') + ')';
+      opts += '<option value="' + posterEsc(b.id) + '"' + (b.id === sel ? ' selected' : '') + '>' + posterEsc(t) + '</option>';
+    });
+    const book = byId[sel] || null;
+    const cover = posterCoverOf(book, entry, i);
+    const cust = !!(entry.covers[i]);
+    h += '<div class="pfs-slot" data-slot="' + i + '">' +
+      '<div class="pfs-slot-top">' +
+        '<span class="pfs-no" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<input class="input pfs-slot-label" id="posterLabel' + i + '" data-slot="' + i + '" maxlength="14" value="' + posterEsc(entry.labels[i]) + '" aria-label="' + (i + 1) + '번 책 이름표" placeholder="' + POSTER_LABELS[i] + '">' +
+      '</div>' +
+      '<div class="pfs-slot-row">' +
+        '<div class="pfs-thumb" id="posterThumb' + i + '">' + posterThumbInner(cover, cust) + '</div>' +
+        '<div class="pfs-pick">' +
+          '<select class="input pfs-book" id="posterBook' + i + '" data-slot="' + i + '" aria-label="' + (i + 1) + '번 올해의 책 고르기">' + opts + '</select>' +
+          '<div class="pfs-btns">' +
+            '<button type="button" class="btn pfs-up" data-slot="' + i + '">📷 표지 직접 넣기</button>' +
+            '<button type="button" class="btn pfs-reset' + (cust ? '' : ' hidden') + '" data-slot="' + i + '">↺ 원래 표지로</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  wrap.innerHTML = h;
+}
+function posterRenderPage(c, entry){
+  const prev = $('#posterPrevScale');
+  const pr = $('#posterPrintRoot');
+  const nm = posterSession ? posterSession.name : '';
+  if(prev) prev.innerHTML = posterWrapPage(posterPageInner(c, entry, nm, 'pv'));
+  if(pr) pr.innerHTML = posterWrapPage(posterPageInner(c, entry, nm, 'pr'));
+}
+function posterFitPreview(){
+  const box = $('#posterPrevBox'), sc = $('#posterPrevScale');
+  if(!box || !sc) return;
+  const w = box.clientWidth;
+  if(!w) return;
+  const k = w / POSTER_W;
+  sc.style.transform = 'scale(' + k + ')';
+  box.style.height = Math.round(POSTER_H * k) + 'px';
+}
+function posterBuildSheet(){
+  if(!posterSession) return;
+  const year = posterSession.year, kidId = posterSession.kidId;
+  const books = posterBooksFor(year, kidId);
+  const c = posterCompute(year, kidId);
+  const entry = posterEntry(year, kidId, books);
+  posterRenderKidInfo(c);
+  posterRenderSlots(c, entry);
+  posterRenderPage(c, entry);
+}
+function posterSetYear(y){
+  if(!posterSession || !Number.isFinite(y)) return;
+  posterSession.year = y;
+  posterFillYears();
+  posterBuildSheet();
+  posterFitPreview();
+}
+function posterStepYear(d){
+  if(!posterSession) return;
+  const ys = posterYears();
+  const i = ys.indexOf(posterSession.year);
+  const j = Math.max(0, Math.min(ys.length - 1, i + d));
+  if(j !== i) posterSetYear(ys[j]);
+}
+function posterOpen(){
+  const kidId = kidEffectiveId();
+  const kid = kidId !== 'all' ? kidById(kidId) : null;
+  const year = Number(view.year) || new Date().getFullYear();
+  posterSession = { year: year, kidId: kidId, name: kid ? kid.name : '' };
+  posterFillYears();
+  posterBuildSheet();
+  openSheet('posterSheet');
+  requestAnimationFrame(() => posterFitPreview());
+}
+async function posterPrint(){
+  if(!posterSession) return;
+  posterBuildSheet();
+  try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+  const imgs = $$('#posterPrintRoot img');
+  await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
+    let done = false;
+    const fin = () => { if(done) return; done = true; res(); };
+    img.addEventListener('load', fin, { once: true });
+    img.addEventListener('error', fin, { once: true });
+    setTimeout(fin, 2500);
+  })));
+  window.print();
+}
+
+/* ── 이벤트 연결 ── */
+(function posterInit(){
+  const btn = $('#btnPoster');
+  if(btn) btn.addEventListener('click', posterOpen);
+
+  const ys = $('#posterYear');
+  if(ys) ys.addEventListener('change', e => posterSetYear(Number(e.target.value)));
+  const yp = $('#posterYearPrev'), yn = $('#posterYearNext');
+  if(yp) yp.addEventListener('click', () => posterStepYear(-1));
+  if(yn) yn.addEventListener('click', () => posterStepYear(1));
+
+  const slots = $('#posterSlots');
+  if(slots){
+    slots.addEventListener('input', e => {
+      const t = e.target;
+      if(!t || !t.classList || !t.classList.contains('pfs-slot-label') || !posterSession) return;
+      const i = Number(t.dataset.slot);
+      const books = posterBooksFor(posterSession.year, posterSession.kidId);
+      const entry = posterEntry(posterSession.year, posterSession.kidId, books);
+      entry.labels[i] = String(t.value || '').trim().slice(0, 14) || POSTER_LABELS[i];
+      const c = posterCompute(posterSession.year, posterSession.kidId);
+      posterRenderPage(c, entry);
+    });
+    slots.addEventListener('change', e => {
+      const t = e.target;
+      if(!t || !posterSession) return;
+      const books = posterBooksFor(posterSession.year, posterSession.kidId);
+      const entry = posterEntry(posterSession.year, posterSession.kidId, books);
+      if(t.classList && t.classList.contains('pfs-slot-label')){
+        const i = Number(t.dataset.slot);
+        entry.labels[i] = String(t.value || '').trim().slice(0, 14) || POSTER_LABELS[i];
+        t.value = entry.labels[i];
+        posterSaveStore();
+        posterRenderPage(posterCompute(posterSession.year, posterSession.kidId), entry);
+        return;
+      }
+      if(t.classList && t.classList.contains('pfs-book')){
+        const i = Number(t.dataset.slot);
+        entry.books[i] = String(t.value || '');
+        if(entry.covers[i]) entry.covers[i] = '';   /* 다른 책으로 바꾸면 직접 넣은 표지도 비운다 */
+        posterSaveStore();
+        posterBuildSheet();
+        posterFitPreview();
+      }
+    });
+    slots.addEventListener('click', e => {
+      const up = e.target.closest ? e.target.closest('.pfs-up') : null;
+      const rs = e.target.closest ? e.target.closest('.pfs-reset') : null;
+      if(!posterSession) return;
+      if(up){
+        posterUploadSlot = Number(up.dataset.slot) || 0;
+        const f = $('#posterFileInput');
+        if(f){ f.value = ''; f.click(); }
+        return;
+      }
+      if(rs){
+        const i = Number(rs.dataset.slot) || 0;
+        const books = posterBooksFor(posterSession.year, posterSession.kidId);
+        const entry = posterEntry(posterSession.year, posterSession.kidId, books);
+        entry.covers[i] = '';
+        posterSaveStore();
+        posterBuildSheet();
+        posterFitPreview();
+      }
+    });
+  }
+
+  const pin = $('#posterFileInput');
+  if(pin) pin.addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!f || !posterSession) return;
+    if(f.type && f.type.indexOf('image/') !== 0){ toast('사진 파일만 넣을 수 있어요.'); return; }
+    try{
+      const data = await compressImage(f, 480, 0.82);
+      const books = posterBooksFor(posterSession.year, posterSession.kidId);
+      const entry = posterEntry(posterSession.year, posterSession.kidId, books);
+      entry.covers[posterUploadSlot] = data;
+      posterSaveStore();
+      posterBuildSheet();
+      posterFitPreview();
+      toast('표지 사진을 넣었어요');
+    }catch(err){
+      console.warn(err);
+      toast('사진을 읽지 못했어요. 다른 사진으로 해보세요.');
+    }
+  });
+
+  const pb = $('#posterPrintBtn');
+  if(pb) pb.addEventListener('click', () => { posterPrint(); });
+
+  window.addEventListener('resize', () => {
+    const sh = $('#posterSheet');
+    if(sh && sh.classList.contains('open')) posterFitPreview();
+  });
+})();
+
+/* 확인용 (앱 동작에는 영향 없음) */
+window.__rcPoster = {
+  open: posterOpen,
+  compute: posterCompute,
+  nameJosa: posterNameJosa,
+  entries: () => posterStore,
+  session: () => posterSession,
+  josa: posterNameJosa
+};
+
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
 
 /* v2.8.22 — 아이 모드·대출증이 앱 안 함수에 닿는 다리 (앱은 IIFE라 밖에서 볼 수 없다) */
@@ -31587,7 +32420,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.78',
+  version: '2.8.79',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
