@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.78 (2026-12-31): 월간 요약을 한글책/영어책 필터일 때 2줄로 — ① 한글 N권 · 영어 M권 ② 지금은 ○○책만 보는 중
+     · 단어 중간에서 꺾이던 것(지금은 한글책 / 만 보는 중)을 줄 단위로 분리(.month-sub.msub-stack). 왼쪽 총 N권 · M쪽 알약은 2줄 텍스트 세로 가운데(align-items:center).
+     · 전체 필터는 기존 한 줄 레이아웃 그대로 · sw.js CACHE reading-calendar-v7 → reading-calendar-v8. -->
 <!-- v2.8.77 (2026-12-30): ① 월간 캘린더 「총 N권 · M쪽」 알약을 아래 줄로 내려 「한글 N권 · 영어 M권」과 한 줄로 ② `<` `>` 옆에 컴팩트 「오늘」 버튼
      · 월간 제목 줄: `2026년 10월` + ‹ › 오늘 만 — 쪽수가 5자리여도 제목 줄 줄바꿈 0.
      · 아랫줄(.month-subrow): 총 N권 · M쪽 알약 + 한글 N권 · 영어 M권 (한 줄, 360px에서도 넘침 0 · 나머지 요약은 아래로 자연 줄바꿈).
@@ -412,10 +415,18 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 .month-sub{margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;flex-wrap:wrap}
 .month-sub .dot{opacity:.5}
 .month-sub .msub-sum{white-space:nowrap}
+/* v2.8.78: 한글책·영어책 필터일 때 2줄 — ① 한글 N권 · 영어 M권 ② 지금은 ○○책만 보는 중 (단어 중간 줄바꿈 0) */
+.month-sub.msub-stack{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:1px;line-height:1.42}
+.month-sub.msub-stack .msub-line{display:block;max-width:100%}
+.month-sub.msub-stack .msub-sum{white-space:nowrap}
+.month-sub.msub-stack .msub-only{word-break:keep-all}
+.month-sub.msub-stack .msub-extra{word-break:keep-all}
 @media(max-width:400px){
   .month-subrow{gap:5px}
   .month-subrow #monthTotal{font-size:11.5px;padding:3px 8px;letter-spacing:-.2px}
   .month-subrow .month-sub{font-size:11.5px;gap:5px;letter-spacing:-.2px}
+  /* v2.8.78: 필터 2줄 스택은 좁은 화면에서도 줄 사이를 바짝(1px) */
+  .month-subrow .month-sub.msub-stack{gap:1px}
 }
 /* v2.8.46: 연간 요약은 두 줄 — ① 권수 ② 쪽수 (숫자가 줄 중간에서 쪼개지지 않게 한 줄씩) */
 #yearSub{flex-direction:column;align-items:flex-start;gap:1px}
@@ -10344,7 +10355,8 @@ function renderMonth(){
   const enN = scoped.filter(b => b.lang === 'en').length;
   const sub = [];
   /* v2.8.77: 총 N권 · M쪽 알약과 한 줄에 놓이도록 한 덩어리(줄바꿈 없음)로 */
-  sub.push('<span class="msub-sum">한글 ' + koN + '권 <span class="dot">·</span> 영어 ' + enN + '권</span>');
+  const sumHtml = '<span class="msub-sum">한글 ' + koN + '권 <span class="dot">·</span> 영어 ' + enN + '권</span>';
+  sub.push(sumHtml);
   /* v2.8.52: 이번 달에 아직 읽는 중인 책이 있으면 따로 알려 준다 */
   const rdN = readOpenCount(shown);
   if(rdN) sub.push('<b style="color:#6B5CA5">📖 읽는 중 ' + rdN + '권</b>');
@@ -10355,8 +10367,20 @@ function renderMonth(){
     });
     sub.push(per.join(' <span class="dot">·</span> '));
   }
-  if(view.filter !== 'all') sub.push('지금은 <b style="color:#5B6270">' + (view.filter === 'ko' ? '한글책' : '영어책') + '</b>만 보는 중');
-  $('#monthSub').innerHTML = sub.join(' <span class="dot">·</span> ');
+  const ms = $('#monthSub');
+  if(view.filter !== 'all'){
+    /* v2.8.78: 한글책/영어책 필터일 때는 2줄 — ① 한글 N권 · 영어 M권 ② 지금은 ○○책만 보는 중
+       단어 중간에서 꺾이지 않게 줄을 나누고, 나머지 요약(읽는 중·아이별)은 셋째 줄로 */
+    const extra = sub.slice(1);
+    ms.classList.add('msub-stack');
+    ms.innerHTML = sumHtml.replace('class="msub-sum"', 'class="msub-sum msub-line"') +
+      '<span class="msub-line msub-only">지금은 <b style="color:#5B6270">' + (view.filter === 'ko' ? '한글책' : '영어책') + '</b>만 보는 중</span>' +
+      (extra.length ? '<span class="msub-line msub-extra">' + extra.join(' <span class="dot">·</span> ') + '</span>' : '');
+  } else {
+    /* 전체 필터: 기존 한 줄 레이아웃 그대로 (자연 줄바꿈) */
+    ms.classList.remove('msub-stack');
+    ms.innerHTML = sub.join(' <span class="dot">·</span> ');
+  }
 
   /* v2.8.77: 「오늘」 버튼 — 오늘·이번 달·오늘 날짜를 보고 있을 때 진하게(.on) */
   const tb = $('#todayBtn');
@@ -31563,7 +31587,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.77',
+  version: '2.8.78',
   state: () => ({
     books: db.books.length,
     children: db.children.length,

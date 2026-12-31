@@ -8,7 +8,7 @@
    · 앱 내용을 바꿔도 위 전략이면 새 버전이 반영된다. 프리캐시 목록이나
      규칙 자체를 바꿀 때만 아래 CACHE 이름의 버전을 올린다.
    ══════════════════════════════════════════════════════════════ */
-const CACHE = 'reading-calendar-v7';
+const CACHE = 'reading-calendar-v8';
 
 const BASE = new URL('./', self.location.href).href;
 const abs = u => new URL(u, BASE).href;
