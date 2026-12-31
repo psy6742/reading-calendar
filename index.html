@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.81 (2026-12-31): ① 연간 탭 [권수|쪽수] 토글을 두 요약 줄 오른쪽 한 줄 정렬로 복귀(.year-subrow) ② 설정 「결산 포스터」 설명 1줄로 축소
+     · sw.js CACHE reading-calendar-v10 → reading-calendar-v11. -->
 <!-- v2.8.80 (2026-12-31): 📊 결산 포스터 개편 — 버튼 위치 이동 · A4 여백 균형 · {Y}년 명예의 전당 3칸
      · ① [📊 결산 포스터]를 「연간」 탭 → 「설정(⋮)」의 「샘플 데이터 채우기」 자리로 이동(연간 탭 상단은 이전처럼).
      · ② A4 세로 1페이지 여백 균형 — 명예의 전당 ↔ 하단 응원 문구 사이큰 빈틈을 줄이고, 상단·몬스터볼 위아래·섹션 간격을 고르게 확대.
@@ -446,6 +448,10 @@ h1{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 #yearSub{flex-direction:column;align-items:flex-start;gap:1px}
 #yearSub .ysub-l{display:block;max-width:100%}
 #yearSub .ysub-l.nw{white-space:nowrap}
+/* v2.8.81: 연간 요약 두 줄 + [권수|쪽수] 토글을 오른쪽에 한 줄 정렬(토글은 두 줄 세로 가운데) */
+.year-subrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px;min-width:0}
+.year-subrow #yearSub{margin-top:0;flex:1 1 auto;min-width:0}
+.year-subrow #yearUnit{margin:0 0 0 auto;flex:0 0 auto}
 
 .weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .weekdays span{text-align:center;font-size:11.5px;font-weight:700;color:#A8A296}
@@ -6514,10 +6520,13 @@ body.rc-phone-parent #modeSwitchBlock{display:none!important}
           <button id="nextYear" aria-label="다음 해">›</button>
         </div>
       </div>
-      <div class="month-sub" id="yearSub"></div>
-      <div class="seg unit" id="yearUnit" role="tablist" aria-label="연간 그래프 단위">
-        <button data-unit="count" class="on" role="tab" aria-selected="true">권수</button>
-        <button data-unit="pages" role="tab" aria-selected="false">쪽수</button>
+      <!-- v2.8.81: 두 요약 줄(한글 N권 · 영어 M권 / 쪽수 …) 오른쪽에 [권수|쪽수] 토글을 한 줄 정렬 -->
+      <div class="year-subrow" id="yearSubRow">
+        <div class="month-sub" id="yearSub"></div>
+        <div class="seg unit" id="yearUnit" role="tablist" aria-label="연간 그래프 단위">
+          <button data-unit="count" class="on" role="tab" aria-selected="true">권수</button>
+          <button data-unit="pages" role="tab" aria-selected="false">쪽수</button>
+        </div>
       </div>
       <div class="year-grid" id="yearGrid"></div>
       <div class="year-foot" id="yearFoot">
@@ -7732,7 +7741,7 @@ body.rc-phone-parent #modeSwitchBlock{display:none!important}
       <!-- v2.8.80: 샘플 데이터 채우기 자리에 📊 결산 포스터 (누르면 설정 창을 닫고 포스터 시트를 연다) -->
       <button class="menu-item" id="menuPoster" type="button" aria-label="📊 결산 포스터" title="📊 결산 포스터">
         <span class="mi" aria-hidden="true">📊</span>
-        <span class="mt"><b>결산 포스터</b><span>한 해 독서를 A4 세로 1장 상장 포스터로 만들어 PDF·인쇄로 남겨요</span></span>
+        <span class="mt"><b>결산 포스터</b><span>한 해 독서를 A4 세로 1장 상장 포스터로 만들어요</span></span>
       </button>
       <button class="menu-item danger" id="menuReset">
         <span class="mi">🗑️</span>
@@ -10799,7 +10808,7 @@ function yearEmptyBox(html, pillLabel, pillFn){
 
 /* v2.7.0: 연간 카드 안에서 월별 막대 화면과 영어책분석 화면을 서로 바꾼다 */
 function setEnxLayout(on){
-  ['yearHead', 'yearSub', 'yearUnit', 'yearGrid', 'yearFoot', 'yearSum'].forEach(id => {
+  ['yearHead', 'yearSubRow', 'yearSub', 'yearUnit', 'yearGrid', 'yearFoot', 'yearSum'].forEach(id => {
     const el = $('#' + id);
     if(el) el.classList.toggle('hidden', !!on);
   });
@@ -32572,7 +32581,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.80',
+  version: '2.8.81',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
