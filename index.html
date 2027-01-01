@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>독서 캘린더</title>
+<!-- v2.8.83 (2027-01-02): 연간 → 영어책분석 → 분기별 기본 학년도 버그 수정 — 분기별이 달력 연도(view.year) 대신 학년도(view.enxYear)를 써서
+     1~2월에도 전년도 학년도(2026년 · 2026.3 ~ 2027.2)가 기본으로 뜨고, ‹ › 로 학년도를 옮겨도 달력 연도는 그대로.
+     · sw.js CACHE reading-calendar-v12 → reading-calendar-v13. -->
 <!-- v2.8.82 (2027-01-01): ① 한자사전 퀴즈 — 푸는 동안 채점 숨김 · 마지막 「정답 확인」 · 빨간 색연필 채점 결과(오늘의 퀴즈·도전 퀴즈 공용)
      · 정답 → ◯만 / 오답 → ／만 / 만점일 때만 점수 옆 ☆ ② 한자 서랍 오른쪽 선택한 한자 카드 확대(하단 빈 여백 없이) ③ 오늘의 신문 기사 보기 오른쪽 곁다리 글씨 확대 + 도표 렌더러 확장(calendar·line·pie·donut·timeline)
      · sw.js CACHE reading-calendar-v11 → reading-calendar-v12. -->
@@ -11542,6 +11545,14 @@ function enxSchoolYear(d){
   return m <= 2 ? y - 1 : y;
 }
 function enxCurSchoolYear(){ return enxSchoolYear(new Date()); }
+/* v2.8.83: 영어책분석 카드의 기준 학년도 — 분기별·연도별·종류별 모두 view.enxYear(처음엔 지금 학년도).
+   분기별은 지난 학년도·다음 학년도까지 ‹ › 로 옮길 수 있고, 연도별·종류별은 지금 학년도보다 앞서지 않는다.
+   (전에는 분기별이 달력의 view.year 를 써서 1~2월에 달력 연도가 기본으로 떴다) */
+function enxBaseYear(){
+  const cur = enxCurSchoolYear();
+  const y = Number(view.enxYear) || cur;
+  return view.enxMode === 'quarter' ? y : Math.min(cur, y);
+}
 /* v2.7.1: 연도별 열 — 기록이 있는 가장 이른 학년도(적어도 지금 학년도-2)부터 지금 학년도까지.
    지금 학년도가 늘 맨 오른쪽 끝에 서고, 더 지난 학년도는 왼쪽으로 밀어 본다. */
 function enxYears(scoped){
@@ -11667,8 +11678,9 @@ function renderEnx(){
   const unitTxt = byPages ? '쪽' : '권';
   const curSY = enxCurSchoolYear();
   /* v2.7.6: 연도별도 분기별처럼 3개 학년도 고정 열 — 오른쪽 끝이 보는 학년도(base)이고,
-     base는 view.enxYear(기본 지금 학년도)를 ‹ › 로 옮겨 정한다. 지금 학년도보다 앞서지 않는다. */
-  const base = quarter ? view.year : Math.min(curSY, Number(view.enxYear) || curSY);
+     base는 view.enxYear(기본 지금 학년도)를 ‹ › 로 옮겨 정한다. 지금 학년도보다 앞서지 않는다.
+     v2.8.83: 분기별도 달력 연도(view.year)가 아니라 학년도(view.enxYear)를 쓴다 — 1~2월에도 전년도 학년도(2026)가 기본. */
+  const base = enxBaseYear();
   const cols = quarter ? enxCols(base) : [base - 2, base - 1, base].map(y => ({ label: String(y), year: y }));
   const baseY = base;
   /* v2.7.5: 잠수네에서 받은 과거 분기 통계가 있는 분기는 그 값을 그대로 쓴다(잠수네 단계 모드만).
@@ -11993,10 +12005,7 @@ function enkDefaultMonth(base, scope){
   return enkMonths(base).some(m => m.key === now) ? now : base + '-03';
 }
 /* 카드 머리의 ‹ › 와 같은 학년도 — 달별/연도별 칸에서도 이 기준을 쓴다 */
-function enkBase(){
-  const cur = enxCurSchoolYear();
-  return view.enxMode === 'quarter' ? view.year : Math.min(cur, Number(view.enxYear) || cur);
-}
+function enkBase(){ return enxBaseYear(); }
 function enkYearsOf(scope, base){
   const ys = enxYears(scope);
   if(ys.indexOf(base) < 0) ys.push(base);
@@ -18748,7 +18757,12 @@ $('#enxWrap').addEventListener('click', e => {
   const y = e.target.closest('button[data-enx-year]');
   if(y){
     const delta = Number(y.dataset.enxYear) || 0;
-    if(view.enxMode === 'quarter') gotoYear(delta);
+    if(view.enxMode === 'quarter'){
+      /* v2.8.83: 분기별은 학년도(view.enxYear)를 옮긴다 — 달력의 view.year 는 건드리지 않는다 */
+      const cur = enxCurSchoolYear();
+      const next = (Number(view.enxYear) || cur) + delta;
+      if(next !== view.enxYear){ view.enxYear = next; render(); }
+    }
     else {
       /* v2.7.6: 연도별은 오른쪽 끝 학년도를 옮긴다 — 지금 학년도보다 앞서지 않는다 */
       const cur = enxCurSchoolYear();
@@ -18763,8 +18777,9 @@ $('#enxWrap').addEventListener('click', e => {
     const next = raw === 'quarter' ? 'quarter' : (raw === 'kind' ? 'kind' : 'year');
     if(view.enxMode !== next){
       view.enxMode = next;
-      /* v2.7.6: 연도별로 들어오면 늘 지금 학년도가 오른쪽 끝 */
-      if(next === 'year') view.enxYear = enxCurSchoolYear();
+      /* v2.7.6: 연도별로 들어오면 늘 지금 학년도가 오른쪽 끝
+         v2.8.83: 분기별로 들어올 때도 늘 지금 학년도가 기본 */
+      if(next === 'year' || next === 'quarter') view.enxYear = enxCurSchoolYear();
       render();
     }
     return;
@@ -32584,7 +32599,7 @@ window.__rcBridge = {
   zx: () => loadScanZXing()
 };
 window.__rc = {
-  version: '2.8.82',
+  version: '2.8.83',
   state: () => ({
     books: db.books.length,
     children: db.children.length,
@@ -33280,6 +33295,7 @@ window.__rc = {
         navPrevOff: !!(w && w.querySelector('.month-nav button[data-enx-year="-1"]') && w.querySelector('.month-nav button[data-enx-year="-1"]').disabled),
         navNextOff: !!(w && w.querySelector('.month-nav button[data-enx-year="1"]') && w.querySelector('.month-nav button[data-enx-year="1"]').disabled),
         yearBase: view.enxYear,
+        base: enxBaseYear(),
         scroll: sc ? {
           left: Math.round(sc.scrollLeft * 100) / 100,
           max: Math.round((sc.scrollWidth - sc.clientWidth) * 100) / 100,
@@ -33301,8 +33317,9 @@ window.__rc = {
     },
     setMode: (m) => {
       const next = m === 'quarter' ? 'quarter' : (m === 'kind' ? 'kind' : 'year');
-      /* v2.7.6: 연도별은 늘 지금 학년도가 오른쪽 끝에서 시작 */
-      if(next === 'year' && view.enxMode !== 'year') view.enxYear = enxCurSchoolYear();
+      /* v2.7.6: 연도별은 늘 지금 학년도가 오른쪽 끝에서 시작
+         v2.8.83: 분기별도 늘 지금 학년도에서 시작 */
+      if((next === 'year' || next === 'quarter') && view.enxMode !== next) view.enxYear = enxCurSchoolYear();
       view.enxMode = next; render();
     },
     setKind: (k) => { view.enxKind = k === 'ar' ? 'ar' : 'jlevel'; render(); },
